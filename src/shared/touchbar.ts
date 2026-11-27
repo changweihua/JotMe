@@ -47,7 +47,7 @@ export interface TouchbarItem {
   key: string;
   label: string;
   emoji?: string;
-  /** system=系统状态/快捷控制（常驻底栏）；app=WorkPulse 功能入口（展开面板）；program=自定义程序 */
+  /** system=系统状态/快捷控制（常驻底栏）；app=JotMe 功能入口（展开面板）；program=自定义程序 */
   type?: 'system' | 'app' | 'program';
   programPath?: string;
   enabled: boolean;
@@ -75,7 +75,7 @@ export const TOUCHBAR_APP_KEYS = [
   'settings',
 ] as const;
 
-/** Touch Bar 默认显示项（状态常驻 + 快捷开关 + 控制 + WorkPulse 入口） */
+/** Touch Bar 默认显示项（状态常驻 + 快捷开关 + 控制 + JotMe 入口） */
 export const TOUCHBAR_DEFAULT_ITEMS: TouchbarItem[] = [
   { key: 'clock', label: '时钟', type: 'system', enabled: true },
   { key: 'wifi', label: 'Wi-Fi', type: 'system', enabled: true },

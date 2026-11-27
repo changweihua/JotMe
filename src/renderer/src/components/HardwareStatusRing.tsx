@@ -329,7 +329,7 @@ const MOCK_DARK = MOCK_QUERY?.get('hwtheme') === 'dark';
 
 /** 自测用 Wi-Fi 状态：覆盖「3 格 / 2 格 / 1 格 / 未关联 / 关闭 / 采集失败」六种分支 */
 function mockWifi(): WifiStatus | null {
-  const ssid = MOCK_HOTSPOT ? 'iPhone 的热点' : 'WorkPulse-5G';
+  const ssid = MOCK_HOTSPOT ? 'iPhone 的热点' : 'JotMe-5G';
   // 已连接分支才谈得上「有没有互联网」；未连接 / 采集失败一律 null（未知）
   const hasInternet = MOCK_NO_INTERNET ? false : true;
   switch (MOCK_WIFI_BRANCH) {

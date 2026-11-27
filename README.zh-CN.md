@@ -1,4 +1,4 @@
-# 记了么 (WorkPulse)
+# 记了么 (JotMe)
 
 [English](./README.en-US.md) | [中文](./README.md)
 
@@ -10,13 +10,13 @@
 
 ## 截图
 
-| 工作日志                                            | 看板                                           |
-| --------------------------------------------------- | ---------------------------------------------- |
-| ![工作日志](docs/screenshots/workpulse-worklog.png) | ![看板](docs/screenshots/workpulse-kanban.png) |
+| 工作日志                                        | 看板                                       |
+| ----------------------------------------------- | ------------------------------------------ |
+| ![工作日志](docs/screenshots/jotme-worklog.png) | ![看板](docs/screenshots/jotme-kanban.png) |
 
-| AI 报告                                           | 统计                                          |
-| ------------------------------------------------- | --------------------------------------------- |
-| ![AI 报告](docs/screenshots/workpulse-report.png) | ![统计](docs/screenshots/workpulse-stats.png) |
+| AI 报告                                       | 统计                                      |
+| --------------------------------------------- | ----------------------------------------- |
+| ![AI 报告](docs/screenshots/jotme-report.png) | ![统计](docs/screenshots/jotme-stats.png) |
 
 ## 功能
 
@@ -104,10 +104,10 @@ GUI 验证会检查主窗口渲染、原生 View Transition 支持、点击主�
 
 ### macOS
 
-由于安装包未签名，macOS 在首次打开时会提示"已损坏"。把 `WorkPulse.app` 拖到 `/Applications` 之后，在终端执行一次以下命令以清除隔离属性：
+由于安装包未签名，macOS 在首次打开时会提示"已损坏"。把 `JotMe.app` 拖到 `/Applications` 之后，在终端执行一次以下命令以清除隔离属性：
 
 ```bash
-xattr -cr /Applications/WorkPulse.app
+xattr -cr /Applications/JotMe.app
 ```
 
 然后正常打开应用即可。

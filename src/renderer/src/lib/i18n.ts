@@ -331,7 +331,7 @@ export const translations = {
     'settings.fontSize': '基础字号',
     'settings.fontSizeHelp':
       '主窗口正文字号（px）。悬浮工具栏保持 12px 紧凑排版，标题层级保留相对比例。',
-    'settings.fontPreview': 'WorkPulse 预览 Aa 中文 0123',
+    'settings.fontPreview': 'JotMe 预览 Aa 中文 0123',
     'settings.fontChanged': '字体已切换',
     'settings.language': '界面语言',
     'settings.languageHelp': '默认跟随系统语言。支持中文和英语，Windows 会使用系统区域语言判断。',
@@ -394,7 +394,7 @@ export const translations = {
     'settings.vectorSearch': '向量语义搜索',
     'settings.vectorSearchHelp': '关闭时使用文本精确匹配',
     'settings.autoLaunch': '开机启动',
-    'settings.autoLaunchHelp': '登录时自动启动 WorkPulse',
+    'settings.autoLaunchHelp': '登录时自动启动 JotMe',
     'settings.autoLaunchHint': '在系统启动后自动运行应用',
     'settings.closeAction': '关闭窗口时',
     'settings.closeActionHelp': '选择点击关闭按钮时的行为',
@@ -790,7 +790,7 @@ export const translations = {
     'settings.fontSize': 'Base Font Size',
     'settings.fontSizeHelp':
       'Body text size in px for the main window. The floating toolbar stays at a compact 12px; heading levels keep their relative scale.',
-    'settings.fontPreview': 'WorkPulse Preview Aa 0123',
+    'settings.fontPreview': 'JotMe Preview Aa 0123',
     'settings.fontChanged': 'Font changed',
     'settings.language': 'Interface language',
     'settings.languageHelp':
@@ -854,7 +854,7 @@ export const translations = {
     'settings.vectorSearch': 'Vector semantic search',
     'settings.vectorSearchHelp': 'Off: use exact text matching',
     'settings.autoLaunch': 'Launch at login',
-    'settings.autoLaunchHelp': 'Start WorkPulse when you sign in',
+    'settings.autoLaunchHelp': 'Start JotMe when you sign in',
     'settings.autoLaunchHint': 'Run the app automatically after system startup',
     'settings.closeAction': 'When closing the window',
     'settings.closeActionHelp': 'Choose what the close button does',

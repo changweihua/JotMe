@@ -196,7 +196,7 @@ export async function fetchAndParseFeed(url: string): Promise<{
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
-        'User-Agent': 'WorkPulse RSS Reader/1.0',
+        'User-Agent': 'JotMe RSS Reader/1.0',
         Accept:
           'application/rss+xml, application/atom+xml, application/xml, application/json, text/xml, */*',
       },
@@ -411,7 +411,7 @@ export function generateOpmlData(): string {
   }
 
   return generateOpml({
-    head: { title: 'WorkPulse RSS Subscriptions', dateCreated: new Date() },
+    head: { title: 'JotMe RSS Subscriptions', dateCreated: new Date() },
     body: { outlines },
   });
 }

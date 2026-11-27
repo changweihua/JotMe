@@ -195,7 +195,7 @@ export function setupContextMenu(window: BrowserWindow): void {
       }
 
       items.push({ type: 'separator' });
-      items.push({ label: `WorkPulse ${getFullAppVersion()}`, enabled: false });
+      items.push({ label: `JotMe ${getFullAppVersion()}`, enabled: false });
 
       return items;
     },

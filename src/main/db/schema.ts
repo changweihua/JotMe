@@ -1,5 +1,5 @@
 /**
- * Drizzle ORM Schema — WorkPulse 数据库表定义
+ * Drizzle ORM Schema — JotMe 数据库表定义
  *
  * 所有表结构从现有 CREATE TABLE 语句迁移而来，保持字段名、类型、约束完全一致。
  * 使用 snake_case 列名（与 SQLite 原始列名匹配），TypeScript 属性用 camelCase。

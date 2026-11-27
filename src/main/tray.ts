@@ -81,7 +81,7 @@ export function createTray(sendToRenderer: SendFn, onQuit: () => void): void {
     icon.setTemplateImage(true);
   }
   tray = new Tray(icon);
-  tray.setToolTip('WorkPulse');
+  tray.setToolTip('JotMe');
   tray.setContextMenu(buildTrayMenu(sendToRenderer, onQuit));
   setTray(tray);
 

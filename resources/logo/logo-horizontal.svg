@@ -16,5 +16,5 @@
 <circle cx="2700" cy="900" r="15" fill="#91EDF8"/>
 <circle cx="2790" cy="900" r="15" fill="#FDB8BF"/>
 <circle cx="2880" cy="900" r="15" fill="#FA4659"/>
-<text x="1630" y="1070" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="700" letter-spacing="32" fill="#4C4F6E">WORKPULSE</text>
+<text x="1630" y="1070" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="80" font-weight="700" letter-spacing="32" fill="#4C4F6E">JOTME</text>
 </svg>

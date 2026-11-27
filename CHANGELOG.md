@@ -8,6 +8,8 @@
 
 - 🐳 chore: 迁移至独立仓库 JotMe — 项目从原 WorkPulse fork 迁出，以 `D:\Github\JotMe` 为新的主工作目录并初始化独立 git 仓库，原仓库待归档；本提交为迁移后的基线快照，包含既有未提交改动
 
+- 🦄 refactor: 品牌由 WorkPulse 全面更名为 JotMe — 应用显示名、窗口标题、托盘/菜单、启动屏、安装器素材与产物命名（`JotMe-Setup-*`）、Logo 与图标字标（WORKPULSE→JOTME 并重新生成 PNG/BMP）、RSS 水印与导出文件名、截图目录 `Pictures/JotMe`、README/AGENTS 等文档与仓库链接统一改为 JotMe；新增启动时 userData 迁移逻辑，老用户 `%APPDATA%\WorkPulse` 数据自动复制到 `%APPDATA%\JotMe`（失败不阻断启动、旧目录保留、E2E 跳过）；按既定决策保留 `appId`、`workpulse://` 协议、数据库文件名与 `group` 持久化键、`WORKPULSE_E2E` 环境变量不变，升级数据无缝衔接
+
 ### 新增
 
 - ✨ feat: 设置页主题切换增加从点击位置扩散的过渡动画 — 主窗口接入 View Transition API，只对 `::view-transition-new(root)` 做 420ms 圆形裁剪揭示，旧快照保持静止；动画期间临时给新快照补目标主题底色，避免透明根容器让扩散只剩文字变色；不支持 API、键盘激活、系统主题自动变化与 `prefers-reduced-motion` 时回退到原有 300ms 颜色过渡或直接切换。动画只影响主窗口 DOM，悬浮窗与 DWM 材质不参与

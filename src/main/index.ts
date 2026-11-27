@@ -85,6 +85,10 @@ import {
   NotificationShowSchema,
   ReadModelFileSchema,
 } from './ipc-schemas';
+import { migrateUserData, type UserDataMigrationResult } from './migrate-userdata';
+
+// 品牌改名：把旧 WorkPulse userData 迁移到 JotMe（同步执行，必须早于日志写入与数据库打开）
+const userDataMigration: UserDataMigrationResult = migrateUserData();
 
 // ── 日志初始化 ──
 log.initialize();
@@ -97,6 +101,19 @@ log.transports.file.level = 'info';
   (log.transports.console as any).processor,
 );
 
+// ── userData 迁移结果记录（迁移本身已在上方同步完成）──
+if (userDataMigration.status === 'migrated') {
+  log.info(
+    `[Migrate] ✅ 已从 ${userDataMigration.legacyDir} 迁移 ${userDataMigration.copiedEntries} 个条目到 ${userDataMigration.targetDir}`,
+  );
+} else if (userDataMigration.status === 'failed') {
+  log.error(
+    `[Migrate] ❌ userData 迁移失败（不影响启动，旧目录已保留）: ${userDataMigration.error}`,
+  );
+} else {
+  log.info(`[Migrate] 跳过 userData 迁移：${userDataMigration.status}`);
+}
+
 // ── V8 堆限制 + GPU 缓存重定向 ──
 app.commandLine.appendSwitch('js-flags', '--max-old-space-size=512');
 if (process.platform === 'win32') {
@@ -104,7 +121,7 @@ if (process.platform === 'win32') {
   app.commandLine.appendSwitch('disk-cache-dir', gpuCacheDir);
 }
 
-const appTitle = process.env.VITE_APP_TITLE || 'WorkPulse';
+const appTitle = process.env.VITE_APP_TITLE || 'JotMe';
 /** E2E 模式：跳过单实例锁、全局快捷键、托盘、更新检查等系统级副作用 */
 const isE2E = process.env.WORKPULSE_E2E === '1';
 log.info('[Main] 🟢 主进程已启动！');

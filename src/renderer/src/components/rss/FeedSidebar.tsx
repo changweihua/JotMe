@@ -124,7 +124,7 @@ export default function FeedSidebar() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'workpulse-feeds.opml';
+    a.download = 'jotme-feeds.opml';
     a.click();
     URL.revokeObjectURL(url);
   };

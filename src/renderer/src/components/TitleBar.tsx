@@ -21,7 +21,7 @@ export function TitleBar() {
     '/ai-stats': t('nav.aiStats'),
     '/settings': t('nav.settings'),
   };
-  const pageTitle = routeTitleMap[location.pathname] || 'WorkPulse';
+  const pageTitle = routeTitleMap[location.pathname] || 'JotMe';
 
   return (
     <div

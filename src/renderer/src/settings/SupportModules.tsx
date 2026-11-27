@@ -73,7 +73,7 @@ export function AboutModule({ c }: { c: SettingsController }): ReactNode {
   const { t } = c;
   return (
     <SettingsCard title={t('settings.navAbout')} description={t('settings.descAbout')}>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">WorkPulse {c.currentVersion}</p>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">JotMe {c.currentVersion}</p>
       <p className="text-xs text-zinc-400 mt-1">{t('settings.aboutText')}</p>
       <button
         type="button"

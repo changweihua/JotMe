@@ -1,6 +1,6 @@
-# WorkPulse 设计规范（DESIGN.md）
+# JotMe 设计规范（DESIGN.md）
 
-> 本文档描述 WorkPulse 的视觉设计体系：色彩、材质、层级、组件规范。
+> 本文档描述 JotMe 的视觉设计体系：色彩、材质、层级、组件规范。
 > 修改任何视觉样式前请先阅读本文档，保持设计语言一致。
 
 ---
@@ -156,7 +156,7 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 - **窗口控制按钮**（TitleBar）：macOS 式红绿灯，降饱和配色 `#f87171 / #fbbf24 / #4ade80`，hover 提亮一档
 - **托盘图标**：三色柱状（青 / 灰紫 / 红，与主图标同色系），`resources/tray-icon.svg` 为源图，`generate-icons.ps1` 生成正方形 base 16×16 + 9 档 @Nx 变体（20/21/22/24/29/32/40/48px），Electron 按屏幕 DPI 自动选原生像素，全程不重采样
 - **系统托盘菜单图标**：`build/gen-menu-icons.js` 为唯一生成源（`sharp`），产出 `menu-{new-log,new-task,show,quit}.png` + @2x 供主进程 `tray.ts` 加载。配色收敛到品牌色板——新建日志用青、新建任务用深青勾 + 玫红加号、显示应用为灰紫显示器 + 青红脉搏（与主图标同源，替代旧红黄绿灯窗口）、退出为品牌玫红电源；线条主色为灰紫 `#7C7F95`。改动后需运行 `node build/gen-menu-icons.js` 重生成。
-- **品牌 wordmark**：`resources/wordmark.png`（1408×768），同样由 `build/gen-menu-icons.js` 生成——深蓝紫圆角底座 + 灰紫显示器 + 青红脉搏 + WorkPulse 字标，替代旧版「记事本 + 黄点」Logo。
+- **品牌 wordmark**：`resources/wordmark.png`（1408×768），同样由 `build/gen-menu-icons.js` 生成——深蓝紫圆角底座 + 灰紫显示器 + 青红脉搏 + JotMe 字标，替代旧版「记事本 + 黄点」Logo。
 
 ---
 

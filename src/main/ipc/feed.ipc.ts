@@ -239,7 +239,7 @@ export function registerFeedIpc(): void {
   .hljs { background: transparent; }
   .github-mermaid { text-align: center; margin: 16px 0; page-break-inside: avoid; }
   .github-mermaid svg { max-width: 100%; height: auto; }
-  body::before { content: "WorkPulse Personal Use Only"; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-35deg); font-size: 48px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 9999; letter-spacing: 4px; user-select: none; color: rgba(0, 0, 0, 0.025); }
+  body::before { content: "JotMe Personal Use Only"; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-35deg); font-size: 48px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 9999; letter-spacing: 4px; user-select: none; color: rgba(0, 0, 0, 0.025); }
   @media print { body::before { color: rgba(0, 0, 0, 0.12); -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style></head><body>
   <h1 class="article-title">${data.title}</h1>

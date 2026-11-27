@@ -2,7 +2,7 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import os from 'os';
 
-const dbPath = path.join(os.homedir(), 'AppData', 'Roaming', 'WorkPulse', 'workpulse.db');
+const dbPath = path.join(os.homedir(), 'AppData', 'Roaming', 'JotMe', 'workpulse.db');
 const db = new Database(dbPath);
 
 // 清空 model_config

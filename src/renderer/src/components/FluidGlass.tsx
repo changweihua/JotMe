@@ -204,7 +204,7 @@ function Typography({ textColor }: { textColor: string }) {
       color={textColor}
       {...TEXT_OUTLINE_PROPS}
     >
-      WorkPulse
+      JotMe
     </Text>
   );
 }
@@ -466,7 +466,7 @@ const ModeWrapper = memo(function ModeWrapper({
  * ─────────────────────────────────────────────────────────────── */
 
 /**
- * FluidGlass — adapted from react-bits for WorkPulse (Electron desktop).
+ * FluidGlass — adapted from react-bits for JotMe (Electron desktop).
  *
  * Renders scrollable content through a refractive glass overlay.
  * Three modes available:

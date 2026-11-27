@@ -1,4 +1,4 @@
-# Generate NSIS Installer Assets for WorkPulse
+# Generate NSIS Installer Assets for JotMe
 # Brand colors from app icon: dark navy, cyan, light blue, pink, red
 
 Add-Type -AssemblyName System.Drawing
@@ -15,7 +15,7 @@ function FillRoundedRect([System.Drawing.Graphics]$gfx, [System.Drawing.Brush]$b
     $path.Dispose()
 }
 
-$buildDir = "D:\Github\WorkPulse\build"
+$buildDir = "D:\Github\JotMe\build"
 
 # Brand colors
 $navy = [System.Drawing.Color]::FromArgb(26, 31, 54)       # #1A1F36
@@ -76,12 +76,12 @@ $g.FillEllipse((New-Object System.Drawing.SolidBrush($red)), $startX + $dotSpaci
 # Taskbar line
 $g.FillRectangle((New-Object System.Drawing.SolidBrush($gray)), 34, 108, 96, 2)
 
-# "WorkPulse" title text
+# "JotMe" title text
 $titleFont = New-Object System.Drawing.Font($fontEn, 14, [System.Drawing.FontStyle]::Bold)
 $titleBrush = New-Object System.Drawing.SolidBrush($white)
-$titleSize = $g.MeasureString("WorkPulse", $titleFont)
+$titleSize = $g.MeasureString("JotMe", $titleFont)
 $titleX = (164 - $titleSize.Width) / 2
-$g.DrawString("WorkPulse", $titleFont, $titleBrush, $titleX, 185)
+$g.DrawString("JotMe", $titleFont, $titleBrush, $titleX, 185)
 
 # Tagline
 $tagFont = New-Object System.Drawing.Font($fontCJK, 8)
@@ -133,10 +133,10 @@ $g2.FillEllipse((New-Object System.Drawing.SolidBrush($lightBlue)), $startX2 + $
 $g2.FillEllipse((New-Object System.Drawing.SolidBrush($pink)), $startX2 + $dotSpacing2 * 2, $dotY2, $dotSize2, $dotSize2)
 $g2.FillEllipse((New-Object System.Drawing.SolidBrush($red)), $startX2 + $dotSpacing2 * 3, $dotY2, $dotSize2, $dotSize2)
 
-# "WorkPulse" text
+# "JotMe" text
 $headerFont = New-Object System.Drawing.Font($fontEn, 11, [System.Drawing.FontStyle]::Bold)
 $headerBrush = New-Object System.Drawing.SolidBrush($white)
-$g2.DrawString("WorkPulse", $headerFont, $headerBrush, 70, 18)
+$g2.DrawString("JotMe", $headerFont, $headerBrush, 70, 18)
 
 # Subtitle
 $subFont = New-Object System.Drawing.Font($fontCJK, 7)
@@ -177,8 +177,8 @@ $g3.FillEllipse((New-Object System.Drawing.SolidBrush($pink)), $startX + $dotSpa
 $g3.FillEllipse((New-Object System.Drawing.SolidBrush($red)), $startX + $dotSpacing * 3, $dotY, $dotSize, $dotSize)
 $g3.FillRectangle((New-Object System.Drawing.SolidBrush($gray)), 34, 108, 96, 2)
 
-# "WorkPulse" title
-$g3.DrawString("WorkPulse", $titleFont, $titleBrush, $titleX, 185)
+# "JotMe" title
+$g3.DrawString("JotMe", $titleFont, $titleBrush, $titleX, 185)
 
 # Uninstall tagline
 $g3.DrawString("卸载向导", $tagFont, $tagBrush, 62, 210)

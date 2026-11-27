@@ -1,4 +1,4 @@
-# WorkPulse 功能说明
+# JotMe 功能说明
 
 **版本:** 0.2.26  
 **技术栈:** Electron 44 + React 19 + TypeScript + Vite 8 + SQLite + Zustand + Tailwind CSS 4 + ECharts 6 + Three.js + Transformers.js
@@ -285,7 +285,7 @@ tasks (id, title, description, status, board_column, position, created_at, updat
 3. 拖拽绘制选择区域
 4. 工具栏出现：复制 / 保存 / 取消
 5. 点击复制 → 系统通知"截图已复制到剪贴板"
-6. 点击保存 → 保存到 `~/Pictures/WorkPulse/screenshot-{timestamp}.png`
+6. 点击保存 → 保存到 `~/Pictures/JotMe/screenshot-{timestamp}.png`
 7. 覆盖层 30 秒后自动销毁（可重复使用）
 
 ### 技术要点
@@ -480,7 +480,7 @@ PaddleOCR 运行在 Web Worker 中，支持检测（DET）和识别（REC）模�
 
 ### 技术要点
 
-- **发布:** GitHub Releases（`changweihua/WorkPulse`）
+- **发布:** GitHub Releases（`changweihua/JotMe`）
 - **平台:** Windows NSIS + Portable，macOS DMG + ZIP，Linux AppImage + deb
 
 ---

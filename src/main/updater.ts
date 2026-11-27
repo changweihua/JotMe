@@ -55,7 +55,7 @@ interface GitHubRelease {
 }
 
 const owner = 'changweihua';
-const repo = 'WorkPulse';
+const repo = 'JotMe';
 const latestReleaseApiUrl = `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
 const releasePageUrl = `https://github.com/${owner}/${repo}/releases/latest`;
 
@@ -140,7 +140,7 @@ async function checkLatestReleaseVersion(): Promise<AppUpdateState> {
     const response = await fetch(latestReleaseApiUrl, {
       headers: {
         Accept: 'application/vnd.github+json',
-        'User-Agent': `WorkPulse/${app.getVersion()}`,
+        'User-Agent': `JotMe/${app.getVersion()}`,
       },
     });
 

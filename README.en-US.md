@@ -1,4 +1,4 @@
-# WorkPulse
+# JotMe
 
 [English](./README.en-US.md) | [中文](./README.md)
 
@@ -10,13 +10,13 @@ The name asks the daily question "Did you log it?" — one entry, one visible ef
 
 ## Screenshots
 
-| Work Log                                            | Kanban                                           |
-| --------------------------------------------------- | ------------------------------------------------ |
-| ![Work Log](docs/screenshots/workpulse-worklog.png) | ![Kanban](docs/screenshots/workpulse-kanban.png) |
+| Work Log                                        | Kanban                                       |
+| ----------------------------------------------- | -------------------------------------------- |
+| ![Work Log](docs/screenshots/jotme-worklog.png) | ![Kanban](docs/screenshots/jotme-kanban.png) |
 
-| AI Report                                           | Statistics                                          |
-| --------------------------------------------------- | --------------------------------------------------- |
-| ![AI Report](docs/screenshots/workpulse-report.png) | ![Statistics](docs/screenshots/workpulse-stats.png) |
+| AI Report                                       | Statistics                                      |
+| ----------------------------------------------- | ----------------------------------------------- |
+| ![AI Report](docs/screenshots/jotme-report.png) | ![Statistics](docs/screenshots/jotme-stats.png) |
 
 ## Features
 
@@ -104,10 +104,10 @@ GUI verification checks main window rendering, native View Transition support, w
 
 ### macOS
 
-Because the build is unsigned, macOS Gatekeeper will mark the app as "damaged" on first launch. After dragging `WorkPulse.app` to `/Applications`, run this once in Terminal to clear the quarantine attribute:
+Because the build is unsigned, macOS Gatekeeper will mark the app as "damaged" on first launch. After dragging `JotMe.app` to `/Applications`, run this once in Terminal to clear the quarantine attribute:
 
 ```bash
-xattr -cr /Applications/WorkPulse.app
+xattr -cr /Applications/JotMe.app
 ```
 
 Then open the app normally.

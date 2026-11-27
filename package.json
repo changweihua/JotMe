@@ -1,11 +1,11 @@
 {
-  "name": "workpulse",
+  "name": "jotme",
   "version": "0.3.13",
   "description": "Work log + AI report generator desktop app",
   "author": "changweihua <changweihua@users.noreply.github.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/changweihua/WorkPulse.git"
+    "url": "https://github.com/changweihua/JotMe.git"
   },
   "main": "./out/main/index.js",
   "scripts": {
@@ -53,7 +53,7 @@
   },
   "build": {
     "appId": "cmono.workpulse.app",
-    "productName": "WorkPulse",
+    "productName": "JotMe",
     "copyright": "Copyright © 2026",
     "asar": true,
     "asarUnpack": [
@@ -67,7 +67,7 @@
       {
         "provider": "github",
         "owner": "changweihua",
-        "repo": "WorkPulse"
+        "repo": "JotMe"
       }
     ],
     "files": [
@@ -165,7 +165,7 @@
       "identity": null
     },
     "dmg": {
-      "title": "WorkPulse ${version}",
+      "title": "JotMe ${version}",
       "contents": [
         {
           "x": 130,
@@ -201,7 +201,7 @@
       "icon": "resources/icon.ico"
     },
     "nsis": {
-      "artifactName": "WorkPulse-Setup-${version}-${arch}.${ext}",
+      "artifactName": "JotMe-Setup-${version}-${arch}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
@@ -213,7 +213,7 @@
       "uninstallerIcon": "resources/icon.ico"
     },
     "portable": {
-      "artifactName": "WorkPulse-Portable-${version}-${arch}.${ext}"
+      "artifactName": "JotMe-Portable-${version}-${arch}.${ext}"
     },
     "linux": {
       "target": [

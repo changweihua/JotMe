@@ -1,4 +1,4 @@
-# WorkPulse 项目规范
+# JotMe 项目规范
 
 ## 语言规范（强制，优先于其它写作约定）
 
@@ -201,13 +201,13 @@ npx tsx scripts/release.ts 1.0.0    # 指定精确版本号
 
 ### 为什么用 Worktree
 
-WorkPulse 采用 AI Agent 并行开发模式：多个 AI Agent 同时在不同功能上工作，互不干扰。每个 Agent 在独立的 worktree 中操作，拥有独立的工作目录和分支，共享同一个 `.git` 仓库。
+JotMe 采用 AI Agent 并行开发模式：多个 AI Agent 同时在不同功能上工作，互不干扰。每个 Agent 在独立的 worktree 中操作，拥有独立的工作目录和分支，共享同一个 `.git` 仓库。
 
 ### 命名规范
 
 ```
-WorkPulse              ← 主工作目录（main 分支，人类 / orchestrator）
-WorkPulse-<agent-id>   ← Agent 隔离目录（如 WorkPulse-agent-a）
+JotMe                  ← 主工作目录（main 分支，人类 / orchestrator）
+JotMe-<agent-id>       ← Agent 隔离目录（如 JotMe-agent-a）
 ```
 
 - 分支名格式：`agent/<agent-id>/<feature>`，如 `agent/agent-a/feat-idle-chart`
@@ -219,7 +219,7 @@ WorkPulse-<agent-id>   ← Agent 隔离目录（如 WorkPulse-agent-a）
 
 ```bash
 # 基于 main 创建隔离工作树 + 分支
-git worktree add ../WorkPulse-<agent-id> -b agent/<agent-id>/<feature-name>
+git worktree add ../JotMe-<agent-id> -b agent/<agent-id>/<feature-name>
 ```
 
 **Agent 工作期间：**
@@ -232,13 +232,13 @@ git worktree add ../WorkPulse-<agent-id> -b agent/<agent-id>/<feature-name>
 
 ```bash
 # 1. 进入主工作目录
-cd D:\Github\WorkPulse
+cd D:\Github\JotMe
 
 # 2. 合并 Agent 的分支
 git merge agent/<agent-id>/<feature-name>
 
 # 3. 清理 worktree 和分支
-git worktree remove ../WorkPulse-<agent-id>
+git worktree remove ../JotMe-<agent-id>
 git branch -d agent/<agent-id>/<feature-name>
 ```
 
@@ -246,7 +246,7 @@ git branch -d agent/<agent-id>/<feature-name>
 
 1. **禁止在同一分支上创建多个 worktree** — Git 会报错，每个 Agent 必须用独立分支名
 2. **禁止在有未提交改动时删除 worktree** — 先 commit 或 stash
-3. **禁止删除主工作目录** — `WorkPulse/` 是主仓库，不可删除
+3. **禁止删除主工作目录** — `JotMe/` 是主仓库，不可删除
 4. **禁止在非主 worktree 中执行发版流程** — 版本 bump、tag、push 只在主目录操作
 5. **禁止在 worktree 中修改 `.git/config` 全局设置** — 只能用 `--local` 作用域
 
@@ -264,7 +264,7 @@ git branch -d agent/<agent-id>/<feature-name>
 
 ```bash
 # 1. 检查 worktree 是否有未提交更改
-git -C ../WorkPulse-<agent-id> status --porcelain
+git -C ../JotMe-<agent-id> status --porcelain
 
 # 2. 检查分支是否可合并（无冲突）
 git merge --no-commit --no-ff agent/<agent-id>/<feature>

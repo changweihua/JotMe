@@ -1,7 +1,7 @@
 /**
  * 开发模式独立 userData 隔离
  *
- * 背景：dev 实例与已安装版 WorkPulse 默认共用 `%APPDATA%\<appName>`，
+ * 背景：dev 实例与已安装版 JotMe 默认共用 `%APPDATA%\<appName>`，
  * 会互相争抢磁盘缓存（Chromium 报「拒绝访问 / Unable to move the cache」）、
  * 同时读写同一个 workpulse.db、共用单实例锁与托盘，导致数据污染与调试结论不可信。
  *

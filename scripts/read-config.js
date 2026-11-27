@@ -1,7 +1,7 @@
 const Database = require('./node_modules/better-sqlite3');
 const path = require('path');
 
-const dbPath = path.join(process.env.APPDATA, 'WorkPulse', 'workpulse.db');
+const dbPath = path.join(process.env.APPDATA, 'JotMe', 'workpulse.db');
 const db = new Database(dbPath, { readonly: true });
 
 const row = db.prepare("SELECT value FROM settings WHERE key = 'model_config'").get();

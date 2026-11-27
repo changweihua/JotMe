@@ -261,7 +261,7 @@ export function registerSettingsIpc(): void {
     const ext = data.format === 'csv' ? 'csv' : 'md';
     const result = await dialog.showSaveDialog({
       title: tMain('exportLogsTitle'),
-      defaultPath: `workpulse-logs.${ext}`,
+      defaultPath: `jotme-logs.${ext}`,
       filters: [
         data.format === 'csv'
           ? { name: 'CSV', extensions: ['csv'] }
@@ -381,7 +381,7 @@ export function registerSettingsIpc(): void {
   guardedHandle('export:report', ExportReportSchema, async (data) => {
     const result = await dialog.showSaveDialog({
       title: tMain('exportReportTitle'),
-      defaultPath: `workpulse-report-${data.dateRange}.md`,
+      defaultPath: `jotme-report-${data.dateRange}.md`,
       filters: [{ name: 'Markdown', extensions: ['md'] }],
     });
     if (result.canceled || !result.filePath) return ok(null);

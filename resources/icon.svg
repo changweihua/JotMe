@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  WorkPulse「记了么」主图标（矢量源）
+  JotMe「记了么」主图标（矢量源）
   设计：深蓝紫圆角底 + 白色隶书「记」单字 + 青红脉搏波形 + 四色任务点。
   小尺寸用单字保证 16~32px 可辨识；完整的「记了么」三字隶书字标见 resources/logo/。
   派生文件：icon.png / icon.ico / icon.icns（勿再用 generate-icons.ps1 的显示器图标流程覆盖）。

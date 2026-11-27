@@ -19,7 +19,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$RepoRoot = "D:\Github\WorkPulse"
+$RepoRoot = "D:\Github\JotMe"
 
 switch ($Action) {
     "create" {
@@ -29,7 +29,7 @@ switch ($Action) {
             exit 1
         }
 
-        $WorktreePath = Join-Path (Split-Path $RepoRoot -Parent) "WorkPulse-$AgentId"
+        $WorktreePath = Join-Path (Split-Path $RepoRoot -Parent) "JotMe-$AgentId"
         $BranchName = "agent/$AgentId/$FeatureName"
 
         if (Test-Path $WorktreePath) {
@@ -102,7 +102,7 @@ switch ($Action) {
             exit 1
         }
 
-        $WorktreePath = Join-Path (Split-Path $RepoRoot -Parent) "WorkPulse-$AgentId"
+        $WorktreePath = Join-Path (Split-Path $RepoRoot -Parent) "JotMe-$AgentId"
         $BranchPattern = "agent/$AgentId/*"
 
         $branches = git branch --list $BranchPattern

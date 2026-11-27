@@ -20,7 +20,7 @@ function axisCommon(): Record<string, unknown> {
 }
 
 /**
- * WorkPulse 图表主题：只统一 fontFamily，不设置任何颜色 / 字号，
+ * JotMe 图表主题：只统一 fontFamily，不设置任何颜色 / 字号，
  * 避免覆盖各页面现有的 isDark 配色逻辑。
  */
 const theme = {

@@ -572,7 +572,7 @@ async function cropScreenshot(
       ]);
     }
     if (action === 'save' || action === 'both') {
-      const dir = join(homedir(), 'Pictures', 'WorkPulse');
+      const dir = join(homedir(), 'Pictures', 'JotMe');
       mkdirSync(dir, { recursive: true });
       const f = join(dir, `screenshot-${Date.now()}.png`);
       await fs.writeFile(f, pngBuffer);

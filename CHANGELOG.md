@@ -4,6 +4,10 @@
 
 ## [未发布]
 
+### 修复
+
+- 🐞 fix: 修复 CI 格式检查因 Git LFS 指针文件失败 — OCR 模型字典 JSON 由 LFS 托管，CI 检出时只有指针文本而非真实 JSON，oxfmt 解析报语法错误；在 oxfmt 配置中忽略 `resources/models/**`，模型与字典文件不再参与格式化检查
+
 ### 变更
 
 - 🐳 chore: 迁移至独立仓库 JotMe — 项目从原 WorkPulse fork 迁出，以 `D:\Github\JotMe` 为新的主工作目录并初始化独立 git 仓库，原仓库待归档；本提交为迁移后的基线快照，包含既有未提交改动

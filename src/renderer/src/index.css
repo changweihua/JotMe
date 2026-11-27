@@ -1,0 +1,2092 @@
+@import 'tailwindcss';
+@import 'tw-prose';
+@import 'streamdown/styles.css';
+
+@variant dark (&:where(.dark, .dark *));
+
+/* 全局基础正文字号 12px；设置页切换后主进程注入 --app-font-size 与
+   body{font-size:!important}，此处作为源码默认值（注入失败也不至于失配） */
+body {
+  font-size: var(--app-font-size, 12px);
+}
+
+@theme {
+  /* 字体族：全程序默认 MiSans（本机已安装；未安装时按链回退）；运行时由主进程注入覆盖 */
+  --font-sans: 'MiSans', 'Microsoft YaHei UI', 'Segoe UI', sans-serif;
+  --font-serif: 'MiSans', 'Microsoft YaHei UI', 'Segoe UI', sans-serif;
+  --font-mono: 'MiSans', 'Microsoft YaHei UI', monospace;
+
+  /* Tailwind v4 preflight 里 html 的 font-family 取自 --default-font-family。
+     指向 --font-sans 后，设置页切换字体只需覆盖 --font-sans 就能联动生效，
+     不再出现「@theme 写了 MiSans、实际渲染却是系统 UI」的错配。 */
+  --default-font-family: var(--font-sans);
+  --default-mono-font-family: var(--font-mono);
+
+  /* Fluent Design shadows */
+  --shadow-fluent: 0 2px 4px rgb(0 0 0 / 4%), 0 8px 16px rgb(0 0 0 / 6%);
+  --shadow-fluent-lg: 0 8px 16px rgb(0 0 0 / 8%), 0 20px 40px rgb(0 0 0 / 10%);
+  --shadow-fluent-xl: 0 16px 32px rgb(0 0 0 / 10%), 0 32px 64px rgb(0 0 0 / 12%);
+  --shadow-fluent-accent:
+    0 2px 4px rgb(0 0 0 / 4%), 0 8px 16px rgb(0 0 0 / 6%), 0 0 0 1px rgb(0 0 0 / 2%);
+
+  /* Design tokens: Surface */
+  --color-surface: transparent;
+  --color-surface-card: rgb(255 255 255 / 0.55);
+  --color-surface-elevated: rgb(255 255 255 / 0.6);
+  --color-surface-input: rgb(255 255 255 / 0.5);
+  --color-surface-inset: rgb(0 0 0 / 4%);
+  /* Chrome / 面板背景色 */
+  --color-chrome-bg: #eef4ff;
+  --color-panel-dark: #0d0d14;
+  --color-surface-subtle-dark: #28282b;
+
+  /* Design tokens: Radius (以毛玻璃 surface-card 12px 为基准) */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Design tokens: Glass (frosted surface treatment) */
+  --glass-border: rgb(255 255 255 / 0.45);
+  --glass-shadow: 0 4px 30px rgb(0 0 0 / 0.1);
+
+  /* Design tokens: Border */
+  --color-border: rgb(0 0 0 / 6%);
+  --color-border-subtle: rgb(0 0 0 / 5%);
+  --color-border-strong: rgb(0 0 0 / 12%);
+
+  /* Design tokens: Text */
+  --color-text: rgb(9 9 11);
+  --color-text-secondary: rgb(113 113 122);
+  --color-text-tertiary: rgb(161 161 170);
+  --color-text-inverse: rgb(250 250 250);
+
+  /* Design tokens: Accent */
+  --color-accent: rgb(24 24 27);
+  --color-accent-hover: rgb(39 39 42);
+  --color-accent-text: rgb(250 250 250);
+}
+
+/* ===== 固定语义 token（@theme static 强制输出，不被 Tailwind 剪裁）=====
+   下列变量全部由 JS 动态读取（getComputedStyle 拼 `--color-${name}` 字符串）
+   或按名引用，构建期扫描不到静态引用。Tailwind v4 默认只输出被引用的
+   @theme 变量，普通 @theme 里它们会被剪掉导致运行时读到空值，
+   故必须放 static 块。新增此类 token 一律写进这里。 */
+@theme static {
+  /* 语义状态高彩度强调色 + 其 subtle 底色（AiStatsPage 运行时 getComputedStyle
+     拼名读取 --color-{info,success,warning,error}，必须强制输出防剪裁） */
+  --color-success: rgb(34 197 94);
+  --color-success-subtle: rgb(34 197 94 / 10%);
+  --color-warning: rgb(245 158 11);
+  --color-warning-subtle: rgb(245 158 11 / 10%);
+  --color-error: rgb(239 68 68);
+  --color-error-subtle: rgb(239 68 68 / 10%);
+  --color-info: rgb(59 130 246);
+  --color-info-subtle: rgb(59 130 246 / 10%);
+
+  /* 语义状态「文字安全色」
+     success/warning/error/info 是高彩度强调色，直接当文字用在浅色底上
+     对比度不足（如 #22c55e 在白底仅 2.1:1）。这四个是同色系压深一档的文字版，
+     浅色模式对白底 ≥ 4.5:1，暗色模式由 .dark 提亮一档对深底同样 ≥ 4.5:1。 */
+  --color-success-text: rgb(21 128 61);
+  --color-warning-text: rgb(180 83 9);
+  --color-error-text: rgb(185 28 28);
+  --color-info-text: rgb(29 78 216);
+
+  /* 遮罩 scrim（模态 / 命令面板压暗层） */
+  --color-scrim: rgb(9 9 11 / 45%);
+
+  /* 负载刻度四档色（状态环 / 性能图表热力共用）
+     语义固定不随 accent 变化 —— 「低负载青 → 高负载红」是读数语言，换主题必须保持一致 */
+  --color-load-low: #22d3ee;
+  --color-load-mid: #facc15;
+  --color-load-high: #fb923c;
+  --color-load-critical: #f43f5e;
+
+  /* 告警（比 error 更艳的「注意」级，用于状态环告警圈） */
+  --color-alert: rgb(255 45 85);
+  --color-alert-subtle: rgb(255 45 85 / 12%);
+
+  /* 电池状态点 */
+  --color-battery-charging: rgb(52 211 153);
+  --color-battery-ok: rgb(34 197 94);
+  --color-battery-low: rgb(244 63 94);
+  --color-battery-unknown: rgb(251 191 36);
+
+  /* 图表 / 标签分类色板（cat = category）
+     语义固定不随 accent 变化 —— 分类色必须在多次会话间稳定，否则图表无法形成记忆；
+     7 色在白底与 #0d0d14 深底上均可分辨（色相 + 明度双拉开） */
+  --color-cat-1: #3b82f6;
+  --color-cat-2: #8b5cf6;
+  --color-cat-3: #10b981;
+  --color-cat-4: #f59e0b;
+  --color-cat-5: #f43f5e;
+  --color-cat-6: #06b6d4;
+  --color-cat-7: #64748b;
+
+  /* AI 品牌渐变三段色（violet → blue → cyan）
+     固定品牌色不随 accent 切换：AI 按钮的光晕 / 阴影 / 渐变环是同一套视觉标识，
+     中间段若跟随 accent（如 orange）会与两端 violet/cyan 撞出突兀三色 */
+  --color-ai-1: #8b5cf6;
+  --color-ai-2: #3b82f6;
+  --color-ai-3: #22d3ee;
+}
+
+/* ===== 衍生 token（依赖 blue 色阶，而 blue 色阶由 [data-accent] 重映射，
+     故不能写进 @theme 内部 —— 必须放在外面用 var() 组合） ===== */
+:root {
+  /* 搜索命中高亮：底色 + 下缘强调线，随 accent 即时换色 */
+  --color-highlight-bg: color-mix(in srgb, var(--color-blue-500) 26%, transparent);
+  --color-highlight-edge: color-mix(in srgb, var(--color-blue-500) 55%, transparent);
+}
+
+/* ===== 焦点环全局基础 — DESIGN.md §4.1 ===== */
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.7); /* blue-400/70 */
+}
+
+/* ===== Accent themes（用户可选主题色）===== */
+/* 重映射 Tailwind 的 blue/sky 色阶变量：全应用所有 blue/sky 工具类随 data-accent 即时切换，
+   组件零改动。默认 blue 不需要覆盖。 */
+[data-accent='indigo'] {
+  --color-blue-50: #eef2ff;
+  --color-blue-100: #e0e7ff;
+  --color-blue-400: #818cf8;
+  --color-blue-500: #6366f1;
+  --color-blue-600: #4f46e5;
+  --color-blue-700: #4338ca;
+  --color-blue-900: #312e81;
+  --color-sky-500: #6366f1;
+}
+
+[data-accent='violet'] {
+  --color-blue-50: #f5f3ff;
+  --color-blue-100: #ede9fe;
+  --color-blue-400: #c084fc;
+  --color-blue-500: #a855f7;
+  --color-blue-600: #9333ea;
+  --color-blue-700: #7e22ce;
+  --color-blue-900: #581c87;
+  --color-sky-500: #a855f7;
+}
+
+[data-accent='cyan'] {
+  --color-blue-50: #ecfeff;
+  --color-blue-100: #cffafe;
+  --color-blue-400: #22d3ee;
+  --color-blue-500: #06b6d4;
+  --color-blue-600: #0891b2;
+  --color-blue-700: #0e7490;
+  --color-blue-900: #164e63;
+  --color-sky-500: #06b6d4;
+}
+
+[data-accent='emerald'] {
+  --color-blue-50: #ecfdf5;
+  --color-blue-100: #d1fae5;
+  --color-blue-400: #34d399;
+  --color-blue-500: #10b981;
+  --color-blue-600: #059669;
+  --color-blue-700: #047857;
+  --color-blue-900: #064e3b;
+  --color-sky-500: #10b981;
+}
+
+[data-accent='orange'] {
+  --color-blue-50: #fff7ed;
+  --color-blue-100: #ffedd5;
+  --color-blue-400: #fb923c;
+  --color-blue-500: #f97316;
+  --color-blue-600: #ea580c;
+  --color-blue-700: #c2410c;
+  --color-blue-900: #7c2d12;
+  --color-sky-500: #f97316;
+}
+
+[data-accent='rose'] {
+  --color-blue-50: #fff1f2;
+  --color-blue-100: #ffe4e6;
+  --color-blue-400: #fb7185;
+  --color-blue-500: #f43f5e;
+  --color-blue-600: #e11d48;
+  --color-blue-700: #be123c;
+  --color-blue-900: #881337;
+  --color-sky-500: #f43f5e;
+}
+
+/* ===== Dark mode tokens ===== */
+.dark {
+  /* 深色表面：提高不透明度压住亮色最坏背景，保文字对比度
+     （原 0.55/0.6/0.5 实测最差 2.1:1；现主/次/三级文字在纯白最坏背景下均 ≥3:1） */
+  --color-surface-card: rgb(30 30 35 / 0.85);
+  --color-surface-elevated: rgb(30 30 35 / 0.8);
+  --color-surface-input: rgb(30 30 35 / 0.82);
+  --color-surface-inset: rgb(255 255 255 / 5%);
+
+  /* 深色玻璃边框/阴影：边框由 0.12 提到 0.18，暗底上边缘更清晰 */
+  --glass-border: rgb(255 255 255 / 0.18);
+  --glass-shadow: 0 4px 30px rgb(0 0 0 / 0.25);
+
+  --color-border: rgb(255 255 255 / 10%);
+  --color-border-subtle: rgb(255 255 255 / 6%);
+  --color-border-strong: rgb(255 255 255 / 16%);
+
+  --color-text: rgb(250 250 250);
+  --color-text-secondary: rgb(212 212 216);
+  --color-text-tertiary: rgb(161 161 170);
+  --color-text-inverse: rgb(9 9 11);
+
+  --color-accent: rgb(250 250 250);
+  --color-accent-hover: rgb(228 228 231);
+  --color-accent-text: rgb(9 9 11);
+
+  --color-success-subtle: rgb(34 197 94 / 15%);
+  --color-warning-subtle: rgb(245 158 11 / 15%);
+  --color-error-subtle: rgb(239 68 68 / 15%);
+  --color-info-subtle: rgb(59 130 246 / 15%);
+
+  /* 语义状态文字色：暗底上压深色会掉进背景，提亮一档保对比度 */
+  --color-success-text: rgb(74 222 128);
+  --color-warning-text: rgb(251 191 36);
+  --color-error-text: rgb(248 113 113);
+  --color-info-text: rgb(96 165 250);
+
+  /* 遮罩：暗色模式下背景本身更暗，遮罩再压一层纯黑避免「发灰」 */
+  --color-scrim: rgb(0 0 0 / 60%);
+
+  /* 负载刻度：暗底上高明度更透气、发光感更强，故整体提亮一档 */
+  --color-load-low: #67e8f9;
+  --color-load-mid: #fde047;
+  --color-load-high: #fdba74;
+  --color-load-critical: #fb7185;
+
+  /* 分类色板：深底上换成同色相高明度档，避免暗部发闷 */
+  --color-cat-1: #60a5fa;
+  --color-cat-2: #a78bfa;
+  --color-cat-3: #34d399;
+  --color-cat-4: #fbbf24;
+  --color-cat-5: #fb7185;
+  --color-cat-6: #22d3ee;
+  --color-cat-7: #94a3b8;
+
+  /* AI 品牌渐变：暗底提亮，保持与亮色档同样的色相弧度 */
+  --color-ai-1: #a78bfa;
+  --color-ai-2: #60a5fa;
+  --color-ai-3: #67e8f9;
+
+  /* 搜索命中高亮：暗底上 blue-500 偏沉，改用 blue-400 并略增浓度 */
+  --color-highlight-bg: color-mix(in srgb, var(--color-blue-400) 30%, transparent);
+  --color-highlight-edge: color-mix(in srgb, var(--color-blue-400) 60%, transparent);
+}
+
+/* ===== Dark mode: Markdown 排版（tw-prose 变量覆盖，dark:prose-invert 对独立包无效） ===== */
+.dark .prose {
+  --tw-prose-body: rgb(212 212 216);
+  --tw-prose-lead: rgb(161 161 170);
+  --tw-prose-headings: rgb(250 250 250);
+  --tw-prose-bold: rgb(250 250 250);
+  --tw-prose-links: rgb(96 165 250);
+  --tw-prose-bullets: rgb(113 113 122);
+  --tw-prose-counters: rgb(113 113 122);
+  --tw-prose-hr: rgb(255 255 255 / 10%);
+  --tw-prose-quotes: rgb(212 212 216);
+  --tw-prose-quote-borders: rgb(63 63 70);
+  --tw-prose-code: rgb(250 250 250);
+  --tw-prose-th-borders: rgb(255 255 255 / 15%);
+  --tw-prose-td-borders: rgb(255 255 255 / 10%);
+}
+
+/* ===== Dark mode: highlight.js 代码高亮 ===== */
+.dark .hljs {
+  background: #24292e;
+  color: #e1e4e8;
+}
+.dark .hljs-comment,
+.dark .hljs-quote {
+  color: #6a737d;
+}
+.dark .hljs-keyword,
+.dark .hljs-selector-tag {
+  color: #f97583;
+}
+.dark .hljs-string,
+.dark .hljs-attr {
+  color: #9ecbff;
+}
+.dark .hljs-number,
+.dark .hljs-literal {
+  color: #79b8ff;
+}
+.dark .hljs-built_in,
+.dark .hljs-type {
+  color: #f97583;
+}
+.dark .hljs-function .hljs-title,
+.dark .hljs-title.function_ {
+  color: #d2a8ff;
+}
+.dark .hljs-variable,
+.dark .hljs-template-variable {
+  color: #ffa657;
+}
+.dark .hljs-params {
+  color: #e1e4e8;
+}
+.dark .hljs-meta {
+  color: #6a737d;
+}
+.dark .hljs-tag {
+  color: #7ee787;
+}
+.dark .hljs-name {
+  color: #7ee787;
+}
+.dark .hljs-attribute {
+  color: #79b8ff;
+}
+.dark .hljs-selector-class {
+  color: #d2a8ff;
+}
+.dark .hljs-selector-id {
+  color: #d2a8ff;
+}
+
+/* ===== Base: 根容器（html/body）背景透明，透出 L0 系统材质 =====
+   系统材质（mica / tabbed / acrylic）由 Windows DWM 合成，只有根容器
+   背景为透明才能看到。原先 body 用的 --color-surface-inset（4%/5% 半透明）
+   会额外压一层底色，这里直接透明化让材质完全透出。
+   材质为「无（不透明）」时的兜底底色由主进程的原生 window backgroundColor
+   提供（src/main/window-material.ts），CSS 层不再叠实心底。 */
+html {
+  background: transparent;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: transparent;
+  color: var(--color-text);
+}
+
+/* ===== Theme transition: 平滑过渡深浅色切换 ===== */
+/* 仅对颜色/背景/阴影属性做过渡，避免影响布局性能 */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    outline-color 0.3s ease,
+    fill 0.3s ease,
+    stroke 0.3s ease !important;
+}
+
+.dark body,
+:root.dark body {
+  /* 暗色模式同样透明：材质透出优先，文字色仍随主题切换 */
+  background: transparent;
+  color: var(--color-text);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ===== Skeleton Shimmer ===== */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base, var(--color-border-strong)) 25%,
+    var(--skeleton-shine, var(--color-border-subtle)) 50%,
+    var(--skeleton-base, var(--color-border-strong)) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  --skeleton-base: rgba(63, 63, 70, 0.5);
+  --skeleton-shine: rgba(82, 82, 91, 0.5);
+}
+
+/* ===== Keyframes ===== */
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  40% {
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideToast {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes slideToastOut {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(40px) scale(0.95);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-10px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(40px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes celebrate {
+  0% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.15);
+  }
+  30% {
+    transform: scale(0.95);
+  }
+  45% {
+    transform: scale(1.05);
+  }
+  60% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes undoSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Liquid glass shimmer — animated light streak across surfaces */
+@keyframes glass-shimmer {
+  0% {
+    transform: translateX(-100%) rotate(25deg);
+  }
+  100% {
+    transform: translateX(200%) rotate(25deg);
+  }
+}
+
+/* ===== Animation Classes ===== */
+
+.animate-shake {
+  animation: shake 0.4s ease-in-out;
+}
+.animate-slide-in-right {
+  animation: slideInRight 0.3s ease-out both;
+}
+.animate-slide-in-left {
+  animation: slideInLeft 0.3s ease-out both;
+}
+.animate-scale-in {
+  animation: scaleIn 0.25s ease-out both;
+}
+.animate-bounce-in {
+  animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+}
+.animate-pop-in {
+  animation: popIn 0.3s ease-out both;
+}
+.animate-toast {
+  animation: slideToast 0.35s ease-out both;
+}
+.animate-toast-out {
+  animation: slideToastOut 0.25s ease-in both;
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+.animate-celebrate {
+  animation: celebrate 0.6s ease-in-out;
+}
+.animate-bar-grow {
+  animation: bar-grow 0.6s ease-out both;
+  transform-origin: bottom;
+}
+.animate-undo-slide-up {
+  animation: undoSlideUp 0.35s ease-out both;
+}
+
+/* ===== Micro-interactions ===== */
+
+/* Buttons: subtle hover lift + press down */
+.btn-bounce {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.btn-bounce:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.btn-bounce:active {
+  transform: translateY(0.5px);
+  box-shadow: none;
+}
+
+/* Nav tab indicator animation */
+.tab-active {
+  position: relative;
+}
+.tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 25%;
+  right: 25%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  animation: scaleIn 0.2s ease-out;
+}
+
+/* Hover card lift effect */
+.card-hover {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Settings icon spin on hover */
+.settings-spin {
+  transition: transform 0.4s ease;
+}
+.settings-spin:hover {
+  transform: rotate(90deg);
+}
+
+/* Smooth page transition wrapper */
+.page-enter {
+  animation: slideUp 0.3s ease-out both;
+}
+
+/* Confetti particle */
+.confetti-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: confetti-fall 1s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Streak fire glow */
+.streak-glow {
+  text-shadow: 0 0 8px rgba(234, 88, 12, 0.4);
+}
+
+/* Stat card: liquid glass surface */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(200, 220, 255, 0.06) 70%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    var(--color-surface-card);
+  /* L1 玻璃链（C4/C5）：仅 blur + saturate 两趟，radius 统一 12px（≤24px，每表面仅 1 处） */
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  /* fresnel 边环：顶部高光 + 底部反光，伪造折射边缘（各玻璃工具类统一） */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    var(--glass-shadow);
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark .stat-card {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.01) 40%,
+      rgba(100, 120, 200, 0.04) 70%,
+      rgba(255, 255, 255, 0.06) 100%
+    ),
+    var(--color-surface-card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    var(--glass-shadow);
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgb(0 0 0 / 12%),
+    0 16px 48px rgb(0 0 0 / 6%);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.12) 45%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.12) 55%,
+    transparent 60%
+  );
+  transform: translateX(-100%) rotate(25deg);
+  animation: glass-shimmer 4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.dark .stat-card::before {
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 55%,
+    transparent 60%
+  );
+}
+.stat-card:hover::before {
+  animation-duration: 2s;
+}
+.stat-card-icon {
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease;
+}
+.dark .stat-card-icon {
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 20%),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.stat-card:hover .stat-card-icon {
+  transform: scale(1.08);
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 10%),
+    inset 0 1px 0 rgb(255 255 255 / 0.6);
+}
+.dark .stat-card:hover .stat-card-icon {
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 30%),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+/* ===== GitHub-style Markdown (ArticleReader) ===== */
+
+/* ── Container ── */
+.github-markdown-body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  word-wrap: break-word;
+}
+
+/* ── Headings with bottom border ── */
+.github-heading {
+  position: relative;
+  padding-bottom: 0.3em;
+  margin-top: 1.5em;
+  margin-bottom: 0.8em;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+.github-heading-1 {
+  font-size: 2em;
+}
+.github-heading-2 {
+  font-size: 1.5em;
+}
+.github-heading-3 {
+  font-size: 1.25em;
+}
+.github-heading-4 {
+  font-size: 1em;
+}
+.github-heading-5 {
+  font-size: 0.875em;
+}
+.github-heading-6 {
+  font-size: 0.85em;
+  color: var(--color-text-tertiary);
+}
+
+/* Anchor link on hover */
+.github-anchor {
+  margin-left: 0.4em;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  text-decoration: none;
+  color: var(--color-text-tertiary);
+  vertical-align: middle;
+}
+.github-heading:hover .github-anchor {
+  opacity: 1;
+}
+.github-anchor:hover {
+  color: var(--color-text-secondary);
+}
+.github-anchor-icon {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+/* ── Code Blocks (GitHub style) ── */
+.github-code-block {
+  margin: 1em 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #f6f8fa;
+  border: 1px solid var(--color-border);
+}
+.dark .github-code-block {
+  background: #24292e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.github-code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: #e8ecf0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+}
+.dark .github-code-header {
+  background: #2d333b;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.github-code-lang {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  text-transform: lowercase;
+  font-size: 12px;
+}
+.github-code-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s ease;
+}
+.github-code-copy:hover {
+  background: var(--color-surface-inset);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.github-code-copy:active {
+  transform: scale(0.95);
+}
+.github-code-block pre {
+  background: transparent !important;
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+}
+.github-code-block pre code {
+  background: transparent !important;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ── Inline Code ── */
+.github-inline-code {
+  padding: 0.2em 0.4em;
+  margin: 0;
+  font-size: 85%;
+  font-family: var(--font-mono);
+  background: rgba(175, 184, 193, 0.2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+.dark .github-inline-code {
+  background: rgba(110, 118, 129, 0.4);
+}
+
+/* ── Tables (GitHub style) ── */
+.github-table-wrapper {
+  overflow-x: auto;
+  margin: 1em 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+.github-table {
+  width: auto;
+  max-width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 14px;
+}
+.github-thead {
+  background: var(--color-surface-inset);
+}
+.github-th {
+  padding: 8px 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  border-bottom: 2px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.github-td {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+.github-table tr:last-child .github-td {
+  border-bottom: none;
+}
+.github-table tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.02);
+}
+.dark .github-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+.github-table tbody tr:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.dark .github-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ── Blockquotes (GitHub style) ── */
+.github-blockquote {
+  margin: 1em 0;
+  padding: 12px 16px;
+  border-left: 4px solid #d0d7de;
+  background: #f6f8fa;
+  color: var(--color-text-secondary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.dark .github-blockquote {
+  border-left-color: #3b434b;
+  background: rgba(255, 255, 255, 0.03);
+}
+.github-blockquote p {
+  margin: 0;
+}
+.github-blockquote p + p {
+  margin-top: 0.5em;
+}
+
+/* ── Links (GitHub style) ── */
+.github-link {
+  color: #0969da;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.github-link:hover {
+  text-decoration: underline;
+}
+.dark .github-link {
+  color: #58a6ff;
+}
+.github-external-icon {
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 2px;
+  vertical-align: middle;
+  opacity: 0.6;
+  display: inline;
+}
+
+/* ── Images (GitHub style) ── */
+.github-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin: 0.5em 0;
+}
+.dark .github-image {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Horizontal Rules (GitHub style) ── */
+.github-hr {
+  height: 4px;
+  padding: 0;
+  margin: 1.5em 0;
+  background-color: var(--color-border);
+  border: 0;
+  border-radius: 2px;
+}
+
+/* ── Mermaid Diagrams ── */
+.github-mermaid {
+  margin: 1em 0;
+  padding: 16px;
+  text-align: center;
+  background: var(--color-surface-inset);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+.github-mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── Lists (GitHub style) ── */
+.github-list {
+  padding-left: 2em;
+  margin: 1em 0;
+}
+.github-list-item {
+  margin: 0.25em 0;
+  line-height: 1.6;
+}
+.github-list-item + .github-list-item {
+  margin-top: 0.25em;
+}
+.github-list-item > p {
+  margin: 0.5em 0;
+}
+.github-list-item > ul,
+.github-list-item > ol {
+  margin: 0.25em 0;
+}
+
+/* ── Task List Checkboxes (GitHub style) ── */
+.github-task-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+  position: relative;
+  top: -1px;
+}
+.github-task-checkbox:checked {
+  background-color: #0969da;
+  border-color: #0969da;
+}
+.dark .github-task-checkbox:checked {
+  background-color: #58a6ff;
+  border-color: #58a6ff;
+}
+.github-task-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ── Paragraphs & Spacing ── */
+.github-markdown-body > p {
+  margin: 0 0 1em;
+}
+
+/* ── Strong / Emphasis ── */
+.github-markdown-body strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.github-markdown-body em {
+  font-style: italic;
+}
+
+/* ── Definition Lists ── */
+.github-markdown-body dl {
+  padding: 0;
+  margin: 1em 0;
+}
+.github-markdown-body dt {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.github-markdown-body dd {
+  margin: 0 0 0 2em;
+  padding: 0 0 0 0;
+}
+
+/* ── Keyboard Input ── */
+.github-markdown-body kbd {
+  display: inline-block;
+  padding: 3px 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 10px;
+  color: var(--color-text-secondary);
+  vertical-align: middle;
+  background: var(--color-surface-inset);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  box-shadow: inset 0 -1px 0 var(--color-border);
+}
+
+/* ── Strikethrough ── */
+.github-markdown-body del {
+  color: var(--color-text-tertiary);
+}
+
+/* ===== Hide scrollbar but allow scrolling ===== */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Component Tokens ===== */
+
+/* Card: liquid glass surface. Built-in radius keeps legacy
+   usages that omit a Tailwind rounded-* utility rounded. */
+.surface-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(200, 220, 255, 0.08) 70%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    var(--color-surface-card);
+  /* L1 玻璃链（C4/C5）：blur + saturate 两趟，radius 统一 12px */
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  /* fresnel 边环：顶部高光 + 底部反光 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    var(--glass-shadow);
+}
+.dark .surface-card {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.01) 40%,
+      rgba(100, 120, 200, 0.04) 70%,
+      rgba(255, 255, 255, 0.06) 100%
+    ),
+    var(--color-surface-card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    var(--glass-shadow);
+}
+.surface-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.1) 45%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.1) 55%,
+    transparent 60%
+  );
+  transform: translateX(-100%) rotate(25deg);
+  animation: glass-shimmer 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+.dark .surface-card::before {
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.03) 55%,
+    transparent 60%
+  );
+}
+
+/* Sidebar: liquid glass surface for the main navigation sidebar. */
+.surface-sidebar {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(200, 220, 255, 0.08) 70%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    var(--color-surface-card);
+  /* L1 玻璃链（C4/C5）：blur + saturate 两趟，radius 统一 12px */
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border-right: 1px solid var(--glass-border);
+  /* fresnel 边环：顶部高光 + 底部反光 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    var(--glass-shadow);
+}
+.dark .surface-sidebar {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.01) 40%,
+      rgba(100, 120, 200, 0.04) 70%,
+      rgba(255, 255, 255, 0.06) 100%
+    ),
+    var(--color-surface-card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    var(--glass-shadow);
+}
+.surface-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.1) 45%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.1) 55%,
+    transparent 60%
+  );
+  transform: translateX(-100%) rotate(25deg);
+  animation: glass-shimmer 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.dark .surface-sidebar::before {
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.03) 55%,
+    transparent 60%
+  );
+}
+
+/* Elevated: modals, dropdowns — higher opacity + stronger shadow（无 backdrop-filter，不计入玻璃预算） */
+.surface-elevated {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  /* fresnel 边环：顶部高光 + 底部反光（与其他玻璃工具类统一） */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 12px rgb(0 0 0 / 8%),
+    0 12px 24px rgb(0 0 0 / 6%);
+}
+
+/* Input: liquid glass field */
+.surface-input {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.15) 0%,
+      rgba(255, 255, 255, 0.02) 50%,
+      rgba(255, 255, 255, 0.1) 100%
+    ),
+    var(--color-surface-input);
+  /* L1 玻璃链（C4/C5）：radius 由 15px 归一到 12px，仍为 blur + saturate 两趟 */
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  /* fresnel 边环：顶部高光 + 底部反光 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 3px rgb(0 0 0 / 0.06);
+}
+.dark .surface-input {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(255, 255, 255, 0.02) 100%
+    ),
+    var(--color-surface-input);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgb(0 0 0 / 0.1);
+}
+.surface-input::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.08) 55%,
+    transparent 60%
+  );
+  transform: translateX(-100%) rotate(25deg);
+  animation: glass-shimmer 5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* 日志工具栏右侧留白装饰：渐隐已做进 SVG 四边，CSS 只负责铺满与透明度 */
+.worklog-toolbar-art {
+  background-image: url('./assets/worklog-toolbar-art.svg');
+  background-repeat: no-repeat;
+  background-position: center center;
+  /* cover 会按宽度缩放并裁掉波纹所在的 SVG 下半部，必须拉伸铺满 */
+  background-size: 100% 100%;
+  opacity: 0.95;
+}
+.dark .worklog-toolbar-art {
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+
+/* Active/focused glass border — rotating gradient */
+.glass-border-active {
+  position: relative;
+  z-index: 0;
+}
+.glass-border-active::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(99, 130, 255, 0.4),
+    rgba(168, 100, 255, 0.3),
+    rgba(56, 198, 165, 0.3),
+    rgba(99, 130, 255, 0.4)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: glass-border-spin 3s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes glass-border-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Inset: recessed areas like code blocks, result panels */
+.surface-inset {
+  background: var(--color-surface-inset);
+  border-radius: var(--radius-md);
+}
+
+/* Mica: persistent frosted panels (legacy support) */
+.bg-mica {
+  background-color: rgb(249 251 253 / 0.86);
+  border: 1px solid rgb(225 230 234 / 0.6);
+}
+.dark .bg-mica {
+  background-color: rgb(32 35 48 / 0.86);
+  border-color: rgb(255 255 255 / 0.06);
+}
+
+/* Reveal border: Fluent hover highlight */
+.reveal-border {
+  position: relative;
+}
+.reveal-border::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.reveal-border:hover::after {
+  opacity: 1;
+}
+.dark .reveal-border::after {
+  border-color: rgb(255 255 255 / 0.15);
+}
+
+/* Streaming report: live emerald border glow */
+@keyframes stream-border {
+  0%,
+  100% {
+    border-color: rgb(16 185 129 / 0.35);
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.12);
+  }
+  50% {
+    border-color: rgb(16 185 129 / 0.8);
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.06);
+  }
+}
+.streaming-border {
+  animation: stream-border 2.2s ease-in-out infinite;
+}
+
+/* Subtle divider (Fluent layer stroke) */
+.divider-fluent {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 8%), transparent);
+}
+.dark .divider-fluent {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 8%), transparent);
+}
+
+/* 全局隐藏滚动条，不占页面空间 */
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Modern CSS: @property for animated custom properties ===== */
+@property --gradient-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --scroll-progress {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: false;
+}
+
+/* ===== 主题切换：从点击位置扩散新快照 =====
+   仅在 themeStore 的 reveal 路径中加 html.theme-reveal，避免影响其它视图过渡。
+   旧快照静止、新快照由 WAAPI 做 clip-path 扩散；mix-blend-mode 改 normal
+   防止默认的 plus-lighter 让重叠区域发白。 */
+html.theme-reveal::view-transition-old(root) {
+  animation: none;
+}
+
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 2;
+}
+
+html.theme-reveal::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+/* 减少动态偏好：关闭持续循环动效与 View Transition，保留必要的信息型过渡 */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .skeleton-shimmer,
+  .animate-float,
+  .animate-pulse-soft,
+  .stat-card::before,
+  .surface-card::before,
+  .surface-sidebar::before,
+  .surface-input::before,
+  .glass-border-active::after,
+  .animated-gradient-border::after,
+  .streaming-border,
+  [style*='ai-fab-breathe'],
+  [style*='ai-icon-float'],
+  [style*='ai-icon-glow'],
+  [style*='exportProgressPulse'] {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== Modern CSS: Scroll-driven progress bar ===== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    var(--color-blue-500, #3b82f6),
+    var(--color-blue-400, #60a5fa)
+  );
+  transform-origin: left;
+  z-index: 9999;
+  animation: scroll-progress-grow linear;
+  animation-timeline: scroll();
+}
+
+@keyframes scroll-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* ===== Modern CSS: Container Queries for dashboard cards ===== */
+.dashboard-grid {
+  container-type: inline-size;
+  container-name: dashboard;
+}
+
+@container dashboard (min-width: 600px) {
+  .dashboard-responsive-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@container dashboard (min-width: 900px) {
+  .dashboard-responsive-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ===== Modern CSS: :has() parent state styling ===== */
+/* Form groups that highlight based on child state */
+.form-group:has(:focus-visible) {
+  border-color: var(--color-blue-500, #3b82f6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-group:has(:user-invalid) {
+  border-color: var(--color-error, #ef4444);
+  background: var(--color-error-subtle, rgba(239, 68, 68, 0.1));
+}
+
+/* Surface card with interactive child glow（保留统一 fresnel 边环 + 聚焦环） */
+.surface-card:has(:focus-visible) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 2px rgba(59, 130, 246, 0.3),
+    var(--glass-shadow);
+}
+
+/* ===== Modern CSS: Rotating gradient border via @property ===== */
+.animated-gradient-border {
+  --gradient-angle: 0deg;
+  position: relative;
+  z-index: 0;
+}
+
+.animated-gradient-border::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--gradient-angle),
+    var(--color-blue-500, #3b82f6),
+    #a855f7,
+    #06b6d4,
+    var(--color-blue-500, #3b82f6)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: gradient-spin 3s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.animated-gradient-border:hover::after {
+  animation-duration: 1.5s;
+}
+
+@keyframes gradient-spin {
+  from {
+    --gradient-angle: 0deg;
+  }
+  to {
+    --gradient-angle: 360deg;
+  }
+}
+
+/* Fallback for browsers without @property support */
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* ===================================================================
+   Obsidian-style Markdown（用于 AI 报告、RSS 阅读器等阅读场景）
+   =================================================================== */
+
+.obsidian-markdown {
+  --obs-font: var(--font-sans);
+  --obs-mono: var(--font-mono);
+  --obs-text: var(--color-text);
+  --obs-text-muted: var(--color-text-secondary);
+  --obs-text-faint: var(--color-text-tertiary);
+  --obs-accent: #7f6df2;
+  --obs-accent-bg: rgba(127, 109, 242, 0.08);
+  --obs-border: var(--color-border);
+  --obs-code-bg: var(--color-surface-inset);
+  --obs-heading-color: var(--color-text);
+
+  font-family: var(--obs-font);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--obs-text);
+  word-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 段落 ── */
+.obsidian-markdown p {
+  margin: 0.8em 0;
+}
+
+/* ── 标题（Obsidian 风格：无下划线，靠间距区分层级） ── */
+.obsidian-markdown h1,
+.obsidian-markdown h2,
+.obsidian-markdown h3,
+.obsidian-markdown h4,
+.obsidian-markdown h5,
+.obsidian-markdown h6 {
+  color: var(--obs-heading-color);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.obsidian-markdown h1 {
+  font-size: 1.8em;
+}
+.obsidian-markdown h2 {
+  font-size: 1.5em;
+}
+.obsidian-markdown h3 {
+  font-size: 1.25em;
+}
+.obsidian-markdown h4 {
+  font-size: 1.1em;
+}
+.obsidian-markdown h5 {
+  font-size: 1em;
+}
+.obsidian-markdown h6 {
+  font-size: 0.9em;
+  color: var(--obs-text-muted);
+}
+
+/* ── 引用块（Obsidian 风格：左侧紫线 + 浅色背景） ── */
+.obsidian-markdown blockquote {
+  border-left: 4px solid var(--obs-accent);
+  background: var(--obs-accent-bg);
+  padding: 0.5em 1em;
+  margin: 1em 0;
+  border-radius: 0 6px 6px 0;
+  color: var(--obs-text-muted);
+}
+.obsidian-markdown blockquote p {
+  margin: 0.4em 0;
+}
+.obsidian-markdown blockquote blockquote {
+  margin: 0.5em 0;
+}
+
+/* ── 行内代码 ── */
+.obsidian-markdown code {
+  font-family: var(--obs-mono);
+  font-size: 0.88em;
+  background: var(--obs-code-bg);
+  color: var(--obs-text);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  word-break: break-word;
+}
+
+/* ── 代码块 ── */
+.obsidian-markdown pre {
+  background: var(--obs-code-bg);
+  border-radius: 8px;
+  padding: 1em 1.2em;
+  margin: 1em 0;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+.obsidian-markdown pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.85em;
+}
+
+/* ── 链接 ── */
+.obsidian-markdown a {
+  color: var(--obs-accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+.obsidian-markdown a:hover {
+  border-bottom-color: var(--obs-accent);
+}
+
+/* ── 列表 ── */
+.obsidian-markdown ul,
+.obsidian-markdown ol {
+  padding-left: 1.5em;
+  margin: 0.6em 0;
+}
+.obsidian-markdown li {
+  margin: 0.3em 0;
+}
+.obsidian-markdown li > p {
+  margin: 0.3em 0;
+}
+
+/* ── 任务列表（圆形 checkbox） ── */
+.obsidian-markdown ul.contains-task-list {
+  list-style: none;
+  padding-left: 0.5em;
+}
+.obsidian-markdown .task-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+.obsidian-markdown .task-list-item input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--obs-border);
+  border-radius: 50%;
+  margin-top: 0.35em;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+.obsidian-markdown .task-list-item input[type='checkbox']:checked {
+  background: var(--obs-accent);
+  border-color: var(--obs-accent);
+}
+.obsidian-markdown .task-list-item input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 4px;
+  height: 7px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.obsidian-markdown .task-list-item input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── 表格 ── */
+.obsidian-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.92em;
+}
+.obsidian-markdown th,
+.obsidian-markdown td {
+  border: 1px solid var(--obs-border);
+  padding: 0.5em 0.8em;
+  text-align: left;
+}
+.obsidian-markdown th {
+  font-weight: 600;
+  background: var(--obs-code-bg);
+}
+
+/* ── 水平线 ── */
+.obsidian-markdown hr {
+  border: none;
+  border-top: 1px solid var(--obs-border);
+  margin: 1.5em 0;
+}
+
+/* ── 高亮 ==text== ── */
+.obsidian-markdown mark {
+  background: rgba(255, 200, 0, 0.25);
+  color: inherit;
+  padding: 0.1em 0.2em;
+  border-radius: 3px;
+}
+
+/* ── 删除线 ── */
+.obsidian-markdown del {
+  color: var(--obs-text-faint);
+}
+
+/* ── 图片 ── */
+.obsidian-markdown img {
+  max-width: 100%;
+  border-radius: 6px;
+  margin: 0.8em 0;
+}
+
+/* ── 键盘标签 ── */
+.obsidian-markdown kbd {
+  background: var(--obs-code-bg);
+  border: 1px solid var(--obs-border);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+  font-family: var(--obs-mono);
+  font-size: 0.85em;
+  box-shadow: inset 0 -1px 0 var(--obs-border);
+}
+
+/* ── 注脚 ── */
+.obsidian-markdown .footnotes {
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid var(--obs-border);
+  font-size: 0.9em;
+  color: var(--obs-text-muted);
+}
+
+/* ── Dark mode 调整 ── */
+.dark .obsidian-markdown {
+  --obs-accent: #a882ff;
+  --obs-accent-bg: rgba(168, 130, 255, 0.08);
+  --obs-code-bg: #1e1e2e;
+}
+
+/* ── Streamdown 兼容（AI 报告页的流式渲染） ── */
+.obsidian-markdown .streamdown-container {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* ===================================================================
+   全局按钮：毛玻璃效果 + 圆角统一
+   =================================================================== */
+
+/* 所有 button 元素统一圆角 */
+button:not([class*='rounded']),
+input[type='button'],
+input[type='submit'] {
+  border-radius: var(--radius-md);
+}
+
+/* 表单提交/取消按钮统一圆角 */
+button[class*='rounded-md'] {
+  border-radius: var(--radius-md) !important;
+}
+
+button[class*='rounded-lg'] {
+  border-radius: var(--radius-md) !important;
+}
+
+/* 胶囊按钮保持圆角 */
+button[class*='rounded-full'] {
+  border-radius: var(--radius-pill) !important;
+}
+
+/* L1 玻璃嵌套（C2）：原规则给 .surface-card 内的 button 再叠一层 backdrop-filter，
+   形成「玻璃上叠玻璃」，且每个多出一趟 blur pass（C4/C5）。已移除，按钮沿用父级玻璃。 */
+
+/* 全局下拉 select 统一圆角 */
+select {
+  border-radius: var(--radius-md);
+}
+
+/* 全局输入框统一圆角 */
+input[type='text'],
+input[type='password'],
+input[type='number'],
+input[type='email'],
+input[type='url'],
+textarea {
+  border-radius: var(--radius-md);
+}
+
+/* ── 悬浮窗入口统一图标底座（设置页「悬浮窗」两列） ──
+   与 Touch Bar 的 .tb-app-tile 共用同一套 tint 变量与配色口径，
+   只是尺寸缩到 24px 以贴合列表行高；主题色由 WidgetIcon 内联注入。 */
+.widget-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: var(--widget-tint, #3b82f6);
+  background: color-mix(in srgb, var(--widget-tint, #3b82f6) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--widget-tint, #3b82f6) 24%, transparent);
+}
+
+.dark .widget-icon-tile {
+  color: color-mix(in srgb, var(--widget-tint, #3b82f6) 72%, white);
+  background: color-mix(in srgb, var(--widget-tint, #3b82f6) 22%, transparent);
+}
+
+/* 自定义程序保留 emoji 时的行框：与 Touch Bar 一致，避免字形被裁 */
+.tb-app-emoji {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+/* ============================================================
+   品牌多色图标（components/icons/BrandIcons.tsx）
+   主色为深蓝紫 #2C2F53，深色底上偏闷；深色主题下轻微提亮 + 增对比，
+   让深蓝紫主体与青/红点缀在深色背景上依旧清晰。浅色主题不改。
+   ============================================================ */
+.dark .brand-icon {
+  filter: brightness(1.35) saturate(1.08) drop-shadow(0 0 0.4px rgba(255, 255, 255, 0.18));
+}

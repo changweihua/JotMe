@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>记了么 · 启动中</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      .splash-card {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f0f4ff 0%, #e2e8f0 40%, #dbeafe 70%, #ede9fe 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family:
+          'JetBrains Maple Mono', 'Maple Mono NF CN', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          Roboto, sans-serif;
+        padding: 40px;
+        text-align: center;
+        overflow: hidden;
+      }
+
+      .splash-card::before,
+      .splash-card::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.35;
+        animation: orbFloat 14s infinite alternate ease-in-out;
+        pointer-events: none;
+      }
+
+      .splash-card::before {
+        width: 500px;
+        height: 500px;
+        background: linear-gradient(135deg, #91edf8, #11cbe5);
+        top: -150px;
+        left: -150px;
+      }
+
+      .splash-card::after {
+        width: 450px;
+        height: 450px;
+        background: linear-gradient(135deg, #fdb8bf, #fa4659);
+        bottom: -120px;
+        right: -120px;
+        animation-delay: -5s;
+      }
+
+      @keyframes orbFloat {
+        0% {
+          transform: translate(0, 0) scale(1);
+        }
+        33% {
+          transform: translate(40px, -50px) scale(1.15);
+        }
+        66% {
+          transform: translate(-30px, 30px) scale(0.9);
+        }
+        100% {
+          transform: translate(15px, -15px) scale(1.08);
+        }
+      }
+
+      /* 启动屏品牌图标：单字「记」+ 青红脉搏，与 resources/icon.svg 同源 */
+      .brand-icon {
+        width: 108px;
+        height: 108px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        position: relative;
+        z-index: 1;
+        animation: iconBreathe 2.8s ease-in-out infinite;
+        filter: drop-shadow(0 8px 16px rgba(44, 47, 83, 0.2));
+      }
+
+      .brand-icon svg {
+        width: 100%;
+        height: 100%;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      @keyframes iconBreathe {
+        0%,
+        100% {
+          transform: scale(0.96);
+          filter: drop-shadow(0 8px 14px rgba(44, 47, 83, 0.2));
+        }
+        50% {
+          transform: scale(1.04);
+          filter: drop-shadow(0 14px 22px rgba(44, 47, 83, 0.3));
+        }
+      }
+
+      .brand-name {
+        font-size: 38px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #0f172a;
+        margin-bottom: 2px;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .brand-version {
+        font-size: 13px;
+        color: #64748b;
+        letter-spacing: 0.5px;
+        margin-top: 4px;
+        margin-bottom: 20px;
+        font-weight: 500;
+        min-height: 18px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .brand-sub {
+        font-size: 14px;
+        color: #475569;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 32px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .status-text {
+        margin-top: 24px;
+        font-size: 13px;
+        color: #475569;
+        letter-spacing: 0.5px;
+        font-weight: 500;
+        animation: statusPulse 2.5s ease-in-out infinite;
+        min-height: 18px;
+        position: relative;
+        z-index: 1;
+      }
+
+      @keyframes statusPulse {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .ring-decoration {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 80px;
+        height: 80px;
+        border: 1px solid rgba(100, 116, 139, 0.1);
+        border-radius: 50%;
+        animation: spinSlow 20s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .ring-decoration::after {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        border: 1px dashed rgba(100, 116, 139, 0.06);
+        border-radius: 50%;
+      }
+
+      @keyframes spinSlow {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* 减少动态偏好：启动屏只保留静态视觉，避免持续动画 */
+      @media (prefers-reduced-motion: reduce) {
+        .splash-card::before,
+        .splash-card::after,
+        .brand-icon,
+        .status-text,
+        .ring-decoration {
+          animation: none !important;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .brand-icon {
+          width: 80px;
+          height: 80px;
+        }
+        .brand-icon svg {
+          width: 100%;
+          height: 100%;
+        }
+        .brand-name {
+          font-size: 30px;
+        }
+        .brand-sub {
+          font-size: 12px;
+          margin-bottom: 24px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="splash-card" id="splashCard">
+      <div class="ring-decoration"></div>
+
+      <div class="brand-icon">
+        <!-- 单字「记」图标 + 青红脉搏，与 resources/icon.svg 同源；品牌名由下方文字承担，避免重复 -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4C4F6E" />
+              <stop offset="1" stop-color="#2C2F53" />
+            </linearGradient>
+            <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#11CBE5" />
+              <stop offset="0.55" stop-color="#91EDF8" />
+              <stop offset="1" stop-color="#FA4659" />
+            </linearGradient>
+          </defs>
+          <rect width="1024" height="1024" rx="180" fill="url(#bg)" />
+          <g transform="translate(88.5,688) scale(0.8)">
+            <path
+              d="M756-633Q770-638 780-642Q790-646 794-647Q795-647 786-546Q784-512 782-495Q775-423 770.50-382Q766-341 764-340Q762-337 732-336Q702-335 640-335L520-335L519-317Q519-274 524-234Q525-215 527.50-203Q530-191 533.50-186Q537-181 549-171Q568-155 581-148Q602-138 651.50-130Q701-122 762-120L814-119L833-126Q853-133 863-140Q879-150 902-166Q925-182 942-195L954-204L954-195Q957-168 933-109.50Q909-51 884-23Q874-13 863-8Q852-3 836-3Q818-3 792-8.50Q766-14 718-26L615-53Q554-69 526.50-80Q499-91 483-107Q465-125 458-150.50Q451-176 447-232Q445-276 436-346Q429-417 430-417Q442-416 455-413Q469-410 481.50-409Q494-408 517-408L580-408L634-410Q685-412 686-412Q688-413 690-415Q692-417 693-420Q695-431 698.50-453.50Q702-476 704-501L705-519L662-518Q634-515 573-515Q566-514 552-514L508-513Q493-513 488.50-514Q484-515 483-518Q481-523 474.50-558Q468-593 466-606L477-604Q488-600 510.50-597.50Q533-595 558-595Q617-595 659.50-603.50Q702-612 756-633M322-640Q344-646 344-642Q344-638 320-578Q296-518 291-510Q284-500 280-500Q276-500 261-512Q256-515 215-548Q204-559 192-568Q185-573 176-582Q155-598 166-598Q168-598 200-606Q234-616 279-628Q294-633 322-640M273-455Q336-465 336-461L333-449Q328-430 312.50-341Q297-252 292-207Q291-195 291-189Q291-183 293-182Q296-178 307-181Q318-184 362-202L404-218Q405-215 378-177Q361-151 352.50-140.50Q344-130 329-118Q293-86 262-63Q231-40 226-40Q219-40 200-68Q181-96 168-126Q166-130 162.50-140Q159-150 158.50-153.50Q158-157 159-158Q160-160 185-162Q204-164 209-165.50Q214-167 215-173Q215-181 237-329Q244-371 244-382Q244-386 239-386.50Q234-387 222-386Q158-381 144-375Q137-370 134-370L128-387Q118-414 113-423Q105-442 105-446Q105-447 168-449Q228-450 273-455"
+              fill="#F4F6FB"
+            />
+          </g>
+          <path
+            d="M 120 856 L 330 856 L 380 812 L 430 900 L 512 770 L 594 900 L 644 856 L 904 856"
+            fill="none"
+            stroke="url(#pulse)"
+            stroke-width="26"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="264" cy="856" r="14" fill="#11CBE5" />
+          <circle cx="344" cy="856" r="14" fill="#91EDF8" />
+          <circle cx="424" cy="856" r="14" fill="#FDB8BF" />
+          <circle cx="504" cy="856" r="14" fill="#FA4659" />
+        </svg>
+      </div>
+      <div class="brand-name">记了么</div>
+      <div class="brand-version" id="version"></div>
+      <div class="brand-sub">WorkPulse · 让每一份努力被看见</div>
+      <div class="status-text" id="status">正在唤醒工作空间…</div>
+    </div>
+
+    <script>
+      const env = window.__splash_env__ || {};
+      if (env.DEV) console.log('[Splash]', env);
+
+      const isDev = env.DEV === true;
+
+      document.title = '记了么 · 启动中';
+
+      const statusEl = document.getElementById('status');
+      if (statusEl) {
+        if (isDev) statusEl.textContent = '⚡ 开发模式 · 正在启动…';
+        else statusEl.textContent = '🚀 正在唤醒工作空间…';
+      }
+
+      const versionEl = document.getElementById('version');
+      if (versionEl) {
+        const version = env.APP_VERSION || '0.3.13';
+        versionEl.textContent = 'v' + version;
+      }
+    </script>
+  </body>
+</html>

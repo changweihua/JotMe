@@ -1,0 +1,334 @@
+{
+  "name": "workpulse",
+  "version": "0.3.13",
+  "description": "Work log + AI report generator desktop app",
+  "author": "changweihua <changweihua@users.noreply.github.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/changweihua/WorkPulse.git"
+  },
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "prebuild": "tsx scripts/check-signing.ts",
+    "dist": "npm run build && electron-builder",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "release": "tsx scripts/release.ts",
+    "sync-version": "tsx scripts/sync-version.ts",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && node tests/e2e/electron-smoke.mjs",
+    "prepare": "husky",
+    "postbuild": "tsx scripts/generate-integrity.ts",
+    "postinstall": "node scripts/brand-dev-exe.js",
+    "commit": "cz",
+    "lint:commit": "commitlint --edit",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "audit:glass": "node scripts/audit-glass-budget.mjs",
+    "ai-commit": "tsx scripts/ai-commit.ts"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-customizable"
+    }
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "oxlint --fix --max-warnings 50 --no-error-on-unmatched-pattern",
+      "oxfmt --write --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,css,html,md,yaml,yml}": [
+      "oxfmt --write --no-error-on-unmatched-pattern"
+    ]
+  },
+  "build": {
+    "appId": "cmono.workpulse.app",
+    "productName": "WorkPulse",
+    "copyright": "Copyright © 2026",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/mica-electron/**/*"
+    ],
+    "directories": {
+      "buildResources": "resources",
+      "output": "dist"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "changweihua",
+        "repo": "WorkPulse"
+      }
+    ],
+    "files": [
+      "out/**/*",
+      "!out/renderer/assets/*.map",
+      "!node_modules/node-api-dotnet/**/*",
+      "!node_modules/onnxruntime-node/**",
+      "!node_modules/@img/**",
+      "!node_modules/sharp/**",
+      "!out/**/*.tsbuildinfo"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/splash.html",
+        "to": "splash.html"
+      },
+      {
+        "from": "resources",
+        "to": ".",
+        "filter": [
+          "tray-icon.png",
+          "tray-icon@*.png"
+        ]
+      },
+      {
+        "from": "resources/menu-new-log.png",
+        "to": "menu-new-log.png"
+      },
+      {
+        "from": "resources/menu-new-task.png",
+        "to": "menu-new-task.png"
+      },
+      {
+        "from": "resources/menu-show.png",
+        "to": "menu-show.png"
+      },
+      {
+        "from": "resources/menu-quit.png",
+        "to": "menu-quit.png"
+      },
+      {
+        "from": "resources/models",
+        "to": "models",
+        "filter": [
+          "ppocrv6-tiny/**",
+          "ppocrv6-small/**"
+        ]
+      },
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "./native/",
+        "to": "native/",
+        "filter": [
+          "**/*.dll",
+          "**/*.deps.json",
+          "**/*.runtimeconfig.json"
+        ]
+      },
+      {
+        "from": "node_modules/node-api-dotnet",
+        "to": "node-api-dotnet"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.icns",
+      "category": "public.app-category.productivity",
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "resources/entitlements.mac.plist",
+      "entitlementsInherit": "resources/entitlements.mac.plist",
+      "identity": null
+    },
+    "dmg": {
+      "title": "WorkPulse ${version}",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "WorkPulse-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico"
+    },
+    "portable": {
+      "artifactName": "WorkPulse-Portable-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "resources/icon.png",
+      "category": "Office"
+    }
+  },
+  "dependencies": {
+    "@electron-uikit/core": "^1.1.0",
+    "@electron-uikit/titlebar": "^1.4.0",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "electron-context-menu": "^5.1.0",
+    "electron-log": "^5.4.4",
+    "electron-updater": "^6.8.11",
+    "extract-file-icon": "^0.3.2",
+    "feedparser": "^2.6.1",
+    "feedsmith": "^3.1.0",
+    "gpt-tokenizer": "^4.1.2",
+    "koffi": "^3.3.8",
+    "mica-electron": "^1.5.18",
+    "node-api-dotnet": "^0.9.44",
+    "openai": "^7.64.0",
+    "pinyin-pro": "^3.29.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/modifiers": "^9.0.0",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@electron-toolkit/preload": "^3.0.2",
+    "@electron-toolkit/utils": "^4.0.0",
+    "@fauzitech/ai-ui": "^0.1.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@iconify-json/line-md": "^1.2.16",
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/lucide": "^1.2.159",
+    "@iconify-json/thesvg-color": "^1.2.30",
+    "@iconify/react": "^6.0.4",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@reactuses/core": "^6.6.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^26.6.7",
+    "@types/react": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "bmp-js": "^0.1.0",
+    "bumpp": "^12.3.0",
+    "canvas-confetti": "^1.9.4",
+    "commitizen": "^4.3.2",
+    "cross-env": "^10.1.0",
+    "cz-customizable": "^7.5.4",
+    "date-fns": "^4.4.0",
+    "drizzle-kit": "^0.31.11",
+    "echarts": "^6.1.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "husky": "^9.1.7",
+    "javascript-obfuscator": "^5.10.1",
+    "jsdom": "^31.0.1",
+    "lint-staged": "^17.6.2",
+    "lucide-react": "^1.79.0",
+    "lunar-typescript": "^1.8.7",
+    "maath": "^0.10.8",
+    "mermaid": "^12.3.0",
+    "motion": "^14.14.0",
+    "onnxruntime-web": "^1.31.1",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.95.0",
+    "playwright-core": "^1.65.1",
+    "rcedit": "^5.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.18.7",
+    "react-use": "^17.6.1",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1",
+    "sharp": "^0.35.5",
+    "streamdown": "^2.8.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "ts-morph": "^28.0.0",
+    "tsx": "^4.23.15",
+    "tw-prose": "^0.0.10",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vite-plugin-env-parse": "^1.0.15",
+    "vite-plugin-javascript-obfuscator": "^3.1.0",
+    "vitest": "^5.1.1",
+    "zustand": "^5.1.0"
+  },
+  "allowScripts": {
+    "electron": true,
+    "electron-winstaller": true,
+    "esbuild": true,
+    "better-sqlite3": true,
+    "koffi": true,
+    "extract-file-icon@0.3.2": true,
+    "onnxruntime-node@1.30.0": true,
+    "protobufjs@7.6.6": true
+  }
+}

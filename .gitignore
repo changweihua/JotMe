@@ -1,0 +1,17 @@
+node_modules/
+out/
+dist/
+.DS_Store
+*.log
+test-results/
+.env
+.env.*
+!.env.example
+.claude/
+.claude/
+.omx/
+md/
+
+*/obj
+.opencode/
+/.workbuddy

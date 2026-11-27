@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+@variant dark (&:where(.dark, .dark *));
+
+/* ── 硬件状态环：≥85% 告警脉冲（CPU/内存弧 + 低电量圆点） ── */
+@keyframes hw-alert-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.hw-alert-pulse {
+  animation: hw-alert-pulse 0.9s ease-in-out infinite;
+}
+
+/* ── 硬件状态环：中部 Wi-Fi 弧的亮灭过渡 ──
+   信号格数变化时只切 stroke 颜色，弧本身不重绘 → 用过渡做成「渐隐」，
+   避免整枚图标随 AnimatePresence 的 key 一起闪一下。 */
+.hw-wifi-bar {
+  transition: stroke 0.28s ease;
+}
+
+/* ── 硬件状态环：中部名称行的「加载中」三点 ──
+   首帧还没拿到硬件数据 / 网络名时，名称行画三点错峰呼吸，表示「正在取」而不是「没有」。
+   只用 opacity（paint-only）：不碰 transform / filter，不创建合成层，符合透明窗规范。
+   prefers-reduced-motion 下退化为静态三点（仍可读出「占位」语义）。 */
+@keyframes hw-dots-breathe {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+.hw-dots circle {
+  animation: hw-dots-breathe 1.2s ease-in-out infinite;
+}
+.hw-dots circle:nth-of-type(2) {
+  animation-delay: 0.16s;
+}
+.hw-dots circle:nth-of-type(3) {
+  animation-delay: 0.32s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-dots circle {
+    animation: none;
+    opacity: 0.72;
+  }
+  .hw-alert-pulse {
+    animation: none;
+  }
+  .hw-wifi-bar {
+    transition: none;
+  }
+}
+
+/* 品牌多色图标（WidgetIcon 应用快捷入口扇区）在 hw-dark 下提亮，
+   与主窗口 .dark .brand-icon / Touch Bar .hw-dark .brand-icon 同口径。
+   径向是独立透明窗口，需自带该规则（不加载 index.css）。 */
+.hw-dark .brand-icon {
+  filter: brightness(1.35) saturate(1.08) drop-shadow(0 0 0.4px rgba(255, 255, 255, 0.18));
+}

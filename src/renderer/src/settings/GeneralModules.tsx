@@ -374,6 +374,20 @@ export function StartupModule({ c }: { c: SettingsController }): ReactNode {
             }
           />
         </div>
+
+        <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
+          <SettingRow
+            title={t('settings.calendarLogByTag')}
+            help={t('settings.calendarLogByTagHelp')}
+            control={
+              <Toggle
+                checked={c.calendarLogByTag}
+                onChange={() => void c.toggleCalendarLogByTag()}
+                label={t('settings.calendarLogByTag')}
+              />
+            }
+          />
+        </div>
       </div>
     </SettingsCard>
   );

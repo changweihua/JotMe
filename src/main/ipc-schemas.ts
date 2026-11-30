@@ -402,12 +402,6 @@ export const WindowMaterialSchema = z.object({
   material: z.enum(['none', 'auto', 'mica', 'tabbed', 'acrylic']),
 });
 
-// ─── Daily Summary ───────────────────────────────────────────────────────────
-
-export const DailySummarySchema = z.object({
-  days: z.number().int().min(1).max(30).optional(),
-});
-
 // ─── Notification ────────────────────────────────────────────────────────────
 
 export const NotificationShowSchema = z.object({

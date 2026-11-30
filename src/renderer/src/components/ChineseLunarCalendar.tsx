@@ -37,8 +37,30 @@ export interface EventMark {
   todo: number;
   done: number;
   meeting: number;
+  /** 当日日志条数（合并全部 #标签） */
+  logCount?: number;
+  /** 当日各 #标签 的日志条数（分组口径） */
+  logTags?: Array<{ tag: string; count: number }>;
   /** 完整事件数据：提供时以 iOS 日历风格横条渲染，未提供时回退为圆点 */
   events?: CalendarEvent[];
+}
+
+/** iOS 日历标准模式：一个日期格最多显示 3 条标记，胶囊填充也以此比例为满 */
+const IOS_STANDARD_MAX = 3;
+
+const LOG_TAG_COLORS = [
+  'bg-teal-400 dark:bg-teal-500',
+  'bg-purple-400 dark:bg-purple-500',
+  'bg-amber-400 dark:bg-amber-500',
+  'bg-blue-400 dark:bg-blue-500',
+  'bg-pink-400 dark:bg-pink-500',
+];
+
+/** 标签名稳定映射到固定色板，保证同一标签在所有日期颜色一致 */
+export function getLogTagColor(tag: string): string {
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) hash = (hash * 31 + tag.charCodeAt(i)) >>> 0;
+  return LOG_TAG_COLORS[hash % LOG_TAG_COLORS.length];
 }
 
 interface ChineseLunarCalendarProps {
@@ -47,6 +69,8 @@ interface ChineseLunarCalendarProps {
   eventMarks?: Record<string, EventMark>;
   /** 当前选中日期（YYYY-MM-DD），用于高亮 */
   selectedDateStr?: string;
+  /** 是否按 #标签 分类展示日志胶囊（由设置页控制） */
+  logGroupByTag?: boolean;
   /** 可见月份变化回调 */
   onMonthChange?: (year: number, month: number) => void;
 }
@@ -55,6 +79,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
   onDateClick,
   eventMarks,
   selectedDateStr,
+  logGroupByTag = false,
   onMonthChange,
 }) => {
   // “今天”只在挂载时计算一次：渲染期间直接调用 new Date() 属于不纯调用
@@ -148,6 +173,50 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     });
   };
 
+  // iOS 日历标准版：固定宽度的全圆角细胶囊，填充长度按当日条数成比例
+  const renderLogCapsules = (marks: EventMark) => {
+    const capsule = (count: number, color: string, title: string) => (
+      <div
+        className="h-[5px] w-full rounded-full bg-zinc-200/60 dark:bg-zinc-700/40 overflow-hidden"
+        role="img"
+        aria-label={title}
+        title={title}
+      >
+        <div
+          className={`h-full rounded-full ${color} transition-[width] duration-300`}
+          style={{ width: `${Math.min(count / IOS_STANDARD_MAX, 1) * 100}%` }}
+        />
+      </div>
+    );
+
+    if (!logGroupByTag) {
+      if (!marks.logCount) return null;
+      return capsule(
+        marks.logCount,
+        'bg-teal-400 dark:bg-teal-500',
+        `当天 ${marks.logCount} 条日志`,
+      );
+    }
+
+    const tags = marks.logTags ?? [];
+    if (tags.length === 0) return null;
+    // 与 iOS 标准模式一致：最多 3 条，超出折叠为 +N
+    const visible = tags.slice(0, IOS_STANDARD_MAX);
+    const overflow = tags.length - visible.length;
+    return (
+      <div className="flex flex-col gap-[3px] w-full">
+        {visible.map(({ tag, count }) => (
+          <div key={tag}>{capsule(count, getLogTagColor(tag), `${tag}：${count} 条日志`)}</div>
+        ))}
+        {overflow > 0 && (
+          <span className="text-[9px] leading-none text-zinc-400 dark:text-zinc-500">
+            +{overflow}
+          </span>
+        )}
+      </div>
+    );
+  };
+
   // iOS 日历风格横条：最多显示 3 条，超出折叠为 "+N"
   const renderEventBars = (events: CalendarEvent[]) => {
     const MAX_BARS = 3;
@@ -155,7 +224,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     const overflow = events.length - visible.length;
 
     return (
-      <div className="flex flex-col gap-[2px] w-full min-w-0 mt-1">
+      <div className="flex flex-col gap-[2px] w-full min-w-0">
         {visible.map((ev) => {
           const isDoneTodo = ev.type === 'todo' && ev.completed === 1;
           return (
@@ -209,6 +278,27 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     );
   };
 
+  // 无事件横条时的圆点回退：琥珀=未完成待办 / 绿=待办已完成 / 紫=会议
+  const renderEventDots = (marks?: EventMark, pendingTodo = 0) => {
+    if (!marks || (marks.todo === 0 && marks.meeting === 0)) return null;
+    return (
+      <div className="flex items-center justify-center gap-1">
+        {marks.todo > 0 && (
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${pendingTodo > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+            title={pendingTodo > 0 ? `${pendingTodo} 项待办` : '待办已全部完成'}
+          />
+        )}
+        {marks.meeting > 0 && (
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-purple-500"
+            title={`${marks.meeting} 个会议`}
+          />
+        )}
+      </div>
+    );
+  };
+
   const renderDay = (day: DayInfo, idx: number) => {
     const { date, dateStr, isCurrent, lunarDay, lunarFull, festivals } = day;
     const dow = date.getDay();
@@ -223,10 +313,23 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     const marks = dateStr ? eventMarks?.[dateStr] : undefined;
     const pendingTodo = marks ? marks.todo - marks.done : 0;
     const isSelected = !!dateStr && dateStr === selectedDateStr;
+    const hasEventBars = !!(marks?.events && marks.events.length > 0);
 
     // 底部文字：节日名 > 农历节日 > "正月 初一"
     const subText =
       holidayName || (festivals.length > 0 ? festivals[0] : `${lunarFull}${lunarDay}`);
+    // 有事件条时农历文字弱化为小号，给胶囊条和事件条让出空间
+    const subTextClass = hasEventBars
+      ? 'text-[9px] text-zinc-400 dark:text-zinc-500 leading-tight'
+      : [
+          'text-[11px] md:text-xs',
+          isHolidayDay
+            ? 'text-red-400 font-medium dark:text-red-400/90'
+            : 'text-zinc-400 dark:text-zinc-500',
+          isWorkdayDay && 'text-emerald-600/70 dark:text-emerald-400/70',
+        ]
+          .filter(Boolean)
+          .join(' ');
 
     return (
       <div
@@ -285,51 +388,19 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           </div>
         </div>
 
-        {/* 下半区：事件横条（iOS 风格）或 农历/节日 + 圆点回退 */}
-        {isCurrent &&
-          (marks?.events && marks.events.length > 0 ? (
-            <>
-              {/* 农历信息保持可见：小号弱化文字，位于事件条上方 */}
-              <span className="text-[9px] text-zinc-400 dark:text-zinc-500 leading-tight truncate block text-center">
-                {subText}
-              </span>
-              {renderEventBars(marks.events)}
-            </>
-          ) : (
-            <div className="text-center">
-              <span
-                className={[
-                  'text-[11px] md:text-xs truncate block',
-                  isHolidayDay
-                    ? 'text-red-400 font-medium dark:text-red-400/90'
-                    : 'text-zinc-400 dark:text-zinc-500',
-                  isWorkdayDay && 'text-emerald-600/70 dark:text-emerald-400/70',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                title={subText}
-              >
-                {subText}
-              </span>
-              {/* 事件标记：琥珀点=未完成待办 / 绿点=待办全部完成 / 紫点=会议 */}
-              {marks && (marks.todo > 0 || marks.meeting > 0) && (
-                <div className="flex items-center justify-center gap-1 mt-0.5">
-                  {marks.todo > 0 && (
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${pendingTodo > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                      title={pendingTodo > 0 ? `${pendingTodo} 项待办` : '待办已全部完成'}
-                    />
-                  )}
-                  {marks.meeting > 0 && (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full bg-purple-500"
-                      title={`${marks.meeting} 个会议`}
-                    />
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+        {/* 下半区：农历/节日 + 日志胶囊进度条 + 事件横条或圆点回退 */}
+        {isCurrent && (
+          <div className="flex flex-col gap-1 w-full min-w-0">
+            <span className={`${subTextClass} truncate block text-center`} title={subText}>
+              {subText}
+            </span>
+            {/* 日志胶囊：合并或按 #标签 分组，仅当天有日志时显示 */}
+            {marks && renderLogCapsules(marks)}
+            {marks?.events && marks.events.length > 0
+              ? renderEventBars(marks.events)
+              : renderEventDots(marks, pendingTodo)}
+          </div>
+        )}
       </div>
     );
   };

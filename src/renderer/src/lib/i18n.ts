@@ -408,7 +408,9 @@ export const translations = {
     'settings.reminderLead15': '提前 15 分钟',
     'settings.reminderLead30': '提前 30 分钟',
     'settings.dailySummary': '每日工作摘要',
-    'settings.dailySummaryHelp': '每天启动时弹窗展示当日工作统计',
+    'settings.dailySummaryHelp': '打开日志页时展示当日工作统计（每天一次）',
+    'settings.calendarLogByTag': '日程日志按标签分类',
+    'settings.calendarLogByTagHelp': '开启后日程日历按标签用不同颜色的胶囊展示日志，关闭则合并显示',
     'settings.widgetMode': '悬浮窗形态',
     'settings.widgetModeHelp': 'Touch Bar 模式参考 macOS 触控栏，系统状态常驻底部',
     'settings.widgetModeRadial': '径向菜单',
@@ -868,7 +870,11 @@ export const translations = {
     'settings.reminderLead15': '15 minutes before',
     'settings.reminderLead30': '30 minutes before',
     'settings.dailySummary': 'Daily work summary',
-    'settings.dailySummaryHelp': "Show today's work stats in a popup at startup",
+    'settings.dailySummaryHelp':
+      "Show today's work stats when you open the work log page (once a day)",
+    'settings.calendarLogByTag': 'Group calendar logs by tag',
+    'settings.calendarLogByTagHelp':
+      'Show colored log capsules per tag in the calendar; turn off to merge all logs',
     'settings.widgetMode': 'Widget style',
     'settings.widgetModeHelp':
       'Touch Bar mimics the macOS Touch Bar with status pinned to the bottom',

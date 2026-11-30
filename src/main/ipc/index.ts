@@ -10,7 +10,6 @@ import { registerAiIpc } from './ai.ipc';
 import { registerSettingsIpc } from './settings.ipc';
 import { registerVectorIpc } from './vector.ipc';
 import { registerAttachmentIPC } from '../attachments';
-import { registerDailySummaryIpc } from './daily-summary.ipc';
 import { registerAiUsageIpc } from './ai-usage.ipc';
 
 export function registerIpcHandlers(): void {
@@ -25,9 +24,6 @@ export function registerIpcHandlers(): void {
 
   // 设置与导入导出
   registerSettingsIpc();
-
-  // 每日摘要弹窗
-  registerDailySummaryIpc();
 
   // RSS 订阅
   registerFeedIpc();

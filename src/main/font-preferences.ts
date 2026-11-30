@@ -2,7 +2,7 @@
  * 全局字体偏好注入。
  *
  * 为什么用 webContents.insertCSS 而不是各窗口各自读 settings：
- * - 项目有 5 个渲染入口（主窗口 / radial / touchbar / daily-summary / screenshot-overlay），
+ * - 项目有 4 个渲染入口（主窗口 / radial / touchbar / screenshot-overlay），
  *   每个入口的 preload 暴露的 API 都不同，逐个订阅容易漏；
  * - app.on('web-contents-created') 能覆盖**所有**新建窗口，无需修改任一窗口文件；
  * - 注入的样式不在任何 @layer 内，按 CSS cascade layers 规则天然高于 Tailwind v4

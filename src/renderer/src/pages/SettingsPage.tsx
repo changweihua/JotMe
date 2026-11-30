@@ -8,6 +8,7 @@ import {
   type Theme,
   type ThemeSwitchOrigin,
 } from '../stores/themeStore';
+import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import { translate, useI18n, useLanguageStore } from '../stores/languageStore';
 import { resolveSystemLanguage, type AppLanguage, type ResolvedLanguage } from '../lib/i18n';
 import { TOUCHBAR_DEFAULT_ITEMS, type TouchbarItem } from '../../../shared/touchbar';
@@ -104,6 +105,9 @@ function SettingsPage(): ReactNode {
 
   // 每日摘要设置
   const [dailySummaryEnabled, setDailySummaryEnabled] = useState(true);
+
+  // 日程页日志胶囊：是否按标签分类（与日程页共享同一份状态）
+  const calendarLogByTag = useCalendarSettingsStore((s) => s.logGroupByTag);
 
   // 悬浮窗设置
   const [widgetMode, setWidgetMode] = useState<'radial' | 'touchbar'>('radial');
@@ -227,6 +231,7 @@ function SettingsPage(): ReactNode {
     void window.api.settings.get('daily_summary_enabled').then((value) => {
       if (value !== null) setDailySummaryEnabled(value === '1');
     });
+    void useCalendarSettingsStore.getState().init();
 
     // 加载径向菜单设置
     void window.api.settings.get('radial_enabled').then((value) => {
@@ -542,6 +547,10 @@ function SettingsPage(): ReactNode {
     }
   };
 
+  const toggleCalendarLogByTag = async (): Promise<void> => {
+    await useCalendarSettingsStore.getState().setLogGroupByTag(!calendarLogByTag);
+  };
+
   // ── 悬浮窗 ──
   const changeWidgetMode = async (mode: 'radial' | 'touchbar'): Promise<void> => {
     setWidgetMode(mode);
@@ -739,11 +748,13 @@ function SettingsPage(): ReactNode {
     reminderEnabled,
     reminderLead,
     dailySummaryEnabled,
+    calendarLogByTag,
     toggleAutoLaunch,
     changeCloseAction,
     toggleReminder,
     changeReminderLead,
     toggleDailySummary,
+    toggleCalendarLogByTag,
     widgetMode,
     radialEnabled,
     radialItems,

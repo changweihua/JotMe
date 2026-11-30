@@ -14,6 +14,7 @@ import {
 } from '../event-bus';
 import { FONT_FAMILY_SETTING_KEY, FONT_SIZE_SETTING_KEY } from '../../shared/typography';
 import { FLOATING_SCALE_KEY } from '../../shared/floating-scale';
+import { CALENDAR_LOG_GROUP_BY_TAG_KEY } from '../../shared/calendar-settings';
 import {
   getAllWorkLogs,
   getSetting,
@@ -61,9 +62,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   'reminder_lead',
   'radial_enabled',
   'radial_items',
-  'ai_provider',
-  'ai_base_url',
-  'ai_model',
+  // 旧配置迁移读取：ModelConfigPage 仍会检查这三个键，但已不再写入
   'ai_embedding_provider',
   'ai_embedding_baseUrl',
   'ai_embedding_model',
@@ -77,8 +76,6 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   'theme',
   'ui_accent',
   'daily_summary_enabled',
-  'daily_summary_last_shown',
-  'api_key',
   'search_mode',
   'widget_mode',
   'touchbar_items',
@@ -90,6 +87,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   'tts_pitch',
   FONT_FAMILY_SETTING_KEY,
   FONT_SIZE_SETTING_KEY,
+  CALENDAR_LOG_GROUP_BY_TAG_KEY,
 ]);
 
 export function registerSettingsIpc(): void {

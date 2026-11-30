@@ -9,6 +9,7 @@ import {
 } from '../lib/holiday';
 import { Fade } from '../components/Motion';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
+import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import {
   Plus,
   Trash2,
@@ -21,6 +22,7 @@ import {
   Users,
   X,
   Pencil,
+  NotebookPen,
 } from 'lucide-react';
 
 interface CalEvent {
@@ -55,6 +57,12 @@ const CalendarPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('todo');
   const [showForm, setShowForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalEvent | null>(null);
+  // 日志胶囊是否按标签分类：在设置页切换，此处共享同一份状态
+  const logGroupByTag = useCalendarSettingsStore((s) => s.logGroupByTag);
+
+  useEffect(() => {
+    void useCalendarSettingsStore.getState().init();
+  }, []);
 
   // 表单状态
   const [title, setTitle] = useState('');
@@ -88,7 +96,11 @@ const CalendarPage: React.FC = () => {
       const start = `${year}-${mm}-01`;
       const lastDay = new Date(year, month, 0).getDate();
       const end = `${year}-${mm}-${String(lastDay).padStart(2, '0')}`;
-      const list = await window.api.event.byRange(start, end);
+      // 事件与日志并行加载：任一路失败都不影响另一路的标记
+      const [list, logs] = await Promise.all([
+        window.api.event.byRange(start, end).catch(() => []),
+        window.api?.worklog?.byDateRange(start, end).catch(() => []) ?? Promise.resolve([]),
+      ]);
       const marks: Record<string, EventMark> = {};
       for (const ev of list || []) {
         if (!marks[ev.event_date])
@@ -120,6 +132,23 @@ const CalendarPage: React.FC = () => {
           if (a.type === b.type) return 0;
           return a.type === 'meeting' ? -1 : 1;
         });
+      }
+      // 当月日志按自然日聚合：合并总数与按 #标签 分组同时备好，切换口径无需重载
+      for (const log of logs || []) {
+        const dateStr = String(log.created_at).slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
+        if (!marks[dateStr]) marks[dateStr] = { todo: 0, done: 0, meeting: 0, events: [] };
+        const mark = marks[dateStr];
+        mark.logCount = (mark.logCount ?? 0) + 1;
+        const tag = String(log.category || '').trim() || '未分类';
+        const tags = (mark.logTags ??= []);
+        const existing = tags.find((t) => t.tag === tag);
+        if (existing) existing.count += 1;
+        else tags.push({ tag, count: 1 });
+      }
+      // 标签按数量降序、同数量按名称排序，保证胶囊顺序稳定
+      for (const mark of Object.values(marks)) {
+        mark.logTags?.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
       }
       setMonthMarks(marks);
     } catch {
@@ -239,6 +268,7 @@ const CalendarPage: React.FC = () => {
   const todos = useMemo(() => events.filter((e) => e.type === 'todo'), [events]);
   const meetings = useMemo(() => events.filter((e) => e.type === 'meeting'), [events]);
   const doneCount = todos.filter((t) => t.completed).length;
+  const selectedLogCount = selectedDate ? (monthMarks[selectedDate.dateStr]?.logCount ?? 0) : 0;
 
   const weekDay = selectedDate
     ? ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][selectedDate.date.getDay()]
@@ -253,6 +283,7 @@ const CalendarPage: React.FC = () => {
             onDateClick={handleDateClick}
             eventMarks={monthMarks}
             selectedDateStr={selectedDate?.dateStr}
+            logGroupByTag={logGroupByTag}
             onMonthChange={handleMonthChange}
           />
         </div>
@@ -304,6 +335,10 @@ const CalendarPage: React.FC = () => {
               <span className="flex items-center gap-1">
                 <Users size={13} />
                 会议 {meetings.length}
+              </span>
+              <span className="flex items-center gap-1">
+                <NotebookPen size={13} />
+                日志 {selectedLogCount}
               </span>
             </div>
           </div>

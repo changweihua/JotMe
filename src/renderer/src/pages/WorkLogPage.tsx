@@ -655,15 +655,27 @@ function WorkLogPage(): ReactNode {
       inputRef.current?.focus();
     }
 
-    // 检查今天是否已展示过每日摘要（开发模式每次都弹）
-    const today = new Date().toISOString().slice(0, 10);
-    const lastShown = localStorage.getItem('daily_summary_last_shown');
-    const isDev = import.meta.env.DEV;
-    if (isDev || lastShown !== today) {
-      // 延迟弹出，等页面加载完成
-      const timer = setTimeout(() => setShowDailySummary(true), 800);
-      return () => clearTimeout(timer);
-    }
+    // 每日摘要弹窗：先读设置开关，关闭时绝不弹；再按天去重（开发模式忽略去重）
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    void (async () => {
+      try {
+        const enabled = await window.api.settings.get('daily_summary_enabled');
+        if (cancelled || enabled === '0') return;
+        const today = new Date().toISOString().slice(0, 10);
+        const lastShown = localStorage.getItem('daily_summary_last_shown');
+        if (import.meta.env.DEV || lastShown !== today) {
+          // 延迟弹出，等页面加载完成
+          timer = setTimeout(() => setShowDailySummary(true), 800);
+        }
+      } catch {
+        // 设置读取失败时按关闭处理，避免误弹
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [fetchLogs]);
 
   // Prefetch next page during browser idle time

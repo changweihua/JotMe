@@ -2,6 +2,22 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。每次发布（`npm run release` 或手动打 `v*` 标签）时同步更新本文件。
 
+## [未发布]
+
+### 新增
+
+- ✨ feat: 日程页日历格接入日志胶囊 — 按月读取日志并按自然日聚合，以 iOS 日历标准版风格在日期下方显示固定宽度的全圆角细胶囊，填充长度按当日实际条数成比例（3 条为满），最多 3 条、超出折叠为 `+N`；在设置页「启动与行为」中可开启「日程日志按标签分类」，开启后按标签用不同颜色区分胶囊，默认关闭即合并显示
+
+### 修复
+
+- 🐞 fix: 修复设置页「日程日志按标签分类」开关无法开启 — 新增的设置键未加入主进程 settings 白名单，写入被拒绝后状态回滚；改用 `shared/calendar-settings` 共用键常量并登记白名单
+- 🐞 fix: 修复关闭「每日工作摘要」后日志页仍弹出摘要 — `WorkLogPage` 内的摘要弹窗只检查 `localStorage` 当天标记，未读取 `daily_summary_enabled` 设置；现在先读开关，关闭或读取失败都不弹
+- 🐞 fix: 修正「每日工作摘要」设置说明 — 原文案称「启动时弹窗」，实际生效的是打开日志页时的页内弹窗，中英文案已改为与真实行为一致
+
+### 变更
+
+- 🧹 chore: 清理死代码 — 删除从未被调用的原生每日摘要窗口链路（main / preload / renderer 入口及 IPC、schema），保留仍在使用的日志页摘要弹窗；移除 settings 白名单中无读写的 `ai_provider`、`ai_base_url`、`ai_model`、`api_key`、`daily_summary_last_shown`，保留 `ai_embedding_*` 的旧配置迁移读取
+
 ## [1.0.0] - 2026-11-27
 
 ### 修复

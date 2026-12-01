@@ -12,10 +12,10 @@
  * 优先链（前面的抢占后面的，与 status-trio 对齐、用户已拍板）：
  * 1. Wi-Fi 关闭 / 不可用（wifi === null 或 available === false）且**没有以太网**
  *    → 斜杠 Wi-Fi（这才是「错误级」网络状态）
- * 2. Wi-Fi 已连接但无互联网（hasInternet === false）→ Wi-Fi 图标 + 琥珀色感叹号
+ * 2. Wi-Fi 已连接但无互联网（hasInternet === false）→ Wi-Fi 置灰；普通 Wi-Fi 另叠琥珀色感叹号，热点保持同一枚灰色热点图标
  * 3. 以太网已连接 → 以太网图标
  * 4. 蓝牙已连接外设（devices.length > 0）→ 蓝牙图标
- * 5. Wi-Fi 已连接 → 按信号格数的五段弧；SSID 命中热点关键词时改用链环图标（Link）
+ * 5. Wi-Fi 已连接 → 按信号格数的五段弧；SSID 命中热点关键词时改用手机热点图标
  * 6. Wi-Fi 已开启但未关联任何 SSID → 空心 Wi-Fi
  * 7. 兜底（无任何硬件数据）→ 斜杠 Wi-Fi
  *
@@ -39,8 +39,8 @@ import type { HwStats } from '../../../shared/hw-stats';
 
 /**
  * 手机热点 SSID 关键词（一律小写比较）。
- * 命中即认为当前 Wi-Fi 是「手机共享出来的热点」，中部槽位改用链环图标（Link）——
- * 热点关心的是「共用一条链路」，不是「信号强弱」，画信号弧会误导。
+ * 命中即认为当前 Wi-Fi 是「手机共享出来的热点」，中部槽位改用手机 + Wi-Fi 热点图标——
+ * 热点关心的是「谁在共享网络」，不是「信号强弱」，画普通信号弧会误导。
  */
 export const HOTSPOT_SSID_KEYWORDS: readonly string[] = [
   'iphone',
@@ -66,12 +66,12 @@ export function isHotspotSsid(ssid: string | null | undefined): boolean {
  * 中部槽位的渲染场景：
  * - wifi：off = 斜杠态（关闭 / 不可用）；bars = 0 且非 off = 空心（已开启未关联）；
  *         bars = 1~5 = 已连接，按格数点亮同心弧；
- *         hotspot = SSID 命中热点关键词（渲染层改用链环图标）；
- *         noInternet = 已连接但无互联网（渲染层叠加琥珀色感叹号）
+ *         hotspot = SSID 命中热点关键词（渲染层改用手机热点图标）；
+ *         noInternet = 已连接但无互联网（普通 Wi-Fi 叠琥珀感叹号；热点走灰化图标）
  * - network：统一网络图标（Wi-Fi 信号 + 互联网连通 + 有线/无线整合，轮播专用）：
  *            medium='wifi' 画五段弧（bars=强度格数）/ 'ethernet' 画以太网口；
  *            online=true 上角色色、false|null 置灰（用户要求断网时信号置灰）；
- *            off=斜杠（Wi-Fi 硬件不可用）、hotspot=链环（手机热点）
+ *            off=完整灰弧（Wi-Fi 硬件不可用）、hotspot=手机热点图标
  * - ethernet：有线网络已连接（buildCenterScene 历史单一出口用，轮播已并入 network）
  * - bluetooth：蓝牙在场外设；count = 台数（渲染层用底部圆点数表达，不用文字）
  */
@@ -96,7 +96,7 @@ export type CenterScene =
       online: boolean | null;
       /** Wi-Fi 关闭 / 不可用 → 斜杠图标（错误级，轮播锁定） */
       off: boolean;
-      /** SSID 命中热点关键词 → 链环图标 */
+      /** SSID 命中热点关键词 → 手机热点图标 */
       hotspot: boolean;
       /**
        * 首帧数据尚未到达（hw === null）→ 中部徽标画「加载中」三点，尚未知网络名。
@@ -106,7 +106,7 @@ export type CenterScene =
       /**
        * 已连接的 Wi-Fi 名称（SSID），供「图标下方小字」常显；
        * 仅在 medium='wifi' 且已关联时才有值，以太网 / 未关联 / 关闭场景为 null。
-       * 注意：热点场景（hotspot=true）虽有 SSID，但渲染层改用链环图标、不显示名称。
+       * 注意：热点场景（hotspot=true）虽有 SSID，但渲染层改用手机热点图标、不显示名称。
        */
       ssid: string | null;
     };
@@ -148,9 +148,9 @@ const LOADING_NETWORK_SCENE: Extract<CenterScene, { kind: 'network' }> = {
  * 优先链（前面的抢占后面的）：
  * 1. Wi-Fi 关闭 / 不可用（wifi === null 或 available === false）且**没有以太网**
  *    → 斜杠 Wi-Fi（错误级）
- * 2. Wi-Fi 已连接但无互联网（hasInternet === false）→ Wi-Fi 图标 + 琥珀色感叹号（错误级）
+ * 2. Wi-Fi 已连接但无互联网（hasInternet === false）→ Wi-Fi 置灰（普通 Wi-Fi 叠琥珀感叹号，热点灰化）
  * 3. 以太网已连接 → 以太网图标
- * 4. Wi-Fi 已连接 → 按信号格数的五段弧；SSID 命中热点关键词时改用链环图标（Link）
+ * 4. Wi-Fi 已连接 → 按信号格数的五段弧；SSID 命中热点关键词时改用手机热点图标
  * 5. Wi-Fi 已开启但未关联任何 SSID → 空心 Wi-Fi
  * 6. 兜底（无任何硬件数据）→ 斜杠 Wi-Fi
  */
@@ -166,7 +166,7 @@ export function buildNetworkScene(hw: HwStats | null): CenterScene | null {
   //    有以太网时不再刷 Wi-Fi 的错 —— 机器其实是有网的，显示有线图标才有信息量。
   if ((!wifi || !wifi.available) && !ethernetOn) return wifiScene(0, true);
 
-  // ② 已连 Wi-Fi 却没有互联网（hasInternet === false）→ 图标 + 感叹号。
+  // ② 已连 Wi-Fi 却没有互联网（hasInternet === false）→ 置灰；普通 Wi-Fi 叠感叹号，热点只灰化。
   //    明确排在以太网 / 蓝牙之前：连上了却上不了网，是最需要一眼看到的状态。
   if (wifi && wifi.connected && wifi.hasInternet === false) {
     return wifiScene(wifi.bars, false, isHotspotSsid(wifi.ssid), true);
@@ -175,7 +175,7 @@ export function buildNetworkScene(hw: HwStats | null): CenterScene | null {
   // ③ 以太网已连接 → 以太网图标（链路最稳）
   if (ethernetOn) return { kind: 'ethernet' };
 
-  // ④ Wi-Fi 已连接 → 按信号格数点亮；热点 SSID 改画链环图标
+  // ④ Wi-Fi 已连接 → 按信号格数点亮；热点 SSID 改画手机热点图标
   //   （bars 为 0 = 已连上但信号未知，渲染层按空心处理）
   if (wifi && wifi.connected) {
     return wifiScene(wifi.bars, false, isHotspotSsid(wifi.ssid), false);
@@ -262,7 +262,7 @@ function buildNetworkIconScene(hw: HwStats): Extract<CenterScene, { kind: 'netwo
     };
   }
 
-  // 无线已连接：信号弧格数 = 强度；热点 SSID 改用链环图标语义
+  // 无线已连接：信号弧格数 = 强度；热点 SSID 改用手机热点图标语义
   // ssid 带上真实名称供渲染层在图标下方显示（热点场景渲染层不显示名称）
   if (wifi?.connected) {
     return {

@@ -16,6 +16,7 @@
 
 ### 变更
 
+- 🌈 style: 悬浮窗图标描边全局统一 — 顶部充电闪电 / 插头 / 百分比数字、无互联网感叹号全部改用与中部图标相同的淡墨衬边 + 本色渐变语言，移除独立的强墨色 `--color-ring-rim-ink`；所有图标描边收敛到同一套 token，小尺寸图标按尺寸加粗线宽保可读
 - 🧹 chore: 清理死代码 — 删除从未被调用的原生每日摘要窗口链路（main / preload / renderer 入口及 IPC、schema），保留仍在使用的日志页摘要弹窗；移除 settings 白名单中无读写的 `ai_provider`、`ai_base_url`、`ai_model`、`api_key`、`daily_summary_last_shown`，保留 `ai_embedding_*` 的旧配置迁移读取
 
 ## [1.0.0] - 2026-11-27

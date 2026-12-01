@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bluetooth, Cpu, EthernetPort, Link, Plug, Zap } from 'lucide-react';
+import { Bluetooth, Cpu, EthernetPort, Plug, Zap } from 'lucide-react';
 import type { BluetoothStatus, HwStats, WifiStatus } from '../../../shared/hw-stats';
 import type { CenterScene } from './hw-scene';
 import { BATTERY_INACTIVE_ALPHA, batteryRole, type BatteryRole } from './hw-colors';
@@ -81,8 +81,7 @@ const STROKE_W = 2.4; // 弧线宽（24~38 环带偏窄，压缩线宽换取双�
    本组件跑在独立透明 overlay 窗口里：该窗口不加载 index.css、也没有 .dark /
    data-accent，因此专门由 RadialTheme.css 提供一套同名语义 token（壁纸可读调校）。
    这些色值在首帧渲染时由 syncRingTheme() 统一读取一次，兜底串 = token 的默认值。 */
-let RIM_COLOR = 'rgba(18,22,32,0.22)'; // 淡墨衬边：只留在圆点与图标上，勾一层「淡淡的暗晕轮廓」而非硬描边
-let RIM_INK = 'rgba(12,15,24,0.5)'; // 图标类淡衬边（顶部插头 / 中部 Wi-Fi·蓝牙图标）：小尺寸图标上的轮廓提示，降透明度避免发闷
+let RIM_COLOR = 'rgba(18,22,32,0.22)'; // 淡墨衬边：圆点 / 图标 / 告警徽标 / 顶部数字共用同一层轮廓，勾淡淡的暗晕而非硬描边
 let TRACK_COLOR = 'rgba(100,109,124,0.9)'; // 轨道 / 未亮圆点本色：0.58→0.9，浅蓝壁纸上未填充段整圈连续可辨（旧值太透像「缺一段」）
 let TRACK_OUTLINE = 'rgba(38,44,56,0.85)'; // 轨道实色暗边（宽 +1.4）：替代旧半透明衬边，1x 下是清晰 1.4px 轮廓而非毛边
 const CPU_A = 137; // CPU 右弧起点（到圆点段外缘 144.87° 的净空 = 144.87 − 137 − 弧端 cap 2.32 ≈ 5.6° ≈ 2.9px；告警 cap 3.77 → ≈4.1° ≈ 2.1px）
@@ -120,11 +119,11 @@ const METRIC_SIZE = 40;
  */
 const WIFI_ARC_BOX = 26;
 /**
- * 网络「替代图标」（以太网口 / 热点链环）的渲染盒边长 —— 只剩这两枚 lucide 图标用得上；
- * 「未连接 / 关闭」统一改为完整灰弧（WifiIdle），与信号弧共用 WIFI_ARC_BOX。
- * 不能用 METRIC_SIZE=40：lucide 图标路径撑满 viewBox（x 2→22）且叠 strokeWidth 4 淡墨底，
- * 视觉宽接近 40px；而正常信号弧是扇形、在 viewBox 24 里只画中间约 16.9 单位 → 视觉宽
- * 仅 28px。用 28 让「有线 / 热点」与「无线信号弧」视觉重量一致，切换不跳变。
+ * 网络「替代图标」（以太网口 / 手机热点）的渲染盒边长；
+ * 「未连接 / 关闭」统一改为带淡墨衬边的完整灰弧（WifiIdle），与信号弧共用 WIFI_ARC_BOX。
+ * 不能用 METRIC_SIZE=40：图标路径撑满 viewBox 且叠淡墨衬边，视觉宽接近 40px；
+ * 而正常信号弧在 viewBox 24 里只画中间约 16.9 单位 → 视觉宽仅 28px。
+ * 用 28 让「有线 / 热点」与「无线信号弧」视觉重量一致，切换不跳变。
  */
 const NET_ALT_ICON_SIZE = 28;
 
@@ -155,6 +154,22 @@ const WIFI_GRAD_DEEP = '#2563eb';
 const WIFI_GRAD_LIGHT = '#93c5fd';
 const BT_GRAD_DEEP = '#2563eb';
 const BT_GRAD_LIGHT = '#93c5fd';
+/** 中部图标统一线条：淡墨衬边 + 本色细描（圆头），在线蓝白渐变、离线同色两端 */
+const ICON_RIM_W = 2.8;
+const ICON_BODY_W = 1.35;
+/**
+ * 中部图标渐变统一出口：在线取蓝白，离线/置灰取同色两端（纯灰，不带蓝白偏色）。
+ * id 按色值区分，轮播交叉淡化期在线/离线各用自己的 def，不会互相覆盖。
+ */
+function iconGradient(color: string, prefix: string): { id: string; deep: string; light: string } {
+  const online = color === WIFI_COLOR;
+  return {
+    id: `hw${prefix}Grad-${color.replace(/[^a-z0-9]/gi, '')}`,
+    deep: online ? WIFI_GRAD_DEEP : color,
+    light: online ? WIFI_GRAD_LIGHT : color,
+  };
+}
+
 // 断网 / 检测中时网络图标的置灰色（用户要求「无网络时 Wi-Fi 信号置灰」）。
 // 语义固定（灰=没网，不随主题染成某个角色色），但**明度必须跟主题走**：
 // 浅色壁纸用深灰、深色壁纸用浅灰，否则深壁纸上「灰」等于隐形（实测整枚图标看不见）。
@@ -164,7 +179,7 @@ let NET_OFFLINE_COLOR = 'rgba(96,102,116,0.55)';
 let IDLE_COLOR = 'rgba(100,109,124,0.62)';
 
 /* ── 顶部电源状态槽（0° 顶隙）── */
-const TOP_TEXT = '#ffffff'; // 放电百分比数字的常规色（白）：外圈另描一道 RIM_INK 淡墨边，浅色壁纸上仍可读（无阴影）
+const TOP_TEXT = '#ffffff'; // 放电百分比数字的常规色（白）：外圈另描一道 RIM_COLOR 淡墨边，浅色壁纸上仍可读（无阴影）
 
 /** 是否已完成首帧 token 同步（未完成则每帧重试，避免 CSS 未注入时定死兜底值） */
 let ringThemeSynced = false;
@@ -195,7 +210,6 @@ function syncRingTheme(scope?: Element | null): boolean {
 
   const before = [
     RIM_COLOR,
-    RIM_INK,
     TRACK_COLOR,
     TRACK_OUTLINE,
     WARN_COLOR,
@@ -213,7 +227,6 @@ function syncRingTheme(scope?: Element | null): boolean {
   ].join('|');
 
   RIM_COLOR = read('--color-ring-rim') || RIM_COLOR;
-  RIM_INK = read('--color-ring-rim-ink') || RIM_INK;
   TRACK_COLOR = read('--color-ring-track') || TRACK_COLOR;
   TRACK_OUTLINE = read('--color-ring-track-outline') || TRACK_OUTLINE;
   WARN_COLOR = read('--color-warn') || WARN_COLOR;
@@ -250,7 +263,6 @@ function syncRingTheme(scope?: Element | null): boolean {
 
   const after = [
     RIM_COLOR,
-    RIM_INK,
     TRACK_COLOR,
     TRACK_OUTLINE,
     WARN_COLOR,
@@ -287,9 +299,9 @@ const MOCK = typeof location !== 'undefined' && /[?&]hwmock=1(?:&|$)/.test(locat
  *   ?hwmock=1&hwbt=multi      → 蓝牙三设备（首台无电量 → 验证「等N台」与无电量副文本）
  *
  * status-trio 对齐后新增的缺口分支：
- *   ?hwmock=1&hwinternet=0    → Wi-Fi 已连但 hasInternet=false（Wi-Fi 图标 + 琥珀感叹号，优先链②）
+ *   ?hwmock=1&hwinternet=0    → Wi-Fi 已连但 hasInternet=false（Wi-Fi 置灰，普通 Wi-Fi 另叠琥珀感叹号，优先链②）
  *   ?hwmock=1&hweth=1         → 以太网已连接（EthernetPort 图标，优先链③）
- *   ?hwmock=1&hwhotspot=1     → 热点 SSID（链环 Link 图标，优先链⑤）
+ *   ?hwmock=1&hwhotspot=1     → 热点 SSID（手机 + Wi-Fi 热点图标，优先链⑤）
  *   ?hwmock=1&hwcharge=1      → hwStats.charging=true（顶部静态闪电 Zap）
  *   ?hwmock=1&hwplug=1        → charging=false + 插电（顶部 Plug，不显示闪电）
  *   ?hwmock=1&hwsaver=1       → 系统节能模式（电量角色转 lowPower 黄）
@@ -316,7 +328,7 @@ const MOCK_BT = MOCK_BT_BRANCH === '1' || MOCK_BT_BRANCH === 'multi';
 const MOCK_NO_INTERNET = MOCK_QUERY?.get('hwinternet') === '0';
 /** 以太网已连接（G6 优先链③） */
 const MOCK_ETH = MOCK_QUERY?.get('hweth') === '1';
-/** 热点 SSID（G10 链环图标） */
+/** 热点 SSID（G10 手机热点图标） */
 const MOCK_HOTSPOT = MOCK_QUERY?.get('hwhotspot') === '1';
 /** 真实充电中（G8 闪电 Zap） */
 const MOCK_CHARGING = MOCK_QUERY?.get('hwcharge') === '1';
@@ -883,6 +895,9 @@ export function HardwareStatusRing({ expanded }: { expanded: boolean }): ReactNo
   }, [scenesKey, sceneCount, expanded]);
 
   const center = scenes[Math.min(carouselIndex, sceneCount - 1)] ?? null;
+  // 统一在线判定：系统级 internet 优先，旧 IPC 回退 wifi.hasInternet；null = 检测中，按离线置灰
+  const centerOnline = (hw?.internet ?? hw?.wifi?.hasInternet ?? null) === true;
+  const centerNetColor = centerOnline ? WIFI_COLOR : NET_OFFLINE_COLOR;
   // 入场键只按「场景类型 + 斜杠 / 热点」区分：信号格数 3→2 时图标不重放整段淡入淡出，
   // 只让各自弧的点亮/熄灭色平滑过渡（见 WifiSignal 的 .hw-wifi-bar）；无互联网感叹号也不触发重挂载
   const centerKey = (() => {
@@ -1069,8 +1084,8 @@ export function HardwareStatusRing({ expanded }: { expanded: boolean }): ReactNo
             <g>{dots}</g>
 
             {/* 顶部电源状态槽 · 放电中：电量百分比数字（SVG 文本居中于 0° 顶隙）。
-              底层 fill=none 只描 RIM_INK 淡墨边、上层填角色色 —— 白色数字在浅色壁纸上仍可读，
-              与图标同一种「淡墨衬边」手法，全程无阴影（透明窗不能有阴影合成暗边）。
+              底层 fill=none 只描 RIM_COLOR 淡墨边、上层填角色色 —— 与全窗图标同一种衬边手法，
+              全程无阴影（透明窗不能有阴影合成暗边）。
               G9：三位数（100）缩字号到 8.5 并用 textLength 锁死 14px 宽度，避免溢出 14px 环内径 */}
             {topSlot?.kind === 'percent' && (
               <>
@@ -1084,9 +1099,9 @@ export function HardwareStatusRing({ expanded }: { expanded: boolean }): ReactNo
                   textLength={topTextLength}
                   lengthAdjust={topTextLength ? 'spacingAndGlyphs' : undefined}
                   fill="none"
-                  stroke={RIM_INK}
-                  /* 2.4 → 2.0：fontSize 10 上 24% 字号偏胖（17~20% 是这类小字的合理描边线），
-                     2.0 = 20%，淡墨边仍够撑住白色字在浅壁纸上的可读性 */
+                  stroke={RIM_COLOR}
+                  /* 与图标共用 RIM_COLOR 淡墨衬边。2.0 = fontSize 10 的 20%，
+                     小字合理描边区间；浅壁纸上白字靠这层淡墨撑住可读性，全程无阴影 */
                   strokeWidth={2.0}
                   strokeLinejoin="round"
                   style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -1117,45 +1132,31 @@ export function HardwareStatusRing({ expanded }: { expanded: boolean }): ReactNo
         {/* 顶部电源状态槽 · 真实充电中：静态闪电（G8）。
             颜色跟 batteryRole（低电红 / 节能黄 / 常规绿），**不加任何闪烁 / 呼吸动画** ——
             充电状态是持续数小时的稳定信息，动效只会让 206px 的透明浮窗变得焦躁。
-            尺寸与插头同 10px，双层描边保证浅色壁纸可读 */}
+            与全窗图标共用 OutlineIcon（淡墨衬边 + 渐变本体）；10px 下加粗线宽保可读 */}
         {topSlot?.kind === 'zap' && (
           <div className="absolute flex items-center justify-center" style={topGapBox(PLUG_SIZE)}>
-            <span className="relative" style={{ width: PLUG_SIZE, height: PLUG_SIZE }}>
-              <Zap
-                size={PLUG_SIZE}
-                strokeWidth={4}
-                style={{ color: RIM_INK, position: 'absolute', left: 0, top: 0 }}
-                aria-hidden
-              />
-              <Zap
-                size={PLUG_SIZE}
-                strokeWidth={2}
-                style={{ color: topSlot.color, position: 'absolute', left: 0, top: 0 }}
-                aria-hidden
-              />
-            </span>
+            <OutlineIcon
+              Icon={Zap}
+              size={PLUG_SIZE}
+              color={topSlot.color}
+              rimWidth={4}
+              bodyWidth={2}
+            />
           </div>
         )}
 
         {/* 顶部电源状态槽 · 接着电源但未充电（满电断充 / 台式机 mains）：静态插头（G8）。
-            尺寸 10px 落在 0° 顶隙；双层描边（底层 RIM_INK 粗描 + 上层本色）保证浅色壁纸可读；
+            10px 落在 0° 顶隙；与闪电、中部图标同一套 OutlineIcon 描边语言；
             颜色同 batteryRole；无电量数据的 battery-unknown / unknown 不渲染任何顶部内容 */}
         {topSlot?.kind === 'plug' && (
           <div className="absolute flex items-center justify-center" style={topGapBox(PLUG_SIZE)}>
-            <span className="relative" style={{ width: PLUG_SIZE, height: PLUG_SIZE }}>
-              <Plug
-                size={PLUG_SIZE}
-                strokeWidth={4}
-                style={{ color: RIM_INK, position: 'absolute', left: 0, top: 0 }}
-                aria-hidden
-              />
-              <Plug
-                size={PLUG_SIZE}
-                strokeWidth={2}
-                style={{ color: topSlot.color, position: 'absolute', left: 0, top: 0 }}
-                aria-hidden
-              />
-            </span>
+            <OutlineIcon
+              Icon={Plug}
+              size={PLUG_SIZE}
+              color={topSlot.color}
+              rimWidth={4}
+              bodyWidth={2}
+            />
           </div>
         )}
 
@@ -1198,7 +1199,7 @@ export function HardwareStatusRing({ expanded }: { expanded: boolean }): ReactNo
                 ) : center.kind === 'network' ? (
                   /* 无线（已连接 / 未关联 / 关闭 / 首帧加载）→ 统一的「信号弧 + 名称行」徽标：
                      三态共用一套几何，弧的位置恒定；名称行 = SSID / N/A / 加载三点。
-                     以太网 / 热点仍走 NetworkIcon（端口 / 链环语义不同，且没有「网络名」可写） */
+                     以太网 / 热点仍走 NetworkIcon（端口 / 手机热点语义不同，且没有「网络名」可写） */
                   center.medium === 'wifi' && !center.hotspot ? (
                     <WifiCenterBadge
                       bars={center.bars}
@@ -1219,10 +1220,18 @@ export function HardwareStatusRing({ expanded }: { expanded: boolean }): ReactNo
                   )
                 ) : center.kind === 'ethernet' ? (
                   /* 有线：lucide EthernetPort，尺寸 / 描边与 Wi-Fi、蓝牙同规格（同一套图标语言） */
-                  <OutlineIcon Icon={EthernetPort} size={CENTER_ICON} color={WIFI_COLOR} />
+                  <OutlineIcon
+                    Icon={EthernetPort}
+                    size={NET_ALT_ICON_SIZE}
+                    color={centerNetColor}
+                  />
                 ) : center.hotspot ? (
-                  /* 手机热点：链环图标替代信号弧（热点不是「信号强弱」，是「共用一条链路」） */
-                  <OutlineIcon Icon={Link} size={CENTER_ICON} color={WIFI_COLOR} />
+                  /* 手机热点：手机 + Wi-Fi 热点图标；离线与在线共用同一副几何，只换颜色 */
+                  <HotspotIcon
+                    size={NET_ALT_ICON_SIZE}
+                    color={centerNetColor}
+                    online={centerOnline}
+                  />
                 ) : (
                   /* 历史单场景（MOCK 静态验证）：仍用同一枚徽标，名称 / 连通态直接取自 hw ——
                      保证 MOCK 出图与真实轮播态的几何、名称行完全一致 */
@@ -1233,8 +1242,8 @@ export function HardwareStatusRing({ expanded }: { expanded: boolean }): ReactNo
                     size={METRIC_SIZE}
                   />
                 )}
-                {/* G1：已连 Wi-Fi 但没有互联网 → 中心叠加琥珀色感叹号（hasInternet 为 null / true 不叠加） */}
-                {center.kind === 'wifi' && center.noInternet && (
+                {/* G1：普通 Wi-Fi 已连但没互联网 → 叠琥珀感叹号；热点离线改为灰化手机图标，不再叠感叹号 */}
+                {center.kind === 'wifi' && center.noInternet && !center.hotspot && (
                   <NoInternetBadge size={CENTER_ICON} />
                 )}
               </motion.div>
@@ -1277,8 +1286,8 @@ function centerBox(size: number): CSSProperties {
  * 无互联网徽标（G1）：已连 Wi-Fi 但 hasInternet === false 时叠加在中部图标中心。
  * 4px 量级的琥珀色感叹号（竖线 + 圆点，viewBox 24 → 实际 18px，1 单位 = 0.75px）：
  * 竖线 7.8→12.6（≈3.6px），圆点 cy=15.4 r=1（直径 ≈1.5px）。
- * 底层同形状用 RIM_INK 粗描一道淡墨边 —— 琥珀细笔画在浅色壁纸上会发虚，与 OutlineIcon 同一手法；
- * 不用 emoji / 不用圆形底衬（透明窗上任何实心块都会显脏）。
+ * 底层同形状用 RIM_COLOR 描一道淡墨衬边 —— 与全窗图标同一手法；衬边比本体线宽大，
+ * 浅色壁纸上琥珀细笔画才不虚。不用 emoji / 不用圆形底衬（透明窗上实心块会显脏）。
  * hasInternet 为 null（未知）或 true 时组件根本不挂载，不会误报。
  */
 function NoInternetBadge({ size }: { size: number }): ReactNode {
@@ -1294,8 +1303,8 @@ function NoInternetBadge({ size }: { size: number }): ReactNode {
       style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}
       aria-hidden
     >
-      <path d="M12 7.8 V12.6" stroke={RIM_INK} strokeWidth={4.6} strokeLinecap="round" />
-      <circle cx={12} cy={15.4} r={1.6} fill={RIM_INK} />
+      <path d="M12 7.8 V12.6" stroke={RIM_COLOR} strokeWidth={4.6} strokeLinecap="round" />
+      <circle cx={12} cy={15.4} r={1.6} fill={RIM_COLOR} />
       <path d="M12 7.8 V12.6" stroke={WARN_COLOR} strokeWidth={2.4} strokeLinecap="round" />
       <circle cx={12} cy={15.4} r={1} fill={WARN_COLOR} />
     </svg>
@@ -1303,32 +1312,48 @@ function NoInternetBadge({ size }: { size: number }): ReactNode {
 }
 
 /**
- * 双描边图标（淡墨衬边 + 本色）：中部槽位的亮色单描边在浅色壁纸上会「发虚」。
- * 底层用 RIM_INK 粗描（透明度已压到 0.5）勾轮廓，上层保持本色细描 ——
- * 与顶部插头同一手法，全程无阴影（透明窗不能有阴影合成暗边）。
- * 描边倍数（4 / 2）与尺寸同比例放大：图标从 12 → 18 后相对粗细不变。
+ * 统一双描边图标（中部以太网口 / 顶部充电闪电 / 插头）：全窗共用同一套
+ * 「RIM_COLOR 淡墨衬边 + 渐变本体」语言，全程无阴影（透明窗不能有阴影合成暗边）。
+ * 在线走蓝白渐变、角色色（电量红黄绿）与置灰走同色两端（纯色）。
+ * 线宽默认中部规格；顶部 10px 图标传更粗的 rimWidth/bodyWidth 以补偿小尺寸，
+ * 但描边手法、颜色、渐变出口与中部完全一致。
  */
 function OutlineIcon({
   Icon,
   size,
   color,
+  rimWidth = ICON_RIM_W,
+  bodyWidth = ICON_BODY_W,
 }: {
   Icon: typeof Cpu;
   size: number;
   color: string;
+  rimWidth?: number;
+  bodyWidth?: number;
 }): ReactNode {
+  const g = iconGradient(color, 'Outline');
   return (
     <span className="relative" style={{ width: size, height: size }}>
+      <svg width={0} height={0} className="absolute" aria-hidden>
+        <defs>
+          <linearGradient id={g.id} x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor={g.deep} />
+            <stop offset="100%" stopColor={g.light} />
+          </linearGradient>
+        </defs>
+      </svg>
       <Icon
         size={size}
-        strokeWidth={4}
-        style={{ color: RIM_INK, position: 'absolute', left: 0, top: 0 }}
+        stroke={RIM_COLOR}
+        strokeWidth={rimWidth}
+        style={{ position: 'absolute', left: 0, top: 0 }}
         aria-hidden
       />
       <Icon
         size={size}
-        strokeWidth={2}
-        style={{ color, position: 'absolute', left: 0, top: 0 }}
+        stroke={`url(#${g.id})`}
+        strokeWidth={bodyWidth}
+        style={{ position: 'absolute', left: 0, top: 0 }}
         aria-hidden
       />
     </span>
@@ -1395,16 +1420,98 @@ function BluetoothDots({ count, size }: { count: number; size: number }): ReactN
 }
 
 /**
+ * 手机热点图标：手机轮廓 + 两道 Wi-Fi 广播弧 + 圆点。
+ *
+ * 为什么替换链环（Link）：链环在 28px 下只是一团交叠曲线，既看不出「手机共享网络」，
+ * 也和普通「已连接」语义混淆。手机 + 广播弧一眼就能读出热点来源，语义明确。
+ *
+ * 视觉语言沿用中部 Wi-Fi：蓝白线性渐变、圆头细线、淡墨衬边、无阴影；尺寸与
+ * NET_ALT_ICON_SIZE 对齐，和以太网口、Wi-Fi 信号弧切换时视觉重量一致。
+ * 在线 / 离线共用同一副几何，只换颜色：在线蓝白渐变，离线置灰（同色两端）；
+ * 离线不再叠加琥珀感叹号，避免不同入口的离线表现不一致。
+ */
+function hotspotArcPath(r: number): string {
+  const cx = 12;
+  const cy = 8;
+  const a = (45 * Math.PI) / 180;
+  const sa = Math.sin(a);
+  const ca = Math.cos(a);
+  const x0 = cx - r * sa;
+  const y = cy - r * ca;
+  const x1 = cx + r * sa;
+  return `M ${x0.toFixed(2)} ${y.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y.toFixed(2)}`;
+}
+
+const HOTSPOT_ARCS = [2.3, 5] as const;
+
+function HotspotIcon({
+  size,
+  color,
+  online,
+}: {
+  size: number;
+  color: string;
+  online: boolean;
+}): ReactNode {
+  const g = iconGradient(color, 'Hotspot');
+  const stroke = `url(#${g.id})`;
+
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <title>{online ? '手机热点已连接' : '手机热点离线'}</title>
+      <defs>
+        <linearGradient id={g.id} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor={g.deep} />
+          <stop offset="100%" stopColor={g.light} />
+        </linearGradient>
+      </defs>
+      {/* 淡墨衬边：只勾轮廓，不用阴影（透明浮窗禁投影） */}
+      <g
+        stroke={RIM_COLOR}
+        strokeWidth={ICON_RIM_W}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      >
+        {HOTSPOT_ARCS.map((r) => (
+          <path key={r} d={hotspotArcPath(r)} />
+        ))}
+        <circle cx={12} cy={8} r={1.5} fill={RIM_COLOR} stroke="none" />
+        <rect x={8.2} y={10} width={7.6} height={11.4} rx={2} />
+        <path d="M 10.7 11.3 H 13.3" />
+        <path d="M 10.8 19.6 H 13.2" />
+      </g>
+      {/* 蓝白渐变 / 置灰本体：弧、圆点与手机共用同一套笔画 */}
+      <g
+        stroke={stroke}
+        strokeWidth={ICON_BODY_W}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      >
+        {HOTSPOT_ARCS.map((r) => (
+          <path key={r} d={hotspotArcPath(r)} />
+        ))}
+        <rect x={8.2} y={10} width={7.6} height={11.4} rx={2} />
+        <path d="M 10.7 11.3 H 13.3" />
+        <path d="M 10.8 19.6 H 13.2" />
+      </g>
+      <circle cx={12} cy={8} r={0.85} fill={stroke} />
+    </svg>
+  );
+}
+
+/**
  * 中部轮播 · 统一网络图标（纯图形，无文字）：一枚图标同时表达介质 + 强度 + 连通。
  *
  * 用户要求把「Wi-Fi 信号弧」「互联网地球」「以太网」合并整合：
  * - 介质：'wifi' 画五段信号弧（格数 = 强度）/ 'ethernet' 画以太网口；
  * - 连通：online=true 用 Wi-Fi 主色（青）；false 离线、null 检测中一律置灰（NET_OFFLINE_COLOR）——
  *   这是「无网络时 Wi-Fi 信号置灰」的核心：信号弧还在，但灰掉表示没网；
- * - 异常：off=true（硬件关闭/无介质）画斜杠 Wi-Fi；hotspot=true（手机热点）画链环；
+ * - 异常：off=true（硬件关闭/无介质）画完整灰弧；hotspot=true（手机热点）画手机 + Wi-Fi 热点图标；
  *   两者优先级高于常规弧（与历史 buildNetworkScene 的语义一致）。
  *
- * 全部走 RIM_INK 淡墨衬边 + 本色双层描边，无阴影（透明窗规范）。
+ * 替代图标走淡墨衬边 + 本色渐变描边，无阴影（透明窗规范）。
  */
 function NetworkIcon({
   medium,
@@ -1422,7 +1529,8 @@ function NetworkIcon({
   size: number;
 }): ReactNode {
   // 断网 / 检测中置灰；在线才上 Wi-Fi 主色
-  const color = online === true ? WIFI_COLOR : NET_OFFLINE_COLOR;
+  const isOnline = online === true;
+  const color = isOnline ? WIFI_COLOR : NET_OFFLINE_COLOR;
 
   if (off) {
     // 关闭 / 无网卡：完整四段灰弧（WifiIdle），与已连接态同一套笔画、同尺寸盒。
@@ -1430,7 +1538,7 @@ function NetworkIcon({
     return <WifiIdle size={WIFI_ARC_BOX} />;
   }
   if (hotspot) {
-    return <OutlineIcon Icon={Link} size={NET_ALT_ICON_SIZE} color={color} />;
+    return <HotspotIcon size={NET_ALT_ICON_SIZE} color={color} online={isOnline} />;
   }
   if (medium === 'ethernet') {
     return <OutlineIcon Icon={EthernetPort} size={NET_ALT_ICON_SIZE} color={color} />;
@@ -1663,33 +1771,39 @@ function WifiSignal({
   /** 亮弧本色，默认 Wi-Fi 主色；断网 / 检测中传 NET_OFFLINE_COLOR 置灰 */
   color?: string;
 }): ReactNode {
-  // 渐变 id 按色值区分：轮播切换期可能同时存在新旧两个实例，在线（青）/ 离线（灰）各用自己的 def。
+  // 渐变 id 按色值区分：轮播切换期可能同时存在新旧两个实例，在线（蓝白）/ 离线（灰）各用自己的 def。
   // 离线时 color 是 rgba 灰，渐变端点回退为同色（无深浅），保证「置灰」语义纯粹。
-  const gid = `hwWifiGrad-${color.replace(/[^a-z0-9]/gi, '')}`;
-  const online = color === WIFI_COLOR;
-  const deep = online ? WIFI_GRAD_DEEP : color;
-  const light = online ? WIFI_GRAD_LIGHT : color;
+  const g = iconGradient(color, 'Wifi');
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
       <defs>
-        <linearGradient id={gid} x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor={deep} />
-          <stop offset="100%" stopColor={light} />
+        <linearGradient id={g.id} x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor={g.deep} />
+          <stop offset="100%" stopColor={g.light} />
         </linearGradient>
       </defs>
       {WIFI_ARCS.map(([r, d], i) => {
         // 去圆点后四段弧独立承载 5 档：bars=1 亮最内弧(i=0)，bars=4..5 四段全亮。
         const lit = bars >= i + 1;
         return (
-          <path
-            key={r}
-            className="hw-wifi-bar"
-            d={d}
-            fill="none"
-            stroke={lit ? `url(#${gid})` : TRACK_COLOR}
-            strokeWidth={WIFI_ARC_STROKE}
-            strokeLinecap="round"
-          />
+          <g key={r}>
+            {/* 淡墨衬边：与热点 / 以太网同一套基础笔画，离线也保留轮廓（深壁纸上不消失） */}
+            <path
+              d={d}
+              fill="none"
+              stroke={RIM_COLOR}
+              strokeWidth={ICON_RIM_W}
+              strokeLinecap="round"
+            />
+            <path
+              className="hw-wifi-bar"
+              d={d}
+              fill="none"
+              stroke={lit ? `url(#${g.id})` : TRACK_COLOR}
+              strokeWidth={WIFI_ARC_STROKE}
+              strokeLinecap="round"
+            />
+          </g>
         );
       })}
     </svg>
@@ -1698,7 +1812,7 @@ function WifiSignal({
 
 /**
  * 「无连接」Wi-Fi 图标（未关联 / 关闭 / 不可用 / 初始加载网卡还没连上）：
- * 完整四段圆头弧、全部用断网灰画实 —— **与已连接态同一套几何与线宽，只换颜色、不加任何附加笔画**。
+ * 完整四段圆头弧、全部用断网灰画实 —— 与已连接态同一套几何、衬边与线宽，只换颜色。
  *
  * 两次走过的弯路（均实测否决，别再回头）：
  * ① lucide `WifiOff`（斜杠 + 圆点）：路径撑满 viewBox、线宽 2 单位（≈2.3px）再叠 4 单位淡墨衬边，
@@ -1717,9 +1831,13 @@ function WifiSignal({
 function WifiIdle({ size, color = IDLE_COLOR }: { size: number; color?: string }): ReactNode {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <g stroke={color} strokeWidth={WIFI_ARC_STROKE} strokeLinecap="round" fill="none">
+      <g strokeLinecap="round" fill="none">
+        {/* 与在线态同一层淡墨衬边，只换颜色（离线统一置灰，不另画斜杠 / 感叹号） */}
         {WIFI_ARCS.map(([r, d]) => (
-          <path key={r} d={d} />
+          <path key={`rim-${r}`} d={d} stroke={RIM_COLOR} strokeWidth={ICON_RIM_W} />
+        ))}
+        {WIFI_ARCS.map(([r, d]) => (
+          <path key={r} d={d} stroke={color} strokeWidth={WIFI_ARC_STROKE} />
         ))}
       </g>
     </svg>

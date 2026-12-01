@@ -45,7 +45,7 @@ export interface EventMark {
   events?: CalendarEvent[];
 }
 
-/** iOS 日历标准模式：一个日期格最多显示 3 条标记，胶囊填充也以此比例为满 */
+/** iOS 日历标准模式：一个日期格最多显示 3 条标记，超出折叠为 +N */
 const IOS_STANDARD_MAX = 3;
 
 const LOG_TAG_COLORS = [
@@ -173,41 +173,60 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     });
   };
 
-  // iOS 日历标准版：固定宽度的全圆角细胶囊，填充长度按当日条数成比例
+  // iOS 日历原生：一条日志一根固定长度的细胶囊，按条数堆叠，最多 3 根、超出折叠为 +N
   const renderLogCapsules = (marks: EventMark) => {
-    const capsule = (count: number, color: string, title: string) => (
+    const capsule = (color: string, title: string) => (
       <div
-        className="h-[5px] w-full rounded-full bg-zinc-200/60 dark:bg-zinc-700/40 overflow-hidden"
+        className={`h-[5px] w-full rounded-full ${color}`}
         role="img"
         aria-label={title}
         title={title}
-      >
-        <div
-          className={`h-full rounded-full ${color} transition-[width] duration-300`}
-          style={{ width: `${Math.min(count / IOS_STANDARD_MAX, 1) * 100}%` }}
-        />
-      </div>
+      />
     );
 
+    // 合并模式：当日每根胶囊同色，按总条数逐根生成
     if (!logGroupByTag) {
-      if (!marks.logCount) return null;
-      return capsule(
-        marks.logCount,
-        'bg-teal-400 dark:bg-teal-500',
-        `当天 ${marks.logCount} 条日志`,
+      const count = Math.min(marks.logCount ?? 0, IOS_STANDARD_MAX);
+      if (count === 0) return null;
+      const bars = Array.from({ length: count }, (_, i) => (
+        <div key={i}>
+          {capsule('bg-teal-400 dark:bg-teal-500', `第 ${i + 1} 条日志（共 ${marks.logCount} 条）`)}
+        </div>
+      ));
+      const overflow = (marks.logCount ?? 0) - count;
+      return (
+        <div className="flex flex-col gap-[3px] w-full">
+          {bars}
+          {overflow > 0 && (
+            <span className="text-[9px] leading-none text-zinc-400 dark:text-zinc-500">
+              +{overflow}
+            </span>
+          )}
+        </div>
       );
     }
 
-    const tags = marks.logTags ?? [];
-    if (tags.length === 0) return null;
-    // 与 iOS 标准模式一致：最多 3 条，超出折叠为 +N
-    const visible = tags.slice(0, IOS_STANDARD_MAX);
-    const overflow = tags.length - visible.length;
+    // 分组模式：每个标签按自身颜色逐根生成，标签间连续堆叠
+    const bars: React.ReactNode[] = [];
+    let shown = 0;
+    let total = 0;
+    for (const { tag, count } of marks.logTags ?? []) total += count;
+    for (const { tag, count } of marks.logTags ?? []) {
+      for (let i = 0; i < count && shown < IOS_STANDARD_MAX; i++) {
+        bars.push(
+          <div key={`${tag}-${i}`}>
+            {capsule(getLogTagColor(tag), `${tag}：第 ${i + 1} 条（共 ${count} 条）`)}
+          </div>,
+        );
+        shown++;
+      }
+      if (shown >= IOS_STANDARD_MAX) break;
+    }
+    const overflow = total - shown;
+    if (bars.length === 0) return null;
     return (
       <div className="flex flex-col gap-[3px] w-full">
-        {visible.map(({ tag, count }) => (
-          <div key={tag}>{capsule(count, getLogTagColor(tag), `${tag}：${count} 条日志`)}</div>
-        ))}
+        {bars}
         {overflow > 0 && (
           <span className="text-[9px] leading-none text-zinc-400 dark:text-zinc-500">
             +{overflow}
@@ -336,16 +355,11 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         key={idx}
         onClick={() => handleClick(day)}
         className={[
-          // 基础：bg-gray-50 底色 + flex 上下分区 + 相对定位（给休/班 absolute 用）
-          'relative h-full flex flex-col justify-between p-2 rounded-lg transition-all duration-150 cursor-pointer',
-          'bg-zinc-100/80 hover:bg-zinc-200/90 border border-transparent dark:bg-zinc-800/40 dark:hover:bg-zinc-700/50',
-          !isCurrent && 'opacity-35 pointer-events-none bg-zinc-100/30 dark:bg-zinc-800/20',
-          isToday &&
-            'bg-blue-50/70 border-blue-100 dark:bg-blue-500/10 dark:border-blue-500/30 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.75 before:rounded-full before:bg-blue-500',
-          isSelected &&
-            'ring-2 ring-blue-400/70 border-blue-200 bg-blue-50/80 dark:border-blue-500/40 dark:bg-blue-500/10',
-          isHolidayDay && 'bg-red-50/50 dark:bg-red-500/10',
-          isWorkdayDay && 'bg-emerald-50/50 dark:bg-emerald-500/10',
+          // iOS 日历：直角格子靠 grid gap 形成细线，格子本身白底，无圆角卡片
+          'relative h-full flex flex-col justify-between p-1.5 cursor-pointer transition-colors',
+          'bg-white hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800/60',
+          !isCurrent && 'opacity-35 pointer-events-none bg-zinc-50/60 dark:bg-zinc-900/40',
+          isSelected && 'bg-zinc-100 dark:bg-zinc-800',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -354,11 +368,18 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         <div className="relative flex justify-center">
           <span
             className={[
-              'text-lg md:text-xl font-semibold leading-none text-center',
-              isToday ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-800 dark:text-zinc-100',
-              isWeekend && !isWorkdayDay && !isHolidayDay && 'text-zinc-400 dark:text-zinc-600',
-              isHolidayDay && 'text-red-500 dark:text-red-400',
-              isWorkdayDay && 'text-emerald-600 dark:text-emerald-400',
+              'flex items-center justify-center text-base md:text-lg leading-none text-center',
+              // iOS 今天：红色实心圆 + 白字；其余日期普通黑字
+              isToday
+                ? 'w-7 h-7 rounded-full bg-red-500 text-white font-semibold'
+                : 'text-zinc-900 dark:text-zinc-100',
+              isWeekend &&
+                !isWorkdayDay &&
+                !isHolidayDay &&
+                !isToday &&
+                'text-zinc-400 dark:text-zinc-600',
+              isHolidayDay && !isToday && 'text-red-500 dark:text-red-400',
+              isWorkdayDay && !isToday && 'text-emerald-600 dark:text-emerald-400',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -388,7 +409,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           </div>
         </div>
 
-        {/* 下半区：农历/节日 + 日志胶囊进度条 + 事件横条或圆点回退 */}
+        {/* 下半区：农历/节日 + 日志胶囊 + 事件横条或圆点回退 */}
         {isCurrent && (
           <div className="flex flex-col gap-1 w-full min-w-0">
             <span className={`${subTextClass} truncate block text-center`} title={subText}>
@@ -406,48 +427,55 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col bg-zinc-50/70 dark:bg-zinc-900/70 backdrop-blur-sm rounded-xl shadow-sm border border-zinc-200/80 dark:border-zinc-800/50 overflow-hidden select-none">
-      {/* 头部 */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
-        <button
-          onClick={goPrev}
-          className="w-9 h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 dark:text-zinc-500 dark:hover:text-zinc-300 dark:hover:bg-white/10 transition text-xl"
-        >
-          ‹
-        </button>
-        <div className="flex items-center gap-3">
-          <span className="text-lg font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">
-            {currentYear} 年 {currentMonth} 月
+    <div className="w-full flex-1 flex flex-col bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-zinc-200/80 dark:border-zinc-800/50 overflow-hidden select-none">
+      {/* 头部：iOS 风格——红色「‹ 年份」返回 + 大号粗体月份左对齐 */}
+      <div className="px-4 pt-2 pb-2 shrink-0">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={goPrev}
+            className="flex items-center gap-0.5 text-red-500 text-sm font-medium hover:opacity-70 transition"
+            title="上一月"
+          >
+            <span className="text-2xl leading-none">‹</span>
+            {currentYear}年
+          </button>
+          <button
+            onClick={goNext}
+            className="w-8 h-8 flex items-center justify-center text-red-500 text-2xl leading-none hover:opacity-70 transition"
+            title="下一月"
+          >
+            ›
+          </button>
+        </div>
+        <div className="flex items-end justify-between mt-0.5">
+          <span className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            {currentMonth}月
           </span>
           <button
             onClick={goToday}
-            className="text-sm font-medium text-blue-500 hover:text-blue-600 hover:bg-blue-50/60 dark:hover:bg-blue-500/10 px-3 py-1 rounded-md transition"
+            className="text-sm font-medium text-red-500 hover:opacity-70 px-2 py-1 transition mb-1"
           >
             今天
           </button>
         </div>
-        <button
-          onClick={goNext}
-          className="w-9 h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 dark:text-zinc-500 dark:hover:text-zinc-300 dark:hover:bg-white/10 transition text-xl"
-        >
-          ›
-        </button>
       </div>
 
-      {/* 周几栏 */}
-      <div className="grid grid-cols-7 text-center border-b border-zinc-100 dark:border-zinc-800/60 shrink-0">
+      {/* 周几栏：iOS 细线分隔 */}
+      <div className="grid grid-cols-7 text-center border-b border-zinc-200 dark:border-zinc-700/70 shrink-0">
         {['日', '一', '二', '三', '四', '五', '六'].map((w, i) => (
           <div
             key={w}
-            className={`py-2.5 text-sm font-medium ${i === 0 || i === 6 ? 'text-zinc-400 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-500'}`}
+            className={`py-1.5 text-xs ${i === 0 || i === 6 ? 'text-zinc-400 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'}`}
           >
             {w}
           </div>
         ))}
       </div>
 
-      {/* 网格 */}
-      <div className="flex-1 min-h-0 grid grid-cols-7 gap-1.5 p-2">{days.map(renderDay)}</div>
+      {/* 网格：iOS 细线分格（gap-px + 浅灰底透出分隔线） */}
+      <div className="flex-1 min-h-0 grid grid-cols-7 gap-px bg-zinc-200 dark:bg-zinc-700/70">
+        {days.map(renderDay)}
+      </div>
     </div>
   );
 };

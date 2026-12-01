@@ -16,8 +16,8 @@
 ### 2.1 日程页日志胶囊
 
 - **数据获取**：复用现有 `worklog.byDateRange` 按当月范围一次性读取日志，在渲染层按 `YYYY-MM-DD` 聚合进 `EventMark.logCount` / `EventMark.logTags`。事件与日志两路并行加载、各自容错，任一失败不拖垮另一路。
-- **视觉样式**：对照 iOS 日历 Stacked 模式重做——固定全宽、**5px 高、全圆角细胶囊**，内部填充长度按当日日志条数成比例（**3 条为满格**，封顶），不再显示数字与标签文字，悬停可看明细。极淡轨道保留"进度"语义。
-- **溢出处理**：每个日期格最多渲染 3 条胶囊，超出折叠为 `+N`，避免挤占农历与事件条的排版空间。
+- **视觉样式**：严格对照 iOS 日历原生语义——**一条日志一根 5px 高、全圆角纯色细胶囊**，长度固定不随数量变化，按当日条数逐根堆叠；无轨道底槽、无进度填充，不显示数字与标签文字，悬停可看明细。
+- **溢出处理**：每个日期格最多渲染 3 根胶囊，超出折叠为 `+N`，避免挤占农历与事件条的排版空间。
 - **当日概览**：日程页右侧面板保留「日志 N」，显示选中日期的日志总数。
 
 ### 2.2 按标签分类（设置项）
@@ -31,11 +31,11 @@
 
 ## 三、问题修复
 
-| # | 问题 | 根因 | 修复 |
-|---|---|---|---|
-| 1 | 设置页「日程日志按标签分类」开关点不动 | 主进程 `settings.ipc.ts` 有 `ALLOWED_SETTINGS_KEYS` 白名单，新键未登记，写入被拒后 store 回滚 UI | 新增 `src/shared/calendar-settings.ts` 导出共用键常量，主进程白名单与渲染层 store 共用，杜绝键名漂移 |
-| 2 | 关闭「每日工作摘要」后日志页仍弹窗 | 项目内有两套摘要弹窗。主进程那套检查了开关，但真正生效的是日志页内的 `DailySummaryModal`，它只看 `localStorage` 当天标记，开发模式下每次进页面都弹 | `WorkLogPage` 触发逻辑先异步读 `daily_summary_enabled`，值为 `'0'` 或读取失败直接不弹；补取消标志与定时器清理，防止卸载后弹出 |
-| 3 | 设置说明与实际行为不符 | 文案写「每天启动时弹窗」，实际是打开日志页时弹 | 中英文案改为「打开日志页时展示当日工作统计（每天一次）」/ "Show today's work stats when you open the work log page (once a day)" |
+| #   | 问题                                   | 根因                                                                                                                                               | 修复                                                                                                                             |
+| --- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 设置页「日程日志按标签分类」开关点不动 | 主进程 `settings.ipc.ts` 有 `ALLOWED_SETTINGS_KEYS` 白名单，新键未登记，写入被拒后 store 回滚 UI                                                   | 新增 `src/shared/calendar-settings.ts` 导出共用键常量，主进程白名单与渲染层 store 共用，杜绝键名漂移                             |
+| 2   | 关闭「每日工作摘要」后日志页仍弹窗     | 项目内有两套摘要弹窗。主进程那套检查了开关，但真正生效的是日志页内的 `DailySummaryModal`，它只看 `localStorage` 当天标记，开发模式下每次进页面都弹 | `WorkLogPage` 触发逻辑先异步读 `daily_summary_enabled`，值为 `'0'` 或读取失败直接不弹；补取消标志与定时器清理，防止卸载后弹出    |
+| 3   | 设置说明与实际行为不符                 | 文案写「每天启动时弹窗」，实际是打开日志页时弹                                                                                                     | 中英文案改为「打开日志页时展示当日工作统计（每天一次）」/ "Show today's work stats when you open the work log page (once a day)" |
 
 ---
 
@@ -56,10 +56,12 @@
 ## 五、涉及文件
 
 **新增（2）**
+
 - `src/shared/calendar-settings.ts`
 - `src/renderer/src/stores/calendarSettingsStore.ts`
 
 **删除（5）**
+
 - `src/main/daily-summary.ts`
 - `src/main/ipc/daily-summary.ipc.ts`
 - `src/preload/daily-summary.ts`
@@ -67,6 +69,7 @@
 - `src/renderer/daily-summary.html`
 
 **修改（12）**
+
 - `src/renderer/src/components/ChineseLunarCalendar.tsx` — 胶囊渲染、标签着色、溢出折叠
 - `src/renderer/src/pages/CalendarPage.tsx` — 日志聚合、当日概览、移除旧目标配置 UI
 - `src/renderer/src/pages/SettingsPage.tsx` — 新增开关状态接线

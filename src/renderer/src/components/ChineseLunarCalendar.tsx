@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Lunar } from 'lunar-typescript';
+import { useLiquidGlass } from '../hooks/useLiquidGlass';
 import {
   useHolidays,
   isHolidayDate,
@@ -84,6 +85,8 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
 }) => {
   // “今天”只在挂载时计算一次：渲染期间直接调用 new Date() 属于不纯调用
   const [today] = useState(() => new Date());
+  // iOS 27 Liquid Glass：鼠标跟随镜面高光。ref 直写 CSS 变量，零 setState / 零额外 filter
+  const { ref: glassRef, onMouseMove, onMouseLeave } = useLiquidGlass<HTMLDivElement>();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(today.getMonth() + 1);
   const holidays = useHolidays(currentYear);
@@ -177,7 +180,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
   const renderLogCapsules = (marks: EventMark) => {
     const capsule = (color: string, title: string) => (
       <div
-        className={`h-[5px] w-full rounded-full ${color}`}
+        className={`h-[5px] w-10 rounded-full ${color}`}
         role="img"
         aria-label={title}
         title={title}
@@ -195,7 +198,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       ));
       const overflow = (marks.logCount ?? 0) - count;
       return (
-        <div className="flex flex-col gap-[3px] w-full">
+        <div className="flex flex-col items-center gap-[3px] w-full">
           {bars}
           {overflow > 0 && (
             <span className="text-[9px] leading-none text-zinc-400 dark:text-zinc-500">
@@ -225,7 +228,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     const overflow = total - shown;
     if (bars.length === 0) return null;
     return (
-      <div className="flex flex-col gap-[3px] w-full">
+      <div className="flex flex-col items-center gap-[3px] w-full">
         {bars}
         {overflow > 0 && (
           <span className="text-[9px] leading-none text-zinc-400 dark:text-zinc-500">
@@ -339,13 +342,13 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       holidayName || (festivals.length > 0 ? festivals[0] : `${lunarFull}${lunarDay}`);
     // 有事件条时农历文字弱化为小号，给胶囊条和事件条让出空间
     const subTextClass = hasEventBars
-      ? 'text-[9px] text-zinc-400 dark:text-zinc-500 leading-tight'
+      ? 'text-[9px] text-zinc-500 dark:text-zinc-400 leading-tight'
       : [
-          'text-[11px] md:text-xs',
+          'text-[10px] md:text-[11px]',
           isHolidayDay
-            ? 'text-red-400 font-medium dark:text-red-400/90'
-            : 'text-zinc-400 dark:text-zinc-500',
-          isWorkdayDay && 'text-emerald-600/70 dark:text-emerald-400/70',
+            ? 'text-red-500 font-medium dark:text-red-400'
+            : 'text-zinc-500 dark:text-zinc-400',
+          isWorkdayDay && 'text-emerald-600/80 dark:text-emerald-400/80',
         ]
           .filter(Boolean)
           .join(' ');
@@ -355,67 +358,74 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         key={idx}
         onClick={() => handleClick(day)}
         className={[
-          // iOS 日历：直角格子靠 grid gap 形成细线，格子本身白底，无圆角卡片
-          'relative h-full flex flex-col justify-between p-1.5 cursor-pointer transition-colors',
-          'bg-white hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800/60',
-          !isCurrent && 'opacity-35 pointer-events-none bg-zinc-50/60 dark:bg-zinc-900/40',
-          isSelected && 'bg-zinc-100 dark:bg-zinc-800',
+          // iOS 27：不给格子画表格线，改用留白 + 独立圆角玻璃片区分日期；
+          // 悬停只抬升 1px，不放大、不额外做第二层 blur。
+          'calendar-day relative min-w-0 h-[86px] flex flex-col items-center pt-2.5 pb-2 cursor-pointer',
+          isWeekend && 'calendar-day--weekend',
+          !isCurrent && 'calendar-day--muted pointer-events-none',
+          isToday && 'calendar-day--today',
+          isSelected && !isToday && 'calendar-day--selected',
         ]
           .filter(Boolean)
           .join(' ')}
       >
-        {/* 上半区：公历日期（水平居中）+ 休/班 badge（absolute 右上，不干扰居中） */}
-        <div className="relative flex justify-center">
+        {/* 休/班 badge：absolute 挂格子右上，不挤占数字位置 */}
+        <div className="absolute top-0.5 right-0.5 flex gap-0.5">
+          {isHolidayDay && (
+            <span
+              className="text-[9px] font-bold px-1 py-0.5 rounded bg-red-500/90 text-white shadow-sm"
+              title={
+                sourceLabel ? `${holidayName || '法定假日'} · 来源：${sourceLabel}` : undefined
+              }
+            >
+              休
+            </span>
+          )}
+          {isWorkdayDay && (
+            <span
+              className="text-[9px] font-bold px-1 py-0.5 rounded bg-emerald-500 text-white shadow-sm"
+              title={sourceLabel ? `调休上班 · 来源：${sourceLabel}` : undefined}
+            >
+              班
+            </span>
+          )}
+        </div>
+
+        {/* 公历数字与农历紧贴成一组：避免农历被推到格子底部、和下一行日期混淆 */}
+        <div className="flex flex-col items-center gap-[3px] leading-none">
           <span
             className={[
-              'flex items-center justify-center text-base md:text-lg leading-none text-center',
-              // iOS 今天：红色实心圆 + 白字；其余日期普通黑字
+              'flex items-center justify-center text-[17px] md:text-[18px] font-medium leading-none text-center',
+              // iOS 日历：今天红色实心圆白字；选中日期淡蓝圆底；其余深色字
               isToday
-                ? 'w-7 h-7 rounded-full bg-red-500 text-white font-semibold'
-                : 'text-zinc-900 dark:text-zinc-100',
+                ? 'w-7 h-7 rounded-full bg-[#ff3b30] dark:bg-[#ff453a] text-white font-semibold'
+                : isSelected
+                  ? 'w-7 h-7 rounded-full bg-blue-500/15 dark:bg-blue-400/20 text-blue-600 dark:text-blue-400 font-semibold'
+                  : 'text-zinc-900 dark:text-zinc-100',
               isWeekend &&
                 !isWorkdayDay &&
                 !isHolidayDay &&
                 !isToday &&
-                'text-zinc-400 dark:text-zinc-600',
-              isHolidayDay && !isToday && 'text-red-500 dark:text-red-400',
-              isWorkdayDay && !isToday && 'text-emerald-600 dark:text-emerald-400',
+                !isSelected &&
+                'text-zinc-500 dark:text-zinc-400',
+              isHolidayDay && !isToday && !isSelected && 'text-red-500 dark:text-red-400',
+              isWorkdayDay && !isToday && !isSelected && 'text-emerald-600 dark:text-emerald-400',
             ]
               .filter(Boolean)
               .join(' ')}
           >
             {date.getDate()}
           </span>
-          {/* 休/班 badge 挂右上，不参与居中布局；tooltip 标注数据来源 */}
-          <div className="absolute -top-0.5 -right-0.5 flex gap-0.5">
-            {isHolidayDay && (
-              <span
-                className="text-[9px] font-bold px-1 py-0.5 rounded bg-red-500 text-white shadow-sm"
-                title={
-                  sourceLabel ? `${holidayName || '法定假日'} · 来源：${sourceLabel}` : undefined
-                }
-              >
-                休
-              </span>
-            )}
-            {isWorkdayDay && (
-              <span
-                className="text-[9px] font-bold px-1 py-0.5 rounded bg-emerald-500 text-white shadow-sm"
-                title={sourceLabel ? `调休上班 · 来源：${sourceLabel}` : undefined}
-              >
-                班
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* 下半区：农历/节日 + 日志胶囊 + 事件横条或圆点回退 */}
-        {isCurrent && (
-          <div className="flex flex-col gap-1 w-full min-w-0">
-            <span className={`${subTextClass} truncate block text-center`} title={subText}>
+          {isCurrent && (
+            <span className={`${subTextClass} whitespace-nowrap text-center`} title={subText}>
               {subText}
             </span>
-            {/* 日志胶囊：合并或按 #标签 分组，仅当天有日志时显示 */}
+          )}
+        </div>
+
+        {/* 日志胶囊 + 事件横条或圆点回退：贴底对齐，日期与农历始终留在格子顶部 */}
+        {isCurrent && (
+          <div className="flex flex-col items-center gap-1 w-full min-w-0 mt-auto pt-1">
             {marks && renderLogCapsules(marks)}
             {marks?.events && marks.events.length > 0
               ? renderEventBars(marks.events)
@@ -427,13 +437,18 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-zinc-200/80 dark:border-zinc-800/50 overflow-hidden select-none">
-      {/* 头部：iOS 风格——红色「‹ 年份」返回 + 大号粗体月份左对齐 */}
-      <div className="px-4 pt-2 pb-2 shrink-0">
+    <div
+      ref={glassRef}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      className="calendar-glass lg-glass lg-glass--rimless w-full flex flex-col overflow-hidden select-none self-start"
+    >
+      {/* 头部：iOS 原生——系统蓝「‹ 年份」返回 + 大号粗体月份左对齐 */}
+      <div className="relative z-[1] px-5 pt-4 pb-3 shrink-0">
         <div className="flex items-center justify-between">
           <button
             onClick={goPrev}
-            className="flex items-center gap-0.5 text-red-500 text-sm font-medium hover:opacity-70 transition"
+            className="flex items-center gap-1 text-[13px] font-medium text-[#007aff] dark:text-[#0a84ff] hover:opacity-70 transition"
             title="上一月"
           >
             <span className="text-2xl leading-none">‹</span>
@@ -441,39 +456,39 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           </button>
           <button
             onClick={goNext}
-            className="w-8 h-8 flex items-center justify-center text-red-500 text-2xl leading-none hover:opacity-70 transition"
+            className="w-8 h-8 flex items-center justify-center rounded-full text-[#007aff] dark:text-[#0a84ff] text-2xl leading-none hover:bg-white/60 dark:hover:bg-white/10 transition"
             title="下一月"
           >
             ›
           </button>
         </div>
-        <div className="flex items-end justify-between mt-0.5">
-          <span className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+        <div className="flex items-end justify-between mt-1">
+          <span className="text-[38px] leading-none font-bold tracking-[-0.03em] text-zinc-900 dark:text-zinc-50">
             {currentMonth}月
           </span>
           <button
             onClick={goToday}
-            className="text-sm font-medium text-red-500 hover:opacity-70 px-2 py-1 transition mb-1"
+            className="mb-0.5 px-3 py-1 rounded-full text-[13px] font-medium text-[#007aff] dark:text-[#0a84ff] bg-white/70 dark:bg-white/10 border border-white/80 dark:border-white/10 shadow-sm hover:bg-white dark:hover:bg-white/15 transition"
           >
             今天
           </button>
         </div>
       </div>
 
-      {/* 周几栏：iOS 细线分隔 */}
-      <div className="grid grid-cols-7 text-center border-b border-zinc-200 dark:border-zinc-700/70 shrink-0">
+      {/* 周几栏：与日期片同栅格、同留白，不用横线切表 */}
+      <div className="relative z-[1] grid grid-cols-7 gap-1.5 px-2.5 pb-2 text-center shrink-0">
         {['日', '一', '二', '三', '四', '五', '六'].map((w, i) => (
           <div
             key={w}
-            className={`py-1.5 text-xs ${i === 0 || i === 6 ? 'text-zinc-400 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'}`}
+            className={`text-[11px] font-medium tracking-wide ${i === 0 || i === 6 ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-500 dark:text-zinc-400'}`}
           >
             {w}
           </div>
         ))}
       </div>
 
-      {/* 网格：iOS 细线分格（gap-px + 浅灰底透出分隔线） */}
-      <div className="flex-1 min-h-0 grid grid-cols-7 gap-px bg-zinc-200 dark:bg-zinc-700/70">
+      {/* 网格：日期是独立圆角玻璃片，靠 gap 与边框区分；不画横线/竖线 */}
+      <div className="relative z-[1] grid grid-cols-7 gap-1.5 px-2.5 pb-2.5">
         {days.map(renderDay)}
       </div>
     </div>

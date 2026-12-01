@@ -278,7 +278,7 @@ const CalendarPage: React.FC = () => {
     <div className="h-full flex flex-col px-6 py-4 overflow-hidden">
       <div className="flex flex-1 flex-col lg:flex-row gap-5 w-full max-w-[1400px] mx-auto min-h-0">
         {/* 左侧日历 */}
-        <div className="lg:w-3/5 flex-1 flex flex-col overflow-hidden rounded-xl min-h-0">
+        <div className="lg:w-3/5 flex-1 flex flex-col min-h-0">
           <ChineseLunarCalendar
             onDateClick={handleDateClick}
             eventMarks={monthMarks}
@@ -291,10 +291,11 @@ const CalendarPage: React.FC = () => {
         {/* 右侧面板 */}
         <div className="lg:w-2/5 xl:w-[420px] flex flex-col gap-4 min-h-0 overflow-y-auto">
           {/* 选中日期卡片 */}
-          <div className="surface-card rounded-xl p-4 border-l-4 border-blue-500 shrink-0">
+          <div className="surface-card rounded-2xl p-4 shrink-0">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-semibold text-blue-500 uppercase tracking-wider mb-0.5">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold text-blue-500 tracking-wide mb-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                   当前选中
                 </h3>
                 <p className="text-lg font-medium text-zinc-800 dark:text-zinc-100">
@@ -344,7 +345,7 @@ const CalendarPage: React.FC = () => {
           </div>
 
           {/* 待办 / 会议 面板 */}
-          <div className="surface-card rounded-xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
+          <div className="surface-card rounded-2xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
             {/* Tabs */}
             <div className="shrink-0 flex items-center border-b border-[var(--color-border)]">
               <button

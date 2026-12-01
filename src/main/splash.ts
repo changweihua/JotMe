@@ -27,7 +27,7 @@ export function createSplashWindow(): void {
   splashShown = false;
   splashWindow = new BrowserWindow({
     width: 380,
-    height: 280,
+    height: 360,
     frame: false,
     roundedCorners: true,
     hasShadow: false,

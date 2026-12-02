@@ -462,7 +462,7 @@ export function RadialMenu(): ReactNode {
       >
         <div
           ref={glassSurfaceRef}
-          className="relative h-full w-full rounded-full lg-glass"
+          className="relative h-full w-full rounded-full flg-glass"
           style={{
             background: 'var(--color-radial-glass-base)',
             // 玻璃预算硬约束：单声明仅 1 处 blur、radius ≤24px、≤2 个滤镜函数（同中心圆规格）
@@ -662,7 +662,7 @@ export function RadialMenu(): ReactNode {
         style={{ zIndex: 1 }}
       >
         <div
-          className="relative flex items-center justify-center rounded-full lg-glass lg-glass--rimless"
+          className="relative flex items-center justify-center rounded-full flg-glass flg-glass--rimless"
           style={
             {
               // 窗口 zoomFactor 已在主进程按收起态尺寸放大（CSS 视口恒 206），

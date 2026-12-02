@@ -451,7 +451,7 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
       ref={cardGlassRef}
       onMouseMove={cardGlassMove}
       onMouseLeave={cardGlassLeave}
-      className={`touchbar-popover touchbar-surface lg-glass lg-glass--rimless${leaving ? ' is-leaving' : ''}`}
+      className={`touchbar-popover touchbar-surface flg-glass flg-glass--rimless${leaving ? ' is-leaving' : ''}`}
       style={{ left, bottom }}
       // 卡片内的滑块 / 按钮不能触发底栏拖拽
       onMouseDown={(e) => e.stopPropagation()}

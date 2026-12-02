@@ -236,6 +236,7 @@
     "extract-file-icon": "^0.3.2",
     "feedparser": "^2.6.1",
     "feedsmith": "^3.1.0",
+    "glisse": "^1.0.2",
     "gpt-tokenizer": "^4.1.2",
     "koffi": "^3.3.8",
     "mica-electron": "^1.5.18",

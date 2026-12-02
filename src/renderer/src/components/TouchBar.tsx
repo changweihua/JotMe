@@ -646,7 +646,7 @@ export default function TouchBar(): React.JSX.Element {
         ref={panelGlassRef}
         onMouseMove={panelGlassMove}
         onMouseLeave={panelGlassLeave}
-        className="touchbar-panel touchbar-surface lg-glass lg-glass--rimless"
+        className="touchbar-panel touchbar-surface flg-glass flg-glass--rimless"
       >
         {expanded && (
           <div className="touchbar-panel-row">

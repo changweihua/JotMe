@@ -441,7 +441,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       ref={glassRef}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
-      className="calendar-glass lg-glass lg-glass--rimless w-full flex flex-col overflow-hidden select-none self-start"
+      className="calendar-glass flg-glass flg-glass--rimless w-full flex flex-col overflow-hidden select-none self-start"
     >
       {/* 头部：iOS 原生——系统蓝「‹ 年份」返回 + 大号粗体月份左对齐 */}
       <div className="relative z-[1] px-5 pt-4 pb-3 shrink-0">

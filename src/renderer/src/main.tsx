@@ -5,7 +5,7 @@ import App from './App';
 import { ToastProvider } from './components/Toast';
 import './index.css';
 // 液态玻璃饰面（色散彩边 / fresnel 高光 / 折射高光带 / 鼠标跟随）。
-// 原为悬浮窗共用，此处引入供日程日历的 .lg-glass 复用；不新增 backdrop-filter。
+// 原为悬浮窗共用，此处引入供日程日历的 .flg-glass 复用；不新增 backdrop-filter。
 import './floating-liquid-glass.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

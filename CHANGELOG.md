@@ -16,6 +16,7 @@
 
 ### 变更
 
+- ✨ feat: 侧边栏换肤为 glisse Liquid Glass 组件 — 引入 `glisse` 组件库，`NavLayout` 自研侧栏改为 `SidebarProvider + Sidebar(collapsible="icon")` 结构，导航项走 `SidebarMenuButton`（`render={<Link/>}` 保留路由跳转、`isActive` 驱动高亮、折叠态自动气泡提示）；折叠状态仍由本组件 `collapsed` 受控（localStorage 持久化与 <768px 响应式逻辑不变），`breakpoint={0}` 关闭 glisse 移动端覆层；接入 Ctrl/⌘+B 折叠快捷键与 `SidebarTrigger`；移除手写 tooltip、宽度动画、`LiquidGlassSurface` 覆盖层与死状态，删除随之失效的 `.surface-sidebar` 系列 CSS；主题同步 `data-theme` 让 glisse 感知明暗，自研玻璃前缀 `lg-` 统一改为 `flg-` 避免与 glisse 类名冲突
 - 🌈 style: 日程日历重做 iOS 27 Liquid Glass 视觉 — 按 iOS 27「折射均匀、对比度更高、层次立体、透明度可调」的方向收敛：容器一层浅冷色渐变玻璃底 + 单处 `blur(18px) saturate(135%)`，色散边与高光强度大幅降低，不再有彩虹描边或透出底层 Mica 的灰脏感；日期改为独立圆角玻璃片，靠 6px 留白、边缘高光与柔和投影区分，彻底去掉竖线和横线，周末为冷色底、非本月降透明度、选中加系统蓝柔环、今天保留 iOS 红圆。公历数字与农历紧贴成组并固定在格子顶部，日志胶囊与事件贴底，消除日期归属误读；格子约 86px 高，桌面端不再上方拥挤下方空旷。复用 `.lg-glass` 的鼠标跟随高光与「进入才流动、离开暂停」流光，深色档同步收敛，`prefers-reduced-transparency` 下退实心底；玻璃预算仍仅 1 处新增 blur，0 违规
 - 🌈 style: 修正启动屏内容偏上 — 启动窗口高度 280→360，压缩 Logo 尺寸与文字间距，内容不再因 flex 居中溢出被裁切，整体垂直居中
 - 🌈 style: 日程页日历严格对齐 iOS 日历规范 — 月份标题改为大号粗体左对齐、年份返回改为红色；日期格子由圆角灰底卡片改为直角细线网格；「今天」改为红色实心圆 + 白字高亮；节假日只改文字颜色、去掉格子背景块；日志胶囊去掉灰色轨道底槽与进度填充语义，改为 iOS 原生的一日志一胶囊、固定长度逐条堆叠

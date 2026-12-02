@@ -15,12 +15,12 @@
 
 ### 2.0 日历毛玻璃（iOS 27 Liquid Glass）
 
-- **方向修正**：iOS 27 的 Liquid Glass 是「折射更均匀、对比度更高、层次更立体、透明度可调」，不是把底层灰色 Mica 直接透出来，也不是给容器描一圈彩虹。最终方案用一层浅冷色渐变玻璃底 + 单处 `blur(18px) saturate(135%)`；色散 `--lg-dispersion` 由 0.9 降到 0.34、高光/焦散同步收敛，去掉廉价彩边与发灰脏感。遵守 C2 禁止嵌套、C4/C5 单表面单 blur ≤24px。
+- **方向修正**：iOS 27 的 Liquid Glass 是「折射更均匀、对比度更高、层次更立体、透明度可调」，不是把底层灰色 Mica 直接透出来，也不是给容器描一圈彩虹。最终方案用一层浅冷色渐变玻璃底 + 单处 `blur(18px) saturate(135%)`；色散 `--flg-dispersion` 由 0.9 降到 0.34、高光/焦散同步收敛，去掉廉价彩边与发灰脏感。遵守 C2 禁止嵌套、C4/C5 单表面单 blur ≤24px。
 - **格子区分**：不再画任何表格线（横线、竖线都删除）。每个日期是独立的圆角玻璃片：14px 圆角、半透明白底、顶部内高光、1px 低对比投影；格子间留 6px gap，周末用更冷的淡蓝底、非本月整体降到 0.34 透明度。悬停只抬升 1px 并略微提亮，选中日期加系统蓝柔环，今天用 iOS 红圆 + 暖色玻璃片。每层都是 paint，没有任何新增 backdrop-filter。
 - **行高与密度**：日历保持 `self-start`，网格不 `flex-1`；格子高 86px，5 行月份约 470px，桌面端既不会每行拉到 100px+ 导致上下空旷，也不会挤成一团。头部留白加大，月份用 38px 粗体左对齐，「今天」改成胶囊按钮。
 - **数字与农历布局**：公历数字与农历固定放在格子顶部、同一个 `flex-col gap-[3px]` 小组内；`justify-between` 已彻底移除，不会出现农历被推到格底、与下一行日期误读的情况。日志胶囊与事件条用 `mt-auto` 贴底对齐，中间留白只作呼吸。
 - **配色**：年份/箭头/「今天」用 iOS 系统蓝（`#007aff` / 暗 `#0a84ff`），今天用 iOS 系统红实心圆白字（`#ff3b30` / 暗 `#ff453a`），农历与周末字色保持 zinc-500/600 以上保证对比度。
-- **高光饰面**：主窗口引入 `floating-liquid-glass.css`，复用 `.lg-glass` 的色散彩边、折射高光带、fresnel 高光与鼠标跟随镜面高光；日历自身的 fresnel 由 `.lg-glass--rimless` 关掉避免过曝。跟随走 `useLiquidGlass` 的 ref 直写 CSS 变量，零 setState、零新增 filter。流光保持「鼠标进入才流动、离开暂停在当前相位」的既有节奏。
+- **高光饰面**：主窗口引入 `floating-liquid-glass.css`，复用 `.flg-glass` 的色散彩边、折射高光带、fresnel 高光与鼠标跟随镜面高光；日历自身的 fresnel 由 `.flg-glass--rimless` 关掉避免过曝。跟随走 `useLiquidGlass` 的 ref 直写 CSS 变量，零 setState、零新增 filter。流光保持「鼠标进入才流动、离开暂停在当前相位」的既有节奏。
 - **深色与降级**：`.dark .calendar-glass` 与 `.dark .calendar-day` 换成深色玻璃层次并收敛高光（`prefers-reduced-transparency: reduce` 时退实心底并关闭 blur 与饰面）。
 - **验证**：`typecheck`、`format:check`、玻璃预算审计全部通过；审计 17 处 blur 声明、0 违规，日历新增声明 radius=18px、函数数=2，估算读取量 2,130,048 < 3,000,000。
 

@@ -27,19 +27,4 @@
     -webkit-backdrop-filter: none;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   }
-
-  /* 侧栏：.surface-sidebar 定义在 index.css（无分层普通规则），
-     这里用双类名抬高特异性（0,2,0 / 0,3,0），与源顺序无关地覆盖其半透明底与 backdrop blur；
-     background 简写会覆盖 @theme 工具类，故直接用不透明色值 */
-  .surface-sidebar.surface-sidebar {
-    background: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .dark .surface-sidebar.surface-sidebar {
-    background: rgb(30 30 35);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 }

@@ -49,6 +49,8 @@ function applyTheme(theme: Theme): boolean {
     theme === 'dark' ||
     (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', isDark);
+  // glisse 组件库通过 data-theme 感知明暗（其 CSS 用 :where(:root,[data-theme="light"]) 选中）
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
   return isDark;
 }
 

@@ -1321,18 +1321,18 @@ body,
    iOS 27 的液态玻璃强调「折射更均匀、对比度更高、层次更立体」，不是把底层
    灰色 Mica 直接透出来，也不是给容器描一圈彩虹。做法：容器一层浅冷色渐变
    玻璃底 + 单处 blur；日期格是内部独立的小玻璃片，靠留白和柔和边缘区分。
-   色散/高光/流光继续由 .lg-glass 伪元素承担，纯 paint，不新增第二层 filter。 */
+   色散/高光/流光继续由 .flg-glass 伪元素承担，纯 paint，不新增第二层 filter。 */
 .calendar-glass {
   /* 系统级饰面收敛：可读性优先，彩边只在斜视边缘隐约可见 */
-  --lg-dispersion: 0.34;
-  --lg-sheen-1: 0.07;
-  --lg-sheen-2: 0.14;
-  --lg-rim-top: 0.42;
-  --lg-rim-bottom: 0.12;
-  --lg-rim-side: 0.16;
-  --lg-spot-soft: 0.22;
-  --lg-spot-core: 0.26;
-  --lg-caustic: 0.09;
+  --flg-dispersion: 0.34;
+  --flg-sheen-1: 0.07;
+  --flg-sheen-2: 0.14;
+  --flg-rim-top: 0.42;
+  --flg-rim-bottom: 0.12;
+  --flg-rim-side: 0.16;
+  --flg-spot-soft: 0.22;
+  --flg-spot-core: 0.26;
+  --flg-caustic: 0.09;
 
   position: relative;
   isolation: isolate;
@@ -1350,15 +1350,15 @@ body,
     0 18px 50px rgb(38 52 88 / 0.12);
 }
 .dark .calendar-glass {
-  --lg-dispersion: 0.42;
-  --lg-sheen-1: 0.06;
-  --lg-sheen-2: 0.12;
-  --lg-rim-top: 0.2;
-  --lg-rim-bottom: 0.05;
-  --lg-rim-side: 0.08;
-  --lg-spot-soft: 0.14;
-  --lg-spot-core: 0.18;
-  --lg-caustic: 0.05;
+  --flg-dispersion: 0.42;
+  --flg-sheen-1: 0.06;
+  --flg-sheen-2: 0.12;
+  --flg-rim-top: 0.2;
+  --flg-rim-bottom: 0.05;
+  --flg-rim-side: 0.08;
+  --flg-spot-soft: 0.14;
+  --flg-spot-core: 0.18;
+  --flg-caustic: 0.05;
 
   background:
     radial-gradient(80% 60% at 8% 0%, rgb(255 255 255 / 0.1), transparent 60%),
@@ -1446,7 +1446,7 @@ body,
     0 0 0 2px rgb(10 132 255 / 0.2),
     0 4px 14px rgb(0 0 0 / 0.3);
 }
-/* C6 降级：减少透明度 → 实心底，关闭 blur；.lg-glass 饰面自身另有 media query 关闭 */
+/* C6 降级：减少透明度 → 实心底，关闭 blur；.flg-glass 饰面自身另有 media query 关闭 */
 @media (prefers-reduced-transparency: reduce) {
   .calendar-glass {
     background: var(--color-surface-elevated);
@@ -1456,72 +1456,6 @@ body,
   .dark .calendar-glass {
     background: rgb(24 26 34 / 0.98);
   }
-}
-
-/* Sidebar: liquid glass surface for the main navigation sidebar. */
-.surface-sidebar {
-  position: relative;
-  overflow: hidden;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.02) 40%,
-      rgba(200, 220, 255, 0.08) 70%,
-      rgba(255, 255, 255, 0.12) 100%
-    ),
-    var(--color-surface-card);
-  /* L1 玻璃链（C4/C5）：blur + saturate 两趟，radius 统一 12px */
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border-right: 1px solid var(--glass-border);
-  /* fresnel 边环：顶部高光 + 底部反光 */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
-}
-.dark .surface-sidebar {
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      rgba(255, 255, 255, 0.01) 40%,
-      rgba(100, 120, 200, 0.04) 70%,
-      rgba(255, 255, 255, 0.06) 100%
-    ),
-    var(--color-surface-card);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
-}
-.surface-sidebar::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.1) 45%,
-    rgba(255, 255, 255, 0.16) 50%,
-    rgba(255, 255, 255, 0.1) 55%,
-    transparent 60%
-  );
-  transform: translateX(-100%) rotate(25deg);
-  animation: glass-shimmer 6s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 1;
-}
-.dark .surface-sidebar::before {
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.03) 45%,
-    rgba(255, 255, 255, 0.06) 50%,
-    rgba(255, 255, 255, 0.03) 55%,
-    transparent 60%
-  );
 }
 
 /* Elevated: modals, dropdowns — higher opacity + stronger shadow（无 backdrop-filter，不计入玻璃预算） */
@@ -1758,7 +1692,6 @@ html.theme-reveal::view-transition-image-pair(root) {
   .animate-pulse-soft,
   .stat-card::before,
   .surface-card::before,
-  .surface-sidebar::before,
   .surface-input::before,
   .glass-border-active::after,
   .animated-gradient-border::after,

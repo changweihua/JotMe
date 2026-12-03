@@ -21,6 +21,7 @@ import {
   Upload,
   RotateCcw,
 } from 'lucide-react';
+import { Button, Select } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -114,18 +115,12 @@ function ModelPanel({
           <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
             识别类型
           </label>
-          <select
+          <Select
             value={selectedGroup}
-            onChange={(e) => onGroupChange(e.target.value as OCRModelGroupId)}
+            onValueChange={(next) => onGroupChange(next as OCRModelGroupId)}
             disabled={isLoading || isGenerating}
-            className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-emerald-400 disabled:opacity-50 cursor-pointer"
-          >
-            {OCR_MODEL_GROUPS.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label}
-              </option>
-            ))}
-          </select>
+            items={OCR_MODEL_GROUPS.map((g) => ({ value: g.id, label: g.label }))}
+          />
         </div>
 
         {/* 具体模型 */}
@@ -133,18 +128,12 @@ function ModelPanel({
           <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
             具体模型
           </label>
-          <select
+          <Select
             value={displayModel}
-            onChange={(e) => onModelChange(e.target.value)}
+            onValueChange={onModelChange}
             disabled={isLoading || isGenerating}
-            className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-emerald-400 disabled:opacity-50 cursor-pointer"
-          >
-            {modelsInGroup.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+            items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
+          />
           <p
             className="mt-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 truncate"
             title={currentModel}
@@ -191,14 +180,16 @@ function ModelPanel({
               {error}
             </p>
             <p className="text-[10px] text-red-400/70 mt-1.5">可尝试切换镜像或更换模型</p>
-            <button
-              onClick={onRetry}
+            <Button
+              variant="filled"
+              destructive
+              className="mt-2 w-full"
+              icon={<RotateCcw />}
               disabled={isLoading}
-              className="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-[11px] font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 disabled:opacity-50 disabled:pointer-events-none"
+              onClick={onRetry}
             >
-              <RotateCcw size={12} />
               重试加载
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -401,13 +392,14 @@ function OcrPageContent() {
             )}
           </div>
           {imageUrl && (
-            <button
-              onClick={clearImage}
-              className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 transition shrink-0"
+            <Button
+              size="sm"
+              icon={<Trash2 />}
+              aria-label="清除图片"
               title="清除图片"
-            >
-              <Trash2 size={14} />
-            </button>
+              className="shrink-0"
+              onClick={clearImage}
+            />
           )}
         </div>
 
@@ -461,13 +453,14 @@ function OcrPageContent() {
             ) : (
               /* 图片预览 */
               <div className="relative surface-card rounded-xl p-3 group">
-                <button
-                  onClick={clearImage}
-                  className="absolute top-5 right-5 z-10 p-1.5 rounded-lg bg-black/40 hover:bg-black/60 text-white opacity-0 group-hover:opacity-100 transition"
+                <Button
+                  size="sm"
+                  icon={<X />}
+                  aria-label="移除图片"
                   title="移除图片"
-                >
-                  <X size={14} />
-                </button>
+                  className="absolute top-5 right-5 z-10 bg-black/40 hover:bg-black/60 text-white opacity-0 group-hover:opacity-100"
+                  onClick={clearImage}
+                />
                 <img
                   ref={imgRef}
                   src={imageUrl}
@@ -481,12 +474,9 @@ function OcrPageContent() {
                   >
                     {imageFile?.name}
                   </span>
-                  <button
-                    onClick={() => inputRef.current?.click()}
-                    className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline shrink-0"
-                  >
+                  <Button size="sm" className="shrink-0" onClick={() => inputRef.current?.click()}>
                     更换图片
-                  </button>
+                  </Button>
                 </div>
                 <input
                   ref={inputRef}
@@ -503,23 +493,16 @@ function OcrPageContent() {
             )}
 
             {/* 识别按钮 */}
-            <button
-              onClick={handleRecognize}
+            <Button
+              variant="filled"
+              icon={<ScanText />}
+              className="w-full"
+              loading={isGenerating}
               disabled={!isReady || isGenerating || !imageFile}
-              className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-300 dark:disabled:bg-zinc-700 text-white text-sm font-medium rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+              onClick={handleRecognize}
             >
-              {isGenerating ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" />
-                  {loadingMessage || '识别中...'}
-                </>
-              ) : (
-                <>
-                  <ScanText size={15} />
-                  开始识别
-                </>
-              )}
-            </button>
+              {isGenerating ? loadingMessage || '识别中...' : '开始识别'}
+            </Button>
 
             {/* 识别结果 */}
             {(ocrResult || isGenerating) && (
@@ -531,17 +514,13 @@ function OcrPageContent() {
                   {ocrResult && !isGenerating && (
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] text-zinc-400">{charCount} 字符</span>
-                      <button
-                        onClick={copyResult}
-                        className="p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-400 transition"
+                      <Button
+                        size="sm"
+                        icon={copied ? <Check className="text-green-500" /> : <Copy />}
+                        aria-label="复制结果"
                         title="复制结果"
-                      >
-                        {copied ? (
-                          <Check size={13} className="text-green-500" />
-                        ) : (
-                          <Copy size={13} />
-                        )}
-                      </button>
+                        onClick={copyResult}
+                      />
                     </div>
                   )}
                 </div>

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { Download, Upload } from 'lucide-react';
+import { Button } from 'glisse';
 
 export default function OpmlImportExport() {
   const { exportOpml, importOpml } = useRssStore(
@@ -30,22 +31,24 @@ export default function OpmlImportExport() {
 
   return (
     <div className="flex items-center gap-1.5">
-      <button
-        onClick={handleExport}
-        className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
+      <Button
+        size="sm"
+        icon={<Download />}
         title="导出 OPML"
+        aria-label="导出 OPML"
+        onClick={handleExport}
       >
-        <Download className="w-3 h-3" />
         导出
-      </button>
-      <button
-        onClick={() => fileInputRef.current?.click()}
-        className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
+      </Button>
+      <Button
+        size="sm"
+        icon={<Upload />}
         title="导入 OPML"
+        aria-label="导入 OPML"
+        onClick={() => fileInputRef.current?.click()}
       >
-        <Upload className="w-3 h-3" />
         导入
-      </button>
+      </Button>
       <input
         ref={fileInputRef}
         type="file"

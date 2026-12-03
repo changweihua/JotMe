@@ -1,11 +1,13 @@
 /**
  * 每日工作摘要弹窗 — 融合应用主题
- * 使用 surface-card / 毛玻璃 / 语义色，支持 light + dark
+ * 使用 glisse Modal 承载（ESC / 点击遮罩关闭由 dismissible 处理），
+ * 内容沿用 surface-card / 语义色，支持 light + dark
  */
 import { useEffect, useState, useRef, useCallback, type ReactNode } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { Modal } from 'glisse';
+import { motion } from 'motion/react';
 import { FadeIn, MOTION_EASE } from './Motion';
-import { X, Flame, NotebookPen, CheckCircle2, ListTodo } from 'lucide-react';
+import { Flame, NotebookPen, CheckCircle2, ListTodo } from 'lucide-react';
 
 // ── 类型 ──
 
@@ -168,14 +170,6 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
     onClose();
   }, [onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') handleClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [handleClose]);
-
   if (!stats) return null;
 
   const todayEntry = stats.daily.find((d) => d.date === today);
@@ -184,108 +178,88 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
   const encouragement = getEncouragement(stats.streak, todayLogs, todayTasks);
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0, pointerEvents: 'none' }}
-        transition={{ duration: 0.2, ease: MOTION_EASE }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 dark:bg-black/40 backdrop-blur-sm"
-        onClick={handleClose}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 12 }}
-          transition={{ duration: 0.3, ease: MOTION_EASE }}
-          onClick={(e) => e.stopPropagation()}
-          className="surface-card w-[480px] max-h-[90vh] overflow-y-auto rounded-3xl p-8 pb-7 shadow-fluent-xl relative"
-        >
-          {/* 关闭按钮 */}
-          <button
-            onClick={handleClose}
-            className="absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300"
-          >
-            <X size={14} />
-          </button>
+    <Modal
+      open
+      onOpenChange={(next) => {
+        if (!next) handleClose();
+      }}
+    >
+      {/* 顶部标题：glisse Modal 的 bar（ESC / 点外关闭由 dismissible 默认处理） */}
+      <Modal.Header>
+        <Modal.Title className="w-full text-center">
+          <span className="block text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 tracking-[3px] uppercase">
+            Daily Report
+          </span>
+          <span className="block text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-1.5">
+            你的今日工作摘要
+          </span>
+          <span className="block text-xs text-zinc-400 dark:text-zinc-500 mt-1">{today}</span>
+        </Modal.Title>
+        <Modal.Close aria-label="关闭" />
+      </Modal.Header>
 
-          {/* 顶部标题 */}
-          <FadeIn delay={0.05}>
-            <div className="text-center mb-6">
-              <p className="text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 tracking-[3px] uppercase">
-                Daily Report
-              </p>
-              <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-1.5">
-                你的今日工作摘要
-              </h1>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{today}</p>
-            </div>
-          </FadeIn>
-
-          {/* 统计卡片 */}
-          <div className="flex flex-col gap-2.5">
+      {/* 统计卡片 */}
+      <div className="flex flex-col gap-2.5">
+        <StatBlock
+          icon={<Flame className="w-6 h-6" aria-hidden="true" />}
+          label="连续打卡"
+          value={stats.streak}
+          accentClass="bg-orange-100 dark:bg-orange-900/30"
+          iconColor="text-orange-500 dark:text-orange-400"
+          delay={0.15}
+        />
+        <div className="flex gap-2.5">
+          <div className="flex-1">
             <StatBlock
-              icon={<Flame className="w-6 h-6" aria-hidden="true" />}
-              label="连续打卡"
-              value={stats.streak}
-              accentClass="bg-orange-100 dark:bg-orange-900/30"
-              iconColor="text-orange-500 dark:text-orange-400"
-              delay={0.15}
-            />
-            <div className="flex gap-2.5">
-              <div className="flex-1">
-                <StatBlock
-                  icon={<NotebookPen className="w-6 h-6" aria-hidden="true" />}
-                  label="今日日志"
-                  value={todayLogs}
-                  accentClass="bg-blue-100 dark:bg-blue-900/30"
-                  iconColor="text-blue-500 dark:text-blue-400"
-                  delay={0.25}
-                />
-              </div>
-              <div className="flex-1">
-                <StatBlock
-                  icon={<CheckCircle2 className="w-6 h-6" aria-hidden="true" />}
-                  label="完成任务"
-                  value={todayTasks}
-                  accentClass="bg-emerald-100 dark:bg-emerald-900/30"
-                  iconColor="text-emerald-500 dark:text-emerald-400"
-                  delay={0.35}
-                />
-              </div>
-            </div>
-            <StatBlock
-              icon={<ListTodo className="w-6 h-6" aria-hidden="true" />}
-              label="待处理任务"
-              value={stats.totalTasksActive}
-              accentClass="bg-violet-100 dark:bg-violet-900/30"
-              iconColor="text-violet-500 dark:text-violet-400"
-              delay={0.45}
+              icon={<NotebookPen className="w-6 h-6" aria-hidden="true" />}
+              label="今日日志"
+              value={todayLogs}
+              accentClass="bg-blue-100 dark:bg-blue-900/30"
+              iconColor="text-blue-500 dark:text-blue-400"
+              delay={0.25}
             />
           </div>
-
-          {/* 周活动图 */}
-          <div className="mt-2.5">
-            <MiniBarChart data={stats.daily.slice(-7)} />
+          <div className="flex-1">
+            <StatBlock
+              icon={<CheckCircle2 className="w-6 h-6" aria-hidden="true" />}
+              label="完成任务"
+              value={todayTasks}
+              accentClass="bg-emerald-100 dark:bg-emerald-900/30"
+              iconColor="text-emerald-500 dark:text-emerald-400"
+              delay={0.35}
+            />
           </div>
+        </div>
+        <StatBlock
+          icon={<ListTodo className="w-6 h-6" aria-hidden="true" />}
+          label="待处理任务"
+          value={stats.totalTasksActive}
+          accentClass="bg-violet-100 dark:bg-violet-900/30"
+          iconColor="text-violet-500 dark:text-violet-400"
+          delay={0.45}
+        />
+      </div>
 
-          {/* 鼓励语 */}
-          <FadeIn delay={0.6}>
-            <div className="text-center mt-4 px-4 py-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/30">
-              <p className="text-[13px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                {encouragement}
-              </p>
-            </div>
-          </FadeIn>
+      {/* 周活动图 */}
+      <div className="mt-2.5">
+        <MiniBarChart data={stats.daily.slice(-7)} />
+      </div>
 
-          {/* 底部提示 */}
-          <FadeIn delay={0.7}>
-            <p className="text-center text-[11px] text-zinc-300 dark:text-zinc-600 mt-4">
-              点击任意处或按 ESC 关闭
-            </p>
-          </FadeIn>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+      {/* 鼓励语 */}
+      <FadeIn delay={0.6}>
+        <div className="text-center mt-4 px-4 py-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/30">
+          <p className="text-[13px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            {encouragement}
+          </p>
+        </div>
+      </FadeIn>
+
+      {/* 底部提示 */}
+      <FadeIn delay={0.7}>
+        <p className="text-center text-[11px] text-zinc-300 dark:text-zinc-600 mt-4">
+          点击任意处或按 ESC 关闭
+        </p>
+      </FadeIn>
+    </Modal>
   );
 }

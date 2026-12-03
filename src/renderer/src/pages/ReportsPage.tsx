@@ -10,6 +10,7 @@ import {
   Flame,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
+import { Button, Input, SegmentedControl } from 'glisse';
 import { useI18n } from '../stores/languageStore';
 import { FadeIn } from '../components/Motion';
 import TTSButtons from '../components/common/TTSButtons';
@@ -149,43 +150,28 @@ function ReportsPage(): ReactNode {
 
         {/* 控制区 */}
         <FadeIn className="surface-card rounded-xl p-5" delay={0.08}>
-          <div className="flex flex-wrap gap-2 mb-4">
-            {presets.map((p) => (
-              <button
-                key={p.value}
-                onClick={() => applyPreset(p.value)}
-                className={`px-4 py-2 text-sm rounded-lg transition-all btn-bounce ${
-                  preset === p.value
-                    ? 'bg-blue-600 text-white shadow-fluent'
-                    : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          {/* 时间范围预设：自研按压态按钮组 → glisse SegmentedControl */}
+          <SegmentedControl
+            className="mb-4"
+            aria-label="时间范围预设"
+            items={presets.map((p) => ({ value: p.value, label: p.label }))}
+            value={preset}
+            onValueChange={(next) => applyPreset(next as DatePreset)}
+          />
           <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
-            <input
-              type="date"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              className="px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-zinc-500 surface-input dark:text-zinc-100"
-            />
+            <Input type="date" value={start} onValueChange={setStart} aria-label="开始日期" />
             <span>{t('common.to')}</span>
-            <input
-              type="date"
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-              className="px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-zinc-500 surface-input dark:text-zinc-100"
-            />
-            <button
-              onClick={handleGenerate}
+            <Input type="date" value={end} onValueChange={setEnd} aria-label="结束日期" />
+            <Button
+              variant="filled"
+              className="ml-auto"
+              icon={<Sparkles />}
+              loading={loading}
               disabled={loading}
-              className="ml-auto px-6 py-2.5 text-sm font-semibold rounded-xl text-white bg-blue-600 hover:bg-blue-700 shadow-fluent transition-all btn-bounce disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              onClick={handleGenerate}
             >
-              <Sparkles className="w-4 h-4" />
               {t('report.generate')}
-            </button>
+            </Button>
           </div>
         </FadeIn>
 

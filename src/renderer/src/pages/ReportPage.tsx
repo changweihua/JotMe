@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
+import { Button, Input, SegmentedControl } from 'glisse';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
 import { StreamedMarkdown, useStreamChat } from '../components/StreamedMarkdown';
@@ -299,12 +300,9 @@ function ReportPage(): ReactNode {
         >
           {isViewingHistory && (
             <div className="flex flex-wrap items-center gap-3 px-4 py-2.5 surface-card rounded-xl shrink-0">
-              <button
-                onClick={handleBackToNew}
-                className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
-              >
+              <Button size="sm" variant="glass" onClick={handleBackToNew}>
                 &larr; {t('report.backToGenerate')}
-              </button>
+              </Button>
               <span className="text-sm text-zinc-300 dark:text-zinc-600">|</span>
               <span className="text-sm text-zinc-600 dark:text-zinc-400">
                 {viewingReport.date_from} {t('common.to')} {viewingReport.date_to}
@@ -323,56 +321,48 @@ function ReportPage(): ReactNode {
           {!isViewingHistory && (
             <div className="surface-card rounded-xl p-4 shrink-0">
               <div className="flex flex-wrap gap-2 mb-3">
-                {presets.map((p) => (
-                  <button
-                    key={p.value}
-                    onClick={() => applyPreset(p.value)}
-                    className={`px-4 py-2 text-sm rounded-lg transition-all btn-bounce ${
-                      preset === p.value
-                        ? 'bg-blue-600 text-white shadow-fluent'
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
+                <SegmentedControl
+                  aria-label="报告时间范围预设"
+                  items={presets.map((p) => ({ value: p.value, label: p.label }))}
+                  value={preset}
+                  onValueChange={(next) => applyPreset(next as DatePreset)}
+                />
               </div>
               <div className="flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
-                <input
+                <Input
                   type="date"
+                  aria-label="开始日期"
                   value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-zinc-500 surface-input dark:text-zinc-100"
+                  onValueChange={(next) => setDateFrom(next)}
                 />
                 <span>{t('common.to')}</span>
-                <input
+                <Input
                   type="date"
+                  aria-label="结束日期"
                   value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-zinc-500 surface-input dark:text-zinc-100"
+                  onValueChange={(next) => setDateTo(next)}
                 />
               </div>
             </div>
           )}
 
           {!isViewingHistory && (
-            <button
+            <Button
+              variant="filled"
+              className="shrink-0"
               onClick={handleGenerate}
               disabled={status === 'generating' || status === 'streaming'}
-              className="shrink-0 px-8 py-3 text-sm font-semibold rounded-xl text-white bg-blue-600 hover:bg-blue-700 shadow-fluent hover:shadow-fluent-lg transition-all btn-bounce disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              loading={status === 'generating' || status === 'streaming'}
+              icon={
+                status === 'generating' || status === 'streaming' ? <RefreshCw /> : <Sparkles />
+              }
             >
-              {status === 'generating' || status === 'streaming' ? (
-                <span className="flex items-center gap-2">
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  {status === 'streaming' ? t('report.streaming') : t('report.generating')}
-                </span>
-              ) : (
-                <span className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" />
-                  {t('report.generate')}
-                </span>
-              )}
-            </button>
+              {status === 'generating' || status === 'streaming'
+                ? status === 'streaming'
+                  ? t('report.streaming')
+                  : t('report.generating')
+                : t('report.generate')}
+            </Button>
           )}
 
           {status === 'no_data' && !isViewingHistory && (
@@ -393,18 +383,12 @@ function ReportPage(): ReactNode {
               <div className="flex-1">
                 <p className="text-sm font-medium text-red-800 dark:text-red-300">{errorMsg}</p>
                 <div className="flex gap-3 mt-2">
-                  <button
-                    onClick={handleGenerate}
-                    className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200 underline"
-                  >
+                  <Button size="sm" variant="glass" onClick={handleGenerate}>
                     {t('common.retry')}
-                  </button>
-                  <button
-                    onClick={() => setStatus('idle')}
-                    className="text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 underline"
-                  >
+                  </Button>
+                  <Button size="sm" variant="glass" onClick={() => setStatus('idle')}>
                     {t('report.checkSettings')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -422,21 +406,32 @@ function ReportPage(): ReactNode {
                     </span>
                   )}
                 </div>
-                <div className="flex gap-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg p-0.5">
-                  <button
-                    onClick={() => setEditing(false)}
-                    className={`flex items-center gap-1 px-3 py-1 text-xs rounded-md transition-colors ${!editing ? 'surface-card rounded-xl text-blue-600 dark:text-blue-400 shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    {t('report.preview')}
-                  </button>
-                  <button
-                    onClick={() => setEditing(true)}
-                    className={`flex items-center gap-1 px-3 py-1 text-xs rounded-md transition-colors ${editing ? 'surface-card rounded-xl text-blue-600 dark:text-blue-400 shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    {t('report.edit')}
-                  </button>
+                <div className="flex shrink-0">
+                  <SegmentedControl
+                    aria-label="预览或编辑"
+                    items={[
+                      {
+                        value: 'preview',
+                        label: (
+                          <span className="flex items-center gap-1">
+                            <Eye />
+                            {t('report.preview')}
+                          </span>
+                        ),
+                      },
+                      {
+                        value: 'edit',
+                        label: (
+                          <span className="flex items-center gap-1">
+                            <Pencil />
+                            {t('report.edit')}
+                          </span>
+                        ),
+                      },
+                    ]}
+                    value={editing ? 'edit' : 'preview'}
+                    onValueChange={(next) => setEditing(next === 'edit')}
+                  />
                 </div>
               </div>
 
@@ -460,25 +455,24 @@ function ReportPage(): ReactNode {
               )}
 
               <div className="surface-elevated rounded-xl p-2 flex flex-wrap gap-2 mt-3 shrink-0">
-                <button
-                  onClick={handleCopy}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors btn-bounce"
-                >
+                <Button variant="filled" onClick={handleCopy}>
                   {copied ? (
                     <>
-                      <Check className="w-4 h-4" />
+                      <Check />
                       {t('report.copiedState')}
                     </>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4" />
+                      <Copy />
                       {t('report.copy')}
                     </>
                   )}
-                </button>
+                </Button>
                 {/* 流式生成中内容不完整，完成后才允许播报 */}
                 {!isStreaming && <TTSButtons tts={tts} text={reportContent} />}
-                <button
+                <Button
+                  variant="glass"
+                  icon={<Download />}
                   onClick={async () => {
                     const range = viewingReport
                       ? `${viewingReport.date_from}-${viewingReport.date_to}`
@@ -486,28 +480,18 @@ function ReportPage(): ReactNode {
                     const path = await window.api.export.report(reportContent, range);
                     if (path) toast.success(t('report.exported'));
                   }}
-                  className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
                 >
-                  <Download className="w-4 h-4" />
                   {t('common.export')}
-                </button>
+                </Button>
                 {editing && activeReport && (
-                  <button
-                    onClick={handleSaveReport}
-                    className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    <Save className="w-4 h-4" />
+                  <Button variant="glass" icon={<Save />} onClick={handleSaveReport}>
                     {t('report.saveChanges')}
-                  </button>
+                  </Button>
                 )}
                 {!isViewingHistory && (
-                  <button
-                    onClick={handleGenerate}
-                    className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    <RefreshCw className="w-4 h-4" />
+                  <Button variant="glass" icon={<RefreshCw />} onClick={handleGenerate}>
                     {t('report.regenerate')}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -562,16 +546,14 @@ function ReportPage(): ReactNode {
                 {history.length}
               </span>
               {history.length > 0 && (
-                <button
+                <Button
+                  size="sm"
+                  variant="glass"
+                  className="ml-auto"
+                  aria-label={historyOpen ? '收起历史' : '展开历史'}
                   onClick={() => setHistoryOpen(!historyOpen)}
-                  className="ml-auto text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
-                >
-                  {historyOpen ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </button>
+                  icon={historyOpen ? <ChevronUp /> : <ChevronDown />}
+                />
               )}
             </div>
 

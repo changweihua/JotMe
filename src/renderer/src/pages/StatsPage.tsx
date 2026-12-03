@@ -38,6 +38,7 @@ echarts.use([
 import type { TranslationKey } from '../lib/i18n';
 import { FONT_FAMILY, CHART_THEME } from '../lib/chartTheme';
 import ContributionGrid3D from '../components/ContributionGrid3D';
+import { SegmentedControl } from 'glisse';
 
 interface DailyStats {
   date: string;
@@ -865,21 +866,12 @@ function StatsPage(): ReactNode {
 
         {/* 范围按钮 — fixed 固定顶部，无背景 */}
         <div className="fixed top-16 right-6 z-10">
-          <div className="flex items-center rounded-lg border border-[var(--color-border)] surface-input overflow-hidden">
-            {RANGE_OPTIONS.map((r) => (
-              <button
-                key={r}
-                onClick={() => setRange(r)}
-                className={`px-4 py-2 text-sm font-semibold rounded-md transition ${
-                  range === r
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                }`}
-              >
-                {t(RANGE_LABELS[r])}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            aria-label="统计范围"
+            items={RANGE_OPTIONS.map((r) => ({ value: String(r), label: t(RANGE_LABELS[r]) }))}
+            value={String(range)}
+            onValueChange={(next) => setRange(Number(next))}
+          />
         </div>
 
         <motion.div

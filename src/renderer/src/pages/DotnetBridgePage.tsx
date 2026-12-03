@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Cpu, HardDrive, Hash, FileCode, Loader2, Play } from 'lucide-react';
+import { Cpu, HardDrive, Hash, FileCode, Play } from 'lucide-react';
+import { Button, Input, SegmentedControl } from 'glisse';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
 
@@ -68,26 +69,24 @@ function DotnetBridgePage(): ReactNode {
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{t('dotnet.subtitle')}</p>
       </div>
 
-      {/* Tab bar */}
-      <div className="flex gap-1 p-1 surface-card rounded-xl border border-[var(--color-border)]">
-        {TABS.map((item) => (
-          <button
-            key={item.key}
-            onClick={() => {
-              setTab(item.key);
-              setResult(null);
-            }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all flex-1 justify-center ${
-              tab === item.key
-                ? 'bg-blue-500 text-white shadow-sm'
-                : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700'
-            }`}
-          >
-            {item.icon}
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {/* Tab bar：自研按压态按钮组 → glisse SegmentedControl（受控） */}
+      <SegmentedControl
+        aria-label=".NET Bridge 功能分区"
+        items={TABS.map((item) => ({
+          value: item.key,
+          label: (
+            <span className="flex items-center gap-2">
+              {item.icon}
+              {item.label}
+            </span>
+          ),
+        }))}
+        value={tab}
+        onValueChange={(next) => {
+          setTab(next as TabKey);
+          setResult(null);
+        }}
+      />
 
       {/* Tab content */}
       <div className="surface-card rounded-xl border border-[var(--color-border)] p-5 space-y-4">
@@ -101,74 +100,67 @@ function DotnetBridgePage(): ReactNode {
         {/* Hash tab — 输入区域 */}
         {tab === 'hash' && (
           <div className="space-y-3">
-            {/* text / file 切换 */}
-            <div className="flex gap-1 p-1 bg-zinc-100 dark:bg-zinc-700/50 rounded-lg">
-              <button
-                onClick={() => setHashMode('text')}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${
-                  hashMode === 'text'
-                    ? 'bg-zinc-50 dark:bg-zinc-600 text-zinc-800 dark:text-zinc-100 shadow-sm'
-                    : 'text-zinc-500 dark:text-zinc-400'
-                }`}
-              >
-                <Hash className="w-3.5 h-3.5" />
-                {t('dotnet.textHash')}
-              </button>
-              <button
-                onClick={() => setHashMode('file')}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${
-                  hashMode === 'file'
-                    ? 'bg-zinc-50 dark:bg-zinc-600 text-zinc-800 dark:text-zinc-100 shadow-sm'
-                    : 'text-zinc-500 dark:text-zinc-400'
-                }`}
-              >
-                <FileCode className="w-3.5 h-3.5" />
-                {t('dotnet.fileHash')}
-              </button>
-            </div>
+            {/* text / file 切换：自研按压态按钮组 → glisse SegmentedControl */}
+            <SegmentedControl
+              aria-label="哈希输入模式"
+              items={[
+                {
+                  value: 'text',
+                  label: (
+                    <span className="flex items-center justify-center gap-1.5">
+                      <Hash className="w-3.5 h-3.5" />
+                      {t('dotnet.textHash')}
+                    </span>
+                  ),
+                },
+                {
+                  value: 'file',
+                  label: (
+                    <span className="flex items-center justify-center gap-1.5">
+                      <FileCode className="w-3.5 h-3.5" />
+                      {t('dotnet.fileHash')}
+                    </span>
+                  ),
+                },
+              ]}
+              value={hashMode}
+              onValueChange={(next) => setHashMode(next as 'text' | 'file')}
+            />
 
             {/* 输入框 */}
-            <input
+            <Input
               type="text"
               value={hashInput}
-              onChange={(e) => setHashInput(e.target.value)}
+              onValueChange={setHashInput}
               onKeyDown={(e) => e.key === 'Enter' && handleRun()}
               placeholder={
                 hashMode === 'text'
                   ? t('dotnet.hashTextPlaceholder')
                   : t('dotnet.hashFilePlaceholder')
               }
-              className="w-full px-4 py-2.5 text-sm border border-[var(--color-border)] rounded-lg outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-200 dark:focus:ring-blue-800 surface-input dark:text-zinc-100"
             />
 
-            {/* 算法选择 */}
-            <div className="flex flex-wrap gap-2">
-              {HASH_ALGORITHMS.map((algo) => (
-                <button
-                  key={algo}
-                  onClick={() => setHashAlgo(algo)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    hashAlgo === algo
-                      ? 'bg-purple-500 text-white'
-                      : 'surface-card border border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:border-purple-300'
-                  }`}
-                >
-                  {algo}
-                </button>
-              ))}
-            </div>
+            {/* 算法选择：自研按压态按钮组 → glisse SegmentedControl */}
+            <SegmentedControl
+              aria-label="哈希算法"
+              items={HASH_ALGORITHMS.map((algo) => ({ value: algo, label: algo }))}
+              value={hashAlgo}
+              onValueChange={setHashAlgo}
+            />
           </div>
         )}
 
-        {/* Run 按钮 */}
-        <button
-          onClick={handleRun}
+        {/* Run 按钮（每屏唯一主操作 → variant="filled"，loading 由 glisse 承担） */}
+        <Button
+          variant="filled"
+          className="w-full"
+          icon={loading ? undefined : <Play />}
+          loading={loading}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 text-sm font-medium"
+          onClick={handleRun}
         >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
           {loading ? t('common.loading') : t('dotnet.run')}
-        </button>
+        </Button>
       </div>
 
       {/* 结果 */}

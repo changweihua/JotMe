@@ -3,6 +3,7 @@ import mermaid from 'mermaid';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { ExternalLink, Star, Clock, User, FileDown, Hash } from 'lucide-react';
+import { Button } from 'glisse';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
@@ -410,41 +411,42 @@ export default function ArticleReader() {
           )}
         </div>
         <div className="flex items-center gap-2 mt-2">
-          <button
+          <Button
+            size="sm"
+            icon={
+              <Star
+                className={
+                  article.is_starred
+                    ? 'fill-amber-400 text-amber-400'
+                    : 'text-[var(--color-text-tertiary)]'
+                }
+              />
+            }
             onClick={() => toggleStar(article.id)}
-            className="flex items-center gap-1 px-2 py-1 rounded-md text-xs hover:bg-[var(--color-surface-inset)] transition-colors"
           >
-            <Star
-              className={`w-3.5 h-3.5 ${article.is_starred ? 'fill-amber-400 text-amber-400' : 'text-[var(--color-text-tertiary)]'}`}
-            />
-            <span className="text-[var(--color-text-secondary)]">
-              {article.is_starred ? '已收藏' : '收藏'}
-            </span>
-          </button>
+            {article.is_starred ? '已收藏' : '收藏'}
+          </Button>
           {article.url && (
-            <button
+            <Button
+              size="sm"
+              icon={<ExternalLink />}
               onClick={() => {
                 // article.url 为 string | null，箭头回调内不会保留外层 JSX 的收窄，此处再判空
                 if (article.url) window.open(article.url, '_blank');
               }}
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
               在浏览器中打开
-            </button>
+            </Button>
           )}
-          <button
-            onClick={handleExportPdf}
+          <Button
+            size="sm"
+            icon={<FileDown />}
+            loading={exporting}
             disabled={exporting}
-            className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs transition-colors ${
-              exporting
-                ? 'text-[var(--color-text-tertiary)] cursor-not-allowed'
-                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'
-            }`}
+            onClick={handleExportPdf}
           >
-            <FileDown className="w-3.5 h-3.5" />
             {exporting ? '导出中...' : '导出 PDF'}
-          </button>
+          </Button>
         </div>
       </div>
 

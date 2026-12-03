@@ -50,6 +50,7 @@ import {
   FileJson,
   ChevronDown,
 } from 'lucide-react';
+import { Button, Select } from 'glisse';
 
 // ---------- 类型定义 ----------
 interface ModelConfig {
@@ -133,55 +134,43 @@ function MessageActionBar({ content, isUser }: { content: string; isUser: boolea
 
   return (
     <div className={`flex items-center gap-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <button
-        onClick={handleCopy}
-        className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 transition-all duration-150"
+      <Button
+        size="sm"
+        variant="glass"
+        icon={copied ? <Check className="text-green-500" /> : <Copy />}
         title={copied ? '已复制' : '复制'}
+        aria-label={copied ? '已复制' : '复制'}
+        onClick={handleCopy}
       >
-        {copied ? (
-          <>
-            <Check size={13} className="text-green-500" />
-            <span className="text-green-500">已复制</span>
-          </>
-        ) : (
-          <>
-            <Copy size={13} />
-            <span>复制</span>
-          </>
-        )}
-      </button>
+        {copied ? '已复制' : '复制'}
+      </Button>
       {!isUser && (
         <>
           <div className="w-px h-3 bg-zinc-200 dark:bg-zinc-700 mx-0.5" />
-          <button
-            onClick={() => setLiked(liked === 'up' ? null : 'up')}
-            className={`inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] transition-all duration-150 ${
-              liked === 'up'
-                ? 'text-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
-            }`}
+          <Button
+            size="sm"
+            variant="glass"
+            icon={<ThumbsUp />}
+            aria-label="有帮助"
             title="有帮助"
-          >
-            <ThumbsUp size={13} />
-          </button>
-          <button
-            onClick={() => setLiked(liked === 'down' ? null : 'down')}
-            className={`inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] transition-all duration-150 ${
-              liked === 'down'
-                ? 'text-red-500 bg-red-50 dark:bg-red-900/20'
-                : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
-            }`}
+            onClick={() => setLiked(liked === 'up' ? null : 'up')}
+          />
+          <Button
+            size="sm"
+            variant="glass"
+            icon={<ThumbsDown />}
+            aria-label="没帮助"
             title="没帮助"
-          >
-            <ThumbsDown size={13} />
-          </button>
-          <button
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 transition-all duration-150"
+            onClick={() => setLiked(liked === 'down' ? null : 'down')}
+          />
+          <Button
+            size="sm"
+            variant="glass"
+            icon={<Share2 />}
+            aria-label="分享"
             title="分享"
-          >
-            <Share2 size={13} />
-          </button>
+            onClick={handleCopy}
+          />
         </>
       )}
     </div>
@@ -234,15 +223,18 @@ function ThinkingPanel({ reasoning }: { reasoning: string }) {
 
   return (
     <div className="mb-2 border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden">
-      <button
+      <Button
+        variant="glass"
+        size="sm"
+        className="w-full justify-start"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
-        className="w-full px-3 py-1.5 surface-card hover:bg-zinc-100 dark:hover:bg-zinc-700 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 transition"
       >
         <span className="text-sm">🧠</span>
         <span>思考过程</span>
         <span className="text-zinc-400 dark:text-zinc-500">({reasoning.length} 字符)</span>
         <span className="ml-auto text-xs">{expanded ? '▼' : '▶'}</span>
-      </button>
+      </Button>
       {expanded && (
         <div className="px-3 py-2 surface-inset text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
           {reasoning}
@@ -269,13 +261,9 @@ function ConversationSidebar({
   return (
     <div className="flex flex-col h-full">
       <div className="shrink-0 px-3 py-3 border-b border-[var(--color-border)]">
-        <button
-          onClick={onNew}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition"
-        >
-          <Plus size={16} />
+        <Button variant="filled" icon={<Plus />} className="w-full" onClick={onNew}>
           新建会话
-        </button>
+        </Button>
       </div>
       <div className="flex-1 overflow-y-auto py-2 space-y-1.5">
         {conversations.length === 0 && (
@@ -301,15 +289,18 @@ function ConversationSidebar({
                 {conv.messages.length} 条消息 · {formatTime(conv.updatedAt)}
               </div>
             </div>
-            <button
+            <Button
+              size="sm"
+              variant="filled"
+              destructive
+              icon={<Trash2 />}
+              aria-label="删除会话"
+              className="shrink-0 opacity-0 group-hover:opacity-100"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(conv.id);
               }}
-              className="shrink-0 p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-red-100 dark:hover:bg-red-900/30 text-zinc-400 hover:text-red-500 transition"
-            >
-              <Trash2 size={13} />
-            </button>
+            />
           </div>
         ))}
       </div>
@@ -349,13 +340,14 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
             <BarChart3 size={15} className="text-blue-500" />
             Token 统计
           </h3>
-          <button
-            onClick={copyStats}
-            className="p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition"
+          <Button
+            size="sm"
+            variant="glass"
+            icon={copied ? <Check className="text-green-500" /> : <Copy />}
+            aria-label="复制统计"
             title="复制统计"
-          >
-            {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-          </button>
+            onClick={copyStats}
+          />
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
@@ -972,35 +964,35 @@ export default function ChatPage() {
             <div className="flex-1 min-w-0 min-h-0 h-full flex flex-col surface-card rounded-xl overflow-hidden">
               {/* 顶部栏 */}
               <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 border-b border-[var(--color-border)]">
-                <button
-                  onClick={() => setShowSidebar(!showSidebar)}
-                  className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 transition"
+                <Button
+                  size="sm"
+                  variant="glass"
+                  aria-label="切换侧栏"
                   title="切换侧栏"
-                >
-                  {showSidebar ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-                </button>
+                  onClick={() => setShowSidebar(!showSidebar)}
+                  icon={showSidebar ? <ChevronLeft /> : <ChevronRight />}
+                />
 
-                <select
-                  value={currentConfigId}
-                  onChange={(e) => handleConfigChange(e.target.value)}
-                  className="flex-1 max-w-[260px] px-3 py-1.5 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400 cursor-pointer"
-                >
-                  {configs.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} — {c.model}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  className="flex-1 max-w-[260px]"
+                  items={configs.map((c) => ({
+                    value: String(c.id),
+                    label: `${c.name} — ${c.model}`,
+                  }))}
+                  value={String(currentConfigId)}
+                  onValueChange={(next) => handleConfigChange(next)}
+                />
 
                 <div className="w-px h-5 bg-zinc-200 dark:bg-zinc-700" />
 
-                <button
-                  onClick={() => setShowStats(!showStats)}
-                  className={`p-1.5 rounded-lg transition ${showStats ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-500' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400'}`}
+                <Button
+                  size="sm"
+                  variant={showStats ? 'filled' : 'glass'}
+                  aria-label="Token 统计"
                   title="Token 统计"
-                >
-                  {showStats ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
-                </button>
+                  onClick={() => setShowStats(!showStats)}
+                  icon={showStats ? <PanelRightClose /> : <PanelRightOpen />}
+                />
               </div>
 
               {/* 消息列表 */}
@@ -1113,7 +1105,12 @@ export default function ChatPage() {
                       }}
                     />
                   </div>
-                  <button
+                  <Button
+                    variant="filled"
+                    destructive={isStreaming}
+                    aria-label={isStreaming ? '取消' : '发送'}
+                    title={isStreaming ? '取消' : '发送'}
+                    className="shrink-0"
                     onClick={() => {
                       if (isStreaming && currentRequestIdRef.current) {
                         (window.ai as any).cancel?.(currentRequestIdRef.current);
@@ -1122,15 +1119,8 @@ export default function ChatPage() {
                       }
                     }}
                     disabled={!isStreaming && !input.trim()}
-                    className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl transition shadow-sm"
-                    style={
-                      isStreaming
-                        ? { backgroundColor: 'var(--color-error)', color: 'white' }
-                        : { backgroundColor: 'var(--color-info)', color: 'white' }
-                    }
-                  >
-                    {isStreaming ? <X size={18} /> : <Send size={17} />}
-                  </button>
+                    icon={isStreaming ? <X /> : <Send />}
+                  />
                 </div>
                 <div className="max-w-4xl mx-auto mt-1.5 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
                   {retryInfo && (

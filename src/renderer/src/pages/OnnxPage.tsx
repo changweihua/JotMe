@@ -16,6 +16,7 @@ import {
   Zap,
   RotateCcw,
 } from 'lucide-react';
+import { Button, Select } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -114,18 +115,12 @@ function ModelPanel({
           <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
             量级分组
           </label>
-          <select
+          <Select
             value={selectedGroup}
-            onChange={(e) => onGroupChange(e.target.value as ModelGroupId)}
+            onValueChange={(next) => onGroupChange(next as ModelGroupId)}
             disabled={isLoading || isGenerating}
-            className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-violet-400 disabled:opacity-50 cursor-pointer"
-          >
-            {MODEL_GROUPS.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label}
-              </option>
-            ))}
-          </select>
+            items={MODEL_GROUPS.map((g) => ({ value: g.id, label: g.label }))}
+          />
         </div>
 
         {/* 具体模型 */}
@@ -133,18 +128,12 @@ function ModelPanel({
           <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
             具体模型
           </label>
-          <select
+          <Select
             value={displayModel}
-            onChange={(e) => onModelChange(e.target.value)}
+            onValueChange={onModelChange}
             disabled={isLoading || isGenerating}
-            className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-violet-400 disabled:opacity-50 cursor-pointer"
-          >
-            {modelsInGroup.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+            items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
+          />
           <p
             className="mt-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 truncate"
             title={currentModel}
@@ -192,14 +181,16 @@ function ModelPanel({
               {error}
             </p>
             <p className="text-[10px] text-red-400/70 mt-1.5">可尝试切换镜像或更换模型</p>
-            <button
-              onClick={onRetry}
+            <Button
+              variant="filled"
+              destructive
+              className="mt-2 w-full"
+              icon={<RotateCcw />}
               disabled={isLoading}
-              className="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-[11px] font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 disabled:opacity-50 disabled:pointer-events-none"
+              onClick={onRetry}
             >
-              <RotateCcw size={12} />
               重试加载
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -224,13 +215,14 @@ function ResultBlock({ content, cursor }: { content: string; cursor?: boolean })
   };
   return (
     <div className="group relative surface-card rounded-xl p-3.5">
-      <button
-        onClick={copy}
-        className="absolute top-2 right-2 p-1.5 rounded-md opacity-0 group-hover:opacity-100 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-400 transition"
+      <Button
+        size="sm"
+        icon={copied ? <Check className="text-green-500" /> : <Copy />}
+        aria-label="复制"
         title="复制"
-      >
-        {copied ? <Check size={13} className="text-green-500" /> : <Copy size={13} />}
-      </button>
+        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100"
+        onClick={copy}
+      />
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800 dark:text-zinc-100 pr-6">
         {content}
         {cursor && (
@@ -407,13 +399,14 @@ function OnnxPageContent() {
             )}
           </div>
           {messages.length > 0 && (
-            <button
-              onClick={() => setMessages([])}
-              className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 transition shrink-0"
+            <Button
+              size="sm"
+              icon={<Trash2 />}
+              aria-label="清空对话"
               title="清空对话"
-            >
-              <Trash2 size={14} />
-            </button>
+              className="shrink-0"
+              onClick={() => setMessages([])}
+            />
           )}
         </div>
 
@@ -505,13 +498,15 @@ function OnnxPageContent() {
                 t.style.height = Math.min(t.scrollHeight, 120) + 'px';
               }}
             />
-            <button
-              onClick={handleSubmit}
+            <Button
+              variant="filled"
+              icon={<Send />}
+              aria-label="发送"
+              className="shrink-0"
               disabled={!isReady || isGenerating || !input.trim()}
-              className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl bg-violet-500 hover:bg-violet-600 disabled:bg-zinc-300 dark:disabled:bg-zinc-700 text-white transition shadow-sm"
-            >
-              {isGenerating ? <Loader2 size={17} className="animate-spin" /> : <Send size={16} />}
-            </button>
+              loading={isGenerating}
+              onClick={handleSubmit}
+            />
           </div>
         </div>
       </div>

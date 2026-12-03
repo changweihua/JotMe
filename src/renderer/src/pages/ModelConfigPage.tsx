@@ -968,6 +968,7 @@ export default function ModelConfigPage(): ReactNode {
             {/* Tab */}
             <SegmentedControl
               aria-label="模型类型"
+              style={{ '--lg-tab-width': '116px' } as React.CSSProperties}
               items={[
                 { value: 'chat', label: 'Chat 模型' },
                 { value: 'embedding', label: 'Embedding 模型' },

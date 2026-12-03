@@ -974,7 +974,7 @@ export default function ChatPage() {
                 />
 
                 <Select
-                  className="flex-1 max-w-[260px]"
+                  className="flex-1 max-w-[320px]"
                   items={configs.map((c) => ({
                     value: String(c.id),
                     label: `${c.name} — ${c.model}`,

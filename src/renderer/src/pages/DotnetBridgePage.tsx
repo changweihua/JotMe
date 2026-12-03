@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type CSSProperties } from 'react';
 import { Cpu, HardDrive, Hash, FileCode, Play } from 'lucide-react';
 import { Button, Input, SegmentedControl } from 'glisse';
 import { useToast } from '../components/Toast';
@@ -72,6 +72,7 @@ function DotnetBridgePage(): ReactNode {
       {/* Tab bar：自研按压态按钮组 → glisse SegmentedControl（受控） */}
       <SegmentedControl
         aria-label=".NET Bridge 功能分区"
+        style={{ '--lg-tab-width': '112px' } as CSSProperties}
         items={TABS.map((item) => ({
           value: item.key,
           label: (

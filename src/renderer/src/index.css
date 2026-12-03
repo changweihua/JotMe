@@ -2164,3 +2164,10 @@ textarea {
 .dark .brand-icon {
   filter: brightness(1.35) saturate(1.08) drop-shadow(0 0 0.4px rgba(255, 255, 255, 0.18));
 }
+
+/* ===== glisse 控件长文本适配 =====
+   按钮为定高（28/32/40）控件，文字换行会被裁切——强制单行；
+   flex 行内放不下时由 min-width:auto（= 文本宽）阻止收缩，交给外层 flex-wrap 换行 */
+.lg-button {
+  white-space: nowrap;
+}

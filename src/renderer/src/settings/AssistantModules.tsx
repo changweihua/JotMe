@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { RotateCcw, Volume2 } from 'lucide-react';
+import { Button, Combobox, Slider } from 'glisse';
 import { TTS_PITCH_RANGE, TTS_RATE_RANGE, TTS_VOLUME_RANGE } from '../hooks/useTTS';
 import { SettingsCard, SettingField, SettingRow, TextAction, Toggle } from './ui';
 import type { SettingsController } from './types';
@@ -17,28 +18,24 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
     <SettingsCard title={t('settings.navReport')} description={t('settings.descReport')}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         <SettingField label={t('settings.reportLanguage')}>
-          <select
+          <Combobox
             value={c.reportLanguage}
-            onChange={(e) => void c.changeReportLanguage(e.target.value)}
-            className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 surface-input dark:text-zinc-100"
-          >
-            <option value="中文">中文</option>
-            <option value="English">English</option>
-          </select>
+            onValueChange={(next) => void c.changeReportLanguage(next ?? '')}
+            items={[
+              { value: '中文', label: '中文' },
+              { value: 'English', label: 'English' },
+            ]}
+          />
         </SettingField>
         <SettingField label={t('settings.reportStyle')}>
-          <select
+          <Combobox
             value={c.style}
-            onChange={(e) => void c.changeReportStyle(e.target.value)}
-            className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 surface-input dark:text-zinc-100"
-          >
-            {!styleOptions.includes(c.style) && <option value={c.style}>{c.style}</option>}
-            {styleOptions.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+            onValueChange={(next) => void c.changeReportStyle(next ?? '')}
+            items={[
+              ...(!styleOptions.includes(c.style) ? [{ value: c.style, label: c.style }] : []),
+              ...styleOptions.map((option) => ({ value: option, label: option })),
+            ]}
+          />
         </SettingField>
       </div>
 
@@ -101,18 +98,17 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
       ) : (
         <div className="space-y-5">
           <SettingField label={t('settings.ttsVoice')} help={t('settings.ttsVoiceHelp')}>
-            <select
+            <Combobox
               value={c.ttsVoice}
-              onChange={(e) => void c.changeTtsVoice(e.target.value)}
-              className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 surface-input dark:text-zinc-100"
-            >
-              <option value="">{t('settings.ttsVoiceAuto')}</option>
-              {c.ttsVoices.map((voice) => (
-                <option key={voice.voiceURI} value={voice.voiceURI}>
-                  {voice.name} ({voice.lang})
-                </option>
-              ))}
-            </select>
+              onValueChange={(next) => void c.changeTtsVoice(next ?? '')}
+              items={[
+                { value: '', label: t('settings.ttsVoiceAuto') },
+                ...c.ttsVoices.map((voice) => ({
+                  value: voice.voiceURI,
+                  label: `${voice.name} (${voice.lang})`,
+                })),
+              ]}
+            />
           </SettingField>
 
           <SettingField
@@ -125,16 +121,13 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
               </span>
             }
           >
-            <input
-              type="range"
+            <Slider
               aria-label={t('settings.ttsVolume')}
               min={TTS_VOLUME_RANGE.min}
               max={TTS_VOLUME_RANGE.max}
               value={c.ttsVolume}
-              onChange={(e) =>
-                void c.changeTtsRange('tts_volume', c.setTtsVolume, Number(e.target.value))
-              }
-              className="w-full accent-blue-600"
+              onValueChange={(v) => void c.changeTtsRange('tts_volume', c.setTtsVolume, v)}
+              className="w-full"
             />
           </SettingField>
 
@@ -148,16 +141,13 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
               </span>
             }
           >
-            <input
-              type="range"
+            <Slider
               aria-label={t('settings.ttsRate')}
               min={TTS_RATE_RANGE.min}
               max={TTS_RATE_RANGE.max}
               value={c.ttsRate}
-              onChange={(e) =>
-                void c.changeTtsRange('tts_rate', c.setTtsRate, Number(e.target.value))
-              }
-              className="w-full accent-blue-600"
+              onValueChange={(v) => void c.changeTtsRange('tts_rate', c.setTtsRate, v)}
+              className="w-full"
             />
           </SettingField>
 
@@ -171,27 +161,19 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
               </span>
             }
           >
-            <input
-              type="range"
+            <Slider
               aria-label={t('settings.ttsPitch')}
               min={TTS_PITCH_RANGE.min}
               max={TTS_PITCH_RANGE.max}
               value={c.ttsPitch}
-              onChange={(e) =>
-                void c.changeTtsRange('tts_pitch', c.setTtsPitch, Number(e.target.value))
-              }
-              className="w-full accent-blue-600"
+              onValueChange={(v) => void c.changeTtsRange('tts_pitch', c.setTtsPitch, v)}
+              className="w-full"
             />
           </SettingField>
 
-          <button
-            type="button"
-            onClick={c.previewTts}
-            className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <Volume2 className="w-4 h-4" />
+          <Button variant="glass" onClick={c.previewTts} icon={<Volume2 />}>
             {t('settings.ttsPreview')}
-          </button>
+          </Button>
         </div>
       )}
     </SettingsCard>

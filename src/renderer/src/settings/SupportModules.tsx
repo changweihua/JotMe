@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Button } from 'glisse';
 import { AlertCircle, CheckCircle2, Download, FolderOpen, RefreshCw } from 'lucide-react';
 import { SettingsCard } from './ui';
 import type { SettingsController } from './types';
@@ -34,33 +35,23 @@ export function UpdatesModule({ c }: { c: SettingsController }): ReactNode {
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => void c.checkUpdates()}
+          <Button
+            variant="glass"
             disabled={c.isCheckingUpdate}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-md surface-card text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            onClick={() => void c.checkUpdates()}
+            icon={<RefreshCw className={c.isCheckingUpdate ? 'animate-spin' : undefined} />}
           >
-            <RefreshCw className={`w-4 h-4 ${c.isCheckingUpdate ? 'animate-spin' : ''}`} />
             {c.isCheckingUpdate ? t('settings.checkingUpdates') : t('settings.checkUpdates')}
-          </button>
+          </Button>
           {updateState.status === 'downloaded' && (
-            <button
-              type="button"
-              onClick={() => void c.installUpdate()}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-            >
-              <Download className="w-4 h-4" />
+            <Button variant="filled" onClick={() => void c.installUpdate()} icon={<Download />}>
               {t('settings.restartInstall')}
-            </button>
+            </Button>
           )}
           {updateState.releaseUrl && (
-            <button
-              type="button"
-              onClick={() => window.open(updateState.releaseUrl, '_blank')}
-              className="px-3 py-2 text-sm rounded-md surface-card text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-            >
+            <Button variant="glass" onClick={() => window.open(updateState.releaseUrl, '_blank')}>
               {t('settings.openRelease')}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -75,14 +66,14 @@ export function AboutModule({ c }: { c: SettingsController }): ReactNode {
     <SettingsCard title={t('settings.navAbout')} description={t('settings.descAbout')}>
       <p className="text-sm text-zinc-500 dark:text-zinc-400">JotMe {c.currentVersion}</p>
       <p className="text-xs text-zinc-400 mt-1">{t('settings.aboutText')}</p>
-      <button
-        type="button"
+      <Button
+        variant="glass"
+        className="mt-3"
         onClick={() => void c.openBackupDir()}
-        className="flex items-center gap-1.5 mt-3 px-3 py-2 text-sm rounded-md surface-card text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        icon={<FolderOpen />}
       >
-        <FolderOpen className="w-4 h-4" />
         {t('settings.openBackupDir')}
-      </button>
+      </Button>
     </SettingsCard>
   );
 }

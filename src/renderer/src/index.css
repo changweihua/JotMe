@@ -2171,3 +2171,92 @@ textarea {
 .lg-button {
   white-space: nowrap;
 }
+
+/* ===== glisse 侧栏收起态加宽（任务④）=====
+   默认 icon 态 50px 偏窄 → 64px；glisse 全部用 var() 读取（fallback 50px），
+   此处 :root 声明即可全局生效。
+   菜单按钮保持 glisse 原生 34px（= 旧 50px - 两侧 8px padding，恰好裁住标签），
+   加 margin-inline:auto 在加宽后的面板内水平居中，防止标签露头。 */
+:root {
+  --lg-sidebar-width-icon: 64px;
+}
+
+.lg-sidebar[data-state='collapsed'][data-collapsible='icon'] .lg-sidebar-menu-button {
+  margin-inline: auto;
+}
+
+/*
+ * 全站控件尺寸统一（设置页 →外观 → 控件尺寸）
+ * --------------------------------------------------
+ * glisse 控件高度只由 --lg-control-size 决定（--lg-control-pad 跟随缩放，
+ * --lg-control-font 跟随字号），而 Button/Modal/Dialog 等不传 data-size 时
+ * 走各组件自己的 fallback（40/32 混用），导致无档控件高度不一。
+ * 这里把基础值统一成 md=32px，并按档位整体重映射三档尺寸；
+ * html 上的兜底规则让标准档在 JS 执行前即生效，避免首帧闪烁。
+ */
+html {
+  --lg-control-size: 32px;
+  --lg-control-pad: 14px;
+  --lg-control-font: 13px;
+}
+
+html[data-control-size='compact'] {
+  --lg-control-size: 28px;
+  --lg-control-pad: 12px;
+  --lg-control-font: 13px;
+}
+
+html[data-control-size='spacious'] {
+  --lg-control-size: 36px;
+  --lg-control-pad: 16px;
+  --lg-control-font: 14px;
+}
+
+/* 按档位重映射 [data-size] 三档（紧凑：sm24/md28/lg36） */
+html[data-control-size='compact']
+  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='sm'] {
+  --lg-control-size: 24px;
+  --lg-control-pad: 10px;
+  --lg-control-font: 12px;
+}
+
+html[data-control-size='compact']
+  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='md'] {
+  --lg-control-size: 28px;
+  --lg-control-pad: 12px;
+  --lg-control-font: 13px;
+}
+
+html[data-control-size='compact']
+  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='lg'] {
+  --lg-control-size: 36px;
+  --lg-control-pad: 15px;
+  --lg-control-font: 14px;
+}
+
+/* 按档位重映射 [data-size] 三档（宽松：sm32/md36/lg48） */
+html[data-control-size='spacious']
+  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='sm'] {
+  --lg-control-size: 32px;
+  --lg-control-pad: 14px;
+  --lg-control-font: 13px;
+}
+
+html[data-control-size='spacious']
+  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='md'] {
+  --lg-control-size: 36px;
+  --lg-control-pad: 16px;
+  --lg-control-font: 14px;
+}
+
+html[data-control-size='spacious']
+  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='lg'] {
+  --lg-control-size: 48px;
+  --lg-control-pad: 18px;
+  --lg-control-font: 15px;
+}
+
+/* 分段标签字号与 --lg-control-font 同步（glisse 原规则写死 13px） */
+.lg-segmented :is(.lg-tab, .lg-tab-copy) {
+  font-size: var(--lg-control-font, 13px);
+}

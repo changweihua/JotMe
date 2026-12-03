@@ -25,6 +25,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { Message } from '@fauzitech/ai-ui';
+import { Button } from 'glisse';
 import { useAIPanelStore } from '../stores/aiPanelStore';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -36,6 +37,7 @@ import {
 } from '../lib/chat-storage';
 import { useStreamingReveal } from '../hooks/useStreamingReveal';
 import { estimateTokens } from '../lib/tokenizer';
+import { Combobox } from 'glisse';
 
 // ─── Constants ────────────────────────────────────────────────────────────
 const INITIAL_MESSAGE_COUNT = 50;
@@ -212,13 +214,14 @@ function PanelCopyButton({ content }: { content: string }) {
     }
   };
   return (
-    <button
+    <Button
+      variant="glass"
+      size="sm"
       onClick={handleCopy}
-      className="p-1 rounded-md text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-all duration-200"
       title="复制"
-    >
-      {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-    </button>
+      aria-label="复制"
+      icon={copied ? <Check className="text-emerald-400" /> : <Copy />}
+    />
   );
 }
 
@@ -236,57 +239,47 @@ function MessageActionBar({ content, isUser }: { content: string; isUser: boolea
   return (
     <div className={`flex items-center gap-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
       {/* 复制按钮 */}
-      <button
+      <Button
+        variant="glass"
+        size="sm"
         onClick={handleCopy}
-        className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-all duration-200"
         title={copied ? '已复制' : '复制'}
+        aria-label={copied ? '已复制' : '复制'}
+        icon={copied ? <Check className="text-green-500" /> : <Copy />}
       >
-        {copied ? (
-          <>
-            <Check size={13} className="text-green-500" />
-            <span className="text-green-500">已复制</span>
-          </>
-        ) : (
-          <>
-            <Copy size={13} />
-            <span>复制</span>
-          </>
-        )}
-      </button>
+        {copied ? <span className="text-green-500">已复制</span> : <span>复制</span>}
+      </Button>
 
       {/* AI 回复专属：点赞/踩/分享 */}
       {!isUser && (
         <>
           <div className="w-px h-3 bg-zinc-200/60 dark:bg-white/[0.08] mx-0.5" />
-          <button
+          <Button
+            variant="glass"
+            size="sm"
+            className={liked === 'up' ? 'text-violet-400' : ''}
             onClick={() => setLiked(liked === 'up' ? null : 'up')}
-            className={`inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] transition-all duration-200 ${
-              liked === 'up'
-                ? 'text-violet-400 bg-violet-500/10'
-                : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
-            }`}
             title="有帮助"
-          >
-            <ThumbsUp size={13} />
-          </button>
-          <button
+            aria-label="有帮助"
+            icon={<ThumbsUp />}
+          />
+          <Button
+            variant="glass"
+            size="sm"
+            className={liked === 'down' ? 'text-red-400' : ''}
             onClick={() => setLiked(liked === 'down' ? null : 'down')}
-            className={`inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] transition-all duration-200 ${
-              liked === 'down'
-                ? 'text-red-400 bg-red-500/10'
-                : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
-            }`}
             title="没帮助"
-          >
-            <ThumbsDown size={13} />
-          </button>
-          <button
+            aria-label="没帮助"
+            icon={<ThumbsDown />}
+          />
+          <Button
+            variant="glass"
+            size="sm"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-all duration-200"
             title="分享"
-          >
-            <Share2 size={13} />
-          </button>
+            aria-label="分享"
+            icon={<Share2 />}
+          />
         </>
       )}
     </div>
@@ -767,18 +760,14 @@ export default function AIChatPanel() {
             <div className="w-[260px] shrink-0 flex flex-col border-r border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02]">
               {/* 新建会话按钮 */}
               <div className="p-3 shrink-0">
-                <button
+                <Button
+                  variant="filled"
+                  className="w-full"
                   onClick={newConversation}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl
-                             bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400
-                             hover:from-violet-600 hover:via-blue-600 hover:to-cyan-500
-                             text-white text-[13px] font-medium
-                             shadow-lg shadow-violet-500/25 hover:shadow-violet-500/35
-                             transition-all duration-200 active:scale-[0.98]"
+                  icon={<Plus />}
                 >
-                  <Plus size={15} />
-                  <span>新建会话</span>
-                </button>
+                  新建会话
+                </Button>
               </div>
 
               {/* 会话列表 — 按月分组，占满剩余空间 */}
@@ -847,32 +836,24 @@ export default function AIChatPanel() {
                     <Bot size={14} className="text-white" />
                   </div>
                   {currentConfig && (
-                    <select
+                    <Combobox
                       value={currentConfigId}
-                      onChange={(e) => handleConfigChange(e.target.value)}
-                      className="px-2.5 py-1.5 text-xs rounded-lg
-                                       bg-zinc-50 dark:bg-white/[0.04] hover:bg-zinc-100 dark:hover:bg-white/[0.06]
-                                       border border-zinc-200/60 dark:border-white/[0.06]
-                                       text-zinc-600 dark:text-zinc-400
-                                       outline-none cursor-pointer
-                                       focus:ring-2 focus:ring-blue-400/20 focus:border-blue-400/30
-                                       transition-all duration-200 max-w-[280px]"
-                    >
-                      {configs.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name} — {c.model}
-                        </option>
-                      ))}
-                    </select>
+                      onValueChange={(next) => handleConfigChange(next ?? '')}
+                      items={configs.map((c) => ({ value: c.id, label: `${c.name} — ${c.model}` }))}
+                      size="sm"
+                      className="max-w-[280px]"
+                    />
                   )}
                 </div>
-                <button
+                <Button
+                  variant="glass"
+                  size="sm"
+                  className="shrink-0"
                   onClick={closePanel}
-                  className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-all duration-200 shrink-0"
                   title="关闭面板"
-                >
-                  <X size={14} />
-                </button>
+                  aria-label="关闭面板"
+                  icon={<X />}
+                />
               </div>
 
               {/* Messages area */}
@@ -883,17 +864,18 @@ export default function AIChatPanel() {
                 {/* Load more indicator — 向上滚动自动加载，也可手动点击 */}
                 {hasMoreMessages && (
                   <div className="flex justify-center py-2">
-                    <button
+                    <Button
+                      variant="glass"
+                      size="sm"
                       onClick={() =>
                         setVisibleCount((prev) =>
                           Math.min(prev + INITIAL_MESSAGE_COUNT, allMessages.length),
                         )
                       }
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 rounded-full bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200/60 dark:border-white/[0.06] transition-all duration-200"
+                      icon={<Loader2 className="animate-spin" />}
                     >
-                      <Loader2 size={12} className="animate-spin" />
-                      <span>加载更多 ({allMessages.length - visibleCount} 条)</span>
-                    </button>
+                      加载更多 ({allMessages.length - visibleCount} 条)
+                    </Button>
                   </div>
                 )}
                 {visibleMessages.length === 0 && (
@@ -1024,7 +1006,11 @@ export default function AIChatPanel() {
                       t.style.height = Math.min(t.scrollHeight, 100) + 'px';
                     }}
                   />
-                  <button
+                  <Button
+                    variant="filled"
+                    size="sm"
+                    destructive={isStreaming}
+                    className="shrink-0"
                     onClick={() => {
                       if (isStreaming && currentRequestIdRef.current) {
                         (window.ai as any).cancel?.(currentRequestIdRef.current);
@@ -1033,16 +1019,9 @@ export default function AIChatPanel() {
                       }
                     }}
                     disabled={!isStreaming && !input.trim()}
-                    className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-full transition-all duration-300 ${
-                      isStreaming
-                        ? 'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg shadow-red-500/25'
-                        : input.trim()
-                          ? 'bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400 hover:from-violet-600 hover:via-blue-600 hover:to-cyan-500 text-white shadow-lg shadow-violet-500/25'
-                          : 'bg-zinc-100 dark:bg-white/[0.06] text-zinc-400 dark:text-zinc-600 cursor-not-allowed'
-                    }`}
-                  >
-                    {isStreaming ? <X size={14} /> : <Send size={14} />}
-                  </button>
+                    icon={isStreaming ? <X /> : <Send />}
+                    aria-label={isStreaming ? '停止' : '发送'}
+                  />
                 </div>
                 <div className="mt-1.5 flex items-center justify-between text-[10px] text-zinc-600 px-1">
                   {retryInfo ? (

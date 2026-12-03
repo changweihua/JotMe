@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Button, Slider } from 'glisse';
 import WidgetIcon from '../components/WidgetIcon';
 import { FLOATING_SCALE_RANGE } from '../../../shared/floating-scale';
 import type { TouchbarItem } from '../../../shared/touchbar';
@@ -67,7 +68,7 @@ function ShortcutCapture({
       onFocus={() => setCapturing(true)}
       onBlur={() => setCapturing(false)}
       onKeyDown={capturing ? handleKeyDown : undefined}
-      className={`flex items-center gap-2 px-3 py-2 border rounded-lg text-sm font-mono transition-all outline-none
+      className={`flex items-center gap-2 px-3 min-h-[var(--lg-control-size)] border rounded-lg text-sm font-mono transition-all outline-none
         ${
           capturing
             ? 'border-zinc-500 ring-2 ring-blue-500/30 dark:ring-blue-400/30 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
@@ -268,15 +269,14 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
           }
           help={t('settings.widgetScaleHelp')}
         >
-          <input
-            type="range"
+          <Slider
             aria-label={t('settings.widgetScale')}
             min={FLOATING_SCALE_RANGE.min}
             max={FLOATING_SCALE_RANGE.max}
             step={FLOATING_SCALE_RANGE.step}
             value={c.floatingScale}
-            onChange={(e) => void c.changeFloatingScale(Number(e.target.value))}
-            className="w-full accent-blue-600"
+            onValueChange={(v) => void c.changeFloatingScale(v)}
+            className="w-full"
           />
           {/* 刻度按 value 在 [min,max] 中的真实比例定位，容器左右各内缩半个拇指宽（8px）：
               range 拇指中心可达范围是 [left+8, right-8]，内缩后宽度正好等于该范围。 */}
@@ -350,15 +350,15 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
+                        <Button
+                          size="sm"
+                          variant="glass"
+                          destructive
+                          icon={<Trash2 />}
                           onClick={() => c.removeProgram(item.key)}
-                          className="p-1 text-zinc-400 hover:text-red-500 transition-colors"
                           title={t('settings.removeProgram')}
                           aria-label={t('settings.removeProgram')}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        />
                         {renderToggle(
                           item.enabled,
                           () =>
@@ -373,21 +373,15 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
                     </div>
                   ))}
               </div>
-              <button
-                type="button"
-                onClick={() => void c.addProgram()}
+              <Button
+                variant="glass"
+                className="mt-2 w-full"
+                icon={c.addingProgram ? <Loader2 /> : <Plus />}
                 disabled={c.addingProgram}
-                className="flex items-center gap-2 px-4 py-2 mt-2 rounded-lg border border-dashed border-border hover:border-primary hover:bg-primary/5 transition-colors disabled:opacity-50 w-full"
+                onClick={() => void c.addProgram()}
               >
-                {c.addingProgram ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-                <span className="text-sm">
-                  {c.addingProgram ? t('settings.addingProgram') : t('settings.addProgram')}
-                </span>
-              </button>
+                {c.addingProgram ? t('settings.addingProgram') : t('settings.addProgram')}
+              </Button>
             </div>
           </div>
         )}

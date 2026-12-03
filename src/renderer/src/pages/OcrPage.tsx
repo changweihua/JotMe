@@ -21,7 +21,7 @@ import {
   Upload,
   RotateCcw,
 } from 'lucide-react';
-import { Button, Select } from 'glisse';
+import { Button, Combobox } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -115,7 +115,7 @@ function ModelPanel({
           <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
             识别类型
           </label>
-          <Select
+          <Combobox
             value={selectedGroup}
             onValueChange={(next) => onGroupChange(next as OCRModelGroupId)}
             disabled={isLoading || isGenerating}
@@ -128,9 +128,9 @@ function ModelPanel({
           <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
             具体模型
           </label>
-          <Select
+          <Combobox
             value={displayModel}
-            onValueChange={onModelChange}
+            onValueChange={(next) => onModelChange(next ?? '')}
             disabled={isLoading || isGenerating}
             items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
           />

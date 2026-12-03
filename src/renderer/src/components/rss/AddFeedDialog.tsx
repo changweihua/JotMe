@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { AlertCircle } from 'lucide-react';
-import { Button, Dialog, Input, Select } from 'glisse';
+import { Button, Combobox, Input, Modal } from 'glisse';
 
 export default function AddFeedDialog() {
   const { showAddFeedDialog, setShowAddFeedDialog, addFeed, categories } = useRssStore(
@@ -37,13 +37,13 @@ export default function AddFeedDialog() {
   };
 
   return (
-    <Dialog
+    <Modal
       open={showAddFeedDialog}
       onOpenChange={(next) => {
         if (!next) setShowAddFeedDialog(false);
       }}
       title="添加订阅源"
-      actions={
+      footer={
         <>
           <Button variant="glass" onClick={() => setShowAddFeedDialog(false)}>
             取消
@@ -76,7 +76,7 @@ export default function AddFeedDialog() {
           <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
             分类（可选）
           </label>
-          <Select
+          <Combobox
             items={[
               { value: '', label: '未分类' },
               ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
@@ -93,6 +93,6 @@ export default function AddFeedDialog() {
           </div>
         )}
       </div>
-    </Dialog>
+    </Modal>
   );
 }

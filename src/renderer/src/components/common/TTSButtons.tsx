@@ -6,6 +6,7 @@
  */
 import type { ReactNode } from 'react';
 import { Pause, Play, Square, Volume2 } from 'lucide-react';
+import { Button } from 'glisse';
 import type { TTSController } from '../../hooks/useTTS';
 import { useI18n } from '../../stores/languageStore';
 
@@ -24,15 +25,15 @@ function TTSButtons({ tts, text, className }: TTSButtonsProps): ReactNode {
   // 不支持语音合成时给出禁用按钮 + 悬停说明，而不是凭空消失
   if (!tts.supported) {
     return (
-      <button
-        type="button"
+      <Button
+        variant="glass"
         disabled
         title={t('tts.unsupported')}
-        className={`flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-400 dark:text-zinc-500 text-sm rounded-lg cursor-not-allowed ${className ?? ''}`}
+        icon={<Volume2 />}
+        className={className ?? ''}
       >
-        <Volume2 className="w-4 h-4" />
         {t('tts.play')}
-      </button>
+      </Button>
     );
   }
 
@@ -41,54 +42,37 @@ function TTSButtons({ tts, text, className }: TTSButtonsProps): ReactNode {
   return (
     <div className={`flex items-center gap-2 ${className ?? ''}`}>
       {tts.status === 'idle' && (
-        <button
-          type="button"
+        <Button
+          variant="glass"
           onClick={() => tts.speak(text)}
           disabled={!hasText}
-          className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          icon={<Volume2 />}
         >
-          <Volume2 className="w-4 h-4" />
           {t('tts.play')}
-        </button>
+        </Button>
       )}
       {tts.status === 'speaking' && (
         <>
-          <button
-            type="button"
+          <Button
+            variant="glass"
             onClick={tts.pause}
-            className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+            icon={<Pause className="animate-pulse-soft" />}
           >
-            <Pause className="w-4 h-4 animate-pulse-soft" />
             {t('tts.pause')}
-          </button>
-          <button
-            type="button"
-            onClick={tts.stop}
-            className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <Square className="w-4 h-4" />
+          </Button>
+          <Button variant="glass" onClick={tts.stop} icon={<Square />}>
             {t('tts.stop')}
-          </button>
+          </Button>
         </>
       )}
       {tts.status === 'paused' && (
         <>
-          <button
-            type="button"
-            onClick={tts.resume}
-            className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <Play className="w-4 h-4" />
+          <Button variant="glass" onClick={tts.resume} icon={<Play />}>
             {t('tts.resume')}
-          </button>
-          <button
-            type="button"
-            onClick={tts.stop}
-            className="flex items-center gap-2 px-4 py-2 border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 text-sm rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <Square className="w-4 h-4" />
+          </Button>
+          <Button variant="glass" onClick={tts.stop} icon={<Square />}>
             {t('tts.stop')}
-          </button>
+          </Button>
         </>
       )}
     </div>

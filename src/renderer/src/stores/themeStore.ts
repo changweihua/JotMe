@@ -4,6 +4,9 @@ import type { TranslationKey } from '../lib/i18n';
 export type Theme = 'light' | 'dark' | 'system';
 export type Accent = 'blue' | 'indigo' | 'violet' | 'cyan' | 'emerald' | 'orange' | 'rose';
 
+/** 全站控件尺寸档位：紧凑 / 标准 / 宽松（设置页可调，驱动 glisse --lg-control-* 变量） */
+export type ControlSize = 'compact' | 'standard' | 'spacious';
+
 /** 主题切换扩散动画的起点，取自点击事件的 clientX / clientY */
 export interface ThemeSwitchOrigin {
   x: number;
@@ -23,8 +26,10 @@ export const ACCENTS: { id: Accent; color: string; labelKey: TranslationKey }[] 
 interface ThemeStore {
   theme: Theme;
   accent: Accent;
+  controlSize: ControlSize;
   setTheme: (theme: Theme, origin?: ThemeSwitchOrigin) => Promise<void>;
   setAccent: (accent: Accent) => Promise<void>;
+  setControlSize: (size: ControlSize) => Promise<void>;
   init: () => Promise<void>;
 }
 
@@ -130,9 +135,15 @@ function applyAccent(accent: Accent): void {
   }
 }
 
+/** 写 html[data-control-size]，index.css 按档位整体缩放 glisse 控件尺寸 */
+function applyControlSize(size: ControlSize): void {
+  document.documentElement.dataset.controlSize = size;
+}
+
 export const useThemeStore = create<ThemeStore>()((set) => ({
   theme: 'system',
   accent: 'blue',
+  controlSize: 'standard',
 
   setTheme: async (theme: Theme, origin?: ThemeSwitchOrigin) => {
     if (
@@ -158,6 +169,12 @@ export const useThemeStore = create<ThemeStore>()((set) => ({
     await window.api.settings.set('ui_accent', accent);
   },
 
+  setControlSize: async (size: ControlSize) => {
+    applyControlSize(size);
+    set({ controlSize: size });
+    await window.api.settings.set('ui_control_size', size);
+  },
+
   init: async () => {
     const saved = (await window.api.settings.get('theme')) as Theme | null;
     const theme = saved || 'system';
@@ -168,6 +185,13 @@ export const useThemeStore = create<ThemeStore>()((set) => ({
     const accent = savedAccent || 'blue';
     applyAccent(accent);
     set({ accent });
+
+    const savedControlSize = (await window.api.settings.get(
+      'ui_control_size',
+    )) as ControlSize | null;
+    const controlSize = savedControlSize || 'standard';
+    applyControlSize(controlSize);
+    set({ controlSize });
 
     // Listen for OS theme changes when using 'system'
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {

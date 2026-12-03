@@ -17,7 +17,7 @@ import {
   Upload,
   Pencil,
 } from 'lucide-react';
-import { Button, Dialog, Input, Select } from 'glisse';
+import { Button, Combobox, ContextMenu, Input, Modal, SearchField } from 'glisse';
 
 export default function FeedSidebar() {
   const {
@@ -60,9 +60,6 @@ export default function FeedSidebar() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [expandedCategories, setExpandedCategories] = useState<Set<number>>(new Set());
-  const [contextMenu, setContextMenu] = useState<{ feedId: number; x: number; y: number } | null>(
-    null,
-  );
   const [editTitle, setEditTitle] = useState('');
   const [editUrl, setEditUrl] = useState('');
   const [editCategoryId, setEditCategoryId] = useState<number | null>(null);
@@ -93,12 +90,6 @@ export default function FeedSidebar() {
     );
   };
 
-  const handleContextMenu = (e: React.MouseEvent, feedId: number) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setContextMenu({ feedId, x: e.clientX, y: e.clientY });
-  };
-
   const openEditDialog = (feedId: number) => {
     const feed = feeds.find((f) => f.id === feedId);
     if (!feed) return;
@@ -106,7 +97,6 @@ export default function FeedSidebar() {
     setEditUrl(feed.url);
     setEditCategoryId(feed.category_id ?? null);
     setEditingFeed(feed);
-    setContextMenu(null);
   };
 
   const handleSaveEdit = async () => {
@@ -157,8 +147,7 @@ export default function FeedSidebar() {
             />
           </div>
           {/* Search */}
-          <Input
-            type="text"
+          <SearchField
             placeholder="搜索订阅源..."
             value={searchQuery}
             onValueChange={(next) => setSearchQuery(next)}
@@ -214,13 +203,27 @@ export default function FeedSidebar() {
         <div className="flex-1 overflow-y-auto px-2 py-2 space-y-1">
           {/* Uncategorized feeds */}
           {filteredFeeds(feedsByCategory.get(null) ?? []).map((feed) => (
-            <FeedItem
+            <ContextMenu
               key={feed.id}
-              feed={feed}
-              isSelected={selectedFeedId === feed.id}
-              onSelect={() => setSelectedFeed(feed.id)}
-              onContextMenu={(e) => handleContextMenu(e, feed.id)}
-            />
+              aria-label={feed.title ?? feed.url}
+              items={[
+                { label: '编辑订阅', icon: <Pencil />, onSelect: () => openEditDialog(feed.id) },
+                { label: '全部已读', icon: <CheckCheck />, onSelect: () => markAllRead(feed.id) },
+                'separator',
+                {
+                  label: '删除订阅',
+                  icon: <Trash2 />,
+                  destructive: true,
+                  onSelect: () => deleteFeed(feed.id),
+                },
+              ]}
+            >
+              <FeedItem
+                feed={feed}
+                isSelected={selectedFeedId === feed.id}
+                onSelect={() => setSelectedFeed(feed.id)}
+              />
+            </ContextMenu>
           ))}
 
           {/* Categories */}
@@ -249,14 +252,36 @@ export default function FeedSidebar() {
                 </button>
                 {expanded &&
                   catFeeds.map((feed) => (
-                    <FeedItem
+                    <ContextMenu
                       key={feed.id}
-                      feed={feed}
-                      isSelected={selectedFeedId === feed.id}
-                      onSelect={() => setSelectedFeed(feed.id)}
-                      onContextMenu={(e) => handleContextMenu(e, feed.id)}
-                      indented
-                    />
+                      aria-label={feed.title ?? feed.url}
+                      items={[
+                        {
+                          label: '编辑订阅',
+                          icon: <Pencil />,
+                          onSelect: () => openEditDialog(feed.id),
+                        },
+                        {
+                          label: '全部已读',
+                          icon: <CheckCheck />,
+                          onSelect: () => markAllRead(feed.id),
+                        },
+                        'separator',
+                        {
+                          label: '删除订阅',
+                          icon: <Trash2 />,
+                          destructive: true,
+                          onSelect: () => deleteFeed(feed.id),
+                        },
+                      ]}
+                    >
+                      <FeedItem
+                        feed={feed}
+                        isSelected={selectedFeedId === feed.id}
+                        onSelect={() => setSelectedFeed(feed.id)}
+                        indented
+                      />
+                    </ContextMenu>
                   ))}
               </div>
             );
@@ -303,51 +328,14 @@ export default function FeedSidebar() {
         </div>
       </div>
 
-      {/* Context menu — rendered outside overflow-hidden container */}
-      {contextMenu && (
-        <>
-          <div className="fixed inset-0 z-50" onClick={() => setContextMenu(null)} />
-          <div
-            className="fixed z-50 surface-elevated rounded-lg shadow-lg py-1 min-w-[160px]"
-            style={{ left: contextMenu.x, top: contextMenu.y }}
-          >
-            <button
-              onClick={() => openEditDialog(contextMenu.feedId)}
-              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]"
-            >
-              <Pencil className="w-3.5 h-3.5" /> 编辑订阅
-            </button>
-            <button
-              onClick={() => {
-                markAllRead(contextMenu.feedId);
-                setContextMenu(null);
-              }}
-              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]"
-            >
-              <CheckCheck className="w-3.5 h-3.5" /> 全部已读
-            </button>
-            <div className="mx-2 my-1 border-t border-[var(--color-border-subtle)]" />
-            <button
-              onClick={() => {
-                deleteFeed(contextMenu.feedId);
-                setContextMenu(null);
-              }}
-              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-red-500 hover:bg-red-500/10"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> 删除订阅
-            </button>
-          </div>
-        </>
-      )}
-
       {/* Edit Feed Dialog — rendered outside overflow-hidden container */}
-      <Dialog
+      <Modal
         open={!!editingFeed}
         onOpenChange={(next) => {
           if (!next) setEditingFeed(null);
         }}
         title="编辑订阅"
-        actions={
+        footer={
           <>
             <Button variant="glass" onClick={() => setEditingFeed(null)}>
               取消
@@ -381,7 +369,7 @@ export default function FeedSidebar() {
           </div>
           <div className="space-y-1.5">
             <label className="text-xs text-[var(--color-text-secondary)]">分类</label>
-            <Select
+            <Combobox
               items={[
                 { value: '', label: '未分类' },
                 ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
@@ -392,7 +380,7 @@ export default function FeedSidebar() {
             />
           </div>
         </div>
-      </Dialog>
+      </Modal>
     </>
   );
 }
@@ -401,13 +389,11 @@ function FeedItem({
   feed,
   isSelected,
   onSelect,
-  onContextMenu,
   indented,
 }: {
   feed: { id: number; title: string | null; url: string; unread_count?: number };
   isSelected: boolean;
   onSelect: () => void;
-  onContextMenu: (e: React.MouseEvent) => void;
   indented?: boolean;
 }) {
   const hostname = (() => {
@@ -421,7 +407,6 @@ function FeedItem({
   return (
     <button
       onClick={onSelect}
-      onContextMenu={onContextMenu}
       className={`w-full flex items-center gap-2 rounded-lg text-xs transition-colors ${
         indented ? 'pl-7 pr-2' : 'px-2'
       } py-1.5 ${

@@ -10,7 +10,8 @@ import {
   Flame,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
-import { Button, Input, SegmentedControl } from 'glisse';
+import { Button, Input } from 'glisse';
+import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { useI18n } from '../stores/languageStore';
 import { FadeIn } from '../components/Motion';
 import TTSButtons from '../components/common/TTSButtons';
@@ -151,7 +152,7 @@ function ReportsPage(): ReactNode {
         {/* 控制区 */}
         <FadeIn className="surface-card rounded-xl p-5" delay={0.08}>
           {/* 时间范围预设：自研按压态按钮组 → glisse SegmentedControl */}
-          <SegmentedControl
+          <SegmentedControlFill
             className="mb-4"
             aria-label="时间范围预设"
             items={presets.map((p) => ({ value: p.value, label: p.label }))}

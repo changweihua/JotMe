@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { Streamdown } from 'streamdown';
 import { Brain } from 'lucide-react';
+import { Button } from 'glisse';
 
 interface StreamedMarkdownProps {
   content: string;
@@ -37,11 +38,14 @@ export function StreamedMarkdown({
     <div className={className || 'prose prose-zinc prose-sm max-w-none'} role="article">
       {think && (
         <div className="mb-4 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 overflow-hidden">
-          <button
+          <Button
+            variant="glass"
+            size="sm"
+            className="w-full justify-start"
+            aria-expanded={thinkOpen}
             onClick={() => setThinkOpen(!thinkOpen)}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700/50 transition-colors"
+            icon={<Brain />}
           >
-            <Brain className="w-3.5 h-3.5" />
             <span className="font-medium">Thinking</span>
             {isStreaming && !think && (
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
@@ -55,7 +59,7 @@ export function StreamedMarkdown({
             >
               <path d="M2 4l4 4 4-4" />
             </svg>
-          </button>
+          </Button>
           {thinkOpen && (
             <div className="px-3 pb-3 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
               {think}

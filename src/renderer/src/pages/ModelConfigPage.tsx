@@ -9,6 +9,7 @@
 import React, { useState, useEffect, useMemo, ReactNode } from 'react';
 import { Plus, Trash2, Settings, Zap, Coins, Hash, SlidersHorizontal } from 'lucide-react';
 import { Button, Input, SegmentedControl, Switch } from 'glisse';
+import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
 import { useToast } from '../components/Toast';
@@ -966,9 +967,8 @@ export default function ModelConfigPage(): ReactNode {
             </p>
 
             {/* Tab */}
-            <SegmentedControl
+            <SegmentedControlFill
               aria-label="模型类型"
-              style={{ '--lg-tab-width': '116px' } as React.CSSProperties}
               items={[
                 { value: 'chat', label: 'Chat 模型' },
                 { value: 'embedding', label: 'Embedding 模型' },

@@ -230,24 +230,6 @@
   margin-left: auto;
 }
 
-/* ---- 侧栏 / 顶栏入口按钮（命令面板触发器） ---- */
-.cp-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-inset);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.cp-trigger:hover {
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-blue-500) 10%, transparent);
-  border-color: color-mix(in srgb, var(--color-blue-500) 35%, transparent);
-}
+/* ---- 侧栏 / 顶栏入口按钮（命令面板触发器）----
+   已迁移到 glisse Button variant="glass"，原 .cp-trigger 样式废弃。
+   .cp-kbd 快捷键样式仍保留使用。 */

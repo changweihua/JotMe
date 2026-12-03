@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { ClipboardList, Columns3 } from 'lucide-react';
+import { Button, Input } from 'glisse';
+import { SegmentedControlFill } from './SegmentedControlFill';
 import { Fade, MOTION_EASE } from './Motion';
 import { AutoGrowTextarea, insertLineBreak, insertTextAtCursor } from './common/AutoGrowTextarea';
 import { EmojiPicker } from './common/EmojiPicker';
@@ -98,36 +100,34 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mode toggle */}
-        <div className="flex border-b border-zinc-100 dark:border-zinc-800">
-          <button
-            onClick={() => {
-              setMode('log');
-              setValue('');
-            }}
-            className={`flex items-center gap-2 px-4 py-3 text-sm flex-1 transition-colors ${
-              mode === 'log'
-                ? 'text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-500/10 border-b-2 border-blue-600 dark:border-blue-400'
-                : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300'
-            }`}
-          >
-            <ClipboardList className="w-4 h-4" />
-            {t('quick.log')}
-          </button>
-          <button
-            onClick={() => {
-              setMode('task');
-              setValue('');
-            }}
-            className={`flex items-center gap-2 px-4 py-3 text-sm flex-1 transition-colors ${
-              mode === 'task'
-                ? 'text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-500/10 border-b-2 border-blue-600 dark:border-blue-400'
-                : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300'
-            }`}
-          >
-            <Columns3 className="w-4 h-4" />
-            {t('quick.task')}
-          </button>
-        </div>
+        <SegmentedControlFill
+          aria-label="快速创建类型"
+          items={[
+            {
+              value: 'log',
+              label: (
+                <span className="flex items-center gap-2">
+                  <ClipboardList className="w-4 h-4" />
+                  {t('quick.log')}
+                </span>
+              ),
+            },
+            {
+              value: 'task',
+              label: (
+                <span className="flex items-center gap-2">
+                  <Columns3 className="w-4 h-4" />
+                  {t('quick.task')}
+                </span>
+              ),
+            },
+          ]}
+          value={mode}
+          onValueChange={(next) => {
+            setMode(next as Mode);
+            setValue('');
+          }}
+        />
 
         {/* Input */}
         <div className="p-4">
@@ -154,28 +154,28 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
               </div>
             </div>
           ) : (
-            <input
+            <Input
               ref={taskInputRef}
-              type="text"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onValueChange={setValue}
               onKeyDown={handleKeyDown}
               placeholder={t('quick.taskPlaceholder')}
               disabled={submitting}
-              className="w-full px-3 py-2.5 text-base border border-zinc-300 dark:border-zinc-600 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:focus:ring-blue-400/30 surface-input dark:text-zinc-100 disabled:opacity-50"
+              className="w-full"
             />
           )}
           <div className="flex items-center justify-between mt-3 gap-2">
             <span className="text-xs text-zinc-400">
               {mode === 'log' ? t('quick.helpLog') : t('quick.help')}
             </span>
-            <button
+            <Button
+              variant="filled"
+              className="btn-bounce"
               onClick={handleSubmit}
               disabled={!value.trim() || submitting}
-              className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 disabled:opacity-40 transition-all btn-bounce"
             >
               {mode === 'log' ? t('quick.submitLog') : t('common.add')}
-            </button>
+            </Button>
           </div>
         </div>
       </motion.div>

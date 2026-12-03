@@ -1,4 +1,5 @@
 import {
+  Droplets,
   FileText,
   Info,
   Keyboard,
@@ -37,6 +38,12 @@ export const SETTINGS_NAV: SettingsNavGroup[] = [
         labelKey: 'settings.navAppearance',
         descriptionKey: 'settings.descAppearance',
         icon: Palette,
+      },
+      {
+        id: 'glisse',
+        labelKey: 'settings.navGlisse',
+        descriptionKey: 'settings.descGlisse',
+        icon: Droplets,
       },
       {
         id: 'startup',

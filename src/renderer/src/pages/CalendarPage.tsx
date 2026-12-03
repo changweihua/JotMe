@@ -23,7 +23,8 @@ import {
   Pencil,
   NotebookPen,
 } from 'lucide-react';
-import { Button, Checkbox, Input, SegmentedControl } from 'glisse';
+import { Button, Checkbox, Input } from 'glisse';
+import { SegmentedControlFill } from '../components/SegmentedControlFill';
 
 interface CalEvent {
   id: number;
@@ -348,7 +349,7 @@ const CalendarPage: React.FC = () => {
           <div className="surface-card rounded-2xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
             {/* Tabs */}
             <div className="shrink-0 flex items-center gap-2 border-b border-[var(--color-border)] pb-2 px-2">
-              <SegmentedControl
+              <SegmentedControlFill
                 className="flex-1"
                 aria-label="日程面板切换"
                 items={[
@@ -375,7 +376,6 @@ const CalendarPage: React.FC = () => {
                 onValueChange={(next) => setActiveTab(next as 'todo' | 'meeting')}
               />
               <Button
-                size="sm"
                 icon={showForm ? <X /> : <Plus />}
                 aria-label={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
                 title={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Lunar } from 'lunar-typescript';
+import { Button } from 'glisse';
 import { useLiquidGlass } from '../hooks/useLiquidGlass';
 import {
   useHolidays,
@@ -446,32 +448,25 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       {/* 头部：iOS 原生——系统蓝「‹ 年份」返回 + 大号粗体月份左对齐 */}
       <div className="relative z-[1] px-5 pt-4 pb-3 shrink-0">
         <div className="flex items-center justify-between">
-          <button
-            onClick={goPrev}
-            className="flex items-center gap-1 text-[13px] font-medium text-[#007aff] dark:text-[#0a84ff] hover:opacity-70 transition"
-            title="上一月"
-          >
-            <span className="text-2xl leading-none">‹</span>
+          <Button size="sm" variant="glass" icon={<ChevronLeft />} title="上一月" onClick={goPrev}>
             {currentYear}年
-          </button>
-          <button
-            onClick={goNext}
-            className="w-8 h-8 flex items-center justify-center rounded-full text-[#007aff] dark:text-[#0a84ff] text-2xl leading-none hover:bg-white/60 dark:hover:bg-white/10 transition"
+          </Button>
+          <Button
+            size="sm"
+            variant="glass"
+            icon={<ChevronRight />}
+            aria-label="下一月"
             title="下一月"
-          >
-            ›
-          </button>
+            onClick={goNext}
+          />
         </div>
         <div className="flex items-end justify-between mt-1">
           <span className="text-[38px] leading-none font-bold tracking-[-0.03em] text-zinc-900 dark:text-zinc-50">
             {currentMonth}月
           </span>
-          <button
-            onClick={goToday}
-            className="mb-0.5 px-3 py-1 rounded-full text-[13px] font-medium text-[#007aff] dark:text-[#0a84ff] bg-white/70 dark:bg-white/10 border border-white/80 dark:border-white/10 shadow-sm hover:bg-white dark:hover:bg-white/15 transition"
-          >
+          <Button size="sm" variant="glass" className="mb-0.5" onClick={goToday}>
             今天
-          </button>
+          </Button>
         </div>
       </div>
 

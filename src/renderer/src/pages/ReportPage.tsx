@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
 import { Button, Input, SegmentedControl } from 'glisse';
+import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
 import { StreamedMarkdown, useStreamChat } from '../components/StreamedMarkdown';
@@ -321,7 +322,7 @@ function ReportPage(): ReactNode {
           {!isViewingHistory && (
             <div className="surface-card rounded-xl p-4 shrink-0">
               <div className="flex flex-wrap gap-2 mb-3">
-                <SegmentedControl
+                <SegmentedControlFill
                   aria-label="报告时间范围预设"
                   items={presets.map((p) => ({ value: p.value, label: p.label }))}
                   value={preset}

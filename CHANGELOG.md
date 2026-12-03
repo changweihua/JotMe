@@ -6,6 +6,7 @@
 
 ### 新增
 
+- ✨ feat: 设置页新增「玻璃质感」面板 — 引入 `glisse` 玻璃质感设置模块（`ui_glisse` 单键持久化，主进程白名单与中英文 26 键同步），提供玻璃模糊/边缘光/色散/折射强度四滑块、形状与交互参数（圆角、按压拉伸、固定折射）、侧栏宽度与图标宽度调整及恢复默认
 - ✨ feat: 日程页日历格接入日志胶囊 — 按月读取日志并按自然日聚合，以 iOS 日历原生风格在日期下方逐条显示固定长度的全圆角细胶囊（一条日志一根），最多 3 根、超出折叠为 `+N`；在设置页「启动与行为」中可开启「日程日志按标签分类」，开启后按标签用不同颜色区分胶囊，默认关闭即合并显示
 
 ### 修复
@@ -17,6 +18,8 @@
 
 ### 变更
 
+- ✨ feat: 全站控件替换为 glisse 高级组件 — 搜索框改 `SearchField`（日志页自研清除钮删除，用内置 clearable）；原生下拉改 `Select`/`Combobox`（报告语言/风格、TTS 音色、语言、字体、提醒提前量、各模型选择共 14 处，`onValueChange` 收 `string | null` 处统一 `?? ''` 兜底）；「编辑订阅」「添加订阅源」自研遮罩改 glisse `Modal`（`actions` → `footer`）；订阅源右键菜单改 `ContextMenu`（删除自研 fixed 定位菜单、`contextMenu` 状态与 FeedItem 传递链）；看板顶部添加任务行改 `Toolbar`（`spacer` 推钮靠右）；日志导出下拉改 `Menu`；对话/OCR/ONNX 等模型下拉改 `Combobox`
+- ✨ feat: 全站布局与尺寸对齐 glisse — 新增 `SegmentedControlFill` 包装组件（容器查询 `calc(100cqw / n)` 均分标签宽，`--lg-tab-width` 首帧即正确），看板/日程/报表等分段控件撑满容器；日志行「编辑 + 删除」两按钮合并为 `Menu`；修复 7 处同行高度混用（对话页顶栏切换/统计、日志页删除确认、AI 统计导出等删 `size="sm"` 对齐 32px 控件）；看板草稿区、日程 tab 行的 `+` 按钮删 `size="sm"` 对齐输入框；日程日历月份导航与「今天」改 glisse `Button`（替换自研蓝色 pill 样式）；7 个原生下拉与按钮组统一为 glisse 控件
 - ✨ feat: 侧边栏换肤为 glisse Liquid Glass 组件 — 引入 `glisse` 组件库，`NavLayout` 自研侧栏改为 `SidebarProvider + Sidebar(collapsible="icon")` 结构，导航项走 `SidebarMenuButton`（`render={<Link/>}` 保留路由跳转、`isActive` 驱动高亮、折叠态自动气泡提示）；折叠状态仍由本组件 `collapsed` 受控（localStorage 持久化与 <768px 响应式逻辑不变），`breakpoint={0}` 关闭 glisse 移动端覆层；接入 Ctrl/⌘+B 折叠快捷键与 `SidebarTrigger`；移除手写 tooltip、宽度动画、`LiquidGlassSurface` 覆盖层与死状态，删除随之失效的 `.surface-sidebar` 系列 CSS；主题同步 `data-theme` 让 glisse 感知明暗，自研玻璃前缀 `lg-` 统一改为 `flg-` 避免与 glisse 类名冲突
 - ✨ feat: 设置区控件与每日摘要弹窗接入 glisse — 共享控件层 `settings/ui.tsx` 的 `Toggle`/`Segmented`/`TextAction` 分别替换为 glisse `Switch`/`SegmentedControl`/`Button`，对外签名不变、各设置模块调用点零改动；「每日工作摘要」弹窗由自研遮罩层改为 glisse `Modal`（`Modal.Header/Title/Close` 承载标题栏，ESC 与点外关闭交给 `dismissible`），移除手写 Escape 监听与绝对定位关闭按钮，统计卡片与柱状图内容保留
 - ✨ feat: RSS 页面控件接入 glisse — 「添加订阅」「编辑订阅」两个自研遮罩弹窗改为 glisse `Dialog`（标题栏、取消/主操作按钮走 `actions`，ESC 与点外关闭交给 `dismissible`），订阅地址/标题/URL 输入改 `Input`（`onValueChange`），分类下拉改 `Select`（`items` + `String` 化的 value），订阅按钮用 `variant="filled"` + `loading`；订阅源侧栏的刷新、添加订阅、OPML 导入导出、文章列表的刷新与星标、阅读器的收藏/浏览器打开/导出 PDF 等按钮统一改 glisse `Button`（图标钮补 `aria-label`），保留右键菜单、快捷筛选行与文章行等无对应物的自研结构

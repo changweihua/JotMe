@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Ban, Droplets, Layers, Monitor, Moon, PanelTop, Sun } from 'lucide-react';
-import { ACCENTS, type Theme } from '../stores/themeStore';
+import { Button, Combobox, SegmentedControl } from 'glisse';
+import { ACCENTS, type ControlSize, type Theme } from '../stores/themeStore';
 import { FONT_PRESETS, FONT_SIZES, resolveFontStack } from '../../../shared/typography';
 import type { AppLanguage, TranslationKey } from '../lib/i18n';
 import { SettingsCard, SettingField, SettingRow, Toggle } from './ui';
@@ -53,15 +54,15 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
     <SettingsCard title={t('settings.navAppearance')} description={t('settings.descAppearance')}>
       <div className="space-y-5">
         <SettingField label={t('settings.language')} help={t('settings.languageHelp')}>
-          <select
+          <Combobox
             value={c.appLanguage}
-            onChange={(e) => void c.changeAppLanguage(e.target.value as AppLanguage)}
-            className="px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 surface-input dark:text-zinc-100"
-          >
-            <option value="system">{t('settings.languageSystem')}</option>
-            <option value="zh">{t('settings.languageZh')}</option>
-            <option value="en">{t('settings.languageEn')}</option>
-          </select>
+            onValueChange={(next) => void c.changeAppLanguage(next as AppLanguage)}
+            items={[
+              { value: 'system', label: t('settings.languageSystem') },
+              { value: 'zh', label: t('settings.languageZh') },
+              { value: 'en', label: t('settings.languageEn') },
+            ]}
+          />
         </SettingField>
 
         <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
@@ -79,7 +80,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                       e.detail > 0 ? { x: e.clientX, y: e.clientY } : undefined,
                     )
                   }
-                  className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-md border transition-colors ${
+                  className={`flex items-center gap-1.5 px-3 min-h-[var(--lg-control-size)] text-sm rounded-md border transition-colors ${
                     c.theme === value
                       ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                       : 'border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
@@ -107,7 +108,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                   title={t(labelKey)}
                   aria-label={t(labelKey)}
                   aria-pressed={c.accent === id}
-                  className={`w-8 h-8 rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 ${
+                  className={`w-[var(--lg-control-size)] h-[var(--lg-control-size)] rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 ${
                     c.accent === id
                       ? 'ring-2 ring-blue-600 dark:ring-blue-400 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 scale-110'
                       : ''
@@ -116,6 +117,21 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                 />
               ))}
             </div>
+          </SettingField>
+        </div>
+
+        <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
+          <SettingField label={t('settings.controlSize')} help={t('settings.controlSizeHelp')}>
+            <SegmentedControl
+              aria-label={t('settings.controlSize')}
+              items={[
+                { value: 'compact', label: t('settings.controlSizeCompact') },
+                { value: 'standard', label: t('settings.controlSizeStandard') },
+                { value: 'spacious', label: t('settings.controlSizeSpacious') },
+              ]}
+              value={c.controlSize}
+              onValueChange={(next) => void c.changeControlSize(next as ControlSize)}
+            />
           </SettingField>
         </div>
 
@@ -135,7 +151,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                     key={value}
                     type="button"
                     onClick={() => c.previewWindowMaterial(value)}
-                    className={`relative flex items-center gap-1.5 px-3 py-2 text-sm rounded-md border transition-colors ${
+                    className={`relative flex items-center gap-1.5 px-3 min-h-[var(--lg-control-size)] text-sm rounded-md border transition-colors ${
                       isPreviewing
                         ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-500 dark:bg-amber-500/10 dark:text-amber-400'
                         : isSelected
@@ -170,20 +186,12 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                   {t('settings.materialPreviewHint')}
                 </p>
                 <div className="ml-auto flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={c.cancelMaterialPreview}
-                    className="px-3 py-1.5 text-xs rounded-md border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
-                  >
+                  <Button size="sm" variant="glass" onClick={c.cancelMaterialPreview}>
                     {t('settings.materialCancel')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void c.applyMaterialPreview()}
-                    className="px-3 py-1.5 text-xs rounded-md bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition-opacity"
-                  >
+                  </Button>
+                  <Button size="sm" variant="filled" onClick={() => void c.applyMaterialPreview()}>
                     {t('settings.materialApply')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -197,20 +205,14 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
             htmlFor="app-font-family"
           >
             <div className="flex flex-wrap items-center gap-3">
-              <select
+              <Combobox
                 id="app-font-family"
                 value={c.fontId}
-                onChange={(e) => c.changeFontFamily(e.target.value)}
-                className="px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 surface-input dark:text-zinc-100"
-              >
-                {FONT_PRESETS.map((preset) => (
-                  <option key={preset.id} value={preset.id}>
-                    {preset.label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(next) => c.changeFontFamily(next ?? '')}
+                items={FONT_PRESETS.map((preset) => ({ value: preset.id, label: preset.label }))}
+              />
               <span
-                className="px-3 py-2 rounded-md border border-dashed border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300"
+                className="px-3 min-h-[var(--lg-control-size)] rounded-md border border-dashed border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300"
                 style={{ fontFamily: resolveFontStack(c.fontId) }}
               >
                 {t('settings.fontPreview')}
@@ -247,24 +249,15 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
 
         <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
           <SettingField label={t('settings.fontSize')} help={t('settings.fontSizeHelp')}>
-            <div className="flex flex-wrap gap-2">
-              {FONT_SIZES.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => c.changeFontSize(size)}
-                  aria-pressed={c.fontSize === size}
-                  className={`min-w-[3rem] px-3 py-2 rounded-md border transition-colors ${
-                    c.fontSize === size
-                      ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
-                  }`}
-                  style={{ fontSize: `${size}px` }}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              aria-label={t('settings.fontSize')}
+              items={FONT_SIZES.map((size) => ({
+                value: String(size),
+                label: <span style={{ fontSize: `${size}px` }}>{size}</span>,
+              }))}
+              value={String(c.fontSize)}
+              onValueChange={(next) => c.changeFontSize(Number(next) as 11 | 12 | 13 | 14 | 16)}
+            />
           </SettingField>
         </div>
       </div>
@@ -306,28 +299,15 @@ export function StartupModule({ c }: { c: SettingsController }): ReactNode {
             title={t('settings.closeAction')}
             help={t('settings.closeActionHelp')}
             control={
-              <div className="flex gap-1 p-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
-                {(
-                  [
-                    { value: 'minimize', label: t('settings.closeMinimize') },
-                    { value: 'quit', label: t('settings.closeQuit') },
-                  ] as const
-                ).map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={c.closeAction === option.value}
-                    onClick={() => void c.changeCloseAction(option.value)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                      c.closeAction === option.value
-                        ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shadow-sm'
-                        : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                aria-label={t('settings.closeAction')}
+                items={[
+                  { value: 'minimize', label: t('settings.closeMinimize') },
+                  { value: 'quit', label: t('settings.closeQuit') },
+                ]}
+                value={c.closeAction}
+                onValueChange={(next) => void c.changeCloseAction(next as typeof c.closeAction)}
+              />
             }
           />
         </div>
@@ -338,19 +318,16 @@ export function StartupModule({ c }: { c: SettingsController }): ReactNode {
             help={t('settings.reminderHelp')}
             control={
               <div className="flex items-center gap-3">
-                <select
+                <Combobox
                   value={c.reminderLead}
-                  onChange={(e) => void c.changeReminderLead(e.target.value)}
+                  onValueChange={(next) => void c.changeReminderLead(next ?? '')}
                   disabled={!c.reminderEnabled}
                   aria-label={t('settings.reminderLeadLabel')}
-                  className="px-2 py-1.5 text-xs rounded-md border border-zinc-200 dark:border-zinc-700 surface-input text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40 disabled:opacity-50"
-                >
-                  {leadOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {t(option.labelKey)}
-                    </option>
-                  ))}
-                </select>
+                  items={leadOptions.map((option) => ({
+                    value: option.value,
+                    label: t(option.labelKey),
+                  }))}
+                />
                 <Toggle
                   checked={c.reminderEnabled}
                   onChange={() => void c.toggleReminder()}

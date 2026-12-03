@@ -35,7 +35,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { Button, Input, Modal } from 'glisse';
+import { Button, Input, Modal, Toolbar } from 'glisse';
 import { useTaskStore } from '../stores/taskStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useToast } from '../components/Toast';
@@ -774,19 +774,28 @@ function KanbanPage(): ReactNode {
         <div className="flex-1 min-w-0">
           {/* Add task */}
           <div className="mb-6">
-            <div className="flex gap-2">
-              <Input
-                value={newTaskTitle}
-                onValueChange={(next) => setNewTaskTitle(next)}
-                onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleAddTask()}
-                onFocus={() => setShowDescInput(true)}
-                placeholder={t('kanban.newTask')}
-                className="flex-1"
-              />
-              <Button variant="filled" icon={<Plus />} onClick={handleAddTask}>
-                {t('common.add')}
-              </Button>
-            </div>
+            <Toolbar
+              aria-label={t('kanban.newTask')}
+              items={[
+                <Input
+                  key="title"
+                  value={newTaskTitle}
+                  onValueChange={(next) => setNewTaskTitle(next)}
+                  onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleAddTask()}
+                  onFocus={() => setShowDescInput(true)}
+                  placeholder={t('kanban.newTask')}
+                  className="flex-1"
+                />,
+                'spacer',
+                [
+                  {
+                    label: t('common.add'),
+                    icon: <Plus />,
+                    onSelect: handleAddTask,
+                  },
+                ],
+              ]}
+            />
             {showDescInput && (
               <FadeIn className="mt-2 flex gap-2">
                 <Input
@@ -983,12 +992,7 @@ function KanbanPage(): ReactNode {
                     placeholder={t('kanban.draftPlaceholder')}
                     className="flex-1"
                   />
-                  <Button
-                    size="sm"
-                    icon={<Plus />}
-                    aria-label={t('common.add')}
-                    onClick={handleAddDraft}
-                  />
+                  <Button icon={<Plus />} aria-label={t('common.add')} onClick={handleAddDraft} />
                 </div>
               </div>
 

@@ -1,11 +1,12 @@
 import type { AppLanguage, ResolvedLanguage, TranslationKey } from '../lib/i18n';
-import type { Accent, Theme, ThemeSwitchOrigin } from '../stores/themeStore';
+import type { Accent, ControlSize, Theme, ThemeSwitchOrigin } from '../stores/themeStore';
 import type { FontSize } from '../../../shared/typography';
 import type { TouchbarItem } from '../../../shared/touchbar';
 
 /** 设置页的模块标识，与左侧导航一一对应 */
 export type SettingsModuleId =
   | 'appearance'
+  | 'glisse'
   | 'startup'
   | 'report'
   | 'tts'
@@ -96,6 +97,8 @@ export interface SettingsController {
   changeAppLanguage: (value: AppLanguage) => Promise<void>;
   changeTheme: (value: Theme, origin?: ThemeSwitchOrigin) => Promise<void>;
   changeAccent: (value: Accent) => Promise<void>;
+  controlSize: ControlSize;
+  changeControlSize: (value: ControlSize) => Promise<void>;
   previewWindowMaterial: (value: string) => void;
   cancelMaterialPreview: () => void;
   applyMaterialPreview: () => Promise<void>;

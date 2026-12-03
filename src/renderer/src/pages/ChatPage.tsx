@@ -50,7 +50,7 @@ import {
   FileJson,
   ChevronDown,
 } from 'lucide-react';
-import { Button, Select } from 'glisse';
+import { Button, Combobox } from 'glisse';
 
 // ---------- 类型定义 ----------
 interface ModelConfig {
@@ -965,7 +965,6 @@ export default function ChatPage() {
               {/* 顶部栏 */}
               <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 border-b border-[var(--color-border)]">
                 <Button
-                  size="sm"
                   variant="glass"
                   aria-label="切换侧栏"
                   title="切换侧栏"
@@ -973,20 +972,19 @@ export default function ChatPage() {
                   icon={showSidebar ? <ChevronLeft /> : <ChevronRight />}
                 />
 
-                <Select
+                <Combobox
                   className="flex-1 max-w-[320px]"
                   items={configs.map((c) => ({
                     value: String(c.id),
                     label: `${c.name} — ${c.model}`,
                   }))}
                   value={String(currentConfigId)}
-                  onValueChange={(next) => handleConfigChange(next)}
+                  onValueChange={(next) => handleConfigChange(next ?? '')}
                 />
 
                 <div className="w-px h-5 bg-zinc-200 dark:bg-zinc-700" />
 
                 <Button
-                  size="sm"
                   variant={showStats ? 'filled' : 'glass'}
                   aria-label="Token 统计"
                   title="Token 统计"

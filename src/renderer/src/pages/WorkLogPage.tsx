@@ -14,7 +14,7 @@ import {
   FileText,
   Link as LinkIcon,
 } from 'lucide-react';
-import { Button, Input } from 'glisse';
+import { Button, Input, Menu, SearchField } from 'glisse';
 import { useToast } from '../components/Toast';
 import { motion, AnimatePresence } from 'motion/react';
 import { Fade } from '../components/Motion';
@@ -452,7 +452,6 @@ const LogEntry = memo(function LogEntry({
             <div className="flex items-center gap-2 shrink-0">
               {attCount > 0 && (
                 <Button
-                  size="sm"
                   variant="glass"
                   aria-label={t('worklog.viewAttachments')}
                   title={t('worklog.viewAttachments')}
@@ -465,31 +464,30 @@ const LogEntry = memo(function LogEntry({
               <span className="text-xs text-zinc-400">{formatTime(log.created_at)}</span>
               {deleting ? (
                 <div className="flex items-center gap-1">
-                  <Button size="sm" variant="filled" destructive onClick={() => onDelete(log.id)}>
+                  <Button variant="filled" destructive onClick={() => onDelete(log.id)}>
                     {t('common.confirm')}
                   </Button>
-                  <Button size="sm" variant="glass" onClick={() => onSetDeleting(null)}>
+                  <Button variant="glass" onClick={() => onSetDeleting(null)}>
                     {t('common.cancel')}
                   </Button>
                 </div>
               ) : (
-                <>
-                  <Button
-                    size="sm"
-                    variant="glass"
-                    icon={<Pencil />}
-                    aria-label={t('worklog.editAria')}
-                    onClick={() => onStartEdit(log)}
-                  />
-                  <Button
-                    size="sm"
-                    variant="filled"
-                    destructive
-                    icon={<Trash2 />}
-                    aria-label={t('worklog.deleteAria')}
-                    onClick={() => onSetDeleting(log.id)}
-                  />
-                </>
+                <Menu
+                  aria-label={t('common.actions')}
+                  items={[
+                    {
+                      label: t('worklog.editAria'),
+                      icon: <Pencil />,
+                      onSelect: () => onStartEdit(log),
+                    },
+                    {
+                      label: t('worklog.deleteAria'),
+                      icon: <Trash2 />,
+                      destructive: true,
+                      onSelect: () => onSetDeleting(log.id),
+                    },
+                  ]}
+                />
               )}
             </div>
           </>
@@ -1023,32 +1021,21 @@ function WorkLogPage(): ReactNode {
           <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             {/* 搜索框：小屏独占一行 */}
             <div className="relative w-full sm:w-56 sm:flex-none">
-              <Input
+              <SearchField
                 ref={searchInputRef}
-                type="text"
                 value={search}
                 onValueChange={(next) => handleSearchChange(next)}
                 onKeyDown={handleSearchKeyDown}
                 placeholder={t('worklog.searchPlaceholder')}
                 aria-label={t('worklog.searchPlaceholder')}
-                size="sm"
                 icon={<Search />}
                 className="w-full"
               />
-              {search && (
-                <button
-                  onClick={handleClearSearch}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-zinc-400 hover:text-zinc-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
             </div>
 
             {/* 导入 / 导出：小屏等宽并排 */}
             <div className="flex w-full sm:w-auto gap-3">
               <Button
-                size="sm"
                 variant="glass"
                 icon={<Upload />}
                 title={t('worklog.import')}
@@ -1069,31 +1056,27 @@ function WorkLogPage(): ReactNode {
               >
                 {t('common.import')}
               </Button>
-              <div className="relative group flex-1 sm:flex-none">
-                <Button size="sm" variant="glass" icon={<Download />}>
-                  {t('common.export')}
-                </Button>
-                <div className="absolute right-0 top-full mt-1 surface-elevated border border-[var(--color-border)] rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
-                  <button
-                    onClick={async () => {
+              <Menu
+                aria-label={t('common.export')}
+                icon={<Download />}
+                align="end"
+                items={[
+                  {
+                    label: t('worklog.exportCsv'),
+                    onSelect: async () => {
                       const pato = await window.api.export.logs('csv');
                       if (pato) toast.success(t('worklog.exportedCsv'));
-                    }}
-                    className="block w-full px-4 py-2 text-sm text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 rounded-t-lg whitespace-nowrap"
-                  >
-                    {t('worklog.exportCsv')}
-                  </button>
-                  <button
-                    onClick={async () => {
+                    },
+                  },
+                  {
+                    label: t('worklog.exportMarkdown'),
+                    onSelect: async () => {
                       const pato = await window.api.export.logs('markdown');
                       if (pato) toast.success(t('worklog.exportedMarkdown'));
-                    }}
-                    className="block w-full px-4 py-2 text-sm text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 rounded-b-lg whitespace-nowrap"
-                  >
-                    {t('worklog.exportMarkdown')}
-                  </button>
-                </div>
-              </div>
+                    },
+                  },
+                ]}
+              />
             </div>
           </div>
         </div>

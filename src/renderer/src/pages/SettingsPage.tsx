@@ -5,6 +5,7 @@ import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import {
   useThemeStore,
   type Accent,
+  type ControlSize,
   type Theme,
   type ThemeSwitchOrigin,
 } from '../stores/themeStore';
@@ -40,6 +41,7 @@ import { AppearanceModule, StartupModule } from '../settings/GeneralModules';
 import { ReportModule, SearchModule, TtsModule } from '../settings/AssistantModules';
 import { ShortcutsModule, WidgetModule } from '../settings/InteractionModules';
 import { AboutModule, UpdatesModule } from '../settings/SupportModules';
+import { GlisseModule } from '../settings/GlisseModule';
 
 /** 读取百分比设置：缺省或越界时保留默认值，避免 Number(null) 被当成 0 */
 async function readPercentSetting(
@@ -58,12 +60,14 @@ function SettingsPage(): ReactNode {
   const { language: appLanguage, resolvedLanguage, t } = useI18n();
   const setAppLanguage = useLanguageStore((s) => s.setLanguage);
   const toast = useToast();
-  const { theme, setTheme, accent, setAccent } = useThemeStore(
+  const { theme, setTheme, accent, setAccent, controlSize, setControlSize } = useThemeStore(
     useShallow((s) => ({
       theme: s.theme,
       setTheme: s.setTheme,
       accent: s.accent,
       setAccent: s.setAccent,
+      controlSize: s.controlSize,
+      setControlSize: s.setControlSize,
     })),
   );
 
@@ -730,6 +734,7 @@ function SettingsPage(): ReactNode {
     changeSearchMode,
     theme,
     accent,
+    controlSize,
     material,
     previewMaterial,
     fontId,
@@ -737,6 +742,7 @@ function SettingsPage(): ReactNode {
     changeAppLanguage,
     changeTheme,
     changeAccent: async (value: Accent) => setAccent(value),
+    changeControlSize: async (value: ControlSize) => setControlSize(value),
     previewWindowMaterial,
     cancelMaterialPreview,
     applyMaterialPreview,
@@ -793,6 +799,8 @@ function SettingsPage(): ReactNode {
     switch (activeModule) {
       case 'appearance':
         return <AppearanceModule c={controller} />;
+      case 'glisse':
+        return <GlisseModule c={controller} />;
       case 'startup':
         return <StartupModule c={controller} />;
       case 'report':

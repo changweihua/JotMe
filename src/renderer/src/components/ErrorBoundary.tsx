@@ -1,4 +1,5 @@
 import { Component, ReactNode } from 'react';
+import { Button } from 'glisse';
 
 interface Props {
   children: ReactNode;
@@ -65,18 +66,15 @@ export class ErrorBoundary extends Component<Props, State> {
                   </details>
                 )}
                 <div className="flex items-center justify-center gap-3 mt-6">
-                  <button
+                  <Button
+                    variant="glass"
                     onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
-                    className="px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 surface-card rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-700/50 transition-colors"
                   >
                     重试
-                  </button>
-                  <button
-                    onClick={() => window.location.reload()}
-                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-                  >
+                  </Button>
+                  <Button variant="filled" onClick={() => window.location.reload()}>
                     刷新页面
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

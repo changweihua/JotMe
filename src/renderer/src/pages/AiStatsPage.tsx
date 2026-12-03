@@ -584,7 +584,6 @@ export default function AiStatsPage() {
               }}
             />
             <Button
-              size="sm"
               variant="glass"
               icon={<Download />}
               aria-label="导出 CSV"

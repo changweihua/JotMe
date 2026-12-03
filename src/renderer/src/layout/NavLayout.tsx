@@ -1,6 +1,7 @@
 import { useRef, useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { Link, useLocation, useMatches, useNavigate } from 'react-router';
 import {
+  Button,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -133,16 +134,15 @@ export default function NavLayout() {
             </div>
 
             {/* -- 全局命令面板入口：Ctrl/⌘ + K（收起态仅图标） -- */}
-            <button
+            <Button
               type="button"
+              variant="glass"
               onClick={palette.open}
-              className={`cp-trigger shrink-0 rounded-lg outline-none
-                          focus-visible:ring-2 focus-visible:ring-blue-400/70
-                          ${collapsed ? 'justify-center px-0 py-2.5' : 'px-3 py-2'}`}
+              className={`shrink-0 ${collapsed ? 'justify-center px-0' : 'w-full justify-start'}`}
               aria-label={t('commandPalette.openButton')}
               title={`${t('commandPalette.openButton')} (${MOD_KEY_HINT})`}
+              icon={<Search aria-hidden="true" />}
             >
-              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
               {!collapsed && (
                 <>
                   <span className="flex-1 text-left text-sm truncate whitespace-nowrap">
@@ -151,7 +151,7 @@ export default function NavLayout() {
                   <kbd className="cp-kbd">{MOD_KEY_HINT}</kbd>
                 </>
               )}
-            </button>
+            </Button>
           </SidebarHeader>
 
           {/* -- Scrollable nav body -- */}

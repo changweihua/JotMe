@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation, useMatches } from 'react-router';
 import { Search } from 'lucide-react';
+import { Button } from 'glisse';
 import { TitleBar } from '../components/TitleBar';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
@@ -138,19 +139,19 @@ export default function Layout() {
           </nav>
         </div>
         <div className="flex items-center gap-1">
-          <button
+          <Button
             type="button"
+            variant="glass"
             onClick={palette.open}
-            className="cp-trigger px-2.5 py-1.5 text-sm rounded-md"
             aria-label={t('commandPalette.openButton')}
             title={`${t('commandPalette.openButton')} (${MOD_KEY_HINT})`}
+            icon={<Search aria-hidden="true" />}
           >
-            <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="hidden md:inline">{t('commandPalette.openButton')}</span>
             <span className="hidden md:inline-flex">
               <kbd className="cp-kbd">{MOD_KEY_HINT}</kbd>
             </span>
-          </button>
+          </Button>
           <Link
             to="/settings"
             className="p-2 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition-colors"

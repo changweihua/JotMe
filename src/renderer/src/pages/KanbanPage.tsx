@@ -35,6 +35,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
+import { Button, Input, Modal } from 'glisse';
 import { useTaskStore } from '../stores/taskStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useToast } from '../components/Toast';
@@ -164,17 +165,18 @@ function DatePickerPortal({
 
   return createPortal(
     <div className="fixed z-100" style={{ top, left }}>
-      <input
+      <Input
         ref={inputRef}
         type="date"
+        size="sm"
         defaultValue={defaultValue}
-        onChange={(e) => {
-          onChange(e.target.value);
+        onValueChange={(next) => {
+          onChange(next);
           onClose();
         }}
         onBlur={onClose}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
-        className="text-xs border border-zinc-300 dark:border-zinc-600 rounded px-1.5 py-0.5 outline-none surface-input dark:text-zinc-200 shadow-lg"
+        className="shadow-lg"
       />
     </div>,
     document.body,
@@ -289,12 +291,12 @@ function SortableTaskCard({
         {editing ? (
           <div className="space-y-1.5" onKeyDown={handleEditKeyDown}>
             {/* 标题输入 */}
-            <input
+            <Input
               ref={titleInputRef}
-              type="text"
+              size="sm"
               value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              className="w-full px-2 py-1 text-sm border border-zinc-300 dark:border-zinc-600 rounded outline-none focus:border-blue-400 surface-input dark:text-zinc-100"
+              onValueChange={(next) => setEditTitle(next)}
+              className="w-full"
               placeholder={t('kanban.taskTitle')}
             />
 
@@ -319,20 +321,20 @@ function SortableTaskCard({
 
             {/* 操作按钮 */}
             <div className="flex items-center gap-1">
-              <button
+              <Button
+                size="sm"
+                icon={<Check />}
                 onClick={saveEdit}
-                className="p-1 text-success hover:text-success-text transition-colors"
+                aria-label={t('kanban.saveShortcut', { shortcut: SAVE_SHORTCUT_LABEL })}
                 title={t('kanban.saveShortcut', { shortcut: SAVE_SHORTCUT_LABEL })}
-              >
-                <Check className="w-3.5 h-3.5" />
-              </button>
-              <button
+              />
+              <Button
+                size="sm"
+                icon={<X />}
                 onClick={cancelEdit}
-                className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+                aria-label={t('kanban.cancelShortcut')}
                 title={t('kanban.cancelShortcut')}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              />
             </div>
           </div>
         ) : (
@@ -353,22 +355,26 @@ function SortableTaskCard({
         {!editing && onSetDue && (
           <div className="flex items-center gap-2 mt-1">
             {task.due_date ? (
-              <button
+              <Button
+                size="sm"
+                variant="glass"
+                icon={<Calendar />}
                 onClick={openPicker}
-                className={`flex items-center gap-1 text-xs ${dueColor}`}
+                className={dueColor}
                 title={t('kanban.dueTitle', { date: task.due_date })}
               >
-                <Calendar className="w-3 h-3" />
                 {formatDue(task.due_date)}
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
+                size="sm"
+                variant="glass"
+                icon={<Calendar />}
                 onClick={openPicker}
-                className="opacity-0 group-hover:opacity-100 flex items-center gap-1 text-xs text-zinc-300 hover:text-zinc-500 transition-all"
+                className="opacity-0 group-hover:opacity-100 transition-all"
               >
-                <Calendar className="w-3 h-3" />
                 {t('kanban.due')}
-              </button>
+              </Button>
             )}
             {pickerRect && (
               <DatePickerPortal
@@ -384,21 +390,24 @@ function SortableTaskCard({
       {!editing && (
         <div className="flex items-center gap-0.5 shrink-0">
           {canEdit && (
-            <button
+            <Button
+              size="sm"
+              variant="glass"
+              icon={<Pencil />}
               onClick={startEdit}
-              className="opacity-0 group-hover:opacity-100 p-1 text-zinc-300 hover:text-blue-500 transition-all"
+              className="opacity-0 group-hover:opacity-100 transition-all"
               aria-label={t('kanban.editTask')}
-            >
-              <Pencil className="w-3.5 h-3.5" />
-            </button>
+            />
           )}
-          <button
+          <Button
+            size="sm"
+            variant="glass"
+            icon={<Trash2 />}
+            destructive
             onClick={() => onDelete(task.id)}
-            className="opacity-0 group-hover:opacity-100 p-1 text-zinc-300 hover:text-red-500 transition-all"
+            className="opacity-0 group-hover:opacity-100 transition-all"
             aria-label={t('kanban.deleteTask')}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+          />
         </div>
       )}
     </motion.div>
@@ -446,49 +455,37 @@ function CompleteDialog({
     }
   };
 
-  return createPortal(
-    <FadeIn className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <motion.div
-        className="surface-elevated rounded-xl shadow-2xl w-full max-w-md mx-4 p-6"
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.25, ease: MOTION_EASE }}
-      >
-        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
-          {t('kanban.completeTitle')}
-        </h3>
-        <p className="text-sm text-zinc-500 mb-4">{t('kanban.completePrompt')}</p>
-        <textarea
-          ref={inputRef}
-          value={logContent}
-          onChange={(e) => setLogContent(e.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={3}
-          className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100 resize-none mb-4"
-        />
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={onCancel}
-            className="px-4 py-2 text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
-          >
+  return (
+    <Modal
+      open
+      onOpenChange={(next) => {
+        if (!next) onCancel();
+      }}
+      title={t('kanban.completeTitle')}
+      footer={
+        <>
+          <Button variant="glass" onClick={onCancel}>
             {t('common.skip')}
-          </button>
-          <button
-            onClick={() => onConfirm(logContent)}
-            className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700"
-          >
+          </Button>
+          <Button variant="filled" onClick={() => onConfirm(logContent)}>
             {t('kanban.completeSubmit')}
-          </button>
-          <button
-            onClick={onOnlyComplete}
-            className="px-4 py-2 text-sm border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-300 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-800"
-          >
+          </Button>
+          <Button variant="glass" onClick={onOnlyComplete}>
             {t('kanban.completeOnly')}
-          </button>
-        </div>
-      </motion.div>
-    </FadeIn>,
-    document.body,
+          </Button>
+        </>
+      }
+    >
+      <p className="text-sm text-zinc-500 mb-4">{t('kanban.completePrompt')}</p>
+      <textarea
+        ref={inputRef}
+        value={logContent}
+        onChange={(e) => setLogContent(e.target.value)}
+        onKeyDown={handleKeyDown}
+        rows={3}
+        className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100 resize-none"
+      />
+    </Modal>
   );
 }
 
@@ -778,38 +775,31 @@ function KanbanPage(): ReactNode {
           {/* Add task */}
           <div className="mb-6">
             <div className="flex gap-2">
-              <input
-                type="text"
+              <Input
                 value={newTaskTitle}
-                onChange={(e) => setNewTaskTitle(e.target.value)}
+                onValueChange={(next) => setNewTaskTitle(next)}
                 onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleAddTask()}
                 onFocus={() => setShowDescInput(true)}
                 placeholder={t('kanban.newTask')}
-                className="flex-1 px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:focus:ring-blue-400/30 surface-input dark:text-zinc-100"
+                className="flex-1"
               />
-              <button
-                onClick={handleAddTask}
-                className="flex items-center gap-1 px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-all btn-bounce"
-              >
-                <Plus className="w-4 h-4" />
+              <Button variant="filled" icon={<Plus />} onClick={handleAddTask}>
                 {t('common.add')}
-              </button>
+              </Button>
             </div>
             {showDescInput && (
               <FadeIn className="mt-2 flex gap-2">
-                <input
-                  type="text"
+                <Input
                   value={newTaskDesc}
-                  onChange={(e) => setNewTaskDesc(e.target.value)}
+                  onValueChange={(next) => setNewTaskDesc(next)}
                   onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
                   placeholder={t('kanban.newDescription')}
-                  className="flex-1 px-3 py-1.5 border border-zinc-200 dark:border-zinc-700 rounded-lg text-xs outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100"
+                  className="flex-1"
                 />
-                <input
+                <Input
                   type="date"
                   value={newTaskDate}
-                  onChange={(e) => setNewTaskDate(e.target.value)}
-                  className="px-2 py-1.5 border border-zinc-200 dark:border-zinc-700 rounded-lg text-xs outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100"
+                  onValueChange={(next) => setNewTaskDate(next)}
                 />
               </FadeIn>
             )}
@@ -909,8 +899,9 @@ function KanbanPage(): ReactNode {
                       {/* 展开/收起按钮：固定插槽位于可见列表与折叠区之后，随高度动画平滑推移，hover 微交互 */}
                       {collapsible && (
                         <div className="mt-2 flex justify-center">
-                          <button
-                            type="button"
+                          <Button
+                            size="sm"
+                            variant="glass"
                             onClick={toggleDoneOpen}
                             aria-expanded={doneOpen}
                             aria-label={
@@ -918,23 +909,18 @@ function KanbanPage(): ReactNode {
                                 ? t('kanban.doneCollapse')
                                 : t('kanban.doneExpand', { count: hiddenCount })
                             }
-                            className={`group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs transition-all duration-200 active:scale-95 ${
-                              doneOpen
-                                ? 'text-zinc-500 dark:text-zinc-400 bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200/60 dark:border-white/[0.06] hover:-translate-y-0.5'
-                                : 'text-success-text bg-success-subtle border border-success/40 hover:border-success/70 hover:bg-success/15 hover:-translate-y-0.5 hover:shadow-[0_4px_14px_-6px_var(--color-success)]'
-                            }`}
+                            icon={
+                              <ChevronDown
+                                className={`transition-transform duration-300 ${
+                                  doneOpen ? 'rotate-180' : ''
+                                }`}
+                              />
+                            }
                           >
-                            <ChevronDown
-                              className={`w-3.5 h-3.5 transition-transform duration-300 ${
-                                doneOpen ? 'rotate-180' : 'group-hover:translate-y-0.5'
-                              }`}
-                            />
-                            <span>
-                              {doneOpen
-                                ? t('kanban.doneCollapse')
-                                : t('kanban.doneExpand', { count: hiddenCount })}
-                            </span>
-                          </button>
+                            {doneOpen
+                              ? t('kanban.doneCollapse')
+                              : t('kanban.doneExpand', { count: hiddenCount })}
+                          </Button>
                         </div>
                       )}
                     </DroppableColumn>
@@ -952,17 +938,17 @@ function KanbanPage(): ReactNode {
           }`}
         >
           {/* Toggle Button */}
-          <button
+          <Button
+            variant="glass"
+            aria-label={draftOpen ? t('kanban.collapseDrafts') : t('kanban.expandDrafts')}
+            className="w-full rounded-b-none border-0 border-b border-zinc-200 dark:border-zinc-700"
+            icon={draftOpen ? <ChevronRight /> : <ChevronLeft />}
             onClick={() => {
               const next = !draftOpen;
               setDraftOpen(next);
               localStorage.setItem('kanban:draftOpen', String(next));
             }}
-            className="flex items-center justify-center h-10 border-b border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0 rounded-t-lg"
-            aria-label={draftOpen ? t('kanban.collapseDrafts') : t('kanban.expandDrafts')}
-          >
-            {draftOpen ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
+          />
 
           {!draftOpen && (
             <div className="flex flex-col items-center gap-1 pt-3">
@@ -990,20 +976,19 @@ function KanbanPage(): ReactNode {
               {/* Draft Input */}
               <div className="px-3 pb-3">
                 <div className="flex gap-1">
-                  <input
-                    type="text"
+                  <Input
                     value={draftInput}
-                    onChange={(e) => setDraftInput(e.target.value)}
+                    onValueChange={(next) => setDraftInput(next)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAddDraft()}
                     placeholder={t('kanban.draftPlaceholder')}
-                    className="flex-1 px-2 py-1.5 border border-zinc-200 dark:border-zinc-600 rounded text-xs outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
+                    className="flex-1"
                   />
-                  <button
+                  <Button
+                    size="sm"
+                    icon={<Plus />}
+                    aria-label={t('common.add')}
                     onClick={handleAddDraft}
-                    className="px-2 py-1.5 bg-zinc-100 text-zinc-600 text-xs rounded hover:bg-zinc-200 dark:bg-zinc-700/60 dark:text-zinc-300 dark:hover:bg-zinc-600 transition-colors"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </button>
+                  />
                 </div>
               </div>
 

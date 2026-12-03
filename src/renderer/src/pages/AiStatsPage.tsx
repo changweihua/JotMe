@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { FadeIn } from '../components/Motion';
 import { Activity, Coins, Clock, Zap, Download } from 'lucide-react';
+import { Button, SegmentedControl } from 'glisse';
 import {
   SkeletonLine,
   SkeletonRect,
@@ -573,31 +574,23 @@ export default function AiStatsPage() {
             {t('nav.aiStats')}
           </h1>
           <div className="flex items-center gap-2">
-            <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-lg p-0.5">
-              {daysOptions.map((d) => (
-                <button
-                  key={d}
-                  onClick={() => {
-                    setDays(d);
-                    setLoading(true);
-                  }}
-                  className={`px-3 py-1 text-xs rounded-md transition-colors ${
-                    days === d
-                      ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  {d}天
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={handleExport}
-              className="p-2 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            <SegmentedControl
+              aria-label="统计时间范围"
+              items={daysOptions.map((d) => ({ value: String(d), label: `${d}天` }))}
+              value={String(days)}
+              onValueChange={(next) => {
+                setDays(Number(next));
+                setLoading(true);
+              }}
+            />
+            <Button
+              size="sm"
+              variant="glass"
+              icon={<Download />}
+              aria-label="导出 CSV"
               title="导出 CSV"
-            >
-              <Download className="w-4 h-4" />
-            </button>
+              onClick={handleExport}
+            />
           </div>
         </div>
       </FadeIn>

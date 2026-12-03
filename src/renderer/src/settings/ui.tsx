@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Button, SegmentedControl, Switch } from 'glisse';
 
 /** 设置模块卡片：统一标题、说明和内容区间距 */
 export function SettingsCard({
@@ -81,7 +82,7 @@ export function SettingRow({
   );
 }
 
-/** 统一的开关按钮，带原生 switch 语义 */
+/** 统一的开关按钮，带原生 switch 语义（glisse Switch） */
 export function Toggle({
   checked,
   onChange,
@@ -94,27 +95,11 @@ export function Toggle({
   disabled?: boolean;
 }): ReactNode {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 disabled:opacity-50 ${
-        checked ? 'bg-blue-500' : 'bg-zinc-300 dark:bg-zinc-600'
-      }`}
-    >
-      <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-          checked ? 'translate-x-6' : 'translate-x-1'
-        }`}
-      />
-    </button>
+    <Switch checked={checked} onCheckedChange={onChange} aria-label={label} disabled={disabled} />
   );
 }
 
-/** 一组互斥选项按钮 */
+/** 一组互斥选项按钮（glisse SegmentedControl） */
 export function Segmented<T extends string>({
   value,
   options,
@@ -127,31 +112,16 @@ export function Segmented<T extends string>({
   label: string;
 }): ReactNode {
   return (
-    <div
-      role="group"
+    <SegmentedControl
       aria-label={label}
-      className="flex rounded-lg p-0.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700"
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={`px-3 py-1.5 text-xs rounded-md transition-colors ${
-            value === option.value
-              ? 'bg-blue-500 text-white'
-              : 'text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+      items={options}
+      value={value}
+      onValueChange={(next) => onChange(next as T)}
+    />
   );
 }
 
-/** 恢复默认 / 重置一类的小型文字按钮 */
+/** 恢复默认 / 重置一类的小型文字按钮（glisse Button） */
 export function TextAction({
   onClick,
   children,
@@ -162,13 +132,8 @@ export function TextAction({
   title?: string;
 }): ReactNode {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <Button size="sm" onClick={onClick} title={title}>
       {children}
-    </button>
+    </Button>
   );
 }

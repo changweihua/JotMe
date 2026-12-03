@@ -17,6 +17,7 @@ import {
   Upload,
   Pencil,
 } from 'lucide-react';
+import { Button, Dialog, Input, Select } from 'glisse';
 
 export default function FeedSidebar() {
   const {
@@ -145,22 +146,23 @@ export default function FeedSidebar() {
         <div className="p-3 border-b border-[var(--color-border-subtle)]">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-sm font-semibold text-[var(--color-text)]">订阅源</h2>
-            <button
-              onClick={() => refreshAll()}
-              disabled={isRefreshing}
-              className="p-1.5 rounded-md text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-inset)] transition-colors disabled:opacity-50"
+            <Button
+              size="sm"
+              icon={<RefreshCw />}
+              aria-label="刷新全部订阅源"
               title="Refresh all feeds"
-            >
-              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            </button>
+              loading={isRefreshing}
+              disabled={isRefreshing}
+              onClick={() => refreshAll()}
+            />
           </div>
           {/* Search */}
-          <input
+          <Input
             type="text"
             placeholder="搜索订阅源..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-2.5 py-1.5 text-xs surface-input rounded-lg border-0 outline-none text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]"
+            onValueChange={(next) => setSearchQuery(next)}
+            size="sm"
           />
         </div>
 
@@ -263,30 +265,33 @@ export default function FeedSidebar() {
 
         {/* Footer: Add feed + OPML */}
         <div className="p-2 border-t border-[var(--color-border-subtle)] space-y-1">
-          <button
+          <Button
+            size="sm"
+            icon={<Plus />}
+            className="w-full"
             onClick={() => setShowAddFeedDialog(true)}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-inset)] transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" />
             添加订阅
-          </button>
+          </Button>
           <div className="flex items-center justify-center gap-2">
-            <button
-              onClick={handleExportOpml}
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
+            <Button
+              size="sm"
+              icon={<Download />}
               title="导出 OPML"
+              aria-label="导出 OPML"
+              onClick={handleExportOpml}
             >
-              <Download className="w-3 h-3" />
               导出
-            </button>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
+            </Button>
+            <Button
+              size="sm"
+              icon={<Upload />}
               title="导入 OPML"
+              aria-label="导入 OPML"
+              onClick={() => fileInputRef.current?.click()}
             >
-              <Upload className="w-3 h-3" />
               导入
-            </button>
+            </Button>
             <input
               ref={fileInputRef}
               type="file"
@@ -336,63 +341,58 @@ export default function FeedSidebar() {
       )}
 
       {/* Edit Feed Dialog — rendered outside overflow-hidden container */}
-      {editingFeed && (
-        <>
-          <div className="fixed inset-0 z-50 bg-black/30" onClick={() => setEditingFeed(null)} />
-          <div className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 surface-elevated rounded-xl shadow-xl p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-[var(--color-text)]">编辑订阅</h3>
-            <div className="space-y-1.5">
-              <label className="text-xs text-[var(--color-text-secondary)]">标题</label>
-              <input
-                type="text"
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs surface-input rounded-lg border border-[var(--color-border-subtle)] outline-none text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]"
-                placeholder="订阅源标题"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs text-[var(--color-text-secondary)]">URL</label>
-              <input
-                type="text"
-                value={editUrl}
-                onChange={(e) => setEditUrl(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs surface-input rounded-lg border border-[var(--color-border-subtle)] outline-none text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]"
-                placeholder="https://example.com/feed.rss"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs text-[var(--color-text-secondary)]">分类</label>
-              <select
-                value={editCategoryId ?? ''}
-                onChange={(e) => setEditCategoryId(e.target.value ? Number(e.target.value) : null)}
-                className="w-full px-2.5 py-1.5 text-xs surface-input rounded-lg border border-[var(--color-border-subtle)] outline-none text-[var(--color-text)]"
-              >
-                <option value="">未分类</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                onClick={() => setEditingFeed(null)}
-                className="px-3 py-1.5 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] rounded-lg transition-colors"
-              >
-                取消
-              </button>
-              <button
-                onClick={handleSaveEdit}
-                className="px-3 py-1.5 text-xs font-medium text-white bg-blue-500 hover:bg-blue-600 rounded-lg transition-colors"
-              >
-                保存
-              </button>
-            </div>
+      <Dialog
+        open={!!editingFeed}
+        onOpenChange={(next) => {
+          if (!next) setEditingFeed(null);
+        }}
+        title="编辑订阅"
+        actions={
+          <>
+            <Button variant="glass" onClick={() => setEditingFeed(null)}>
+              取消
+            </Button>
+            <Button variant="filled" onClick={handleSaveEdit}>
+              保存
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <label className="text-xs text-[var(--color-text-secondary)]">标题</label>
+            <Input
+              type="text"
+              value={editTitle}
+              onValueChange={setEditTitle}
+              placeholder="订阅源标题"
+              size="sm"
+            />
           </div>
-        </>
-      )}
+          <div className="space-y-1.5">
+            <label className="text-xs text-[var(--color-text-secondary)]">URL</label>
+            <Input
+              type="text"
+              value={editUrl}
+              onValueChange={setEditUrl}
+              placeholder="https://example.com/feed.rss"
+              size="sm"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs text-[var(--color-text-secondary)]">分类</label>
+            <Select
+              items={[
+                { value: '', label: '未分类' },
+                ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
+              ]}
+              value={String(editCategoryId ?? '')}
+              onValueChange={(next) => setEditCategoryId(next ? Number(next) : null)}
+              size="sm"
+            />
+          </div>
+        </div>
+      </Dialog>
     </>
   );
 }

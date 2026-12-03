@@ -1,5 +1,6 @@
 import React, { Suspense, use, useRef, useState, useEffect, useCallback } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { Button, Slider } from 'glisse';
 import init, { apply_light_advanced, apply_dark_advanced } from '../pkg/xray_processor.js';
 
 const wasmPromise = init();
@@ -271,15 +272,12 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
       <div className="flex justify-between items-center p-4 bg-zinc-900 text-white">
         <h2 className="text-xl font-bold">✏️ 全屏编辑</h2>
         <div className="flex gap-3">
-          <button
-            onClick={handleConfirm}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded"
-          >
+          <Button variant="filled" onClick={handleConfirm}>
             ✅ 确认
-          </button>
-          <button onClick={handleCancel} className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded">
+          </Button>
+          <Button variant="filled" destructive onClick={handleCancel}>
             ❌ 取消
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -304,15 +302,15 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
         >
           + 添加素材
         </label>
-        <button onClick={zoomIn} className="px-3 py-1 bg-zinc-600 rounded hover:bg-zinc-700">
+        <Button size="sm" onClick={zoomIn} aria-label="放大">
           🔍+
-        </button>
-        <button onClick={zoomOut} className="px-3 py-1 bg-zinc-600 rounded hover:bg-zinc-700">
+        </Button>
+        <Button size="sm" onClick={zoomOut} aria-label="缩小">
           🔍-
-        </button>
-        <button onClick={fitToScreen} className="px-3 py-1 bg-zinc-600 rounded hover:bg-zinc-700">
+        </Button>
+        <Button size="sm" onClick={fitToScreen}>
           适应
-        </button>
+        </Button>
         <span className="text-sm text-zinc-400 dark:text-zinc-500 ml-4">滚轮缩放 · 拖拽素材</span>
       </div>
 
@@ -325,15 +323,19 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
             onClick={() => setSelectedId(mat.id)}
           >
             <img src={mat.image.src} alt="素材" className="w-16 h-16 object-contain" />
-            <button
+            <Button
+              size="sm"
+              variant="filled"
+              destructive
+              aria-label="删除素材"
+              className="absolute -top-2 -right-2"
               onClick={(e) => {
                 e.stopPropagation();
                 deleteMaterial(mat.id);
               }}
-              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
             >
               ×
-            </button>
+            </Button>
           </div>
         ))}
         {materials.length === 0 && (
@@ -564,17 +566,9 @@ function ProcessorCore() {
       <div className="flex-1 flex flex-col surface-card p-4 rounded-xl shadow-md min-h-0 min-w-0 overflow-hidden">
         <div className="flex justify-between items-center mb-3 shrink-0">
           <h3 className="text-lg font-bold text-zinc-800 dark:text-zinc-100">📷 原图</h3>
-          <button
-            onClick={() => setIsEditorOpen(true)}
-            disabled={!imageLoaded}
-            className={`px-3 py-1.5 text-sm rounded-lg shadow-sm transition ${
-              imageLoaded
-                ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
-                : 'bg-zinc-200 text-zinc-400 dark:text-zinc-500 dark:bg-zinc-700 cursor-not-allowed'
-            }`}
-          >
+          <Button variant="filled" onClick={() => setIsEditorOpen(true)} disabled={!imageLoaded}>
             ✏️ 编辑
-          </button>
+          </Button>
         </div>
 
         <div className="flex-1 min-h-0 border border-zinc-200 dark:border-zinc-600/70 rounded-lg overflow-hidden bg-black flex items-center justify-center">
@@ -600,61 +594,29 @@ function ProcessorCore() {
           >
             📁 选择原图
           </label>
-          <button
+          <Button
+            variant="filled"
             onClick={() => setPreviewTrigger((prev) => prev + 1)}
             disabled={!imageLoaded}
-            className={`px-3 py-1.5 text-sm rounded-lg shadow-sm transition ${
-              imageLoaded
-                ? 'bg-green-600 hover:bg-green-700 text-white'
-                : 'bg-zinc-200 text-zinc-400 dark:text-zinc-500 dark:bg-zinc-700 cursor-not-allowed'
-            }`}
           >
             👁️ 预览
-          </button>
-          <button
-            onClick={handleResetEditor}
-            disabled={!imageLoaded}
-            className={`px-3 py-1.5 text-sm rounded-lg shadow-sm transition ${
-              imageLoaded
-                ? 'bg-red-600 hover:bg-red-700 text-white'
-                : 'bg-zinc-200 text-zinc-400 dark:text-zinc-500 dark:bg-zinc-700 cursor-not-allowed'
-            }`}
-          >
+          </Button>
+          <Button variant="filled" destructive onClick={handleResetEditor} disabled={!imageLoaded}>
             🔄 重置
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="filled"
             onClick={() => exportCanvas(previewCanvasRef.current, 'composite')}
             disabled={!imageLoaded}
-            className={`px-3 py-1.5 text-sm rounded-lg shadow-sm transition ${
-              imageLoaded
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                : 'bg-zinc-200 text-zinc-400 dark:text-zinc-500 dark:bg-zinc-700 cursor-not-allowed'
-            }`}
           >
             ⬇️ 合成
-          </button>
-          <button
-            onClick={() => exportProcessed('light')}
-            disabled={!imageLoaded}
-            className={`px-3 py-1.5 text-sm rounded-lg shadow-sm transition ${
-              imageLoaded
-                ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                : 'bg-zinc-200 text-zinc-400 dark:text-zinc-500 dark:bg-zinc-700 cursor-not-allowed'
-            }`}
-          >
+          </Button>
+          <Button variant="filled" onClick={() => exportProcessed('light')} disabled={!imageLoaded}>
             ⬇️ 加亮
-          </button>
-          <button
-            onClick={() => exportProcessed('dark')}
-            disabled={!imageLoaded}
-            className={`px-3 py-1.5 text-sm rounded-lg shadow-sm transition ${
-              imageLoaded
-                ? 'bg-cyan-600 hover:bg-cyan-700 text-white'
-                : 'bg-zinc-200 text-zinc-400 dark:text-zinc-500 dark:bg-zinc-700 cursor-not-allowed'
-            }`}
-          >
+          </Button>
+          <Button variant="filled" onClick={() => exportProcessed('dark')} disabled={!imageLoaded}>
             ⬇️ 加暗
-          </button>
+          </Button>
         </div>
 
         {/* 全局参数 - 紧凑行布局 */}
@@ -663,13 +625,12 @@ function ProcessorCore() {
             <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
               饱和度 <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
             </span>
-            <input
-              type="range"
-              min="0"
-              max="0.5"
-              step="0.01"
+            <Slider
+              min={0}
+              max={0.5}
+              step={0.01}
               value={saturationBoost}
-              onChange={(e) => setSaturationBoost(parseFloat(e.target.value))}
+              onValueChange={setSaturationBoost}
               className="w-full mt-0.5"
             />
           </label>
@@ -677,13 +638,12 @@ function ProcessorCore() {
             <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
               细节 <span className="font-mono">{Math.round(detailBoost * 100)}%</span>
             </span>
-            <input
-              type="range"
-              min="0"
-              max="1.5"
-              step="0.01"
+            <Slider
+              min={0}
+              max={1.5}
+              step={0.01}
               value={detailBoost}
-              onChange={(e) => setDetailBoost(parseFloat(e.target.value))}
+              onValueChange={setDetailBoost}
               className="w-full mt-0.5"
             />
           </label>
@@ -712,13 +672,12 @@ function ProcessorCore() {
                 <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
                   加亮强度 <span className="font-mono">{Math.round(brightStrength * 100)}%</span>
                 </span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
+                <Slider
+                  min={0}
+                  max={1}
+                  step={0.01}
                   value={brightStrength}
-                  onChange={(e) => setBrightStrength(parseFloat(e.target.value))}
+                  onValueChange={setBrightStrength}
                   className="w-full mt-0.5"
                 />
               </label>
@@ -744,13 +703,12 @@ function ProcessorCore() {
                 <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
                   加暗强度 <span className="font-mono">{Math.round(darkStrength * 100)}%</span>
                 </span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
+                <Slider
+                  min={0}
+                  max={1}
+                  step={0.01}
                   value={darkStrength}
-                  onChange={(e) => setDarkStrength(parseFloat(e.target.value))}
+                  onValueChange={setDarkStrength}
                   className="w-full mt-0.5"
                 />
               </label>
@@ -783,12 +741,14 @@ function ProcessorCore() {
             alt="预览全屏"
             className="max-w-full max-h-full object-contain"
           />
-          <button
+          <Button
+            variant="glass"
+            aria-label="关闭预览"
             className="absolute top-4 right-4 text-white text-4xl"
             onClick={() => setFullscreenPreview(null)}
           >
             ×
-          </button>
+          </Button>
         </div>
       )}
     </div>

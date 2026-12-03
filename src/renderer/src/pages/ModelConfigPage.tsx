@@ -8,6 +8,7 @@
  */
 import React, { useState, useEffect, useMemo, ReactNode } from 'react';
 import { Plus, Trash2, Settings, Zap, Coins, Hash, SlidersHorizontal } from 'lucide-react';
+import { Button, Input, SegmentedControl, Switch } from 'glisse';
 import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
 import { useToast } from '../components/Toast';
@@ -217,25 +218,23 @@ function BillingTypeSelector({
   onChange: (v: 'calls' | 'tokens' | 'none') => void;
 }) {
   return (
-    <div className="flex gap-1.5">
-      {(['calls', 'tokens', 'none'] as const).map((t) => {
+    <SegmentedControl
+      aria-label="计费方式"
+      items={(['calls', 'tokens', 'none'] as const).map((t) => {
         const IconComp = BILLING_ICONS[t];
-        return (
-          <button
-            key={t}
-            onClick={() => onChange(t)}
-            className={`flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border transition ${
-              value === t
-                ? 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
-            }`}
-          >
-            <IconComp className="w-3 h-3" />
-            {BILLING_LABELS[t]}
-          </button>
-        );
+        return {
+          value: t,
+          label: (
+            <span className="flex items-center gap-1">
+              <IconComp className="w-3 h-3" />
+              {BILLING_LABELS[t]}
+            </span>
+          ),
+        };
       })}
-    </div>
+      value={value}
+      onValueChange={(next) => onChange(next as 'calls' | 'tokens' | 'none')}
+    />
   );
 }
 
@@ -263,9 +262,9 @@ function ChatEditForm({
           <h3 className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
             {isNew ? '添加 Chat 模型' : '编辑 Chat 模型'}
           </h3>
-          <button onClick={onCancel} className="text-xs text-zinc-400 hover:text-zinc-600">
+          <Button size="sm" variant="glass" onClick={onCancel}>
             取消
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -296,22 +295,21 @@ function ChatEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               名称
             </label>
-            <input
+            <Input
               value={editing.name}
-              onChange={(e) => onChange({ ...editing, name: e.target.value })}
+              onValueChange={(next) => onChange({ ...editing, name: next })}
               placeholder="如 DeepSeek"
-              className={inputCls}
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               模型名称
             </label>
-            <input
+            <Input
               value={editing.model}
-              onChange={(e) => onChange({ ...editing, model: e.target.value })}
+              onValueChange={(next) => onChange({ ...editing, model: next })}
               placeholder="deepseek-chat"
-              className={monoCls}
+              className="font-mono"
             />
           </div>
         </div>
@@ -319,23 +317,23 @@ function ChatEditForm({
           <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
             API 地址
           </label>
-          <input
+          <Input
             value={editing.baseURL}
-            onChange={(e) => onChange({ ...editing, baseURL: e.target.value })}
+            onValueChange={(next) => onChange({ ...editing, baseURL: next })}
             placeholder="https://api.deepseek.com"
-            className={monoCls}
+            className="font-mono"
           />
         </div>
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
             API Key
           </label>
-          <input
+          <Input
             type="password"
             value={editing.token}
-            onChange={(e) => onChange({ ...editing, token: e.target.value })}
+            onValueChange={(next) => onChange({ ...editing, token: next })}
             placeholder="sk-..."
-            className={monoCls}
+            className="font-mono"
           />
         </div>
         <div className="mb-3">
@@ -355,58 +353,56 @@ function ChatEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               Temperature
             </label>
-            <input
+            <Input
               type="number"
               step={0.1}
               min={0}
               max={2}
-              value={editing.temperature}
-              onChange={(e) =>
-                onChange({ ...editing, temperature: parseFloat(e.target.value) || 0.7 })
+              value={String(editing.temperature)}
+              onValueChange={(next) =>
+                onChange({ ...editing, temperature: parseFloat(next) || 0.7 })
               }
-              className={monoCls}
+              className="font-mono"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               Max Tokens
             </label>
-            <input
+            <Input
               type="number"
               step={256}
               min={256}
-              value={editing.max_tokens}
-              onChange={(e) =>
-                onChange({ ...editing, max_tokens: parseInt(e.target.value) || 4096 })
-              }
-              className={monoCls}
+              value={String(editing.max_tokens)}
+              onValueChange={(next) => onChange({ ...editing, max_tokens: parseInt(next) || 4096 })}
+              className="font-mono"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               Top P
             </label>
-            <input
+            <Input
               type="number"
               step={0.05}
               min={0}
               max={1}
-              value={editing.top_p}
-              onChange={(e) => onChange({ ...editing, top_p: parseFloat(e.target.value) || 0.9 })}
-              className={monoCls}
+              value={String(editing.top_p)}
+              onValueChange={(next) => onChange({ ...editing, top_p: parseFloat(next) || 0.9 })}
+              className="font-mono"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               Top K
             </label>
-            <input
+            <Input
               type="number"
               step={1}
               min={0}
-              value={editing.top_k}
-              onChange={(e) => onChange({ ...editing, top_k: parseInt(e.target.value) || 50 })}
-              className={monoCls}
+              value={String(editing.top_k)}
+              onValueChange={(next) => onChange({ ...editing, top_k: parseInt(next) || 50 })}
+              className="font-mono"
             />
           </div>
         </div>
@@ -424,14 +420,11 @@ function ChatEditForm({
         </div>
         <div className="flex items-center gap-3 mb-3">
           <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">流式输出</label>
-          <button
-            onClick={() => onChange({ ...editing, stream: !editing.stream })}
-            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${editing.stream ? 'bg-blue-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
-          >
-            <span
-              className={`inline-block h-3.5 w-3.5 rounded-full bg-white transition-transform ${editing.stream ? 'translate-x-[18px]' : 'translate-x-[2px]'}`}
-            />
-          </button>
+          <Switch
+            checked={editing.stream}
+            onCheckedChange={(next) => onChange({ ...editing, stream: next })}
+            aria-label="流式输出"
+          />
           <span className="text-xs text-zinc-400">{editing.stream ? '开启' : '关闭'}</span>
         </div>
 
@@ -452,14 +445,14 @@ function ChatEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               每日调用限额（0=不限）
             </label>
-            <input
+            <Input
               type="number"
               step={100}
               min={0}
-              value={editing.dailyLimit}
-              onChange={(e) => onChange({ ...editing, dailyLimit: parseInt(e.target.value) || 0 })}
+              value={String(editing.dailyLimit)}
+              onValueChange={(next) => onChange({ ...editing, dailyLimit: parseInt(next) || 0 })}
               placeholder="0 = 不限制"
-              className={monoCls}
+              className="font-mono"
             />
           </div>
         )}
@@ -468,14 +461,14 @@ function ChatEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               每月 Token 限额（0=不限）
             </label>
-            <input
+            <Input
               type="number"
               step={100000}
               min={0}
-              value={editing.tokenQuota}
-              onChange={(e) => onChange({ ...editing, tokenQuota: parseInt(e.target.value) || 0 })}
+              value={String(editing.tokenQuota)}
+              onValueChange={(next) => onChange({ ...editing, tokenQuota: parseInt(next) || 0 })}
               placeholder="0 = 不限制"
-              className={monoCls}
+              className="font-mono"
             />
           </div>
         )}
@@ -483,30 +476,28 @@ function ChatEditForm({
           <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
             额度共享组（同组共享计数）
           </label>
-          <input
+          <Input
             value={editing.quotaGroup}
-            onChange={(e) => onChange({ ...editing, quotaGroup: e.target.value })}
+            onValueChange={(next) => onChange({ ...editing, quotaGroup: next })}
             placeholder="留空=独立计数"
-            className={monoCls}
+            className="font-mono"
           />
         </div>
       </div>
 
       <div className="shrink-0 px-6 pb-6 pt-3 border-t border-zinc-200/50 dark:border-zinc-700/50">
         <div className="flex gap-2">
-          <button
-            onClick={onCancel}
-            className="flex-1 px-3 py-2 text-sm border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
-          >
+          <Button variant="glass" className="flex-1" onClick={onCancel}>
             取消
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="filled"
+            className="flex-1"
             onClick={onSave}
             disabled={!editing.name || !editing.baseURL || !editing.model || !editing.token}
-            className="flex-1 px-3 py-2 text-sm bg-blue-600 hover:bg-blue-700 disabled:bg-zinc-300 dark:disabled:bg-zinc-700 text-white rounded-md transition"
           >
             {isNew ? '添加' : '保存'}
-          </button>
+          </Button>
         </div>
       </div>
     </>
@@ -537,9 +528,9 @@ function EmbedEditForm({
           <h3 className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
             {isNew ? '添加 Embedding 模型' : '编辑 Embedding 模型'}
           </h3>
-          <button onClick={onCancel} className="text-xs text-zinc-400 hover:text-zinc-600">
+          <Button size="sm" variant="glass" onClick={onCancel}>
             取消
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -570,22 +561,21 @@ function EmbedEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               名称
             </label>
-            <input
+            <Input
               value={editing.name}
-              onChange={(e) => onChange({ ...editing, name: e.target.value })}
+              onValueChange={(next) => onChange({ ...editing, name: next })}
               placeholder="如 OpenAI Embedding"
-              className={inputCls}
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               模型名称
             </label>
-            <input
+            <Input
               value={editing.model}
-              onChange={(e) => onChange({ ...editing, model: e.target.value })}
+              onValueChange={(next) => onChange({ ...editing, model: next })}
               placeholder="text-embedding-3-small"
-              className={monoCls}
+              className="font-mono"
             />
           </div>
         </div>
@@ -593,23 +583,23 @@ function EmbedEditForm({
           <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
             向量维度
           </label>
-          <input
+          <Input
             type="number"
-            value={editing.dimension}
-            onChange={(e) => onChange({ ...editing, dimension: parseInt(e.target.value) || 1536 })}
+            value={String(editing.dimension)}
+            onValueChange={(next) => onChange({ ...editing, dimension: parseInt(next) || 1536 })}
             placeholder="1536"
-            className={monoCls}
+            className="font-mono"
           />
         </div>
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
             API 地址
           </label>
-          <input
+          <Input
             value={editing.baseURL}
-            onChange={(e) => onChange({ ...editing, baseURL: e.target.value })}
+            onValueChange={(next) => onChange({ ...editing, baseURL: next })}
             placeholder="https://api.openai.com/v1"
-            className={monoCls}
+            className="font-mono"
           />
         </div>
         <div className="mb-3">
@@ -628,12 +618,12 @@ function EmbedEditForm({
           <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
             API Key
           </label>
-          <input
+          <Input
             type="password"
             value={editing.token}
-            onChange={(e) => onChange({ ...editing, token: e.target.value })}
+            onValueChange={(next) => onChange({ ...editing, token: next })}
             placeholder="sk-..."
-            className={monoCls}
+            className="font-mono"
           />
         </div>
 
@@ -653,14 +643,14 @@ function EmbedEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               每日调用限额（0=不限）
             </label>
-            <input
+            <Input
               type="number"
               step={100}
               min={0}
-              value={editing.dailyLimit}
-              onChange={(e) => onChange({ ...editing, dailyLimit: parseInt(e.target.value) || 0 })}
+              value={String(editing.dailyLimit)}
+              onValueChange={(next) => onChange({ ...editing, dailyLimit: parseInt(next) || 0 })}
               placeholder="0 = 不限制"
-              className={monoCls}
+              className="font-mono"
             />
           </div>
         )}
@@ -669,14 +659,14 @@ function EmbedEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
               每月 Token 限额（0=不限）
             </label>
-            <input
+            <Input
               type="number"
               step={100000}
               min={0}
-              value={editing.tokenQuota}
-              onChange={(e) => onChange({ ...editing, tokenQuota: parseInt(e.target.value) || 0 })}
+              value={String(editing.tokenQuota)}
+              onValueChange={(next) => onChange({ ...editing, tokenQuota: parseInt(next) || 0 })}
               placeholder="0 = 不限制"
-              className={monoCls}
+              className="font-mono"
             />
           </div>
         )}
@@ -684,30 +674,28 @@ function EmbedEditForm({
           <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
             额度共享组（同组共享计数）
           </label>
-          <input
+          <Input
             value={editing.quotaGroup}
-            onChange={(e) => onChange({ ...editing, quotaGroup: e.target.value })}
+            onValueChange={(next) => onChange({ ...editing, quotaGroup: next })}
             placeholder="留空=独立计数"
-            className={monoCls}
+            className="font-mono"
           />
         </div>
       </div>
 
       <div className="shrink-0 px-6 pb-6 pt-3 border-t border-zinc-200/50 dark:border-zinc-700/50">
         <div className="flex gap-2">
-          <button
-            onClick={onCancel}
-            className="flex-1 px-3 py-2 text-sm border border-zinc-300 dark:border-zinc-600 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
-          >
+          <Button variant="glass" className="flex-1" onClick={onCancel}>
             取消
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="filled"
+            className="flex-1"
             onClick={onSave}
             disabled={!editing.name || !editing.baseURL || !editing.model || !editing.token}
-            className="flex-1 px-3 py-2 text-sm bg-blue-600 hover:bg-blue-700 disabled:bg-zinc-300 dark:disabled:bg-zinc-700 text-white rounded-md transition"
           >
             {isNew ? '添加' : '保存'}
-          </button>
+          </Button>
         </div>
       </div>
     </>
@@ -978,17 +966,15 @@ export default function ModelConfigPage(): ReactNode {
             </p>
 
             {/* Tab */}
-            <div className="flex gap-1 p-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg w-fit">
-              {(['chat', 'embedding'] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTab(t)}
-                  className={`px-5 py-1.5 text-xs font-medium rounded-md transition ${tab === t ? 'bg-zinc-50 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700'}`}
-                >
-                  {t === 'chat' ? 'Chat 模型' : 'Embedding 模型'}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              aria-label="模型类型"
+              items={[
+                { value: 'chat', label: 'Chat 模型' },
+                { value: 'embedding', label: 'Embedding 模型' },
+              ]}
+              value={tab}
+              onValueChange={(next) => setTab(next as 'chat' | 'embedding')}
+            />
           </div>
 
           {/* ═══ Chat Tab ═══ */}
@@ -999,13 +985,14 @@ export default function ModelConfigPage(): ReactNode {
                 {/* Provider 筛选栏 */}
                 <div className="mb-3">
                   <div className="flex items-center gap-2 mb-2 sm:hidden">
-                    <button
+                    <Button
+                      size="sm"
+                      variant="glass"
                       onClick={() => setChatFilterCollapsed(!chatFilterCollapsed)}
-                      className="flex items-center gap-1 px-2 py-1 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 rounded border border-zinc-200 dark:border-zinc-700"
+                      icon={<SlidersHorizontal />}
                     >
-                      <SlidersHorizontal className="w-3 h-3" />
                       {chatFilterCollapsed ? '展开筛选' : '收起筛选'}
-                    </button>
+                    </Button>
                     {chatProviderFilter && (
                       <span className="text-[10px] text-blue-500">已筛选</span>
                     )}
@@ -1049,16 +1036,18 @@ export default function ModelConfigPage(): ReactNode {
                       </span>
                     )}
                   </span>
-                  <button
+                  <Button
+                    variant="filled"
+                    size="sm"
+                    icon={<Plus />}
+                    disabled={isAnyChatEditing}
                     onClick={() => {
                       setEditingChat({ ...EMPTY_CHAT, id: crypto.randomUUID() });
                       setChatIsNew(true);
                     }}
-                    disabled={isAnyChatEditing}
-                    className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <Plus className="w-3.5 h-3.5" /> 添加模型
-                  </button>
+                    添加模型
+                  </Button>
                 </div>
 
                 {filteredChat.length === 0 && !chatIsNew && (
@@ -1118,30 +1107,33 @@ export default function ModelConfigPage(): ReactNode {
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <button
+                            <Button
+                              size="sm"
+                              variant="glass"
+                              aria-label="编辑"
+                              title="编辑"
+                              disabled={isAnyChatEditing && !isEditing}
                               onClick={(e2) => {
                                 e2.stopPropagation();
                                 setEditingChat({ ...c });
                                 setChatIsNew(false);
                               }}
-                              disabled={isAnyChatEditing && !isEditing}
-                              className="p-1.5 text-zinc-400 hover:text-zinc-600 rounded hover:bg-zinc-100 transition disabled:opacity-30 disabled:cursor-not-allowed"
-                              title="编辑"
-                            >
-                              <Settings className="w-3.5 h-3.5" />
-                            </button>
+                              icon={<Settings />}
+                            />
                             {chatConfigs.length > 1 && (
-                              <button
+                              <Button
+                                size="sm"
+                                variant="filled"
+                                destructive
+                                aria-label="删除"
+                                title="删除"
+                                disabled={isAnyChatEditing}
                                 onClick={(e2) => {
                                   e2.stopPropagation();
                                   if (confirm(`确定删除「${c.name}」？`)) void deleteChat(c.id);
                                 }}
-                                disabled={isAnyChatEditing}
-                                className="p-1.5 text-zinc-400 hover:text-red-500 rounded hover:bg-red-50 transition disabled:opacity-30 disabled:cursor-not-allowed"
-                                title="删除"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                                icon={<Trash2 />}
+                              />
                             )}
                           </div>
                         </div>
@@ -1160,13 +1152,14 @@ export default function ModelConfigPage(): ReactNode {
               <div className="flex-1 min-w-0">
                 <div className="mb-3">
                   <div className="flex items-center gap-2 mb-2 sm:hidden">
-                    <button
+                    <Button
+                      size="sm"
+                      variant="glass"
                       onClick={() => setEmbedFilterCollapsed(!embedFilterCollapsed)}
-                      className="flex items-center gap-1 px-2 py-1 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 rounded border border-zinc-200 dark:border-zinc-700"
+                      icon={<SlidersHorizontal />}
                     >
-                      <SlidersHorizontal className="w-3 h-3" />
                       {embedFilterCollapsed ? '展开筛选' : '收起筛选'}
-                    </button>
+                    </Button>
                     {embedProviderFilter && (
                       <span className="text-[10px] text-blue-500">已筛选</span>
                     )}
@@ -1210,16 +1203,18 @@ export default function ModelConfigPage(): ReactNode {
                       </span>
                     )}
                   </span>
-                  <button
+                  <Button
+                    variant="filled"
+                    size="sm"
+                    icon={<Plus />}
+                    disabled={isAnyEmbedEditing}
                     onClick={() => {
                       setEditingEmbed({ ...EMPTY_EMBED, id: crypto.randomUUID() });
                       setEmbedIsNew(true);
                     }}
-                    disabled={isAnyEmbedEditing}
-                    className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <Plus className="w-3.5 h-3.5" /> 添加模型
-                  </button>
+                    添加模型
+                  </Button>
                 </div>
 
                 {filteredEmbed.length === 0 && !embedIsNew && (
@@ -1274,30 +1269,33 @@ export default function ModelConfigPage(): ReactNode {
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <button
+                            <Button
+                              size="sm"
+                              variant="glass"
+                              aria-label="编辑"
+                              title="编辑"
+                              disabled={isAnyEmbedEditing && !isEditing}
                               onClick={(e2) => {
                                 e2.stopPropagation();
                                 setEditingEmbed({ ...e });
                                 setEmbedIsNew(false);
                               }}
-                              disabled={isAnyEmbedEditing && !isEditing}
-                              className="p-1.5 text-zinc-400 hover:text-zinc-600 rounded hover:bg-zinc-100 transition disabled:opacity-30 disabled:cursor-not-allowed"
-                              title="编辑"
-                            >
-                              <Settings className="w-3.5 h-3.5" />
-                            </button>
+                              icon={<Settings />}
+                            />
                             {embedConfigs.length > 1 && (
-                              <button
+                              <Button
+                                size="sm"
+                                variant="filled"
+                                destructive
+                                aria-label="删除"
+                                title="删除"
+                                disabled={isAnyEmbedEditing}
                                 onClick={(e2) => {
                                   e2.stopPropagation();
                                   if (confirm(`确定删除「${e.name}」？`)) void deleteEmbed(e.id);
                                 }}
-                                disabled={isAnyEmbedEditing}
-                                className="p-1.5 text-zinc-400 hover:text-red-500 rounded hover:bg-red-50 transition disabled:opacity-30 disabled:cursor-not-allowed"
-                                title="删除"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                                icon={<Trash2 />}
+                              />
                             )}
                           </div>
                         </div>

@@ -14,7 +14,6 @@ import {
   Plus,
   Trash2,
   Check,
-  Circle,
   CheckCircle2,
   MapPin,
   Clock,
@@ -24,6 +23,7 @@ import {
   Pencil,
   NotebookPen,
 } from 'lucide-react';
+import { Button, Checkbox, Input, SegmentedControl } from 'glisse';
 
 interface CalEvent {
   id: number;
@@ -347,101 +347,77 @@ const CalendarPage: React.FC = () => {
           {/* 待办 / 会议 面板 */}
           <div className="surface-card rounded-2xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
             {/* Tabs */}
-            <div className="shrink-0 flex items-center border-b border-[var(--color-border)]">
-              <button
-                onClick={() => setActiveTab('todo')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition relative ${
-                  activeTab === 'todo'
-                    ? 'text-blue-600 dark:text-blue-400'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
-                }`}
-              >
-                <ListTodo size={15} />
-                待办事项
-                {activeTab === 'todo' && (
-                  <span className="absolute bottom-0 left-1/4 right-1/4 h-0.5 bg-blue-500 rounded-full" />
-                )}
-              </button>
-              <button
-                onClick={() => setActiveTab('meeting')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition relative ${
-                  activeTab === 'meeting'
-                    ? 'text-purple-600 dark:text-purple-400'
-                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
-                }`}
-              >
-                <Users size={15} />
-                会议预约
-                {activeTab === 'meeting' && (
-                  <span className="absolute bottom-0 left-1/4 right-1/4 h-0.5 bg-purple-500 rounded-full" />
-                )}
-              </button>
-              <button
-                onClick={() => (showForm ? (setShowForm(false), resetForm()) : openNewForm())}
-                className={`shrink-0 mx-2 p-1.5 rounded-lg transition ${
-                  showForm
-                    ? 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
-                    : 'bg-blue-500 hover:bg-blue-600 text-white shadow-sm'
-                }`}
+            <div className="shrink-0 flex items-center gap-2 border-b border-[var(--color-border)] pb-2 px-2">
+              <SegmentedControl
+                className="flex-1"
+                aria-label="日程面板切换"
+                items={[
+                  {
+                    value: 'todo',
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        <ListTodo size={15} />
+                        待办事项
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'meeting',
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        <Users size={15} />
+                        会议预约
+                      </span>
+                    ),
+                  },
+                ]}
+                value={activeTab}
+                onValueChange={(next) => setActiveTab(next as 'todo' | 'meeting')}
+              />
+              <Button
+                size="sm"
+                icon={showForm ? <X /> : <Plus />}
+                aria-label={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
                 title={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
-              >
-                {showForm ? <X size={15} /> : <Plus size={15} />}
-              </button>
+                variant={showForm ? 'glass' : 'filled'}
+                onClick={() => (showForm ? (setShowForm(false), resetForm()) : openNewForm())}
+              />
             </div>
 
             {/* 新增/编辑表单 */}
             {showForm && (
               <Fade className="shrink-0 p-4 space-y-2.5 surface-inset border-b border-[var(--color-border)]">
-                <input
+                <Input
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onValueChange={(next) => setTitle(next)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                   placeholder={
                     activeTab === 'todo' ? '待办内容，如：完成周报' : '会议主题，如：项目评审会'
                   }
                   autoFocus
-                  className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400"
                 />
                 {activeTab === 'meeting' && (
                   <>
                     <div className="grid grid-cols-2 gap-2">
-                      <label className="relative">
-                        <Clock
-                          size={13}
-                          className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
-                        />
-                        <input
-                          type="time"
-                          value={startTime}
-                          onChange={(e) => setStartTime(e.target.value)}
-                          className="w-full pl-8 pr-2 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400"
-                        />
-                      </label>
-                      <label className="relative">
-                        <Clock
-                          size={13}
-                          className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
-                        />
-                        <input
-                          type="time"
-                          value={endTime}
-                          onChange={(e) => setEndTime(e.target.value)}
-                          className="w-full pl-8 pr-2 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400"
-                        />
-                      </label>
+                      <Input
+                        type="time"
+                        value={startTime}
+                        onValueChange={(next) => setStartTime(next)}
+                        icon={<Clock />}
+                      />
+                      <Input
+                        type="time"
+                        value={endTime}
+                        onValueChange={(next) => setEndTime(next)}
+                        icon={<Clock />}
+                      />
                     </div>
-                    <label className="relative block">
-                      <MapPin
-                        size={13}
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
-                      />
-                      <input
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                        placeholder="会议地点 / 链接（可选）"
-                        className="w-full pl-8 pr-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400"
-                      />
-                    </label>
+                    <Input
+                      value={location}
+                      onValueChange={(next) => setLocation(next)}
+                      placeholder="会议地点 / 链接（可选）"
+                      icon={<MapPin />}
+                    />
                   </>
                 )}
                 <textarea
@@ -451,14 +427,15 @@ const CalendarPage: React.FC = () => {
                   rows={2}
                   className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-blue-400"
                 />
-                <button
-                  onClick={handleSave}
+                <Button
+                  variant="filled"
+                  className="w-full"
+                  icon={<Check />}
                   disabled={!title.trim()}
-                  className="w-full py-2 bg-blue-500 hover:bg-blue-600 disabled:bg-zinc-300 dark:disabled:bg-zinc-700 text-white text-sm font-medium rounded-lg transition flex items-center justify-center gap-1.5"
+                  onClick={handleSave}
                 >
-                  <Check size={14} />
                   {editingEvent ? '保存修改' : `添加${activeTab === 'todo' ? '待办' : '会议'}`}
-                </button>
+                </Button>
               </Fade>
             )}
 
@@ -483,16 +460,12 @@ const CalendarPage: React.FC = () => {
                         key={t.id}
                         className="group flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition"
                       >
-                        <button
-                          onClick={() => handleToggleTodo(t)}
-                          className="shrink-0 mt-0.5 text-zinc-300 dark:text-zinc-600 hover:text-blue-500 transition"
-                        >
-                          {t.completed ? (
-                            <CheckCircle2 size={17} className="text-green-500" />
-                          ) : (
-                            <Circle size={17} />
-                          )}
-                        </button>
+                        <Checkbox
+                          className="shrink-0 mt-0.5"
+                          checked={Boolean(t.completed)}
+                          onCheckedChange={() => handleToggleTodo(t)}
+                          aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
+                        />
                         <div className="flex-1 min-w-0">
                           <p
                             className={`text-sm leading-snug break-words ${
@@ -601,17 +574,14 @@ function IconBtn({
   danger?: boolean;
 }) {
   return (
-    <button
-      onClick={onClick}
+    <Button
+      size="sm"
+      icon={children}
+      aria-label={title}
       title={title}
-      className={`p-1.5 rounded-md transition ${
-        danger
-          ? 'text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30'
-          : 'text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700'
-      }`}
-    >
-      {children}
-    </button>
+      destructive={danger}
+      onClick={onClick}
+    />
   );
 }
 

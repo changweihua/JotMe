@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { SegmentedControl } from 'glisse';
 import FluidGlass from '../components/FluidGlass';
 import MouseReactiveTitle from '../components/MouseReactiveTitle';
 import { useI18n } from '../stores/languageStore';
@@ -45,25 +46,14 @@ export default function FluidGlassPage() {
             Liquid Glass — Three.js + R3F + MeshTransmissionMaterial
           </p>
 
-          {/* Mode selector */}
-          <div className="flex gap-2 mt-3">
-            {MODES.map((m) => (
-              <button
-                key={m.key}
-                onClick={() => setMode(m.key)}
-                className={`
-                px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200
-                ${
-                  mode === m.key
-                    ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/30'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/60 dark:hover:bg-white/10'
-                }
-              `}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          {/* Mode selector：自研按压态按钮组 → glisse SegmentedControl（受控） */}
+          <SegmentedControl
+            className="mt-3"
+            aria-label="显示模式"
+            items={MODES.map((m) => ({ value: m.key, label: m.label }))}
+            value={mode}
+            onValueChange={(next) => setMode(next as Mode)}
+          />
           <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1.5">
             {MODES.find((m) => m.key === mode)?.desc}
           </p>

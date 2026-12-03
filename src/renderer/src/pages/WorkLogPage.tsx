@@ -14,6 +14,7 @@ import {
   FileText,
   Link as LinkIcon,
 } from 'lucide-react';
+import { Button, Input } from 'glisse';
 import { useToast } from '../components/Toast';
 import { motion, AnimatePresence } from 'motion/react';
 import { Fade } from '../components/Motion';
@@ -75,14 +76,16 @@ function AttachmentItem({
 }): ReactNode {
   return (
     <div className="group/att relative surface-card rounded-lg border border-[var(--color-border)] p-2 flex flex-col items-center gap-1 w-24 shrink-0">
-      <button
+      <Button
+        size="sm"
+        variant="filled"
+        destructive
+        className="absolute top-1 right-1 opacity-0 group-hover/att:opacity-100 transition-opacity z-10"
         onClick={onDelete}
-        className="absolute top-1 right-1 p-0.5 rounded-full bg-zinc-900/70 text-white opacity-0 group-hover/att:opacity-100 transition-opacity z-10"
         title={t('worklog.deleteAttachment')}
         aria-label={t('worklog.deleteAttachment')}
-      >
-        <X className="w-3 h-3" />
-      </button>
+        icon={<X />}
+      />
       {att.type === 'link' ? (
         <a
           href={att.url || '#'}
@@ -390,16 +393,17 @@ const LogEntry = memo(function LogEntry({
               autoFocus
             />
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <input
+              <Input
                 type="text"
                 value={editCategory}
-                onChange={(e) => setEditCategory(e.target.value)}
+                onValueChange={(next) => setEditCategory(next)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onSaveEdit();
                   if (e.key === 'Escape') onCancelEdit();
                 }}
                 placeholder="#tag"
-                className="w-24 px-2 py-1 text-xs border border-[var(--color-border)] rounded-lg outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
+                size="sm"
+                className="w-24"
               />
               <DatePicker
                 value={editDate}
@@ -410,20 +414,22 @@ const LogEntry = memo(function LogEntry({
                 {t('worklog.editHint')}
               </span>
               <div className="ml-auto flex items-center gap-1">
-                <button
-                  onClick={onSaveEdit}
-                  className="p-1 text-green-500 hover:text-green-600"
+                <Button
+                  size="sm"
+                  variant="glass"
+                  icon={<Check />}
+                  aria-label={t('worklog.editSave')}
                   title={t('worklog.editSave')}
-                >
-                  <Check className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={onCancelEdit}
-                  className="p-1 text-zinc-400 hover:text-zinc-600"
+                  onClick={onSaveEdit}
+                />
+                <Button
+                  size="sm"
+                  variant="glass"
+                  icon={<X />}
+                  aria-label={t('worklog.editCancel')}
                   title={t('worklog.editCancel')}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                  onClick={onCancelEdit}
+                />
               </div>
             </div>
           </div>
@@ -445,50 +451,44 @@ const LogEntry = memo(function LogEntry({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {attCount > 0 && (
-                <button
-                  onClick={() => onToggleExpand(log.id)}
-                  className={`flex items-center gap-0.5 text-xs transition-colors ${
-                    expanded ? 'text-blue-500' : 'text-zinc-400 hover:text-blue-500'
-                  }`}
-                  title={t('worklog.viewAttachments')}
+                <Button
+                  size="sm"
+                  variant="glass"
                   aria-label={t('worklog.viewAttachments')}
+                  title={t('worklog.viewAttachments')}
+                  onClick={() => onToggleExpand(log.id)}
+                  icon={<Paperclip />}
                 >
-                  <Paperclip className="w-3.5 h-3.5" />
                   <span>{attCount}</span>
-                </button>
+                </Button>
               )}
               <span className="text-xs text-zinc-400">{formatTime(log.created_at)}</span>
               {deleting ? (
                 <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => onDelete(log.id)}
-                    className="text-xs text-red-500 hover:text-red-700 px-1"
-                  >
+                  <Button size="sm" variant="filled" destructive onClick={() => onDelete(log.id)}>
                     {t('common.confirm')}
-                  </button>
-                  <button
-                    onClick={() => onSetDeleting(null)}
-                    className="text-xs text-zinc-400 hover:text-zinc-600 px-1"
-                  >
+                  </Button>
+                  <Button size="sm" variant="glass" onClick={() => onSetDeleting(null)}>
                     {t('common.cancel')}
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <>
-                  <button
-                    onClick={() => onStartEdit(log)}
-                    className="p-1 text-zinc-400 hover:text-blue-500 transition-colors"
+                  <Button
+                    size="sm"
+                    variant="glass"
+                    icon={<Pencil />}
                     aria-label={t('worklog.editAria')}
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => onSetDeleting(log.id)}
-                    className="p-1 text-zinc-400 hover:text-red-500 transition-colors"
+                    onClick={() => onStartEdit(log)}
+                  />
+                  <Button
+                    size="sm"
+                    variant="filled"
+                    destructive
+                    icon={<Trash2 />}
                     aria-label={t('worklog.deleteAria')}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                    onClick={() => onSetDeleting(log.id)}
+                  />
                 </>
               )}
             </div>
@@ -994,15 +994,15 @@ function WorkLogPage(): ReactNode {
               ariaLabel={t('worklog.addEmoji')}
               onSelect={(emoji) => insertTextAtCursor(inputRef.current, input, setInput, emoji)}
             />
-            <button
+            <Button
+              size="sm"
+              variant="glass"
               type="button"
               onClick={handlePickFile}
-              className="p-1 text-zinc-400 hover:text-blue-500 transition-colors"
               title={t('worklog.addAttachment')}
               aria-label={t('worklog.addAttachment')}
-            >
-              <Paperclip className="w-4 h-4" />
-            </button>
+              icon={<Paperclip />}
+            />
           </div>
           {input.length > 0 && (
             <span className="pointer-events-none absolute bottom-1.5 right-[66px] text-[10px] tabular-nums text-zinc-400">
@@ -1023,16 +1023,17 @@ function WorkLogPage(): ReactNode {
           <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             {/* 搜索框：小屏独占一行 */}
             <div className="relative w-full sm:w-56 sm:flex-none">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <input
+              <Input
                 ref={searchInputRef}
                 type="text"
                 value={search}
-                onChange={(e) => handleSearchChange(e.target.value)}
+                onValueChange={(next) => handleSearchChange(next)}
                 onKeyDown={handleSearchKeyDown}
                 placeholder={t('worklog.searchPlaceholder')}
                 aria-label={t('worklog.searchPlaceholder')}
-                className="w-full pl-9 pr-8 py-2 text-sm border border-[var(--color-border)] rounded-lg outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100"
+                size="sm"
+                icon={<Search />}
+                className="w-full"
               />
               {search && (
                 <button
@@ -1046,7 +1047,11 @@ function WorkLogPage(): ReactNode {
 
             {/* 导入 / 导出：小屏等宽并排 */}
             <div className="flex w-full sm:w-auto gap-3">
-              <button
+              <Button
+                size="sm"
+                variant="glass"
+                icon={<Upload />}
+                title={t('worklog.import')}
                 onClick={async () => {
                   const result = await window.api.import.logs();
                   if (result) {
@@ -1061,17 +1066,13 @@ function WorkLogPage(): ReactNode {
                     fetchLogs();
                   }
                 }}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1 px-3 py-2 text-sm surface-card rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all btn-bounce"
-                title={t('worklog.import')}
               >
-                <Upload className="w-4 o-4" />
                 {t('common.import')}
-              </button>
+              </Button>
               <div className="relative group flex-1 sm:flex-none">
-                <button className="flex items-center justify-center gap-1 w-full px-3 py-2 text-sm surface-card rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all btn-bounce">
-                  <Download className="w-4 o-4" />
+                <Button size="sm" variant="glass" icon={<Download />}>
                   {t('common.export')}
-                </button>
+                </Button>
                 <div className="absolute right-0 top-full mt-1 surface-elevated border border-[var(--color-border)] rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
                   <button
                     onClick={async () => {
@@ -1109,15 +1110,17 @@ function WorkLogPage(): ReactNode {
               key={i}
               className="relative surface-card rounded-lg border border-[var(--color-border)] p-1.5 flex items-center gap-1.5 w-32"
             >
-              <button
+              <Button
+                size="sm"
+                variant="filled"
+                destructive
                 type="button"
                 onClick={() => setPendingAttachments((prev) => prev.filter((_, idx) => idx !== i))}
-                className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-zinc-900/70 text-white hover:bg-zinc-900 transition-colors z-10"
+                className="absolute top-0.5 right-0.5 z-10"
                 title={t('worklog.deleteAttachment')}
                 aria-label={t('worklog.deleteAttachment')}
-              >
-                <X className="w-2.5 h-2.5" />
-              </button>
+                icon={<X />}
+              />
               {a.type === 'screenshot' ? (
                 <img
                   src={`data:${a.mimeType || 'image/png'};base64,${a.base64Data}`}
@@ -1147,9 +1150,9 @@ function WorkLogPage(): ReactNode {
               {t('worklog.searchTruncated', { count: SEARCH_LIMIT })}
             </span>
           )}
-          <button onClick={handleClearSearch} className="ml-2 text-blue-500 hover:underline">
+          <Button size="sm" variant="glass" className="ml-2" onClick={handleClearSearch}>
             {t('common.clear')}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -1248,13 +1251,9 @@ function WorkLogPage(): ReactNode {
             <div className="text-center py-4">
               {/* 触底自动加载哨兵：进入视口时触发 loadMore，下方按钮保留作兜底 */}
               <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
-              <button
-                onClick={loadMore}
-                disabled={loading}
-                className="text-sm text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 disabled:opacity-50"
-              >
+              <Button size="sm" variant="glass" onClick={loadMore} disabled={loading}>
                 {loading ? t('common.loading') : t('worklog.loadMore')}
-              </button>
+              </Button>
             </div>
           )}
         </>
@@ -1264,20 +1263,18 @@ function WorkLogPage(): ReactNode {
       {lastDeleted && (
         <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-blue-600 dark:bg-blue-500 text-white rounded-lg shadow-lg text-sm animate-undo-slide-up">
           <span>{t('worklog.deletedOne')}</span>
-          <button
-            onClick={handleUndo}
-            className="flex items-center gap-1 font-medium text-blue-300 dark:text-blue-600 hover:text-blue-200 dark:hover:text-blue-500"
-          >
-            <Undo2 className="w-3.5 h-3.5" />
+          <Button size="sm" variant="glass" onClick={handleUndo} icon={<Undo2 />}>
             {t('worklog.undo')}
-          </button>
-          <button
+          </Button>
+          <Button
+            size="sm"
+            variant="glass"
+            aria-label={t('common.cancel')}
+            title={t('common.cancel')}
             onClick={dismissUndo}
-            className="ml-1 p-0.5 text-zinc-400 dark:text-zinc-500 hover:text-woite dark:hover:text-zinc-900"
-            title={t('common.confirm')}
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
+            className="ml-1"
+            icon={<X />}
+          />
         </div>
       )}
 

@@ -4,6 +4,7 @@ import { usePPOCR, MODEL_VARIANTS } from '../hooks/usePPOCR';
 import type { ModelVariant } from '../hooks/usePPOCR';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AlertTriangle } from 'lucide-react';
+import { Button, SegmentedControl } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -255,28 +256,28 @@ function OcrPageContent() {
               模型状态
             </div>
 
-            {/* 模型变体选择 */}
+            {/* 模型变体选择：自研按钮组 → glisse SegmentedControl（加载/运行中不响应切换） */}
             <div className="mt-3">
               <label className="text-xs text-zinc-500 dark:text-zinc-400 mb-1 block">
                 模型变体
               </label>
-              <div className="flex gap-1.5">
-                {MODEL_VARIANTS.map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => switchVariant(v.id)}
-                    disabled={status === 'loading' || status === 'running'}
-                    className={`flex-1 px-2 py-1.5 text-xs rounded-md border transition-all ${
-                      variant === v.id
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium'
-                        : 'border-zinc-200 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-500'
-                    } disabled:opacity-50 disabled:cursor-not-allowed`}
-                  >
-                    {v.id}
-                    <span className="block text-[10px] opacity-60 mt-0.5">{v.size}</span>
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                aria-label="模型变体"
+                items={MODEL_VARIANTS.map((v) => ({
+                  value: v.id,
+                  label: (
+                    <span className="flex flex-col leading-tight">
+                      {v.id}
+                      <span className="text-[10px] opacity-60">{v.size}</span>
+                    </span>
+                  ),
+                }))}
+                value={variant}
+                onValueChange={(next) => {
+                  if (status === 'loading' || status === 'running') return;
+                  switchVariant(next as ModelVariant);
+                }}
+              />
             </div>
 
             <div className="mt-3 flex items-center justify-between">
@@ -335,22 +336,20 @@ function OcrPageContent() {
             </div>
           )}
 
-          {/* 操作按钮 */}
+          {/* 操作按钮（主操作 filled，次操作 glass；loading 由 glisse 承担） */}
           <div className="flex gap-2 shrink-0">
-            <button
-              onClick={handleOCR}
+            <Button
+              variant="filled"
+              className="flex-1"
+              loading={isRunning}
               disabled={!isReady || isRunning || !hasImage}
-              className="flex-1 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-40 text-white rounded-md font-medium transition"
+              onClick={handleOCR}
             >
               {isRunning ? '识别中...' : '开始识别'}
-            </button>
-            <button
-              onClick={handleClear}
-              disabled={!hasImage}
-              className="flex-1 py-2 bg-zinc-200 dark:bg-zinc-700/60 hover:bg-zinc-300 dark:hover:bg-zinc-600/60 disabled:opacity-40 text-zinc-700 dark:text-zinc-200 rounded-md font-medium transition"
-            >
+            </Button>
+            <Button variant="glass" className="flex-1" disabled={!hasImage} onClick={handleClear}>
               清除
-            </button>
+            </Button>
           </div>
 
           {/* 识别结果 */}

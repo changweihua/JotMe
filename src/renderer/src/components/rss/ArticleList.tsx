@@ -2,6 +2,7 @@ import React, { useEffect, useCallback } from 'react';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { Star, Clock, ArrowDown, RefreshCw } from 'lucide-react';
+import { Button } from 'glisse';
 
 function timeAgo(dateStr: string | null): string {
   if (!dateStr) return '';
@@ -114,12 +115,13 @@ export default function ArticleList() {
             {filter === 'starred' ? '已收藏' : filter === 'unread' ? '未读' : '全部文章'}
             <span className="ml-1.5 text-[var(--color-text-tertiary)]">({articles.length})</span>
           </h3>
-          <button
+          <Button
+            size="sm"
+            icon={<ArrowDown />}
+            aria-label="刷新文章列表"
+            title="刷新"
             onClick={() => loadArticles()}
-            className="p-1 rounded text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
-          >
-            <ArrowDown className="w-3.5 h-3.5" />
-          </button>
+          />
         </div>
       </div>
 
@@ -180,17 +182,23 @@ export default function ArticleList() {
                     <span className="shrink-0">{timeAgo(article.published_at)}</span>
                   </div>
                 </div>
-                <button
+                <Button
+                  size="sm"
+                  icon={
+                    <Star
+                      className={
+                        article.is_starred
+                          ? 'fill-amber-400 text-amber-400'
+                          : 'text-[var(--color-text-tertiary)]'
+                      }
+                    />
+                  }
+                  aria-label="收藏"
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleStar(article.id);
                   }}
-                  className="p-1 rounded shrink-0 hover:bg-[var(--color-surface-inset)] transition-colors"
-                >
-                  <Star
-                    className={`w-3 h-3 ${article.is_starred ? 'fill-amber-400 text-amber-400' : 'text-[var(--color-text-tertiary)]'}`}
-                  />
-                </button>
+                />
               </div>
             </div>
           ))

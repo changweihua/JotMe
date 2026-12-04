@@ -22,6 +22,7 @@
 
 ### 变更
 
+- 📦 deps: 升级 23 个依赖包至最新版 — electron 45.5.0→45.6.1、vite 8.3.8→8.4.1、vitest 5.1.1→5.1.2、openai 7.64.0→7.69.0、lucide-react 1.79.0→1.87.0、mermaid 12.3.0→12.4.1、oxlint 1.95.0→1.96.0、oxfmt 0.79.0→0.81.0、commitizen 4.3.2→5.0.2 等；rcedit 保持 5.0.2（latest 标签更低）
 - ✨ feat: 纯图标按钮统一圆形化 — 对话会话删除、日期月份切换、表情选择触发、提示条关闭、X 射线素材删除与全屏关闭等图标钮全部改 glisse `icon` prop 并补 `aria-label`（图标钮天然正圆），删除非文档的 `:has(svg)` CSS 兜底，全站无 svg/字形 children 残留
 - ✨ feat: 全站控件替换为 glisse 高级组件 — 搜索框改 `SearchField`（日志页自研清除钮删除，用内置 clearable）；原生下拉改 `Select`/`Combobox`（报告语言/风格、TTS 音色、语言、字体、提醒提前量、各模型选择共 14 处，`onValueChange` 收 `string | null` 处统一 `?? ''` 兜底）；「编辑订阅」「添加订阅源」自研遮罩改 glisse `Modal`（`actions` → `footer`）；订阅源右键菜单改 `ContextMenu`（删除自研 fixed 定位菜单、`contextMenu` 状态与 FeedItem 传递链）；看板顶部添加任务行改 `Toolbar`（`spacer` 推钮靠右）；日志导出下拉改 `Menu`；对话/OCR/ONNX 等模型下拉改 `Combobox`
 - ✨ feat: 全站布局与尺寸对齐 glisse — 新增 `SegmentedControlFill` 包装组件（容器查询 `calc(100cqw / n)` 均分标签宽，`--lg-tab-width` 首帧即正确），看板/日程/报表等分段控件撑满容器；日志行「编辑 + 删除」两按钮合并为 `Menu`；修复 7 处同行高度混用（对话页顶栏切换/统计、日志页删除确认、AI 统计导出等删 `size="sm"` 对齐 32px 控件）；看板草稿区、日程 tab 行的 `+` 按钮删 `size="sm"` 对齐输入框；日程日历月份导航与「今天」改 glisse `Button`（替换自研蓝色 pill 样式）；7 个原生下拉与按钮组统一为 glisse 控件

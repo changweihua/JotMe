@@ -8,10 +8,15 @@
 
 - ✨ feat: 设置页新增「玻璃质感」面板 — 引入 `glisse` 玻璃质感设置模块（`ui_glisse` 单键持久化，主进程白名单与中英文 26 键同步），提供玻璃模糊/边缘光/色散/折射强度四滑块、形状与交互参数（圆角、按压拉伸、固定折射）、侧栏宽度与图标宽度调整及恢复默认
 - ✨ feat: 统计与日程页顶栏接入 glisse Toolbar — AI 统计页标题栏（时间范围分段控件+导出）、日程页面板工具行（视图切换+新增）改用 `Toolbar` 结构，标题、控件与操作钮按玻璃分组与 `spacer` 排布
+- ✨ feat: 日程页待办与会议支持列表/网格双视图与搜索 — 右侧工具栏在新增按钮前加「列表 / 网格」分组切换（glisse `pressed` 态，`icon` 内含文字），后接 `SearchField` 按标题/描述/地点过滤；网格视图用 glisse `Glass` 卡片承载待办与会议，搜索无结果时给出「无匹配」空态
+- ✨ feat: 日程页工具区重排 — 左上方新增独立 `Toolbar`（列表/网格分组 + 新增 + `SearchField` 合并入列），右面板待办/会议切换改 glisse `SegmentedControl` 回到原位（避免同页第二个 Toolbar）；右侧恢复纯展示（内联表单移除），空态文案指向左上「新增」
+- ✨ feat: 日程页新增/编辑改用 glisse Modal 并加类型选项 — 内联表单改 `Modal`（`title`/`size="sm"`/`footer` 承载取消与 `variant="filled"` 保存，Enter 保存保留），表单顶部加待办/会议 `SegmentedControl`，字段随类型动态区分（会议才显示时间与地点），保存成功后自动切到该类型列表使新增项立即可见
 - ✨ feat: 日程页日历格接入日志胶囊 — 按月读取日志并按自然日聚合，以 iOS 日历原生风格在日期下方逐条显示固定长度的全圆角细胶囊（一条日志一根），最多 3 根、超出折叠为 `+N`；在设置页「启动与行为」中可开启「日程日志按标签分类」，开启后按标签用不同颜色区分胶囊，默认关闭即合并显示
 
 ### 修复
 
+- 🐞 fix: 日程页「今天」按钮点击无效 — `goToday` 只把视图翻回当前年月、不选中日期，点完列表与高亮毫无变化；现补派发 `onDateClick`（含节假日信息），与点击今天格行为一致
+- 🐞 fix: 日程页保存失败无任何提示 — `handleSave` 的 catch 只打 `console.error`，用户点了保存却不知道失败；改为弹出 glisse `Dialog`（标题「保存失败」+ 错误信息 + 确认按钮）
 - 🐞 fix: 全局圆角规则不再压扁 glisse 控件 — `button`/`input` 的全局 12px 圆角特异性高于 `.lg-button`，把 glisse 胶囊按钮与输入框压成方角；规则统一加 `:not([class*='lg-'])` 排除 glisse 控件，胶囊与输入框形状恢复
 - 🐞 fix: 卡片圆角档位对齐 glisse — 表面卡片 12→16px（对齐 Modal/侧栏），弹出层 12→20px（对齐菜单/下拉卡），新增 `--radius-popover` token；12px 保留给小件
 - 🐞 fix: 日程页分段控件在工具栏中被压成竖排 — 分段控件的容器查询不参与尺寸贡献，塞进 Toolbar 槽位后宽度坍缩、标签逐字换行；填充型控件所在槽位 `flex:1` 独占剩余宽并删除多余 `spacer`
@@ -19,9 +24,12 @@
 - 🐞 fix: 修复设置页「日程日志按标签分类」开关无法开启 — 新增的设置键未加入主进程 settings 白名单，写入被拒绝后状态回滚；改用 `shared/calendar-settings` 共用键常量并登记白名单
 - 🐞 fix: 修复关闭「每日工作摘要」后日志页仍弹出摘要 — `WorkLogPage` 内的摘要弹窗只检查 `localStorage` 当天标记，未读取 `daily_summary_enabled` 设置；现在先读开关，关闭或读取失败都不弹
 - 🐞 fix: 修正「每日工作摘要」设置说明 — 原文案称「启动时弹窗」，实际生效的是打开日志页时的页内弹窗，中英文案已改为与真实行为一致
+- 🐞 fix: 侧栏触发钮恢复正圆 — glisse 把触发钮固定 36×36 却不设圆角，沿用 `.lg-button` 的 `calc(var(--lg-control-size)/2)`：官方默认 40px 档半径 20 会被浏览器归一到 18px 成正圆，本项目 32px 档只有 16px，四边各留 2px 平边明显不成圆；覆盖为 `border-radius: 50%`（= 盒子一半 18px），展开与折叠态均生效
 
 ### 变更
 
+- ✨ feat: 日程页收敛为单一 Toolbar — 页面同时存在日历头与右面板两个 glisse Toolbar（Toolbar 定义是窗口顶栏）；日历头部撤掉 Toolbar 改为纯按钮行（上/下月正圆钮 + 年份居中 + 今天胶囊，`aria-label` 圆钮规则同步删除），右面板工具栏加 `pt-2.5 px-2.5 pb-2.5` 内边距不再贴住卡片与列表
+- 🌈 style: 日程日历玻璃底与表面卡片统一 — `.calendar-glass`（含深色档）的渐变、16px 圆角、`blur(12px) saturate(150%)`、描边与投影逐项对齐 `.surface-card`，左栏不再是一套独立玻璃饰面
 - 📦 deps: 升级 23 个依赖包至最新版 — electron 45.5.0→45.6.1、vite 8.3.8→8.4.1、vitest 5.1.1→5.1.2、openai 7.64.0→7.69.0、lucide-react 1.79.0→1.87.0、mermaid 12.3.0→12.4.1、oxlint 1.95.0→1.96.0、oxfmt 0.79.0→0.81.0、commitizen 4.3.2→5.0.2 等；rcedit 保持 5.0.2（latest 标签更低）
 - ✨ feat: 纯图标按钮统一圆形化 — 对话会话删除、日期月份切换、表情选择触发、提示条关闭、X 射线素材删除与全屏关闭等图标钮全部改 glisse `icon` prop 并补 `aria-label`（图标钮天然正圆），删除非文档的 `:has(svg)` CSS 兜底，全站无 svg/字形 children 残留
 - ✨ feat: 全站控件替换为 glisse 高级组件 — 搜索框改 `SearchField`（日志页自研清除钮删除，用内置 clearable）；原生下拉改 `Select`/`Combobox`（报告语言/风格、TTS 音色、语言、字体、提醒提前量、各模型选择共 14 处，`onValueChange` 收 `string | null` 处统一 `?? ''` 兜底）；「编辑订阅」「添加订阅源」自研遮罩改 glisse `Modal`（`actions` → `footer`）；订阅源右键菜单改 `ContextMenu`（删除自研 fixed 定位菜单、`contextMenu` 状态与 FeedItem 传递链）；看板顶部添加任务行改 `Toolbar`（`spacer` 推钮靠右）；日志导出下拉改 `Menu`；对话/OCR/ONNX 等模型下拉改 `Combobox`
@@ -35,6 +43,9 @@
 - 🌈 style: 日程页日历严格对齐 iOS 日历规范 — 月份标题改为大号粗体左对齐、年份返回改为红色；日期格子由圆角灰底卡片改为直角细线网格；「今天」改为红色实心圆 + 白字高亮；节假日只改文字颜色、去掉格子背景块；日志胶囊去掉灰色轨道底槽与进度填充语义，改为 iOS 原生的一日志一胶囊、固定长度逐条堆叠
 - 🌈 style: 悬浮窗图标描边全局统一 — 顶部充电闪电 / 插头 / 百分比数字、无互联网感叹号全部改用与中部图标相同的淡墨衬边 + 本色渐变语言，移除独立的强墨色 `--color-ring-rim-ink`；所有图标描边收敛到同一套 token，小尺寸图标按尺寸加粗线宽保可读
 - 🧹 chore: 清理死代码 — 删除从未被调用的原生每日摘要窗口链路（main / preload / renderer 入口及 IPC、schema），保留仍在使用的日志页摘要弹窗；移除 settings 白名单中无读写的 `ai_provider`、`ai_base_url`、`ai_model`、`api_key`、`daily_summary_last_shown`，保留 `ai_embedding_*` 的旧配置迁移读取
+- 📦 deps: 移除 react-use 依赖并升级 @reactuses/core — `react-use` ^17.6.1 在源码中已零引用（CHANGELOG 早有移除记录、依赖却残留），从 dependencies 移除并连带卸载 25 个传递包；既有依赖 `@reactuses/core`（`AIChatPanel` 已用 `useInfiniteScroll`）6.6.1→6.7.0，作为本次手写 hooks 替换的统一底座
+- 🦄 refactor: 手写通用 hooks 换用 @reactuses/core — `LiquidGlassSurface` 删除本地 `useMediaQuery`/`useReducedMotion`/`usePageVisible`/`useInView` 实现，改用 core 的 `useMediaQuery`/`useReducedMotion`/`useDocumentVisibility`/`useIntersectionObserver`（保留「未回调前 inView=true 不误杀渲染」与 `prefers-reduced-transparency` 降级语义，调用点与性能门控逻辑不变）；`FluidGlass` 的 `useViewportClass` 改由 `useWindowSize` 驱动，删除手写 resize 监听，视口档位纯函数化为 `getViewportClass(width)`
+- ✨ feat: NavLayout 接入 glisse ScrollArea 统一滚动 — 主内容区原生 `overflow-auto` 容器改用 `ScrollArea`（ref 仍指向滚动视图，`ScrollToTopButton` 返回顶部行为不变），获得 glisse 自定义滚动条与内容滚动时的顶部玻璃渐隐；侧栏 `SidebarContent` 外包 `ScrollArea` 并给定 `bar`/`foot` 深度（`bar = calc(62px + var(--lg-control-size))`、`foot = 51`），header/footer 按 glisse 官方侧栏组合覆叠在滚动区上，展开与 icon 折叠两态实测高度恒定（94px / 50.8px），ghost 渐隐外观与官方文档站逐点一致
 
 ## [1.0.0] - 2026-11-27
 

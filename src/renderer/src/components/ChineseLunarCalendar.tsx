@@ -113,6 +113,13 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     const now = new Date();
     setCurrentYear(now.getFullYear());
     setCurrentMonth(now.getMonth() + 1);
+    // 同步把选中日期切到今天：只翻月不选中时，已在当月的用户点击无任何反馈
+    const y = now.getFullYear();
+    const dateStr = `${y}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    onDateClick?.(now, dateStr, {
+      isHoliday: isHolidayDate(holidays, dateStr),
+      isWorkday: isWorkdaySwap(holidays, dateStr),
+    });
   };
 
   // 可见月份变化 -> 通知父级加载该月事件
@@ -445,28 +452,37 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       onMouseLeave={onMouseLeave}
       className="calendar-glass flg-glass flg-glass--rimless w-full flex flex-col overflow-hidden select-none self-start"
     >
-      {/* 头部：iOS 原生——系统蓝「‹ 年份」返回 + 大号粗体月份左对齐 */}
+      {/* 头部：上/下月圆钮 + 年份居中 + 今天（页面仅保留右面板一个 glisse Toolbar），下方大号粗体月份 */}
       <div className="relative z-[1] px-5 pt-4 pb-3 shrink-0">
-        <div className="flex items-center justify-between">
-          <Button size="sm" variant="glass" icon={<ChevronLeft />} title="上一月" onClick={goPrev}>
-            {currentYear}年
+        <div className="flex h-9 items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="glass"
+              icon={<ChevronLeft />}
+              aria-label="上一月"
+              onClick={goPrev}
+            />
+            <Button
+              size="sm"
+              variant="glass"
+              icon={<ChevronRight />}
+              aria-label="下一月"
+              onClick={goNext}
+            />
+          </div>
+          <Button size="sm" variant="glass" onClick={goToday}>
+            今天
           </Button>
-          <Button
-            size="sm"
-            variant="glass"
-            icon={<ChevronRight />}
-            aria-label="下一月"
-            title="下一月"
-            onClick={goNext}
-          />
         </div>
+        {/* 年份绝对定位居中，不受左右两侧控件宽度差影响 */}
+        <span className="pointer-events-none absolute left-5 right-5 top-4 flex h-9 items-center justify-center text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+          {currentYear}年
+        </span>
         <div className="flex items-end justify-between mt-1">
           <span className="text-[38px] leading-none font-bold tracking-[-0.03em] text-zinc-900 dark:text-zinc-50">
             {currentMonth}月
           </span>
-          <Button size="sm" variant="glass" className="mb-0.5" onClick={goToday}>
-            今天
-          </Button>
         </div>
       </div>
 

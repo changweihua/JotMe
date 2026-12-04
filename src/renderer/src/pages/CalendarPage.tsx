@@ -7,7 +7,6 @@ import {
   getHolidayName,
   getHolidaySourceLabel,
 } from '../lib/holiday';
-import { Fade } from '../components/Motion';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
 import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import {
@@ -19,12 +18,22 @@ import {
   Clock,
   ListTodo,
   Users,
-  X,
   Pencil,
   NotebookPen,
+  List,
+  LayoutGrid,
 } from 'lucide-react';
-import { Button, Checkbox, Input, Toolbar } from 'glisse';
-import { SegmentedControlFill } from '../components/SegmentedControlFill';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Glass,
+  Input,
+  Modal,
+  SearchField,
+  SegmentedControl,
+  Toolbar,
+} from 'glisse';
 
 interface CalEvent {
   id: number;
@@ -56,8 +65,16 @@ const CalendarPage: React.FC = () => {
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabType>('todo');
+  // 新增/编辑 Modal 内的类型选择：新增时可切换，动态区分表单字段
+  const [formType, setFormType] = useState<TabType>('todo');
   const [showForm, setShowForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalEvent | null>(null);
+  // 保存失败时的提示内容（glisse Dialog 展示）
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // 展示形式：列表 / 网格（glisse Toolbar pressed 态切换）
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  // 搜索关键词（标题 / 备注 / 地点）
+  const [query, setQuery] = useState('');
   // 日志胶囊是否按标签分类：在设置页切换，此处共享同一份状态
   const logGroupByTag = useCalendarSettingsStore((s) => s.logGroupByTag);
 
@@ -206,11 +223,13 @@ const CalendarPage: React.FC = () => {
 
   const openNewForm = () => {
     resetForm();
+    setFormType(activeTab);
     setShowForm(true);
   };
 
   const openEditForm = (e: CalEvent) => {
     setEditingEvent(e);
+    setFormType(e.type);
     setTitle(e.title);
     setDescription(e.description || '');
     setStartTime(e.start_time || '10:00');
@@ -222,7 +241,7 @@ const CalendarPage: React.FC = () => {
   const handleSave = async () => {
     if (!title.trim() || !selectedDate) return;
     const base = {
-      type: activeTab,
+      type: formType,
       title: title.trim(),
       description: description.trim(),
       event_date: selectedDate.dateStr,
@@ -231,24 +250,27 @@ const CalendarPage: React.FC = () => {
       if (editingEvent) {
         await window.api.event.update(editingEvent.id, {
           ...base,
-          start_time: activeTab === 'meeting' ? startTime : null,
-          end_time: activeTab === 'meeting' ? endTime : null,
-          location: activeTab === 'meeting' ? location.trim() : '',
+          start_time: formType === 'meeting' ? startTime : null,
+          end_time: formType === 'meeting' ? endTime : null,
+          location: formType === 'meeting' ? location.trim() : '',
         });
       } else {
         await window.api.event.add({
           ...base,
-          start_time: activeTab === 'meeting' ? startTime : null,
-          end_time: activeTab === 'meeting' ? endTime : null,
-          location: activeTab === 'meeting' ? location.trim() : '',
+          start_time: formType === 'meeting' ? startTime : null,
+          end_time: formType === 'meeting' ? endTime : null,
+          location: formType === 'meeting' ? location.trim() : '',
         });
       }
       await loadEvents(selectedDate.dateStr);
       loadMonthEvents(calMonth.year, calMonth.month);
+      // 保存成功后切到该类型列表，保证新增项立即可见
+      setActiveTab(formType);
       setShowForm(false);
       resetForm();
     } catch (err) {
       console.error('保存失败', err);
+      setSaveError(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -269,6 +291,21 @@ const CalendarPage: React.FC = () => {
   const todos = useMemo(() => events.filter((e) => e.type === 'todo'), [events]);
   const meetings = useMemo(() => events.filter((e) => e.type === 'meeting'), [events]);
   const doneCount = todos.filter((t) => t.completed).length;
+  // 搜索过滤：大小写不敏感，匹配标题 / 备注 / 地点
+  const visibleTodos = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return todos;
+    return todos.filter((e) =>
+      [e.title, e.description, e.location].some((s) => s?.toLowerCase().includes(q)),
+    );
+  }, [todos, query]);
+  const visibleMeetings = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return meetings;
+    return meetings.filter((e) =>
+      [e.title, e.description, e.location].some((s) => s?.toLowerCase().includes(q)),
+    );
+  }, [meetings, query]);
   const selectedLogCount = selectedDate ? (monthMarks[selectedDate.dateStr]?.logCount ?? 0) : 0;
 
   const weekDay = selectedDate
@@ -278,8 +315,61 @@ const CalendarPage: React.FC = () => {
   return (
     <div className="h-full flex flex-col px-6 py-4 overflow-hidden">
       <div className="flex flex-1 flex-col lg:flex-row gap-5 w-full max-w-[1400px] mx-auto min-h-0">
-        {/* 左侧日历 */}
-        <div className="lg:w-3/5 flex-1 flex flex-col min-h-0">
+        {/* 左侧：工具区（Toolbar 含搜索）在最左上方 */}
+        <div className="lg:w-3/5 flex-1 flex flex-col min-h-0 gap-3">
+          {/* 顶部工具行：列表/网格 + 新增 + 搜索（合并进 Toolbar） */}
+          <div className="shrink-0 surface-card rounded-2xl px-2.5 py-2">
+            <Toolbar
+              aria-label="日程工具"
+              items={[
+                [
+                  {
+                    label: '列表',
+                    icon: (
+                      <span className="flex items-center gap-1.5">
+                        <List size={15} />
+                        列表
+                      </span>
+                    ),
+                    pressed: viewMode === 'list',
+                    onSelect: () => setViewMode('list'),
+                  },
+                  {
+                    label: '网格',
+                    icon: (
+                      <span className="flex items-center gap-1.5">
+                        <LayoutGrid size={15} />
+                        网格
+                      </span>
+                    ),
+                    pressed: viewMode === 'grid',
+                    onSelect: () => setViewMode('grid'),
+                  },
+                ],
+                'spacer',
+                [
+                  {
+                    label: '新增',
+                    icon: (
+                      <span className="flex items-center gap-1.5">
+                        <Plus size={15} />
+                        新增
+                      </span>
+                    ),
+                    onSelect: openNewForm,
+                  },
+                ],
+                <SearchField
+                  key="search"
+                  aria-label="搜索"
+                  placeholder="搜索待办 / 会议"
+                  value={query}
+                  onValueChange={setQuery}
+                  style={{ width: 168 }}
+                />,
+              ]}
+            />
+          </div>
           <ChineseLunarCalendar
             onDateClick={handleDateClick}
             eventMarks={monthMarks}
@@ -347,104 +437,36 @@ const CalendarPage: React.FC = () => {
 
           {/* 待办 / 会议 面板 */}
           <div className="surface-card rounded-2xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
-            {/* Tabs */}
-            <Toolbar
-              className="shrink-0 gap-2 border-b border-[var(--color-border)] pb-2 px-2"
-              items={[
-                <SegmentedControlFill
-                  key="tabs"
-                  className="flex-1"
-                  aria-label="日程面板切换"
-                  items={[
-                    {
-                      value: 'todo',
-                      label: (
-                        <span className="flex items-center gap-1.5">
-                          <ListTodo size={15} />
-                          待办事项
-                        </span>
-                      ),
-                    },
-                    {
-                      value: 'meeting',
-                      label: (
-                        <span className="flex items-center gap-1.5">
-                          <Users size={15} />
-                          会议预约
-                        </span>
-                      ),
-                    },
-                  ]}
-                  value={activeTab}
-                  onValueChange={(next) => setActiveTab(next as 'todo' | 'meeting')}
-                />,
-                <Button
-                  key="add"
-                  icon={showForm ? <X /> : <Plus />}
-                  aria-label={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
-                  title={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
-                  variant={showForm ? 'glass' : 'filled'}
-                  onClick={() => (showForm ? (setShowForm(false), resetForm()) : openNewForm())}
-                />,
-              ]}
-            />
-
-            {/* 新增/编辑表单 */}
-            {showForm && (
-              <Fade className="shrink-0 p-4 space-y-2.5 surface-inset border-b border-[var(--color-border)]">
-                <Input
-                  value={title}
-                  onValueChange={(next) => setTitle(next)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-                  placeholder={
-                    activeTab === 'todo' ? '待办内容，如：完成周报' : '会议主题，如：项目评审会'
-                  }
-                  autoFocus
-                />
-                {activeTab === 'meeting' && (
-                  <>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input
-                        type="time"
-                        value={startTime}
-                        onValueChange={(next) => setStartTime(next)}
-                        icon={<Clock />}
-                      />
-                      <Input
-                        type="time"
-                        value={endTime}
-                        onValueChange={(next) => setEndTime(next)}
-                        icon={<Clock />}
-                      />
-                    </div>
-                    <Input
-                      value={location}
-                      onValueChange={(next) => setLocation(next)}
-                      placeholder="会议地点 / 链接（可选）"
-                      icon={<MapPin />}
-                    />
-                  </>
-                )}
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="备注（可选）"
-                  rows={2}
-                  className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-blue-400"
-                />
-                <Button
-                  variant="filled"
-                  className="w-full"
-                  icon={<Check />}
-                  disabled={!title.trim()}
-                  onClick={handleSave}
-                >
-                  {editingEvent ? '保存修改' : `添加${activeTab === 'todo' ? '待办' : '会议'}`}
-                </Button>
-              </Fade>
-            )}
-
-            {/* 列表 */}
+            {/* 类型选择回到右面板原位：glisse SegmentedControl（非第二个 Toolbar） */}
+            <div className="shrink-0 px-3 pt-3 pb-2.5 border-b border-[var(--color-border)] flex justify-center">
+              <SegmentedControl
+                aria-label="待办与会议"
+                className="w-full max-w-[280px]"
+                items={[
+                  {
+                    value: 'todo',
+                    label: (
+                      <span className="flex items-center justify-center gap-1.5">
+                        <ListTodo size={14} />
+                        待办事项
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'meeting',
+                    label: (
+                      <span className="flex items-center justify-center gap-1.5">
+                        <Users size={14} />
+                        会议预约
+                      </span>
+                    ),
+                  },
+                ]}
+                value={activeTab}
+                onValueChange={(v) => setActiveTab(v as TabType)}
+              />
+            </div>
+            {/* 纯展示列表（工具与表单已移至左上 Toolbar 与 Modal） */}
             <div className="flex-1 overflow-y-auto px-3 py-2">
               {eventsLoading ? (
                 <div className="space-y-2 pt-2">
@@ -456,11 +478,55 @@ const CalendarPage: React.FC = () => {
                   ))}
                 </div>
               ) : activeTab === 'todo' ? (
-                todos.length === 0 && !showForm ? (
-                  <EmptyState icon={<ListTodo size={24} />} text="当天暂无待办，点击 + 添加" />
+                visibleTodos.length === 0 && !showForm ? (
+                  <EmptyState
+                    icon={<ListTodo size={24} />}
+                    text={query.trim() ? '无匹配的待办' : '当天暂无待办，点击左上方「新增」添加'}
+                  />
+                ) : viewMode === 'grid' ? (
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    {visibleTodos.map((t) => (
+                      <Glass
+                        key={t.id}
+                        interactive
+                        className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
+                      >
+                        <div className="flex items-start gap-2">
+                          <Checkbox
+                            className="shrink-0 mt-0.5"
+                            checked={Boolean(t.completed)}
+                            onCheckedChange={() => handleToggleTodo(t)}
+                            aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
+                          />
+                          <p
+                            className={`text-sm leading-snug break-words ${
+                              t.completed
+                                ? 'text-zinc-400 dark:text-zinc-500 line-through'
+                                : 'text-zinc-800 dark:text-zinc-100'
+                            }`}
+                          >
+                            {t.title}
+                          </p>
+                        </div>
+                        {t.description && (
+                          <p className="text-xs text-zinc-400 dark:text-zinc-500 break-words line-clamp-2">
+                            {t.description}
+                          </p>
+                        )}
+                        <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition -mt-0.5">
+                          <IconBtn onClick={() => openEditForm(t)} title="编辑">
+                            <Pencil size={12} />
+                          </IconBtn>
+                          <IconBtn onClick={() => handleDelete(t.id)} title="删除" danger>
+                            <Trash2 size={12} />
+                          </IconBtn>
+                        </div>
+                      </Glass>
+                    ))}
+                  </div>
                 ) : (
                   <ul className="space-y-1">
-                    {todos.map((t) => (
+                    {visibleTodos.map((t) => (
                       <li
                         key={t.id}
                         className="group flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition"
@@ -499,11 +565,56 @@ const CalendarPage: React.FC = () => {
                     ))}
                   </ul>
                 )
-              ) : meetings.length === 0 && !showForm ? (
-                <EmptyState icon={<Users size={24} />} text="当天暂无会议，点击 + 预约" />
+              ) : visibleMeetings.length === 0 && !showForm ? (
+                <EmptyState
+                  icon={<Users size={24} />}
+                  text={query.trim() ? '无匹配的会议' : '当天暂无会议，点击左上方「新增」预约'}
+                />
+              ) : viewMode === 'grid' ? (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  {visibleMeetings.map((m) => (
+                    <Glass
+                      key={m.id}
+                      interactive
+                      className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
+                    >
+                      <p className="text-sm font-medium leading-snug text-zinc-800 dark:text-zinc-100 break-words">
+                        {m.title}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        {m.start_time && (
+                          <span className="flex items-center gap-1">
+                            <Clock size={11} />
+                            {m.start_time}
+                            {m.end_time ? ` – ${m.end_time}` : ''}
+                          </span>
+                        )}
+                        {m.location && (
+                          <span className="flex items-center gap-1 min-w-0 truncate">
+                            <MapPin size={11} />
+                            {m.location}
+                          </span>
+                        )}
+                      </div>
+                      {m.description && (
+                        <p className="text-xs text-zinc-400 dark:text-zinc-500 break-words line-clamp-2">
+                          {m.description}
+                        </p>
+                      )}
+                      <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition -mt-0.5">
+                        <IconBtn onClick={() => openEditForm(m)} title="编辑">
+                          <Pencil size={12} />
+                        </IconBtn>
+                        <IconBtn onClick={() => handleDelete(m.id)} title="删除" danger>
+                          <Trash2 size={12} />
+                        </IconBtn>
+                      </div>
+                    </Glass>
+                  ))}
+                </div>
               ) : (
                 <ul className="space-y-2">
-                  {meetings.map((m) => (
+                  {visibleMeetings.map((m) => (
                     <li
                       key={m.id}
                       className="group relative px-3 py-2.5 rounded-xl bg-gradient-to-r from-purple-50/80 to-indigo-50/50 dark:from-purple-900/20 dark:to-indigo-900/10 border border-purple-100/70 dark:border-purple-800/40 hover:shadow-sm transition"
@@ -563,6 +674,95 @@ const CalendarPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* 新增 / 编辑：glisse Modal 表单 */}
+      <Modal
+        open={showForm}
+        onOpenChange={(next) => {
+          if (!next) {
+            setShowForm(false);
+            resetForm();
+          }
+        }}
+        title={editingEvent ? '编辑事项' : `新增${formType === 'todo' ? '待办' : '会议'}`}
+        size="sm"
+        footer={
+          <>
+            <Modal.Close>取消</Modal.Close>
+            <Button variant="filled" icon={<Check />} disabled={!title.trim()} onClick={handleSave}>
+              {editingEvent ? '保存修改' : `添加${formType === 'todo' ? '待办' : '会议'}`}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-2.5">
+          {/* 类型选项：新增时可切换待办/会议，下方字段随之动态区分 */}
+          <SegmentedControl
+            aria-label="类型"
+            items={[
+              { value: 'todo', label: '待办' },
+              { value: 'meeting', label: '会议' },
+            ]}
+            value={formType}
+            onValueChange={(v) => setFormType(v as TabType)}
+          />
+          <Input
+            value={title}
+            onValueChange={(next) => setTitle(next)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+            placeholder={
+              formType === 'todo' ? '待办内容，如：完成周报' : '会议主题，如：项目评审会'
+            }
+            autoFocus
+          />
+          {formType === 'meeting' && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  type="time"
+                  value={startTime}
+                  onValueChange={(next) => setStartTime(next)}
+                  icon={<Clock />}
+                />
+                <Input
+                  type="time"
+                  value={endTime}
+                  onValueChange={(next) => setEndTime(next)}
+                  icon={<Clock />}
+                />
+              </div>
+              <Input
+                value={location}
+                onValueChange={(next) => setLocation(next)}
+                placeholder="会议地点 / 链接（可选）"
+                icon={<MapPin />}
+              />
+            </>
+          )}
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="备注（可选）"
+            rows={2}
+            className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-blue-400"
+          />
+        </div>
+      </Modal>
+
+      {/* 保存失败提示：glisse Dialog（macOS alert 卡片） */}
+      <Dialog
+        open={saveError !== null}
+        onOpenChange={(next) => {
+          if (!next) setSaveError(null);
+        }}
+        title="保存失败"
+        description={saveError || '请稍后重试'}
+        actions={
+          <Button variant="filled" onClick={() => setSaveError(null)}>
+            好
+          </Button>
+        }
+      />
     </div>
   );
 };

@@ -28,6 +28,7 @@ import {
   Text,
 } from '@react-three/drei';
 import { easing } from 'maath';
+import { useWindowSize } from '@reactuses/core';
 
 /* ───────────────────────────────────────────────────────────────
  *  Types
@@ -148,22 +149,16 @@ function extractGeometry(scene: THREE.Group): THREE.BufferGeometry | null {
 /** 视口档位：mobile ≤639 / tablet ≤1023 / desktop >1023 */
 type ViewportClass = 'mobile' | 'tablet' | 'desktop';
 
-function getViewportClass(): ViewportClass {
-  const w = window.innerWidth;
-  if (w <= 639) return 'mobile';
-  if (w <= 1023) return 'tablet';
+function getViewportClass(width: number): ViewportClass {
+  if (width <= 639) return 'mobile';
+  if (width <= 1023) return 'tablet';
   return 'desktop';
 }
 
 /** 监听窗口尺寸变化，返回当前视口档位（用于 3D 文字的响应式字号与间距） */
 function useViewportClass(): ViewportClass {
-  const [cls, setCls] = useState<ViewportClass>(() => getViewportClass());
-  useEffect(() => {
-    const onResize = () => setCls(getViewportClass());
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-  return cls;
+  const { width } = useWindowSize();
+  return getViewportClass(width);
 }
 
 /** 大标题字号：移动端 0.2 / 平板 0.4 / 桌面 0.6 */

@@ -12,8 +12,14 @@
  *   frosted 层退化为不透明实心底（C6），只保留布局不保留玻璃。
  */
 
-import { memo, useRef, useMemo, useEffect, useState } from 'react';
+import { memo, useRef, useMemo, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import {
+  useDocumentVisibility,
+  useIntersectionObserver,
+  useMediaQuery,
+  useReducedMotion,
+} from '@reactuses/core';
 import * as THREE from 'three';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -38,64 +44,20 @@ export interface LiquidGlassSurfaceProps {
 
 /* ─── 停环与降级 hooks（阶段三 C6/C7） ─────────────────────────── */
 
-/** 监听媒体查询；matchMedia 不可用时恒为 false（视为不命中，保持完整渲染） */
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia(query).matches
-      : false,
-  );
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia(query);
-    const onChange = () => setMatches(mq.matches);
-    onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [query]);
-
-  return matches;
-}
-
 /** C6：用户开启「减少透明度」→ 退化为不透明实心 surface，关闭 backdrop 玻璃 */
 function useReducedTransparency(): boolean {
   return useMediaQuery('(prefers-reduced-transparency: reduce)');
 }
 
-/** §4 降级表：用户开启「减少动态」→ caustic 完全不挂（等价 animated=false） */
-function useReducedMotion(): boolean {
-  return useMediaQuery('(prefers-reduced-motion: reduce)');
-}
-
-/** C7：Page Visibility —— 窗口隐藏时把 R3F frameloop 切到 'never' 停环 */
-function usePageVisible(): boolean {
-  const [visible, setVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
-
-  useEffect(() => {
-    const onChange = () => setVisible(!document.hidden);
-    document.addEventListener('visibilitychange', onChange);
-    return () => document.removeEventListener('visibilitychange', onChange);
-  }, []);
-
-  return visible;
-}
-
 /** IntersectionObserver：元素离开视口时卸载 Canvas（屏外玻璃不渲染，省电近似）。
- *  IO 不可用或尚未回调前保持 true，保证正常渲染不被误杀。 */
+ *  尚未回调前保持 true，保证正常渲染不被误杀。 */
 function useInView(ref: { current: HTMLElement | null }): boolean {
   const [inView, setInView] = useState(true);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver((entries) => {
-      // 仅观察单个根节点，取首个条目即可
-      setInView(entries[0]?.isIntersecting ?? true);
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
+  useIntersectionObserver(ref, (entries) => {
+    // 仅观察单个根节点，取首个条目即可
+    setInView(entries[0]?.isIntersecting ?? true);
+  });
 
   return inView;
 }
@@ -202,7 +164,7 @@ export const LiquidGlassSurface = memo(function LiquidGlassSurface({
   // 1) 屏外停渲染：IntersectionObserver 离屏即卸载 Canvas，释放 WebGL context
   const inView = useInView(rootRef);
   // 2) Page Visibility 停环：窗口隐藏时 frameloop='never'（context 保留，避免重建）
-  const pageVisible = usePageVisible();
+  const pageVisible = useDocumentVisibility() === 'visible';
   // 3) 降级：减少透明度 / 减少动态 → caustic 完全不挂载
   const reducedTransparency = useReducedTransparency();
   const reducedMotion = useReducedMotion();

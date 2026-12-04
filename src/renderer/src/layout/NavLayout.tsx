@@ -2,6 +2,7 @@ import { useRef, useState, useCallback, useEffect, lazy, Suspense } from 'react'
 import { Link, useLocation, useMatches, useNavigate } from 'react-router';
 import {
   Button,
+  ScrollArea,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -154,30 +155,32 @@ export default function NavLayout() {
             </Button>
           </SidebarHeader>
 
-          {/* -- Scrollable nav body -- */}
-          <SidebarContent>
-            {sections.map((section) => (
-              <SidebarGroup key={section.id}>
-                <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {section.items.map((item) => (
-                      <SidebarMenuItem key={item.path}>
-                        <SidebarMenuButton
-                          isActive={isActive(item.path)}
-                          tooltip={resolveNavLabel(item, t)}
-                          render={<Link to={`/${item.path}`} />}
-                        >
-                          {renderNavIcon(item.icon)}
-                          <span>{resolveNavLabel(item, t)}</span>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            ))}
-          </SidebarContent>
+          {/* -- Scrollable nav body：bar/foot 深度使 header/footer 覆叠在滚动区上（glisse 官方侧栏组合） -- */}
+          <ScrollArea bar="calc(62px + var(--lg-control-size))" foot={51}>
+            <SidebarContent>
+              {sections.map((section) => (
+                <SidebarGroup key={section.id}>
+                  <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {section.items.map((item) => (
+                        <SidebarMenuItem key={item.path}>
+                          <SidebarMenuButton
+                            isActive={isActive(item.path)}
+                            tooltip={resolveNavLabel(item, t)}
+                            render={<Link to={`/${item.path}`} />}
+                          >
+                            {renderNavIcon(item.icon)}
+                            <span>{resolveNavLabel(item, t)}</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              ))}
+            </SidebarContent>
+          </ScrollArea>
 
           {/* -- Footer: settings -- */}
           <SidebarFooter className="border-t border-zinc-200/40 dark:border-zinc-700/40">
@@ -198,7 +201,7 @@ export default function NavLayout() {
 
         {/* ===== Main content area ===== */}
         <SidebarInset>
-          <div ref={scrollRef} className="flex-1 min-w-0 min-h-0 overflow-auto">
+          <ScrollArea ref={scrollRef} className="flex-1 min-w-0 min-h-0">
             <div className={fluid ? 'h-full' : 'max-w-5xl mx-auto px-4 py-6'}>
               <ErrorBoundary>
                 <AnimatedOutlet />
@@ -207,7 +210,7 @@ export default function NavLayout() {
 
             {/* Scroll-to-top button */}
             <ScrollToTopButton scrollRef={scrollRef} />
-          </div>
+          </ScrollArea>
         </SidebarInset>
       </SidebarProvider>
 

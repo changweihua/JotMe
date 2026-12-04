@@ -7,10 +7,14 @@
 ### 新增
 
 - ✨ feat: 设置页新增「玻璃质感」面板 — 引入 `glisse` 玻璃质感设置模块（`ui_glisse` 单键持久化，主进程白名单与中英文 26 键同步），提供玻璃模糊/边缘光/色散/折射强度四滑块、形状与交互参数（圆角、按压拉伸、固定折射）、侧栏宽度与图标宽度调整及恢复默认
+- ✨ feat: 统计与日程页顶栏接入 glisse Toolbar — AI 统计页标题栏（时间范围分段控件+导出）、日程页面板工具行（视图切换+新增）改用 `Toolbar` 结构，标题、控件与操作钮按玻璃分组与 `spacer` 排布
 - ✨ feat: 日程页日历格接入日志胶囊 — 按月读取日志并按自然日聚合，以 iOS 日历原生风格在日期下方逐条显示固定长度的全圆角细胶囊（一条日志一根），最多 3 根、超出折叠为 `+N`；在设置页「启动与行为」中可开启「日程日志按标签分类」，开启后按标签用不同颜色区分胶囊，默认关闭即合并显示
 
 ### 修复
 
+- 🐞 fix: 全局圆角规则不再压扁 glisse 控件 — `button`/`input` 的全局 12px 圆角特异性高于 `.lg-button`，把 glisse 胶囊按钮与输入框压成方角；规则统一加 `:not([class*='lg-'])` 排除 glisse 控件，胶囊与输入框形状恢复
+- 🐞 fix: 卡片圆角档位对齐 glisse — 表面卡片 12→16px（对齐 Modal/侧栏），弹出层 12→20px（对齐菜单/下拉卡），新增 `--radius-popover` token；12px 保留给小件
+- 🐞 fix: 日程页分段控件在工具栏中被压成竖排 — 分段控件的容器查询不参与尺寸贡献，塞进 Toolbar 槽位后宽度坍缩、标签逐字换行；填充型控件所在槽位 `flex:1` 独占剩余宽并删除多余 `spacer`
 - 🐞 fix: glisse 控件长文本与尺寸适配 — 全局按钮强制单行不换行（定高 28/32/40 按钮内换行会被裁切，行内放不下交给外层 flex-wrap 换行）；模型配置页「Chat / Embedding」Tab 与 .NET Bridge 功能分区 Tab 按标签实际宽度用 `--lg-tab-width` 放宽到 116/112px，避免固定 84px 导致长标签溢出；对话页模型选择框宽度上限 260→320px，减少长模型名截断
 - 🐞 fix: 修复设置页「日程日志按标签分类」开关无法开启 — 新增的设置键未加入主进程 settings 白名单，写入被拒绝后状态回滚；改用 `shared/calendar-settings` 共用键常量并登记白名单
 - 🐞 fix: 修复关闭「每日工作摘要」后日志页仍弹出摘要 — `WorkLogPage` 内的摘要弹窗只检查 `localStorage` 当天标记，未读取 `daily_summary_enabled` 设置；现在先读开关，关闭或读取失败都不弹
@@ -18,6 +22,7 @@
 
 ### 变更
 
+- ✨ feat: 纯图标按钮统一圆形化 — 对话会话删除、日期月份切换、表情选择触发、提示条关闭、X 射线素材删除与全屏关闭等图标钮全部改 glisse `icon` prop 并补 `aria-label`（图标钮天然正圆），删除非文档的 `:has(svg)` CSS 兜底，全站无 svg/字形 children 残留
 - ✨ feat: 全站控件替换为 glisse 高级组件 — 搜索框改 `SearchField`（日志页自研清除钮删除，用内置 clearable）；原生下拉改 `Select`/`Combobox`（报告语言/风格、TTS 音色、语言、字体、提醒提前量、各模型选择共 14 处，`onValueChange` 收 `string | null` 处统一 `?? ''` 兜底）；「编辑订阅」「添加订阅源」自研遮罩改 glisse `Modal`（`actions` → `footer`）；订阅源右键菜单改 `ContextMenu`（删除自研 fixed 定位菜单、`contextMenu` 状态与 FeedItem 传递链）；看板顶部添加任务行改 `Toolbar`（`spacer` 推钮靠右）；日志导出下拉改 `Menu`；对话/OCR/ONNX 等模型下拉改 `Combobox`
 - ✨ feat: 全站布局与尺寸对齐 glisse — 新增 `SegmentedControlFill` 包装组件（容器查询 `calc(100cqw / n)` 均分标签宽，`--lg-tab-width` 首帧即正确），看板/日程/报表等分段控件撑满容器；日志行「编辑 + 删除」两按钮合并为 `Menu`；修复 7 处同行高度混用（对话页顶栏切换/统计、日志页删除确认、AI 统计导出等删 `size="sm"` 对齐 32px 控件）；看板草稿区、日程 tab 行的 `+` 按钮删 `size="sm"` 对齐输入框；日程日历月份导航与「今天」改 glisse `Button`（替换自研蓝色 pill 样式）；7 个原生下拉与按钮组统一为 glisse 控件
 - ✨ feat: 侧边栏换肤为 glisse Liquid Glass 组件 — 引入 `glisse` 组件库，`NavLayout` 自研侧栏改为 `SidebarProvider + Sidebar(collapsible="icon")` 结构，导航项走 `SidebarMenuButton`（`render={<Link/>}` 保留路由跳转、`isActive` 驱动高亮、折叠态自动气泡提示）；折叠状态仍由本组件 `collapsed` 受控（localStorage 持久化与 <768px 响应式逻辑不变），`breakpoint={0}` 关闭 glisse 移动端覆层；接入 Ctrl/⌘+B 折叠快捷键与 `SidebarTrigger`；移除手写 tooltip、宽度动画、`LiquidGlassSurface` 覆盖层与死状态，删除随之失效的 `.surface-sidebar` 系列 CSS；主题同步 `data-theme` 让 glisse 感知明暗，自研玻璃前缀 `lg-` 统一改为 `flg-` 避免与 glisse 类名冲突

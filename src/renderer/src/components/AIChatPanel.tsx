@@ -810,15 +810,18 @@ export default function AIChatPanel() {
                               )}
                             </div>
                           </div>
-                          <button
+                          <Button
+                            size="sm"
+                            variant="glass"
+                            destructive
+                            aria-label="删除会话"
+                            className="shrink-0 opacity-0 group-hover:opacity-100 ml-1"
                             onClick={(e) => {
                               e.stopPropagation();
                               deleteConversation(conv.id);
                             }}
-                            className="shrink-0 p-1 rounded-md hover:bg-red-100 dark:hover:bg-red-900/30 text-zinc-400 hover:text-red-500 transition opacity-0 group-hover:opacity-100 ml-1"
-                          >
-                            <Trash2 size={12} />
-                          </button>
+                            icon={<Trash2 />}
+                          />
                         </div>
                       ))}
                     </div>

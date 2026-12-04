@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, ReactNode } from 'react';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
+import { Button } from 'glisse';
 
 interface Toast {
   id: number;
@@ -77,12 +78,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
               <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
             )}
             <span>{toast.message}</span>
-            <button
+            <Button
+              size="sm"
+              variant="glass"
+              aria-label="关闭提示"
+              className="ml-2 shrink-0"
+              icon={<X />}
               onClick={() => remove(toast.id)}
-              className="ml-2 p-0.5 text-zinc-400 hover:text-zinc-600"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            />
           </div>
         ))}
       </div>

@@ -40,10 +40,11 @@ body {
   --color-panel-dark: #0d0d14;
   --color-surface-subtle-dark: #28282b;
 
-  /* Design tokens: Radius (以毛玻璃 surface-card 12px 为基准) */
+  /* Design tokens: Radius（surface-card 对齐 glisse Modal/Sidebar 16px，弹出层 20px 对齐 Menu/Combobox 卡） */
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-popover: 20px;
   --radius-pill: 9999px;
 
   /* Design tokens: Glass (frosted surface treatment) */
@@ -1262,11 +1263,11 @@ body,
       rgba(255, 255, 255, 0.12) 100%
     ),
     var(--color-surface-card);
-  /* L1 玻璃链（C4/C5）：blur + saturate 两趟，radius 统一 12px */
+  /* L1 玻璃链（C4/C5）：blur + saturate 两趟，radius 对齐 glisse 主容器 16px */
   backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   /* fresnel 边环：顶部高光 + 底部反光 */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
@@ -1462,7 +1463,7 @@ body,
 .surface-elevated {
   background: var(--color-surface-elevated);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-popover);
   /* fresnel 边环：顶部高光 + 底部反光（与其他玻璃工具类统一） */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
@@ -2090,10 +2091,10 @@ html.theme-reveal::view-transition-image-pair(root) {
    全局按钮：毛玻璃效果 + 圆角统一
    =================================================================== */
 
-/* 所有 button 元素统一圆角 */
-button:not([class*='rounded']),
-input[type='button'],
-input[type='submit'] {
+/* 所有 button 元素统一圆角（排除 glisse 控件，保住其胶囊/正圆形状） */
+button:not([class*='rounded']):not([class*='lg-']),
+input[type='button']:not([class*='lg-']),
+input[type='submit']:not([class*='lg-']) {
   border-radius: var(--radius-md);
 }
 
@@ -2119,13 +2120,13 @@ select {
   border-radius: var(--radius-md);
 }
 
-/* 全局输入框统一圆角 */
-input[type='text'],
-input[type='password'],
-input[type='number'],
-input[type='email'],
-input[type='url'],
-textarea {
+/* 全局输入框统一圆角（排除 glisse 控件，保住其胶囊形状） */
+input[type='text']:not([class*='lg-']),
+input[type='password']:not([class*='lg-']),
+input[type='number']:not([class*='lg-']),
+input[type='email']:not([class*='lg-']),
+input[type='url']:not([class*='lg-']),
+textarea:not([class*='lg-']) {
   border-radius: var(--radius-md);
 }
 
@@ -2259,4 +2260,30 @@ html[data-control-size='spacious']
 /* 分段标签字号与 --lg-control-font 同步（glisse 原规则写死 13px） */
 .lg-segmented :is(.lg-tab, .lg-tab-copy) {
   font-size: var(--lg-control-font, 13px);
+}
+
+/* ===== 主题 token 与 glisse 打通（任务③）=====
+   glisse 公开主题变量（见 skill theming.md：只设表内变量，其余 --lg-* 是内部 API）。
+   这里用 JotMe 的 --color-* 驱动 glisse 控件配色：var() 在使用点解析，
+   .dark 块重定义 --color-* 后同一份声明即自动跟随，无需重复写。
+   glisse 样式被 insertStyles prepend 到 head 最前，:root 同特异性靠后胜出。 */
+:root {
+  /* filled 按钮 / 滑块激活轨 / 主操作色 → 品牌蓝 */
+  --lg-fill: var(--color-blue-500);
+  /* destructive 按钮 / 危险操作 → 语义错误色 */
+  --lg-destructive: var(--color-error);
+  /* 玻璃上的文字与图标 → 正文色 */
+  --lg-foreground: var(--color-text);
+  /* 开关开启态 → 语义成功色 */
+  --lg-on: var(--color-success);
+  /* 侧栏选中行底色 → 品牌蓝淡染 */
+  --lg-sidebar-selection: color-mix(in srgb, var(--color-blue-500) 16%, transparent);
+}
+
+/* ===== 撑满型分段控件放进 Toolbar slot =====
+   slot 默认 flex-basis:auto，且 SegmentedControlFill 外层带
+   container-type:inline-size（内容不参与尺寸贡献）→ slot 坍缩成
+   最小宽、标签竖排。让承载 slot 独占剩余空间，items 里无需再放 spacer。 */
+.lg-toolbar-slot:has(> .flg-seg-fill) {
+  flex: 1;
 }

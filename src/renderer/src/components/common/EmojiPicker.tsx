@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Smile } from 'lucide-react';
+import { Button } from 'glisse';
 import { useI18n } from '../../stores/languageStore';
 import type { TranslationKey } from '../../lib/i18n';
 
@@ -295,18 +296,17 @@ export function EmojiPicker({
 
   return (
     <>
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
+        size="sm"
+        variant="glass"
         onClick={() => setOpen((value) => !value)}
         disabled={disabled}
         title={ariaLabel}
         aria-label={ariaLabel}
         aria-expanded={open}
-        className="p-1 text-zinc-400 hover:text-amber-500 transition-colors disabled:opacity-40"
-      >
-        <Smile className="w-4 h-4" />
-      </button>
+        icon={<Smile />}
+      />
       {open &&
         position &&
         createPortal(

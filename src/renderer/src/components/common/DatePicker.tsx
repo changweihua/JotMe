@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from 'glisse';
 import { useI18n } from '../../stores/languageStore';
 
 interface DatePickerProps {
@@ -179,27 +180,25 @@ export function DatePicker({
             className="fixed z-100 p-2 rounded-xl surface-elevated border border-[var(--color-border)] shadow-xl transition-opacity select-none"
           >
             <div className="flex items-center justify-between px-1 pb-2 border-b border-[var(--color-border)]">
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="glass"
                 aria-label={t('datePicker.prevMonth')}
                 title={t('datePicker.prevMonth')}
                 onClick={() => shiftMonth(-1)}
-                className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 dark:hover:text-zinc-100 dark:hover:bg-white/10 transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
+                icon={<ChevronLeft />}
+              />
               <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                 {monthTitle}
               </span>
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="glass"
                 aria-label={t('datePicker.nextMonth')}
                 title={t('datePicker.nextMonth')}
                 onClick={() => shiftMonth(1)}
-                className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 dark:hover:text-zinc-100 dark:hover:bg-white/10 transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                icon={<ChevronRight />}
+              />
             </div>
 
             <div className="grid grid-cols-7 gap-0.5 mt-2">

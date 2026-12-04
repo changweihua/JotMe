@@ -23,7 +23,7 @@ import {
   Pencil,
   NotebookPen,
 } from 'lucide-react';
-import { Button, Checkbox, Input } from 'glisse';
+import { Button, Checkbox, Input, Toolbar } from 'glisse';
 import { SegmentedControlFill } from '../components/SegmentedControlFill';
 
 interface CalEvent {
@@ -348,41 +348,46 @@ const CalendarPage: React.FC = () => {
           {/* 待办 / 会议 面板 */}
           <div className="surface-card rounded-2xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
             {/* Tabs */}
-            <div className="shrink-0 flex items-center gap-2 border-b border-[var(--color-border)] pb-2 px-2">
-              <SegmentedControlFill
-                className="flex-1"
-                aria-label="日程面板切换"
-                items={[
-                  {
-                    value: 'todo',
-                    label: (
-                      <span className="flex items-center gap-1.5">
-                        <ListTodo size={15} />
-                        待办事项
-                      </span>
-                    ),
-                  },
-                  {
-                    value: 'meeting',
-                    label: (
-                      <span className="flex items-center gap-1.5">
-                        <Users size={15} />
-                        会议预约
-                      </span>
-                    ),
-                  },
-                ]}
-                value={activeTab}
-                onValueChange={(next) => setActiveTab(next as 'todo' | 'meeting')}
-              />
-              <Button
-                icon={showForm ? <X /> : <Plus />}
-                aria-label={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
-                title={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
-                variant={showForm ? 'glass' : 'filled'}
-                onClick={() => (showForm ? (setShowForm(false), resetForm()) : openNewForm())}
-              />
-            </div>
+            <Toolbar
+              className="shrink-0 gap-2 border-b border-[var(--color-border)] pb-2 px-2"
+              items={[
+                <SegmentedControlFill
+                  key="tabs"
+                  className="flex-1"
+                  aria-label="日程面板切换"
+                  items={[
+                    {
+                      value: 'todo',
+                      label: (
+                        <span className="flex items-center gap-1.5">
+                          <ListTodo size={15} />
+                          待办事项
+                        </span>
+                      ),
+                    },
+                    {
+                      value: 'meeting',
+                      label: (
+                        <span className="flex items-center gap-1.5">
+                          <Users size={15} />
+                          会议预约
+                        </span>
+                      ),
+                    },
+                  ]}
+                  value={activeTab}
+                  onValueChange={(next) => setActiveTab(next as 'todo' | 'meeting')}
+                />,
+                <Button
+                  key="add"
+                  icon={showForm ? <X /> : <Plus />}
+                  aria-label={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
+                  title={showForm ? '取消' : `新增${activeTab === 'todo' ? '待办' : '会议'}`}
+                  variant={showForm ? 'glass' : 'filled'}
+                  onClick={() => (showForm ? (setShowForm(false), resetForm()) : openNewForm())}
+                />,
+              ]}
+            />
 
             {/* 新增/编辑表单 */}
             {showForm && (

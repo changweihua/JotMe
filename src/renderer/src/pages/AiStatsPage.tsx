@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { FadeIn } from '../components/Motion';
 import { Activity, Coins, Clock, Zap, Download } from 'lucide-react';
-import { Button, SegmentedControl } from 'glisse';
+import { Button, SegmentedControl, Toolbar } from 'glisse';
 import {
   SkeletonLine,
   SkeletonRect,
@@ -569,29 +569,32 @@ export default function AiStatsPage() {
     <div className="h-full overflow-y-auto px-6 py-4 space-y-6">
       {/* 顶部栏 */}
       <FadeIn>
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-            {t('nav.aiStats')}
-          </h1>
-          <div className="flex items-center gap-2">
-            <SegmentedControl
-              aria-label="统计时间范围"
-              items={daysOptions.map((d) => ({ value: String(d), label: `${d}天` }))}
-              value={String(days)}
-              onValueChange={(next) => {
-                setDays(Number(next));
-                setLoading(true);
-              }}
-            />
-            <Button
-              variant="glass"
-              icon={<Download />}
-              aria-label="导出 CSV"
-              title="导出 CSV"
-              onClick={handleExport}
-            />
-          </div>
-        </div>
+        <Toolbar
+          items={[
+            <h1 key="title" className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+              {t('nav.aiStats')}
+            </h1>,
+            'spacer',
+            <div key="controls" className="flex items-center gap-2">
+              <SegmentedControl
+                aria-label="统计时间范围"
+                items={daysOptions.map((d) => ({ value: String(d), label: `${d}天` }))}
+                value={String(days)}
+                onValueChange={(next) => {
+                  setDays(Number(next));
+                  setLoading(true);
+                }}
+              />
+              <Button
+                variant="glass"
+                icon={<Download />}
+                aria-label="导出 CSV"
+                title="导出 CSV"
+                onClick={handleExport}
+              />
+            </div>,
+          ]}
+        />
       </FadeIn>
 
       {/* 统计卡片 */}

@@ -1,6 +1,7 @@
 import React, { Suspense, use, useRef, useState, useEffect, useCallback } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Button, Slider } from 'glisse';
+import { X } from 'lucide-react';
 import init, { apply_light_advanced, apply_dark_advanced } from '../pkg/xray_processor.js';
 
 const wasmPromise = init();
@@ -333,9 +334,8 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
                 e.stopPropagation();
                 deleteMaterial(mat.id);
               }}
-            >
-              ×
-            </Button>
+              icon={<X />}
+            />
           </div>
         ))}
         {materials.length === 0 && (
@@ -746,9 +746,8 @@ function ProcessorCore() {
             aria-label="关闭预览"
             className="absolute top-4 right-4 text-white text-4xl"
             onClick={() => setFullscreenPreview(null)}
-          >
-            ×
-          </Button>
+            icon={<X />}
+          />
         </div>
       )}
     </div>

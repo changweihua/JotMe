@@ -16,7 +16,7 @@ export function SegmentedControlFill({ items, className, style, ...rest }: Segme
   const tabWidth = `calc(100cqw / ${Math.max(items.length, 1)})`;
   return (
     <div
-      className={`w-full min-w-0 flex ${className ?? ''}`}
+      className={`flg-seg-fill w-full min-w-0 flex ${className ?? ''}`}
       style={{ containerType: 'inline-size' }}
     >
       <SegmentedControl

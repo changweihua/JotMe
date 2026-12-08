@@ -1382,80 +1382,98 @@ body,
     var(--glass-shadow);
 }
 
-/* 日期玻璃片：不用表格线；每格自己有圆角、边缘高光和微弱投影。
-   周末用更冷的底色，非本月日期整体降透明度，今天/选中态只加一层 paint。 */
+/* 日期格：参考 Calendr 的紧凑月历——不画表格线、不给每格加玻璃底，
+   只用留白与悬停底色区分；今天/选中把「数字 + 农历」整块高亮。 */
 .calendar-day {
-  border-radius: 14px;
-  border: 1px solid rgb(255 255 255 / 0.72);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.42));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 1px 2px rgb(42 56 92 / 0.05);
+  border-radius: 12px;
+  background: transparent;
+  transition:
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.calendar-day__body {
+  border-radius: 12px;
   transition:
     background 0.18s ease,
     box-shadow 0.18s ease,
-    transform 0.18s ease;
+    opacity 0.18s ease;
 }
 .calendar-day:hover {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(244 248 255 / 0.72));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    0 4px 12px rgb(42 56 92 / 0.1);
-  transform: translateY(-1px);
-}
-.calendar-day--weekend {
-  background: linear-gradient(180deg, rgb(242 246 255 / 0.78), rgb(250 251 255 / 0.42));
+  background: rgb(15 23 42 / 0.045);
 }
 .calendar-day--weekend:hover {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(238 244 255 / 0.75));
+  background: color-mix(in srgb, var(--color-blue-500) 6%, transparent);
 }
 .calendar-day--muted {
-  opacity: 0.34;
-  background: rgb(255 255 255 / 0.28);
+  opacity: 0.32;
 }
-.calendar-day--today {
-  background: linear-gradient(180deg, rgb(255 244 243 / 0.92), rgb(255 255 255 / 0.58));
-  border-color: rgb(255 123 115 / 0.32);
+.calendar-day--muted:hover {
+  background: transparent;
 }
-.calendar-day--selected {
-  border-color: rgb(0 122 255 / 0.45);
+/* 今天（未被选中时）：只描一圈主题色，不抢选中态的实心填充 */
+.calendar-day--today:not(.calendar-day--selected) .calendar-day__body {
+  background: color-mix(in srgb, var(--color-blue-500) 7%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-blue-500) 55%, transparent);
+}
+/* 选中：整块实心主题色，数字与农历一起转白（深浅由主题色自身亮度决定） */
+.calendar-day--selected .calendar-day__body {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-blue-500) 76%, var(--color-white, #fff)) 0%,
+    var(--color-blue-500) 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 0 0 2px rgb(0 122 255 / 0.14),
-    0 4px 14px rgb(0 122 255 / 0.1);
-}
-.dark .calendar-day {
-  border-color: rgb(255 255 255 / 0.08);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.025));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 1px 2px rgb(0 0 0 / 0.2);
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 4px 12px color-mix(in srgb, var(--color-blue-500) 30%, transparent);
 }
 .dark .calendar-day:hover {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 4px 12px rgb(0 0 0 / 0.3);
-}
-.dark .calendar-day--weekend {
-  background: linear-gradient(180deg, rgb(112 132 190 / 0.12), rgb(255 255 255 / 0.03));
+  background: rgb(255 255 255 / 0.06);
 }
 .dark .calendar-day--weekend:hover {
-  background: linear-gradient(180deg, rgb(128 148 210 / 0.2), rgb(255 255 255 / 0.07));
+  background: rgb(129 152 255 / 0.1);
 }
-.dark .calendar-day--muted {
-  background: rgb(255 255 255 / 0.025);
+.dark .calendar-day--today:not(.calendar-day--selected) .calendar-day__body {
+  background: color-mix(in srgb, var(--color-blue-500) 12%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-blue-500) 72%, transparent);
 }
-.dark .calendar-day--today {
-  background: linear-gradient(180deg, rgb(255 69 58 / 0.14), rgb(255 255 255 / 0.04));
-  border-color: rgb(255 69 58 / 0.24);
-}
-.dark .calendar-day--selected {
-  border-color: rgb(10 132 255 / 0.5);
+.dark .calendar-day--selected .calendar-day__body {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-blue-500) 84%, var(--color-white, #fff)) 0%,
+    var(--color-blue-500) 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 0 0 2px rgb(10 132 255 / 0.2),
-    0 4px 14px rgb(0 0 0 / 0.3);
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 4px 14px color-mix(in srgb, var(--color-blue-500) 38%, transparent);
+}
+
+/* 节日 / 节气宣传卡：一次性庆祝粒子（纯 transform/opacity，合成层播放） */
+@keyframes festival-fall {
+  0% {
+    transform: translate3d(0, -8px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--festival-dx, 12px), 120px, 0) rotate(340deg);
+    opacity: 0;
+  }
+}
+.festival-confetti {
+  position: absolute;
+  top: -8px;
+  border-radius: 1.5px;
+  will-change: transform, opacity;
+  animation-name: festival-fall;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .festival-confetti {
+    display: none;
+  }
 }
 /* C6 降级：减少透明度 → 实心底，关闭 blur；.flg-glass 饰面自身另有 media query 关闭 */
 @media (prefers-reduced-transparency: reduce) {
@@ -1550,6 +1568,36 @@ body,
 .dark .worklog-toolbar-art {
   opacity: 0.6;
   mix-blend-mode: screen;
+}
+
+/* 日志输入框：与工具栏内搜索框同高同圆角（.lg-toolbar .lg-input 为 36px/18px）
+   特异性须压过全局 textarea:not([class*='lg-']) 统一圆角规则 */
+.surface-input.worklog-input {
+  min-height: 36px;
+  border-radius: 18px;
+  padding: 7px 150px 7px 14px;
+}
+
+/* Portal 菜单（OverlayMenu）：挂到 body 后从触发钮方向轻微放大浮现 */
+.overlay-menu-card {
+  animation: overlay-menu-in 0.16s var(--lg-ease, cubic-bezier(0.25, 0.1, 0.25, 1));
+}
+
+@keyframes overlay-menu-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-menu-card {
+    animation: none;
+  }
 }
 
 /* Active/focused glass border — rotating gradient */
@@ -2309,4 +2357,18 @@ html[data-control-size='spacious']
    最小宽、标签竖排。让承载 slot 独占剩余空间，items 里无需再放 spacer。 */
 .lg-toolbar-slot:has(> .flg-seg-fill) {
   flex: 1;
+}
+
+/* ===== 无轨道分段控件 =====
+   glisse 的 segment 默认给整条轨道铺一层淡灰底（--lg-segment-track），
+   放在卡片里会形成一条灰色色带。--plain 变体去掉轨道底，只保留选中块，
+   并用一圈细描边 + 轻投影让白色胶囊在浅色卡片上依然可辨。 */
+.flg-seg-fill--plain .lg-segmented > .lg-tab-bar-glass {
+  background-image: none;
+}
+
+.flg-seg-fill--plain .lg-segmented-thumb {
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.12);
 }

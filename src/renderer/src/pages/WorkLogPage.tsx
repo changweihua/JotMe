@@ -14,7 +14,8 @@ import {
   FileText,
   Link as LinkIcon,
 } from 'lucide-react';
-import { Button, Input, Menu, SearchField } from 'glisse';
+import { Button, Input, Modal, SearchField, Toolbar } from 'glisse';
+import { OverlayMenu } from '../components/OverlayMenu';
 import { useToast } from '../components/Toast';
 import { motion, AnimatePresence } from 'motion/react';
 import { Fade } from '../components/Motion';
@@ -370,8 +371,84 @@ const LogEntry = memo(function LogEntry({
           active ? 'ring-2 ring-blue-500/70 bg-blue-50 dark:bg-blue-900/30' : ''
         }`}
       >
-        {editing ? (
-          <div className="w-full py-1">
+        <>
+          <div className="flex-1 mr-4 flex items-center gap-2 min-w-0">
+            <span className="text-zinc-800 dark:text-zinc-200 break-all whitespace-pre-wrap leading-relaxed">
+              {query ? (
+                <Highlight text={log.content} query={query} className="whitespace-pre-wrap" />
+              ) : (
+                log.content
+              )}
+            </span>
+            {log.category && (
+              <span className="text-[10px] leading-4 px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 whitespace-nowrap shrink-0 self-center">
+                {log.category}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {attCount > 0 && (
+              <Button
+                variant="glass"
+                aria-label={t('worklog.viewAttachments')}
+                title={t('worklog.viewAttachments')}
+                onClick={() => onToggleExpand(log.id)}
+                icon={<Paperclip />}
+              >
+                <span>{attCount}</span>
+              </Button>
+            )}
+            <span className="text-xs text-zinc-400">{formatTime(log.created_at)}</span>
+            {deleting ? (
+              <div className="flex items-center gap-1">
+                <Button variant="filled" destructive onClick={() => onDelete(log.id)}>
+                  {t('common.confirm')}
+                </Button>
+                <Button variant="glass" onClick={() => onSetDeleting(null)}>
+                  {t('common.cancel')}
+                </Button>
+              </div>
+            ) : (
+              <OverlayMenu
+                aria-label={t('common.actions')}
+                items={[
+                  {
+                    label: t('worklog.editAria'),
+                    icon: <Pencil />,
+                    onSelect: () => onStartEdit(log),
+                  },
+                  {
+                    label: t('worklog.deleteAria'),
+                    icon: <Trash2 />,
+                    destructive: true,
+                    onSelect: () => onSetDeleting(log.id),
+                  },
+                ]}
+              />
+            )}
+          </div>
+        </>
+      </motion.div>
+
+      {/* 编辑工作日志：glisse Modal（原行内编辑已迁移，行保持常显） */}
+      {editing && (
+        <Modal
+          open
+          onOpenChange={(next) => {
+            if (!next) onCancelEdit();
+          }}
+          title={t('worklog.editAria')}
+          size="sm"
+          footer={
+            <>
+              <Modal.Close>{t('common.cancel')}</Modal.Close>
+              <Button variant="filled" icon={<Check />} onClick={onSaveEdit}>
+                {t('worklog.editSave')}
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-2.5">
             <AutoGrowTextarea
               value={editContent}
               onChange={(e) => setEditContent(e.target.value)}
@@ -392,7 +469,7 @@ const LogEntry = memo(function LogEntry({
               className="w-full px-2 py-1.5 text-sm leading-5 border border-[var(--color-border)] rounded-lg outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
               autoFocus
             />
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Input
                 type="text"
                 value={editCategory}
@@ -413,86 +490,10 @@ const LogEntry = memo(function LogEntry({
               <span className="text-[10px] text-zinc-400 hidden sm:inline">
                 {t('worklog.editHint')}
               </span>
-              <div className="ml-auto flex items-center gap-1">
-                <Button
-                  size="sm"
-                  variant="glass"
-                  icon={<Check />}
-                  aria-label={t('worklog.editSave')}
-                  title={t('worklog.editSave')}
-                  onClick={onSaveEdit}
-                />
-                <Button
-                  size="sm"
-                  variant="glass"
-                  icon={<X />}
-                  aria-label={t('worklog.editCancel')}
-                  title={t('worklog.editCancel')}
-                  onClick={onCancelEdit}
-                />
-              </div>
             </div>
           </div>
-        ) : (
-          <>
-            <div className="flex-1 mr-4 flex items-center gap-2 min-w-0">
-              <span className="text-zinc-800 dark:text-zinc-200 break-all whitespace-pre-wrap leading-relaxed">
-                {query ? (
-                  <Highlight text={log.content} query={query} className="whitespace-pre-wrap" />
-                ) : (
-                  log.content
-                )}
-              </span>
-              {log.category && (
-                <span className="text-[10px] leading-4 px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 whitespace-nowrap shrink-0 self-center">
-                  {log.category}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {attCount > 0 && (
-                <Button
-                  variant="glass"
-                  aria-label={t('worklog.viewAttachments')}
-                  title={t('worklog.viewAttachments')}
-                  onClick={() => onToggleExpand(log.id)}
-                  icon={<Paperclip />}
-                >
-                  <span>{attCount}</span>
-                </Button>
-              )}
-              <span className="text-xs text-zinc-400">{formatTime(log.created_at)}</span>
-              {deleting ? (
-                <div className="flex items-center gap-1">
-                  <Button variant="filled" destructive onClick={() => onDelete(log.id)}>
-                    {t('common.confirm')}
-                  </Button>
-                  <Button variant="glass" onClick={() => onSetDeleting(null)}>
-                    {t('common.cancel')}
-                  </Button>
-                </div>
-              ) : (
-                <Menu
-                  aria-label={t('common.actions')}
-                  items={[
-                    {
-                      label: t('worklog.editAria'),
-                      icon: <Pencil />,
-                      onSelect: () => onStartEdit(log),
-                    },
-                    {
-                      label: t('worklog.deleteAria'),
-                      icon: <Trash2 />,
-                      destructive: true,
-                      onSelect: () => onSetDeleting(log.id),
-                    },
-                  ]}
-                />
-              )}
-            </div>
-          </>
-        )}
-      </motion.div>
+        </Modal>
+      )}
       <AnimatePresence initial={false}>
         {expanded && (
           <motion.div
@@ -962,15 +963,89 @@ function WorkLogPage(): ReactNode {
     setEditDate(log.created_at.slice(0, 10));
   }, []);
 
+  const handleImport = async () => {
+    const result = await window.api.import.logs();
+    if (result) {
+      const msg =
+        result.skipped > 0
+          ? t('worklog.importedSkipped', {
+              imported: result.imported,
+              skipped: result.skipped,
+            })
+          : t('worklog.imported', { count: result.imported });
+      toast.success(msg);
+      fetchLogs();
+    }
+  };
+
   const grouped = groupLogsByDate(logs);
 
   return (
     <div className="px-6 py-4">
-      {/* Toolbar: Input + Search + Actions */}
-      {/* 右侧控件顶部对齐：输入框换行增高后，搜索与导入导出不被拉到垂直中间 */}
-      <div className="mb-4 surface-card p-3 flex flex-wrap items-start gap-3">
-        {/* Row 1: Input — full width on small screen */}
-        <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
+      {/* 顶部工具行：glisse Toolbar（搜索 + 导入/导出） */}
+      {/* 输入区：与工具栏内搜索框同高同圆角（.worklog-input 36px/18px） */}
+      <div className="mb-4 surface-card p-3 flex flex-col gap-3">
+        <div className="relative isolate">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden sm:block worklog-toolbar-art"
+          />
+          <Toolbar
+            aria-label={t('worklog.toolbar')}
+            className="relative z-10"
+            items={[
+              <SearchField
+                key="search"
+                ref={searchInputRef}
+                value={search}
+                onValueChange={(next) => handleSearchChange(next)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder={t('worklog.searchPlaceholder')}
+                aria-label={t('worklog.searchPlaceholder')}
+                icon={<Search />}
+                className="w-56"
+              />,
+              'spacer',
+              [
+                {
+                  label: t('common.import'),
+                  icon: (
+                    <span className="flex items-center gap-1.5">
+                      <Upload size={15} />
+                      {t('common.import')}
+                    </span>
+                  ),
+                  onSelect: handleImport,
+                },
+              ],
+              <OverlayMenu
+                key="export"
+                aria-label={t('common.export')}
+                icon={<Download />}
+                align="end"
+                items={[
+                  {
+                    label: t('worklog.exportCsv'),
+                    onSelect: async () => {
+                      const pato = await window.api.export.logs('csv');
+                      if (pato) toast.success(t('worklog.exportedCsv'));
+                    },
+                  },
+                  {
+                    label: t('worklog.exportMarkdown'),
+                    onSelect: async () => {
+                      const pato = await window.api.export.logs('markdown');
+                      if (pato) toast.success(t('worklog.exportedMarkdown'));
+                    },
+                  },
+                ]}
+              />,
+            ]}
+          />
+        </div>
+
+        {/* 输入区 */}
+        <div className="relative w-full">
           <AutoGrowTextarea
             ref={inputRef}
             value={input}
@@ -980,7 +1055,7 @@ function WorkLogPage(): ReactNode {
             placeholder={t('worklog.inputPlaceholder')}
             aria-label={t('worklog.inputAria')}
             maxHeight={120}
-            className={`w-full pl-4 pr-[150px] py-2 text-sm leading-5 border rounded-lg outline-none transition-all surface-input dark:text-zinc-100 ${
+            className={`worklog-input w-full text-sm leading-5 border outline-none transition-all surface-input dark:text-zinc-100 ${
               loading
                 ? 'animate-soake border-red-400 ring-2 ring-red-200'
                 : 'border-[var(--color-border)] focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700'
@@ -1010,75 +1085,6 @@ function WorkLogPage(): ReactNode {
               })}
             </span>
           )}
-        </div>
-
-        {/* 右侧列：控件顶部对齐，单色波纹从底部渐隐融入 */}
-        <div className="relative isolate w-full sm:w-auto sm:self-stretch flex flex-col gap-3">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden sm:block worklog-toolbar-art"
-          />
-          <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* 搜索框：小屏独占一行 */}
-            <div className="relative w-full sm:w-56 sm:flex-none">
-              <SearchField
-                ref={searchInputRef}
-                value={search}
-                onValueChange={(next) => handleSearchChange(next)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder={t('worklog.searchPlaceholder')}
-                aria-label={t('worklog.searchPlaceholder')}
-                icon={<Search />}
-                className="w-full"
-              />
-            </div>
-
-            {/* 导入 / 导出：小屏等宽并排 */}
-            <div className="flex w-full sm:w-auto gap-3">
-              <Button
-                variant="glass"
-                icon={<Upload />}
-                title={t('worklog.import')}
-                onClick={async () => {
-                  const result = await window.api.import.logs();
-                  if (result) {
-                    const msg =
-                      result.skipped > 0
-                        ? t('worklog.importedSkipped', {
-                            imported: result.imported,
-                            skipped: result.skipped,
-                          })
-                        : t('worklog.imported', { count: result.imported });
-                    toast.success(msg);
-                    fetchLogs();
-                  }
-                }}
-              >
-                {t('common.import')}
-              </Button>
-              <Menu
-                aria-label={t('common.export')}
-                icon={<Download />}
-                align="end"
-                items={[
-                  {
-                    label: t('worklog.exportCsv'),
-                    onSelect: async () => {
-                      const pato = await window.api.export.logs('csv');
-                      if (pato) toast.success(t('worklog.exportedCsv'));
-                    },
-                  },
-                  {
-                    label: t('worklog.exportMarkdown'),
-                    onSelect: async () => {
-                      const pato = await window.api.export.logs('markdown');
-                      if (pato) toast.success(t('worklog.exportedMarkdown'));
-                    },
-                  },
-                ]}
-              />
-            </div>
-          </div>
         </div>
       </div>
 

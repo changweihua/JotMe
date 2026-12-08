@@ -88,6 +88,7 @@ export const translations = {
     'worklog.import': '导入日志',
     'worklog.imported': '已从文件导入 {{count}} 条日志',
     'worklog.importedSkipped': '已导入 {{imported}} 条日志，跳过 {{skipped}} 条重复',
+    'worklog.toolbar': '日志工具',
     'worklog.searchInfo': '搜索 "{{keyword}}" — 找到 {{count}} 条记录',
     'worklog.searchTruncated': '已显示前 {{count}} 条，可尝试更精确的关键词',
     'worklog.noResults': '没有找到匹配的日志',
@@ -604,6 +605,7 @@ export const translations = {
     'worklog.import': 'Import logs',
     'worklog.imported': 'Imported {{count}} logs from file',
     'worklog.importedSkipped': 'Imported {{imported}} logs, skipped {{skipped}} duplicates',
+    'worklog.toolbar': 'Log tools',
 
     'kanban.todo': 'Todo',
     'kanban.inProgress': 'In Progress',

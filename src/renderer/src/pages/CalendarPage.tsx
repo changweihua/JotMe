@@ -8,6 +8,10 @@ import {
   getHolidaySourceLabel,
 } from '../lib/holiday';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
+import { SegmentedControlFill } from '../components/SegmentedControlFill';
+import { OverlayMenu } from '../components/OverlayMenu';
+import { FestivalBanner } from '../components/FestivalBanner';
+import { getFestivalInfo } from '../lib/festival';
 import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import {
   Plus,
@@ -23,17 +27,7 @@ import {
   List,
   LayoutGrid,
 } from 'lucide-react';
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  Glass,
-  Input,
-  Modal,
-  SearchField,
-  SegmentedControl,
-  Toolbar,
-} from 'glisse';
+import { Button, Checkbox, Dialog, Glass, Input, Modal, SearchField, Toolbar } from 'glisse';
 
 interface CalEvent {
   id: number;
@@ -221,9 +215,10 @@ const CalendarPage: React.FC = () => {
     setEditingEvent(null);
   };
 
-  const openNewForm = () => {
+  // type 可选：Menu 直选「新增待办 / 新增会议」时显式指定，缺省沿用当前列表页签
+  const openNewForm = (type?: TabType) => {
     resetForm();
-    setFormType(activeTab);
+    setFormType(type ?? activeTab);
     setShowForm(true);
   };
 
@@ -312,6 +307,12 @@ const CalendarPage: React.FC = () => {
     ? ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][selectedDate.date.getDay()]
     : '';
 
+  // 选中日期的节日 / 节气介绍（含宣传图与庆祝粒子）
+  const festivalInfo = useMemo(
+    () => (selectedDate ? getFestivalInfo(selectedDate.date) : null),
+    [selectedDate],
+  );
+
   return (
     <div className="h-full flex flex-col px-6 py-4 overflow-hidden">
       <div className="flex flex-1 flex-col lg:flex-row gap-5 w-full max-w-[1400px] mx-auto min-h-0">
@@ -347,18 +348,22 @@ const CalendarPage: React.FC = () => {
                   },
                 ],
                 'spacer',
-                [
-                  {
-                    label: '新增',
-                    icon: (
-                      <span className="flex items-center gap-1.5">
-                        <Plus size={15} />
-                        新增
-                      </span>
-                    ),
-                    onSelect: openNewForm,
-                  },
-                ],
+                <OverlayMenu
+                  key="new"
+                  aria-label="新增"
+                  icon={<Plus />}
+                  align="end"
+                  items={[
+                    {
+                      label: '新增待办',
+                      onSelect: () => openNewForm('todo'),
+                    },
+                    {
+                      label: '新增会议',
+                      onSelect: () => openNewForm('meeting'),
+                    },
+                  ]}
+                />,
                 <SearchField
                   key="search"
                   aria-label="搜索"
@@ -379,273 +384,239 @@ const CalendarPage: React.FC = () => {
           />
         </div>
 
-        {/* 右侧面板 */}
-        <div className="lg:w-2/5 xl:w-[420px] flex flex-col gap-4 min-h-0 overflow-y-auto">
-          {/* 选中日期卡片 */}
-          <div className="surface-card rounded-2xl p-4 shrink-0">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="flex items-center gap-1.5 text-xs font-semibold text-blue-500 tracking-wide mb-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                  当前选中
-                </h3>
-                <p className="text-lg font-medium text-zinc-800 dark:text-zinc-100">
-                  {selectedDate ? `${selectedDate.dateStr} ${weekDay}` : '\u00A0'}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                  {selectedDate ? (
-                    isHolidayDate(holidays, selectedDate.dateStr) ? (
-                      <span className="text-red-500 dark:text-red-400">
-                        🏖️ {getHolidayName(holidays, selectedDate.dateStr) || '法定假日'}
-                      </span>
-                    ) : isWorkdaySwap(holidays, selectedDate.dateStr) ? (
-                      <span className="text-emerald-600 dark:text-emerald-400">
-                        💼 调休上班（{holidays[selectedDate.dateStr]?.name}）
-                      </span>
-                    ) : (
-                      '📅 普通日'
-                    )
-                  ) : (
-                    ''
-                  )}
-                </p>
-                {holidaySourceLabel && (
-                  <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
-                    数据来源：{holidaySourceLabel}
-                  </p>
-                )}
-              </div>
-            </div>
-            {/* 当日概览 */}
-            <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-zinc-500 dark:text-zinc-400">
-              <span className="flex items-center gap-1">
-                <ListTodo size={13} />
-                待办 {todos.length - doneCount}/{todos.length}
-              </span>
-              <span className="flex items-center gap-1">
-                <Users size={13} />
-                会议 {meetings.length}
-              </span>
-              <span className="flex items-center gap-1">
-                <NotebookPen size={13} />
-                日志 {selectedLogCount}
-              </span>
-            </div>
-          </div>
-
-          {/* 待办 / 会议 面板 */}
+        {/* 右侧面板：选中日期与待办/会议合并为一张卡片，去掉中间的页面底色 */}
+        <div className="lg:w-2/5 xl:w-[420px] flex flex-col min-h-0 overflow-y-auto">
           <div className="surface-card rounded-2xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
-            {/* 类型选择回到右面板原位：glisse SegmentedControl（非第二个 Toolbar） */}
-            <div className="shrink-0 px-3 pt-3 pb-2.5 border-b border-[var(--color-border)] flex justify-center">
-              <SegmentedControl
-                aria-label="待办与会议"
-                className="w-full max-w-[280px]"
-                items={[
-                  {
-                    value: 'todo',
-                    label: (
-                      <span className="flex items-center justify-center gap-1.5">
-                        <ListTodo size={14} />
-                        待办事项
-                      </span>
-                    ),
-                  },
-                  {
-                    value: 'meeting',
-                    label: (
-                      <span className="flex items-center justify-center gap-1.5">
-                        <Users size={14} />
-                        会议预约
-                      </span>
-                    ),
-                  },
-                ]}
-                value={activeTab}
-                onValueChange={(v) => setActiveTab(v as TabType)}
-              />
-            </div>
-            {/* 纯展示列表（工具与表单已移至左上 Toolbar 与 Modal） */}
-            <div className="flex-1 overflow-y-auto px-3 py-2">
-              {eventsLoading ? (
-                <div className="space-y-2 pt-2">
-                  {Array.from({ length: 4 }, (_, i) => (
-                    <div key={i} className="px-2.5 py-2 rounded-lg space-y-1.5">
-                      <SkeletonLine width={`${55 + i * 7}%`} height="0.875rem" />
-                      <SkeletonLine width={`${35 + i * 5}%`} height="0.625rem" />
-                    </div>
-                  ))}
+            {/* 选中日期区 */}
+            <div className="shrink-0 p-4 border-b border-[var(--color-border)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-blue-500 tracking-wide mb-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                    当前选中
+                  </h3>
+                  <p className="text-lg font-medium text-zinc-800 dark:text-zinc-100">
+                    {selectedDate ? `${selectedDate.dateStr} ${weekDay}` : '\u00A0'}
+                  </p>
                 </div>
-              ) : activeTab === 'todo' ? (
-                visibleTodos.length === 0 && !showForm ? (
-                  <EmptyState
-                    icon={<ListTodo size={24} />}
-                    text={query.trim() ? '无匹配的待办' : '当天暂无待办，点击左上方「新增」添加'}
-                  />
-                ) : viewMode === 'grid' ? (
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    {visibleTodos.map((t) => (
-                      <Glass
-                        key={t.id}
-                        interactive
-                        className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
-                      >
-                        <div className="flex items-start gap-2">
+                <div className="text-right">
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                    {selectedDate ? (
+                      isHolidayDate(holidays, selectedDate.dateStr) ? (
+                        <span className="text-red-500 dark:text-red-400">
+                          🏖️ {getHolidayName(holidays, selectedDate.dateStr) || '法定假日'}
+                        </span>
+                      ) : isWorkdaySwap(holidays, selectedDate.dateStr) ? (
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          💼 调休上班（{holidays[selectedDate.dateStr]?.name}）
+                        </span>
+                      ) : (
+                        '📅 普通日'
+                      )
+                    ) : (
+                      ''
+                    )}
+                  </p>
+                  {holidaySourceLabel && (
+                    <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+                      数据来源：{holidaySourceLabel}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {/* 当日概览 */}
+              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="flex items-center gap-1">
+                  <ListTodo size={13} />
+                  待办 {todos.length - doneCount}/{todos.length}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Users size={13} />
+                  会议 {meetings.length}
+                </span>
+                <span className="flex items-center gap-1">
+                  <NotebookPen size={13} />
+                  日志 {selectedLogCount}
+                </span>
+              </div>
+
+              {/* 节日 / 节气介绍：渐变宣传图 + 庆祝粒子 */}
+              {festivalInfo && selectedDate && (
+                <FestivalBanner
+                  key={selectedDate.dateStr}
+                  info={festivalInfo}
+                  seed={selectedDate.dateStr}
+                />
+              )}
+            </div>
+
+            {/* 待办 / 会议 面板 */}
+            <div className="flex flex-col flex-1 min-h-[260px] overflow-hidden">
+              {/* 类型选择回到右面板原位：glisse SegmentedControl（非第二个 Toolbar） */}
+              <div className="shrink-0 px-3 pt-3 pb-2.5 border-b border-[var(--color-border)]">
+                <SegmentedControlFill
+                  aria-label="待办与会议"
+                  items={[
+                    {
+                      value: 'todo',
+                      label: (
+                        <span className="flex items-center justify-center gap-1.5">
+                          <ListTodo size={14} />
+                          待办事项
+                        </span>
+                      ),
+                    },
+                    {
+                      value: 'meeting',
+                      label: (
+                        <span className="flex items-center justify-center gap-1.5">
+                          <Users size={14} />
+                          会议预约
+                        </span>
+                      ),
+                    },
+                  ]}
+                  value={activeTab}
+                  onValueChange={(v) => setActiveTab(v as TabType)}
+                  className="flg-seg-fill--plain"
+                />
+              </div>
+              {/* 纯展示列表（工具与表单已移至左上 Toolbar 与 Modal） */}
+              <div className="flex-1 overflow-y-auto px-3 py-2">
+                {eventsLoading ? (
+                  <div className="space-y-2 pt-2">
+                    {Array.from({ length: 4 }, (_, i) => (
+                      <div key={i} className="px-2.5 py-2 rounded-lg space-y-1.5">
+                        <SkeletonLine width={`${55 + i * 7}%`} height="0.875rem" />
+                        <SkeletonLine width={`${35 + i * 5}%`} height="0.625rem" />
+                      </div>
+                    ))}
+                  </div>
+                ) : activeTab === 'todo' ? (
+                  visibleTodos.length === 0 && !showForm ? (
+                    <EmptyState
+                      icon={<ListTodo size={24} />}
+                      text={query.trim() ? '无匹配的待办' : '当天暂无待办，点击上方「新增」添加'}
+                    />
+                  ) : viewMode === 'grid' ? (
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      {visibleTodos.map((t) => (
+                        <Glass
+                          key={t.id}
+                          interactive
+                          className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
+                        >
+                          <div className="flex items-start gap-2">
+                            <Checkbox
+                              className="shrink-0 mt-0.5"
+                              checked={Boolean(t.completed)}
+                              onCheckedChange={() => handleToggleTodo(t)}
+                              aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
+                            />
+                            <p
+                              className={`text-sm leading-snug break-words ${
+                                t.completed
+                                  ? 'text-zinc-400 dark:text-zinc-500 line-through'
+                                  : 'text-zinc-800 dark:text-zinc-100'
+                              }`}
+                            >
+                              {t.title}
+                            </p>
+                          </div>
+                          {t.description && (
+                            <p className="text-xs text-zinc-400 dark:text-zinc-500 break-words line-clamp-2">
+                              {t.description}
+                            </p>
+                          )}
+                          <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition -mt-0.5">
+                            <IconBtn onClick={() => openEditForm(t)} title="编辑">
+                              <Pencil size={12} />
+                            </IconBtn>
+                            <IconBtn onClick={() => handleDelete(t.id)} title="删除" danger>
+                              <Trash2 size={12} />
+                            </IconBtn>
+                          </div>
+                        </Glass>
+                      ))}
+                    </div>
+                  ) : (
+                    <ul className="space-y-1">
+                      {visibleTodos.map((t) => (
+                        <li
+                          key={t.id}
+                          className="group flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition"
+                        >
                           <Checkbox
                             className="shrink-0 mt-0.5"
                             checked={Boolean(t.completed)}
                             onCheckedChange={() => handleToggleTodo(t)}
                             aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
                           />
-                          <p
-                            className={`text-sm leading-snug break-words ${
-                              t.completed
-                                ? 'text-zinc-400 dark:text-zinc-500 line-through'
-                                : 'text-zinc-800 dark:text-zinc-100'
-                            }`}
-                          >
-                            {t.title}
-                          </p>
+                          <div className="flex-1 min-w-0">
+                            <p
+                              className={`text-sm leading-snug break-words ${
+                                t.completed
+                                  ? 'text-zinc-400 dark:text-zinc-500 line-through'
+                                  : 'text-zinc-800 dark:text-zinc-100'
+                              }`}
+                            >
+                              {t.title}
+                            </p>
+                            {t.description && (
+                              <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5 break-words">
+                                {t.description}
+                              </p>
+                            )}
+                          </div>
+                          <div className="shrink-0 hidden group-hover:flex items-center gap-0.5">
+                            <IconBtn onClick={() => openEditForm(t)} title="编辑">
+                              <Pencil size={12} />
+                            </IconBtn>
+                            <IconBtn onClick={() => handleDelete(t.id)} title="删除" danger>
+                              <Trash2 size={12} />
+                            </IconBtn>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                ) : visibleMeetings.length === 0 && !showForm ? (
+                  <EmptyState
+                    icon={<Users size={24} />}
+                    text={query.trim() ? '无匹配的会议' : '当天暂无会议，点击上方「新增」预约'}
+                  />
+                ) : viewMode === 'grid' ? (
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    {visibleMeetings.map((m) => (
+                      <Glass
+                        key={m.id}
+                        interactive
+                        className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
+                      >
+                        <p className="text-sm font-medium leading-snug text-zinc-800 dark:text-zinc-100 break-words">
+                          {m.title}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                          {m.start_time && (
+                            <span className="flex items-center gap-1">
+                              <Clock size={11} />
+                              {m.start_time}
+                              {m.end_time ? ` – ${m.end_time}` : ''}
+                            </span>
+                          )}
+                          {m.location && (
+                            <span className="flex items-center gap-1 min-w-0 truncate">
+                              <MapPin size={11} />
+                              {m.location}
+                            </span>
+                          )}
                         </div>
-                        {t.description && (
+                        {m.description && (
                           <p className="text-xs text-zinc-400 dark:text-zinc-500 break-words line-clamp-2">
-                            {t.description}
+                            {m.description}
                           </p>
                         )}
                         <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition -mt-0.5">
-                          <IconBtn onClick={() => openEditForm(t)} title="编辑">
-                            <Pencil size={12} />
-                          </IconBtn>
-                          <IconBtn onClick={() => handleDelete(t.id)} title="删除" danger>
-                            <Trash2 size={12} />
-                          </IconBtn>
-                        </div>
-                      </Glass>
-                    ))}
-                  </div>
-                ) : (
-                  <ul className="space-y-1">
-                    {visibleTodos.map((t) => (
-                      <li
-                        key={t.id}
-                        className="group flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition"
-                      >
-                        <Checkbox
-                          className="shrink-0 mt-0.5"
-                          checked={Boolean(t.completed)}
-                          onCheckedChange={() => handleToggleTodo(t)}
-                          aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p
-                            className={`text-sm leading-snug break-words ${
-                              t.completed
-                                ? 'text-zinc-400 dark:text-zinc-500 line-through'
-                                : 'text-zinc-800 dark:text-zinc-100'
-                            }`}
-                          >
-                            {t.title}
-                          </p>
-                          {t.description && (
-                            <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5 break-words">
-                              {t.description}
-                            </p>
-                          )}
-                        </div>
-                        <div className="shrink-0 hidden group-hover:flex items-center gap-0.5">
-                          <IconBtn onClick={() => openEditForm(t)} title="编辑">
-                            <Pencil size={12} />
-                          </IconBtn>
-                          <IconBtn onClick={() => handleDelete(t.id)} title="删除" danger>
-                            <Trash2 size={12} />
-                          </IconBtn>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              ) : visibleMeetings.length === 0 && !showForm ? (
-                <EmptyState
-                  icon={<Users size={24} />}
-                  text={query.trim() ? '无匹配的会议' : '当天暂无会议，点击左上方「新增」预约'}
-                />
-              ) : viewMode === 'grid' ? (
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  {visibleMeetings.map((m) => (
-                    <Glass
-                      key={m.id}
-                      interactive
-                      className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
-                    >
-                      <p className="text-sm font-medium leading-snug text-zinc-800 dark:text-zinc-100 break-words">
-                        {m.title}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                        {m.start_time && (
-                          <span className="flex items-center gap-1">
-                            <Clock size={11} />
-                            {m.start_time}
-                            {m.end_time ? ` – ${m.end_time}` : ''}
-                          </span>
-                        )}
-                        {m.location && (
-                          <span className="flex items-center gap-1 min-w-0 truncate">
-                            <MapPin size={11} />
-                            {m.location}
-                          </span>
-                        )}
-                      </div>
-                      {m.description && (
-                        <p className="text-xs text-zinc-400 dark:text-zinc-500 break-words line-clamp-2">
-                          {m.description}
-                        </p>
-                      )}
-                      <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition -mt-0.5">
-                        <IconBtn onClick={() => openEditForm(m)} title="编辑">
-                          <Pencil size={12} />
-                        </IconBtn>
-                        <IconBtn onClick={() => handleDelete(m.id)} title="删除" danger>
-                          <Trash2 size={12} />
-                        </IconBtn>
-                      </div>
-                    </Glass>
-                  ))}
-                </div>
-              ) : (
-                <ul className="space-y-2">
-                  {visibleMeetings.map((m) => (
-                    <li
-                      key={m.id}
-                      className="group relative px-3 py-2.5 rounded-xl bg-gradient-to-r from-purple-50/80 to-indigo-50/50 dark:from-purple-900/20 dark:to-indigo-900/10 border border-purple-100/70 dark:border-purple-800/40 hover:shadow-sm transition"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100 truncate">
-                            {m.title}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            {m.start_time && (
-                              <span className="flex items-center gap-1">
-                                <Clock size={11} />
-                                {m.start_time}
-                                {m.end_time ? ` – ${m.end_time}` : ''}
-                              </span>
-                            )}
-                            {m.location && (
-                              <span className="flex items-center gap-1 truncate max-w-[180px]">
-                                <MapPin size={11} />
-                                {m.location}
-                              </span>
-                            )}
-                          </div>
-                          {m.description && (
-                            <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1 break-words">
-                              {m.description}
-                            </p>
-                          )}
-                        </div>
-                        <div className="shrink-0 hidden group-hover:flex items-center gap-0.5">
                           <IconBtn onClick={() => openEditForm(m)} title="编辑">
                             <Pencil size={12} />
                           </IconBtn>
@@ -653,24 +624,69 @@ const CalendarPage: React.FC = () => {
                             <Trash2 size={12} />
                           </IconBtn>
                         </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                      </Glass>
+                    ))}
+                  </div>
+                ) : (
+                  <ul className="space-y-2">
+                    {visibleMeetings.map((m) => (
+                      <li
+                        key={m.id}
+                        className="group relative px-3 py-2.5 rounded-xl bg-gradient-to-r from-purple-50/80 to-indigo-50/50 dark:from-purple-900/20 dark:to-indigo-900/10 border border-purple-100/70 dark:border-purple-800/40 hover:shadow-sm transition"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100 truncate">
+                              {m.title}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                              {m.start_time && (
+                                <span className="flex items-center gap-1">
+                                  <Clock size={11} />
+                                  {m.start_time}
+                                  {m.end_time ? ` – ${m.end_time}` : ''}
+                                </span>
+                              )}
+                              {m.location && (
+                                <span className="flex items-center gap-1 truncate max-w-[180px]">
+                                  <MapPin size={11} />
+                                  {m.location}
+                                </span>
+                              )}
+                            </div>
+                            {m.description && (
+                              <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1 break-words">
+                                {m.description}
+                              </p>
+                            )}
+                          </div>
+                          <div className="shrink-0 hidden group-hover:flex items-center gap-0.5">
+                            <IconBtn onClick={() => openEditForm(m)} title="编辑">
+                              <Pencil size={12} />
+                            </IconBtn>
+                            <IconBtn onClick={() => handleDelete(m.id)} title="删除" danger>
+                              <Trash2 size={12} />
+                            </IconBtn>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* 底部统计 */}
+              {activeTab === 'todo' && todos.length > 0 && (
+                <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)] text-xs text-zinc-400 dark:text-zinc-500 flex items-center justify-between">
+                  <span>共 {todos.length} 项</span>
+                  <span className="flex items-center gap-1">
+                    <CheckCircle2 size={12} className="text-green-500" />
+                    已完成 {doneCount} ·{' '}
+                    {todos.length > 0 ? Math.round((doneCount / todos.length) * 100) : 0}%
+                  </span>
+                </div>
               )}
             </div>
-
-            {/* 底部统计 */}
-            {activeTab === 'todo' && todos.length > 0 && (
-              <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)] text-xs text-zinc-400 dark:text-zinc-500 flex items-center justify-between">
-                <span>共 {todos.length} 项</span>
-                <span className="flex items-center gap-1">
-                  <CheckCircle2 size={12} className="text-green-500" />
-                  已完成 {doneCount} ·{' '}
-                  {todos.length > 0 ? Math.round((doneCount / todos.length) * 100) : 0}%
-                </span>
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -684,7 +700,7 @@ const CalendarPage: React.FC = () => {
             resetForm();
           }
         }}
-        title={editingEvent ? '编辑事项' : `新增${formType === 'todo' ? '待办' : '会议'}`}
+        title={`${editingEvent ? '编辑' : '新增'}${formType === 'todo' ? '待办' : '会议'}`}
         size="sm"
         footer={
           <>
@@ -696,16 +712,6 @@ const CalendarPage: React.FC = () => {
         }
       >
         <div className="space-y-2.5">
-          {/* 类型选项：新增时可切换待办/会议，下方字段随之动态区分 */}
-          <SegmentedControl
-            aria-label="类型"
-            items={[
-              { value: 'todo', label: '待办' },
-              { value: 'meeting', label: '会议' },
-            ]}
-            value={formType}
-            onValueChange={(v) => setFormType(v as TabType)}
-          />
           <Input
             value={title}
             onValueChange={(next) => setTitle(next)}

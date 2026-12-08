@@ -33,7 +33,6 @@ import {
   Calendar,
   Pencil,
   Check,
-  X,
 } from 'lucide-react';
 import { Button, Input, Modal, Toolbar } from 'glisse';
 import { useTaskStore } from '../stores/taskStore';
@@ -272,145 +271,142 @@ function SortableTaskCard({
   const closePicker = useCallback(() => setPickerRect(null), []);
 
   return (
-    <motion.div
-      ref={setNodeRef}
-      style={style}
-      className="group flex items-start gap-2 p-3 surface-card rounded-lg shadow-sm hover:shadow-md transition-all duration-200 card-hover"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: MOTION_EASE }}
-    >
-      <button
-        {...attributes}
-        {...listeners}
-        className="mt-0.5 p-0.5 text-zinc-300 hover:text-zinc-500 cursor-grab active:cursor-grabbing shrink-0"
+    <>
+      <motion.div
+        ref={setNodeRef}
+        style={style}
+        className="group flex items-start gap-2 p-3 surface-card rounded-lg shadow-sm hover:shadow-md transition-all duration-200 card-hover"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: MOTION_EASE }}
       >
-        <GripVertical className="w-4 h-4" />
-      </button>
-      <div className="flex-1 min-w-0">
-        {editing ? (
-          <div className="space-y-1.5" onKeyDown={handleEditKeyDown}>
-            {/* 标题输入 */}
-            <Input
-              ref={titleInputRef}
-              size="sm"
-              value={editTitle}
-              onValueChange={(next) => setEditTitle(next)}
-              className="w-full"
-              placeholder={t('kanban.taskTitle')}
-            />
-
-            {/* 描述输入 */}
-            <textarea
-              value={editDesc}
-              onChange={(e) => setEditDesc(e.target.value)}
-              className="w-full px-2 py-1 text-xs border border-zinc-300 dark:border-zinc-600 rounded outline-none focus:border-blue-400 surface-input dark:text-zinc-100 resize-none"
-              placeholder={t('kanban.descriptionPlaceholder')}
-              rows={2}
-            />
-
-            {/* 新增：Markdown 预览 */}
-            {editDesc && (
-              <div className="mt-1.5 p-2 border border-zinc-200 dark:border-zinc-700 rounded surface-inset">
-                <p className="text-[10px] text-zinc-400 mb-0.5">预览：</p>
-                <div className="text-xs prose prose-sm max-w-none">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
-                </div>
-              </div>
-            )}
-
-            {/* 操作按钮 */}
-            <div className="flex items-center gap-1">
-              <Button
-                size="sm"
-                icon={<Check />}
-                onClick={saveEdit}
-                aria-label={t('kanban.saveShortcut', { shortcut: SAVE_SHORTCUT_LABEL })}
-                title={t('kanban.saveShortcut', { shortcut: SAVE_SHORTCUT_LABEL })}
-              />
-              <Button
-                size="sm"
-                icon={<X />}
-                onClick={cancelEdit}
-                aria-label={t('kanban.cancelShortcut')}
-                title={t('kanban.cancelShortcut')}
-              />
+        <button
+          {...attributes}
+          {...listeners}
+          className="mt-0.5 p-0.5 text-zinc-300 hover:text-zinc-500 cursor-grab active:cursor-grabbing shrink-0"
+        >
+          <GripVertical className="w-4 h-4" />
+        </button>
+        <div className="flex-1 min-w-0">
+          <p
+            className={`text-sm text-zinc-800 dark:text-zinc-200 wrap-break-word ${canEdit ? 'cursor-pointer' : ''}`}
+            onDoubleClick={startEdit}
+          >
+            {task.title}
+          </p>
+          {task.description && (
+            <div className="text-xs text-zinc-400 mt-1 prose prose-sm max-w-none">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
             </div>
-          </div>
-        ) : (
-          <>
-            <p
-              className={`text-sm text-zinc-800 dark:text-zinc-200 wrap-break-word ${canEdit ? 'cursor-pointer' : ''}`}
-              onDoubleClick={startEdit}
-            >
-              {task.title}
-            </p>
-            {task.description && (
-              <div className="text-xs text-zinc-400 mt-1 prose prose-sm max-w-none">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
-              </div>
-            )}
-          </>
-        )}
-        {!editing && onSetDue && (
-          <div className="flex items-center gap-2 mt-1">
-            {task.due_date ? (
+          )}
+          {onSetDue && (
+            <div className="flex items-center gap-2 mt-1">
+              {task.due_date ? (
+                <Button
+                  size="sm"
+                  variant="glass"
+                  icon={<Calendar />}
+                  onClick={openPicker}
+                  className={dueColor}
+                  title={t('kanban.dueTitle', { date: task.due_date })}
+                >
+                  {formatDue(task.due_date)}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="glass"
+                  icon={<Calendar />}
+                  onClick={openPicker}
+                  className="opacity-0 group-hover:opacity-100 transition-all"
+                >
+                  {t('kanban.due')}
+                </Button>
+              )}
+              {pickerRect && (
+                <DatePickerPortal
+                  anchorRect={pickerRect}
+                  defaultValue={task.due_date || ''}
+                  onChange={handleDateChange}
+                  onClose={closePicker}
+                />
+              )}
+            </div>
+          )}
+        </div>
+        {!editing && (
+          <div className="flex items-center gap-0.5 shrink-0">
+            {canEdit && (
               <Button
                 size="sm"
                 variant="glass"
-                icon={<Calendar />}
-                onClick={openPicker}
-                className={dueColor}
-                title={t('kanban.dueTitle', { date: task.due_date })}
-              >
-                {formatDue(task.due_date)}
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant="glass"
-                icon={<Calendar />}
-                onClick={openPicker}
+                icon={<Pencil />}
+                onClick={startEdit}
                 className="opacity-0 group-hover:opacity-100 transition-all"
-              >
-                {t('kanban.due')}
-              </Button>
-            )}
-            {pickerRect && (
-              <DatePickerPortal
-                anchorRect={pickerRect}
-                defaultValue={task.due_date || ''}
-                onChange={handleDateChange}
-                onClose={closePicker}
+                aria-label={t('kanban.editTask')}
               />
             )}
-          </div>
-        )}
-      </div>
-      {!editing && (
-        <div className="flex items-center gap-0.5 shrink-0">
-          {canEdit && (
             <Button
               size="sm"
               variant="glass"
-              icon={<Pencil />}
-              onClick={startEdit}
+              icon={<Trash2 />}
+              destructive
+              onClick={() => onDelete(task.id)}
               className="opacity-0 group-hover:opacity-100 transition-all"
-              aria-label={t('kanban.editTask')}
+              aria-label={t('kanban.deleteTask')}
             />
-          )}
-          <Button
-            size="sm"
-            variant="glass"
-            icon={<Trash2 />}
-            destructive
-            onClick={() => onDelete(task.id)}
-            className="opacity-0 group-hover:opacity-100 transition-all"
-            aria-label={t('kanban.deleteTask')}
+          </div>
+        )}
+      </motion.div>
+
+      {/* 编辑任务：glisse Modal（表单 → Modal 规范，原行内编辑已迁移） */}
+      <Modal
+        open={editing}
+        onOpenChange={(next) => {
+          if (!next) cancelEdit();
+        }}
+        title={t('kanban.editTask')}
+        size="sm"
+        footer={
+          <>
+            <Modal.Close>{t('common.cancel')}</Modal.Close>
+            <Button
+              variant="filled"
+              icon={<Check />}
+              disabled={!editTitle.trim()}
+              onClick={saveEdit}
+              title={t('kanban.saveShortcut', { shortcut: SAVE_SHORTCUT_LABEL })}
+            >
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-2" onKeyDown={handleEditKeyDown}>
+          <Input
+            ref={titleInputRef}
+            value={editTitle}
+            onValueChange={(next) => setEditTitle(next)}
+            placeholder={t('kanban.taskTitle')}
           />
+          <textarea
+            value={editDesc}
+            onChange={(e) => setEditDesc(e.target.value)}
+            className="w-full px-2 py-1 text-xs border border-zinc-300 dark:border-zinc-600 rounded outline-none focus:border-blue-400 surface-input dark:text-zinc-100 resize-none"
+            placeholder={t('kanban.descriptionPlaceholder')}
+            rows={3}
+          />
+          {editDesc && (
+            <div className="p-2 border border-zinc-200 dark:border-zinc-700 rounded surface-inset">
+              <p className="text-[10px] text-zinc-400 mb-0.5">预览：</p>
+              <div className="text-xs prose prose-sm max-w-none">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </motion.div>
+      </Modal>
+    </>
   );
 }
 
@@ -769,258 +765,264 @@ function KanbanPage(): ReactNode {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex gap-4 overflow-hidden p-4">
-        {/* Main Board Area */}
-        <div className="flex-1 min-w-0">
-          {/* Add task */}
-          <div className="mb-6">
-            <Toolbar
-              aria-label={t('kanban.newTask')}
-              items={[
-                <Input
-                  key="title"
-                  value={newTaskTitle}
-                  onValueChange={(next) => setNewTaskTitle(next)}
-                  onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleAddTask()}
-                  onFocus={() => setShowDescInput(true)}
-                  placeholder={t('kanban.newTask')}
-                  className="flex-1"
-                />,
-                'spacer',
-                [
-                  {
-                    label: t('common.add'),
-                    icon: <Plus />,
-                    onSelect: handleAddTask,
-                  },
-                ],
-              ]}
+      <div className="flex flex-col gap-4 overflow-hidden p-4">
+        {/* 顶部工具区：新增任务输入、添加按钮与草稿箱折叠三件合一 */}
+        <Toolbar
+          aria-label={t('kanban.newTask')}
+          items={[
+            <Input
+              key="title"
+              value={newTaskTitle}
+              onValueChange={(next) => setNewTaskTitle(next)}
+              onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleAddTask()}
+              onFocus={() => setShowDescInput(true)}
+              placeholder={t('kanban.newTask')}
+              className="flex-1"
+            />,
+            'spacer',
+            [
+              {
+                label: t('common.add'),
+                icon: (
+                  <span className="flex items-center gap-1.5">
+                    <Plus size={15} />
+                    {t('common.add')}
+                  </span>
+                ),
+                onSelect: handleAddTask,
+              },
+            ],
+            <Button
+              key="draft-toggle"
+              variant="glass"
+              aria-label={draftOpen ? t('kanban.collapseDrafts') : t('kanban.expandDrafts')}
+              icon={draftOpen ? <ChevronRight /> : <ChevronLeft />}
+              onClick={() => {
+                const next = !draftOpen;
+                setDraftOpen(next);
+                localStorage.setItem('kanban:draftOpen', String(next));
+              }}
+            />,
+          ]}
+        />
+        {showDescInput && (
+          <FadeIn className="mt-2 flex gap-2">
+            <Input
+              value={newTaskDesc}
+              onValueChange={(next) => setNewTaskDesc(next)}
+              onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
+              placeholder={t('kanban.newDescription')}
+              className="flex-1"
             />
-            {showDescInput && (
-              <FadeIn className="mt-2 flex gap-2">
-                <Input
-                  value={newTaskDesc}
-                  onValueChange={(next) => setNewTaskDesc(next)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
-                  placeholder={t('kanban.newDescription')}
-                  className="flex-1"
-                />
-                <Input
-                  type="date"
-                  value={newTaskDate}
-                  onValueChange={(next) => setNewTaskDate(next)}
-                />
-              </FadeIn>
-            )}
-          </div>
+            <Input type="date" value={newTaskDate} onValueChange={(next) => setNewTaskDate(next)} />
+          </FadeIn>
+        )}
 
-          {/* Board */}
-          <div className="grid grid-cols-3 gap-4">
-            {COLUMNS.map((col) => {
-              const columnTasks = getColumnTasks(col.id);
-              // 已完成列：默认只展示前 DONE_PREVIEW_COUNT 条，其余折叠（仅 done 列生效）
-              const isDoneColumn = col.id === 'done';
-              const visibleTasks = isDoneColumn
-                ? columnTasks.slice(0, DONE_PREVIEW_COUNT)
-                : columnTasks;
-              const hiddenTasks = isDoneColumn ? columnTasks.slice(DONE_PREVIEW_COUNT) : [];
-              const hiddenCount = hiddenTasks.length;
-              const collapsible = isDoneColumn && hiddenCount > 0;
-              // 折叠时对可见列表尾部施加渐隐遮罩，溶入页面背景（CSS 变量自动适配暗色模式）
-              const fadeMask =
-                collapsible && !doneOpen
-                  ? 'linear-gradient(to bottom, black calc(100% - 56px), transparent 100%)'
-                  : undefined;
-              return (
-                <div key={col.id} className="min-h-50">
-                  <div className={`flex items-center gap-2 mb-3 pb-2 border-b-2 ${col.color}`}>
-                    <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                      {t(col.labelKey)}
-                    </h3>
-                    <span className="text-xs text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
-                      {columnTasks.length}
-                    </span>
-                  </div>
-                  <SortableContext
-                    items={columnTasks.map((t) => t.id)}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    <DroppableColumn id={col.id}>
-                      {/* 可见卡片列表：折叠态加渐隐遮罩（遮罩只影响视觉，不影响拖拽命中） */}
-                      <div
-                        className="space-y-2"
-                        style={
-                          fadeMask ? { maskImage: fadeMask, WebkitMaskImage: fadeMask } : undefined
-                        }
-                      >
-                        {visibleTasks.map((task) => (
-                          <SortableTaskCard
-                            key={task.id}
-                            task={task}
-                            onDelete={handleDelete}
-                            onSetDue={handleSetDue}
-                            onUpdate={handleUpdate}
-                          />
-                        ))}
-                        {columnTasks.length === 0 && (
-                          <div className="text-center py-8 text-xs text-text-tertiary">
-                            {t('kanban.dropHere')}
+        <div className="flex gap-4 flex-1 min-h-0 overflow-hidden">
+          {/* Main Board Area */}
+          <div className="flex-1 min-w-0">
+            {/* Board */}
+            <div className="grid grid-cols-3 gap-4">
+              {COLUMNS.map((col) => {
+                const columnTasks = getColumnTasks(col.id);
+                // 已完成列：默认只展示前 DONE_PREVIEW_COUNT 条，其余折叠（仅 done 列生效）
+                const isDoneColumn = col.id === 'done';
+                const visibleTasks = isDoneColumn
+                  ? columnTasks.slice(0, DONE_PREVIEW_COUNT)
+                  : columnTasks;
+                const hiddenTasks = isDoneColumn ? columnTasks.slice(DONE_PREVIEW_COUNT) : [];
+                const hiddenCount = hiddenTasks.length;
+                const collapsible = isDoneColumn && hiddenCount > 0;
+                // 折叠时对可见列表尾部施加渐隐遮罩，溶入页面背景（CSS 变量自动适配暗色模式）
+                const fadeMask =
+                  collapsible && !doneOpen
+                    ? 'linear-gradient(to bottom, black calc(100% - 56px), transparent 100%)'
+                    : undefined;
+                return (
+                  <div key={col.id} className="min-h-50">
+                    <div className={`flex items-center gap-2 mb-3 pb-2 border-b-2 ${col.color}`}>
+                      <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                        {t(col.labelKey)}
+                      </h3>
+                      <span className="text-xs text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                        {columnTasks.length}
+                      </span>
+                    </div>
+                    <SortableContext
+                      items={columnTasks.map((t) => t.id)}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      <DroppableColumn id={col.id}>
+                        {/* 可见卡片列表：折叠态加渐隐遮罩（遮罩只影响视觉，不影响拖拽命中） */}
+                        <div
+                          className="space-y-2"
+                          style={
+                            fadeMask
+                              ? { maskImage: fadeMask, WebkitMaskImage: fadeMask }
+                              : undefined
+                          }
+                        >
+                          {visibleTasks.map((task) => (
+                            <SortableTaskCard
+                              key={task.id}
+                              task={task}
+                              onDelete={handleDelete}
+                              onSetDue={handleSetDue}
+                              onUpdate={handleUpdate}
+                            />
+                          ))}
+                          {columnTasks.length === 0 && (
+                            <div className="text-center py-8 text-xs text-text-tertiary">
+                              {t('kanban.dropHere')}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* 折叠的其余已完成任务：平滑高度展开 + 级联入场（拖拽中禁用位移动画以免污染测量） */}
+                        <AnimatePresence initial={false}>
+                          {collapsible && doneOpen && (
+                            <motion.div
+                              key="done-hidden"
+                              className="overflow-hidden"
+                              initial={{ height: 0 }}
+                              animate={{ height: 'auto' }}
+                              exit={{ height: 0 }}
+                              transition={{ duration: 0.4, ease: MOTION_EASE }}
+                            >
+                              <div className="space-y-2 pt-2">
+                                {hiddenTasks.map((task, i) => (
+                                  <motion.div
+                                    key={task.id}
+                                    initial={activeTask ? false : { opacity: 0, y: 12 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{
+                                      duration: 0.3,
+                                      delay: activeTask ? 0 : Math.min(i * 0.05, 0.35),
+                                      ease: MOTION_EASE,
+                                    }}
+                                  >
+                                    <SortableTaskCard
+                                      task={task}
+                                      onDelete={handleDelete}
+                                      onSetDue={handleSetDue}
+                                      onUpdate={handleUpdate}
+                                    />
+                                  </motion.div>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+
+                        {/* 展开/收起按钮：固定插槽位于可见列表与折叠区之后，随高度动画平滑推移，hover 微交互 */}
+                        {collapsible && (
+                          <div className="mt-2 flex justify-center">
+                            <Button
+                              size="sm"
+                              variant="glass"
+                              onClick={toggleDoneOpen}
+                              aria-expanded={doneOpen}
+                              aria-label={
+                                doneOpen
+                                  ? t('kanban.doneCollapse')
+                                  : t('kanban.doneExpand', { count: hiddenCount })
+                              }
+                              icon={
+                                <ChevronDown
+                                  className={`transition-transform duration-300 ${
+                                    doneOpen ? 'rotate-180' : ''
+                                  }`}
+                                />
+                              }
+                            >
+                              {doneOpen
+                                ? t('kanban.doneCollapse')
+                                : t('kanban.doneExpand', { count: hiddenCount })}
+                            </Button>
                           </div>
                         )}
-                      </div>
-
-                      {/* 折叠的其余已完成任务：平滑高度展开 + 级联入场（拖拽中禁用位移动画以免污染测量） */}
-                      <AnimatePresence initial={false}>
-                        {collapsible && doneOpen && (
-                          <motion.div
-                            key="done-hidden"
-                            className="overflow-hidden"
-                            initial={{ height: 0 }}
-                            animate={{ height: 'auto' }}
-                            exit={{ height: 0 }}
-                            transition={{ duration: 0.4, ease: MOTION_EASE }}
-                          >
-                            <div className="space-y-2 pt-2">
-                              {hiddenTasks.map((task, i) => (
-                                <motion.div
-                                  key={task.id}
-                                  initial={activeTask ? false : { opacity: 0, y: 12 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  transition={{
-                                    duration: 0.3,
-                                    delay: activeTask ? 0 : Math.min(i * 0.05, 0.35),
-                                    ease: MOTION_EASE,
-                                  }}
-                                >
-                                  <SortableTaskCard
-                                    task={task}
-                                    onDelete={handleDelete}
-                                    onSetDue={handleSetDue}
-                                    onUpdate={handleUpdate}
-                                  />
-                                </motion.div>
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      {/* 展开/收起按钮：固定插槽位于可见列表与折叠区之后，随高度动画平滑推移，hover 微交互 */}
-                      {collapsible && (
-                        <div className="mt-2 flex justify-center">
-                          <Button
-                            size="sm"
-                            variant="glass"
-                            onClick={toggleDoneOpen}
-                            aria-expanded={doneOpen}
-                            aria-label={
-                              doneOpen
-                                ? t('kanban.doneCollapse')
-                                : t('kanban.doneExpand', { count: hiddenCount })
-                            }
-                            icon={
-                              <ChevronDown
-                                className={`transition-transform duration-300 ${
-                                  doneOpen ? 'rotate-180' : ''
-                                }`}
-                              />
-                            }
-                          >
-                            {doneOpen
-                              ? t('kanban.doneCollapse')
-                              : t('kanban.doneExpand', { count: hiddenCount })}
-                          </Button>
-                        </div>
-                      )}
-                    </DroppableColumn>
-                  </SortableContext>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Draft Box Sidebar */}
-        <div
-          className={`shrink-0 border-l border-zinc-200 dark:border-zinc-700 rounded-lg transition-all flex flex-col ${
-            draftOpen ? 'w-56' : 'w-10'
-          }`}
-        >
-          {/* Toggle Button */}
-          <Button
-            variant="glass"
-            aria-label={draftOpen ? t('kanban.collapseDrafts') : t('kanban.expandDrafts')}
-            className="w-full rounded-b-none border-0 border-b border-zinc-200 dark:border-zinc-700"
-            icon={draftOpen ? <ChevronRight /> : <ChevronLeft />}
-            onClick={() => {
-              const next = !draftOpen;
-              setDraftOpen(next);
-              localStorage.setItem('kanban:draftOpen', String(next));
-            }}
-          />
-
-          {!draftOpen && (
-            <div className="flex flex-col items-center gap-1 pt-3">
-              <Archive className="w-4 h-4 text-zinc-400" />
-              <span className="text-xs text-zinc-400" style={{ writingMode: 'vertical-rl' }}>
-                {t('kanban.draftsCollapsed', { count: draftTasks.length })}
-              </span>
+                      </DroppableColumn>
+                    </SortableContext>
+                  </div>
+                );
+              })}
             </div>
-          )}
+          </div>
 
-          {draftOpen && (
-            <div className="flex flex-col flex-1 overflow-hidden">
-              <div className="flex items-center gap-2 px-3 py-3 border-b border-zinc-200 dark:border-zinc-700">
+          {/* Draft Box Sidebar */}
+          <div
+            className={`shrink-0 border-l border-zinc-200 dark:border-zinc-700 rounded-lg transition-all flex flex-col ${
+              draftOpen ? 'w-56' : 'w-10'
+            }`}
+          >
+            {!draftOpen && (
+              <div className="flex flex-col items-center gap-1 pt-3">
                 <Archive className="w-4 h-4 text-zinc-400" />
-                <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  {t('kanban.drafts')}
-                </h3>
-                <span className="text-xs text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
-                  {draftTasks.length}
+                <span className="text-xs text-zinc-400" style={{ writingMode: 'vertical-rl' }}>
+                  {t('kanban.draftsCollapsed', { count: draftTasks.length })}
                 </span>
               </div>
+            )}
 
-              <p className="text-xs text-zinc-400 px-3 py-2">{t('kanban.draftHelp')}</p>
-
-              {/* Draft Input */}
-              <div className="px-3 pb-3">
-                <div className="flex gap-1">
-                  <Input
-                    value={draftInput}
-                    onValueChange={(next) => setDraftInput(next)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleAddDraft()}
-                    placeholder={t('kanban.draftPlaceholder')}
-                    className="flex-1"
-                  />
-                  <Button icon={<Plus />} aria-label={t('common.add')} onClick={handleAddDraft} />
+            {draftOpen && (
+              <div className="flex flex-col flex-1 overflow-hidden">
+                <div className="flex items-center gap-2 px-3 py-3 border-b border-zinc-200 dark:border-zinc-700">
+                  <Archive className="w-4 h-4 text-zinc-400" />
+                  <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    {t('kanban.drafts')}
+                  </h3>
+                  <span className="text-xs text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                    {draftTasks.length}
+                  </span>
                 </div>
-              </div>
 
-              {/* Draft List */}
-              <SortableContext
-                items={draftTasks.map((t) => t.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <DroppableColumn id="draft">
-                  <div className="flex-1 overflow-y-auto px-3 space-y-1.5 pb-3">
-                    {draftTasks.map((task) => (
-                      <SortableTaskCard
-                        key={task.id}
-                        task={task}
-                        onDelete={handleDelete}
-                        onUpdate={handleUpdate}
-                      />
-                    ))}
-                    {draftTasks.length === 0 && (
-                      <div className="text-center py-6 text-xs text-text-tertiary">
-                        {t('kanban.noDrafts')}
-                      </div>
-                    )}
+                <p className="text-xs text-zinc-400 px-3 py-2">{t('kanban.draftHelp')}</p>
+
+                {/* Draft Input */}
+                <div className="px-3 pb-3">
+                  <div className="flex gap-1">
+                    <Input
+                      value={draftInput}
+                      onValueChange={(next) => setDraftInput(next)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleAddDraft()}
+                      placeholder={t('kanban.draftPlaceholder')}
+                      className="flex-1 min-w-0"
+                    />
+                    <Button
+                      icon={<Plus />}
+                      aria-label={t('common.add')}
+                      className="shrink-0"
+                      onClick={handleAddDraft}
+                    />
                   </div>
-                </DroppableColumn>
-              </SortableContext>
-            </div>
-          )}
+                </div>
+
+                {/* Draft List */}
+                <SortableContext
+                  items={draftTasks.map((t) => t.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <DroppableColumn id="draft">
+                    <div className="flex-1 overflow-y-auto px-3 space-y-1.5 pb-3">
+                      {draftTasks.map((task) => (
+                        <SortableTaskCard
+                          key={task.id}
+                          task={task}
+                          onDelete={handleDelete}
+                          onUpdate={handleUpdate}
+                        />
+                      ))}
+                      {draftTasks.length === 0 && (
+                        <div className="text-center py-6 text-xs text-text-tertiary">
+                          {t('kanban.noDrafts')}
+                        </div>
+                      )}
+                    </div>
+                  </DroppableColumn>
+                </SortableContext>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

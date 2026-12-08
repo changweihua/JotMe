@@ -8,7 +8,7 @@
  */
 import React, { useState, useEffect, useMemo, ReactNode } from 'react';
 import { Plus, Trash2, Settings, Zap, Coins, Hash, SlidersHorizontal } from 'lucide-react';
-import { Button, Input, SegmentedControl, Switch } from 'glisse';
+import { Button, Input, Modal, SegmentedControl, Switch } from 'glisse';
 import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
@@ -242,34 +242,19 @@ function BillingTypeSelector({
 // ── Chat 编辑表单 ──
 function ChatEditForm({
   editing,
-  isNew,
   onChange,
   onSave,
-  onCancel,
 }: {
   editing: ChatModel;
-  isNew: boolean;
   onChange: (v: ChatModel) => void;
   onSave: () => void;
-  onCancel: () => void;
 }) {
   const handleProviderSelect = (p: (typeof CHAT_PROVIDERS)[number]) => {
     onChange({ ...editing, provider: p.key, baseURL: p.baseURL });
   };
   return (
     <>
-      <div className="shrink-0 px-6 pt-6 pb-2">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
-            {isNew ? '添加 Chat 模型' : '编辑 Chat 模型'}
-          </h3>
-          <Button size="sm" variant="glass" onClick={onCancel}>
-            取消
-          </Button>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-6 py-3 min-h-0">
+      <div>
         {/* Provider 类型选择器 — 新增和编辑均显示，点击可切换 */}
         {
           <div className="mb-4">
@@ -485,22 +470,6 @@ function ChatEditForm({
           />
         </div>
       </div>
-
-      <div className="shrink-0 px-6 pb-6 pt-3 border-t border-zinc-200/50 dark:border-zinc-700/50">
-        <div className="flex gap-2">
-          <Button variant="glass" className="flex-1" onClick={onCancel}>
-            取消
-          </Button>
-          <Button
-            variant="filled"
-            className="flex-1"
-            onClick={onSave}
-            disabled={!editing.name || !editing.baseURL || !editing.model || !editing.token}
-          >
-            {isNew ? '添加' : '保存'}
-          </Button>
-        </div>
-      </div>
     </>
   );
 }
@@ -508,34 +477,19 @@ function ChatEditForm({
 // ── Embedding 编辑表单 ──
 function EmbedEditForm({
   editing,
-  isNew,
   onChange,
   onSave,
-  onCancel,
 }: {
   editing: EmbeddingModel;
-  isNew: boolean;
   onChange: (v: EmbeddingModel) => void;
   onSave: () => void;
-  onCancel: () => void;
 }) {
   const handleProviderSelect = (p: (typeof EMBED_PROVIDERS)[number]) => {
     onChange({ ...editing, provider: p.key, baseURL: p.baseURL });
   };
   return (
     <>
-      <div className="shrink-0 px-6 pt-6 pb-2">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
-            {isNew ? '添加 Embedding 模型' : '编辑 Embedding 模型'}
-          </h3>
-          <Button size="sm" variant="glass" onClick={onCancel}>
-            取消
-          </Button>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-6 py-3 min-h-0">
+      <div>
         {/* Provider 类型选择器 — 新增和编辑均显示，点击可切换 */}
         {
           <div className="mb-4">
@@ -681,22 +635,6 @@ function EmbedEditForm({
             placeholder="留空=独立计数"
             className="font-mono"
           />
-        </div>
-      </div>
-
-      <div className="shrink-0 px-6 pb-6 pt-3 border-t border-zinc-200/50 dark:border-zinc-700/50">
-        <div className="flex gap-2">
-          <Button variant="glass" className="flex-1" onClick={onCancel}>
-            取消
-          </Button>
-          <Button
-            variant="filled"
-            className="flex-1"
-            onClick={onSave}
-            disabled={!editing.name || !editing.baseURL || !editing.model || !editing.token}
-          >
-            {isNew ? '添加' : '保存'}
-          </Button>
         </div>
       </div>
     </>
@@ -1310,55 +1248,75 @@ export default function ModelConfigPage(): ReactNode {
         </div>
       </main>
 
-      {/* Chat 编辑弹窗 — 仅在 editingChat 非空时挂载，杜绝 null 传入表单 */}
-      {editingChat && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div
-            className="absolute inset-0 bg-black/30 backdrop-blur-xl"
-            onClick={() => {
-              setEditingChat(null);
-              setChatIsNew(false);
-            }}
-          />
-          <div className="relative bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-xl shadow-2xl border border-white/20 dark:border-white/10 w-full max-w-2xl h-full max-h-[85vh] mx-4 flex flex-col overflow-hidden">
-            <ChatEditForm
-              editing={editingChat}
-              isNew={chatIsNew}
-              onChange={setEditingChat}
-              onSave={saveChat}
-              onCancel={() => {
-                setEditingChat(null);
-                setChatIsNew(false);
-              }}
-            />
-          </div>
-        </div>
-      )}
+      {/* Chat 编辑：glisse Modal（原自研 z-50 遮罩已迁移，标题/按钮走 Modal 规范） */}
+      <Modal
+        open={editingChat !== null}
+        onOpenChange={(next) => {
+          if (!next) {
+            setEditingChat(null);
+            setChatIsNew(false);
+          }
+        }}
+        title={chatIsNew ? '添加 Chat 模型' : '编辑 Chat 模型'}
+        size="sm"
+        footer={
+          <>
+            <Modal.Close>取消</Modal.Close>
+            <Button
+              variant="filled"
+              disabled={
+                !editingChat ||
+                !editingChat.name ||
+                !editingChat.baseURL ||
+                !editingChat.model ||
+                !editingChat.token
+              }
+              onClick={saveChat}
+            >
+              {chatIsNew ? '添加' : '保存'}
+            </Button>
+          </>
+        }
+      >
+        {editingChat && (
+          <ChatEditForm editing={editingChat} onChange={setEditingChat} onSave={saveChat} />
+        )}
+      </Modal>
 
-      {/* Embedding 编辑弹窗 — 仅在 editingEmbed 非空时挂载，杜绝 null 传入表单 */}
-      {editingEmbed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div
-            className="absolute inset-0 bg-black/30 backdrop-blur-xl"
-            onClick={() => {
-              setEditingEmbed(null);
-              setEmbedIsNew(false);
-            }}
-          />
-          <div className="relative bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-xl shadow-2xl border border-white/20 dark:border-white/10 w-full max-w-2xl h-full max-h-[85vh] mx-4 flex flex-col overflow-hidden">
-            <EmbedEditForm
-              editing={editingEmbed}
-              isNew={embedIsNew}
-              onChange={setEditingEmbed}
-              onSave={saveEmbed}
-              onCancel={() => {
-                setEditingEmbed(null);
-                setEmbedIsNew(false);
-              }}
-            />
-          </div>
-        </div>
-      )}
+      {/* Embedding 编辑：glisse Modal（原自研 z-50 遮罩已迁移） */}
+      <Modal
+        open={editingEmbed !== null}
+        onOpenChange={(next) => {
+          if (!next) {
+            setEditingEmbed(null);
+            setEmbedIsNew(false);
+          }
+        }}
+        title={embedIsNew ? '添加 Embedding 模型' : '编辑 Embedding 模型'}
+        size="sm"
+        footer={
+          <>
+            <Modal.Close>取消</Modal.Close>
+            <Button
+              variant="filled"
+              disabled={
+                !editingEmbed ||
+                !editingEmbed.name ||
+                !editingEmbed.baseURL ||
+                !editingEmbed.model ||
+                !editingEmbed.token
+              }
+              onClick={saveEmbed}
+            >
+              {embedIsNew ? '添加' : '保存'}
+            </Button>
+          </>
+        }
+      >
+        {editingEmbed && (
+          <EmbedEditForm editing={editingEmbed} onChange={setEditingEmbed} onSave={saveEmbed} />
+        )}
+      </Modal>
     </div>
   );
 }

@@ -456,7 +456,7 @@ function ReportPage(): ReactNode {
               )}
 
               <div className="surface-elevated rounded-xl p-2 flex flex-wrap gap-2 mt-3 shrink-0">
-                <Button variant="filled" onClick={handleCopy}>
+                <Button variant={editing && activeReport ? 'glass' : 'filled'} onClick={handleCopy}>
                   {copied ? (
                     <>
                       <Check />
@@ -485,7 +485,7 @@ function ReportPage(): ReactNode {
                   {t('common.export')}
                 </Button>
                 {editing && activeReport && (
-                  <Button variant="glass" icon={<Save />} onClick={handleSaveReport}>
+                  <Button variant="filled" icon={<Save />} onClick={handleSaveReport}>
                     {t('report.saveChanges')}
                   </Button>
                 )}

@@ -20,6 +20,8 @@ interface DayInfo {
   lunarMonth: string; // "正""二"…
   lunarFull: string; // "正月""二月"…（新增）
   festivals: string[];
+  /** 二十四节气（当天才非空），有值时替代农历日期显示 */
+  jieQi?: string;
 }
 
 interface ClickInfo {
@@ -140,6 +142,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         lunarMonth: lm,
         lunarFull: lm + '月',
         festivals: lunar.getFestivals(),
+        jieQi: lunar.getJieQi(),
       });
     }
     for (let dd = 1; dd <= daysInMonth; dd++) {
@@ -158,6 +161,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         lunarMonth: lm,
         lunarFull: lm + '月',
         festivals: lunar.getFestivals(),
+        jieQi: lunar.getJieQi(),
       });
     }
     const total = Math.ceil(result.length / 7) * 7;
@@ -172,6 +176,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         lunarMonth: lm,
         lunarFull: lm + '月',
         festivals: lunar.getFestivals(),
+        jieQi: lunar.getJieQi(),
       });
     }
     return result;
@@ -185,62 +190,55 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     });
   };
 
-  // iOS 日历原生：一条日志一根固定长度的细胶囊，按条数堆叠，最多 3 根、超出折叠为 +N
-  const renderLogCapsules = (marks: EventMark) => {
-    const capsule = (color: string, title: string) => (
-      <div
-        className={`h-[5px] w-10 rounded-full ${color}`}
-        role="img"
-        aria-label={title}
-        title={title}
-      />
-    );
+  // 紧凑圆点标记：最多 3 个（日志 / 待办 / 会议），超出折叠为 +N
+  const renderDots = (marks?: EventMark, pendingTodo = 0) => {
+    if (!marks) return null;
+    const dots: Array<{ key: string; color: string; label: string }> = [];
 
-    // 合并模式：当日每根胶囊同色，按总条数逐根生成
-    if (!logGroupByTag) {
-      const count = Math.min(marks.logCount ?? 0, IOS_STANDARD_MAX);
-      if (count === 0) return null;
-      const bars = Array.from({ length: count }, (_, i) => (
-        <div key={i}>
-          {capsule('bg-teal-400 dark:bg-teal-500', `第 ${i + 1} 条日志（共 ${marks.logCount} 条）`)}
-        </div>
-      ));
-      const overflow = (marks.logCount ?? 0) - count;
-      return (
-        <div className="flex flex-col items-center gap-[3px] w-full">
-          {bars}
-          {overflow > 0 && (
-            <span className="text-[9px] leading-none text-zinc-400 dark:text-zinc-500">
-              +{overflow}
-            </span>
-          )}
-        </div>
-      );
-    }
-
-    // 分组模式：每个标签按自身颜色逐根生成，标签间连续堆叠
-    const bars: React.ReactNode[] = [];
-    let shown = 0;
-    let total = 0;
-    for (const { tag, count } of marks.logTags ?? []) total += count;
-    for (const { tag, count } of marks.logTags ?? []) {
-      for (let i = 0; i < count && shown < IOS_STANDARD_MAX; i++) {
-        bars.push(
-          <div key={`${tag}-${i}`}>
-            {capsule(getLogTagColor(tag), `${tag}：第 ${i + 1} 条（共 ${count} 条）`)}
-          </div>,
-        );
-        shown++;
+    if (logGroupByTag && marks.logTags?.length) {
+      for (const { tag, count } of marks.logTags) {
+        for (let i = 0; i < count && dots.length < IOS_STANDARD_MAX; i++) {
+          dots.push({
+            key: `${tag}-${i}`,
+            color: getLogTagColor(tag),
+            label: `${tag}：${count} 条日志`,
+          });
+        }
+        if (dots.length >= IOS_STANDARD_MAX) break;
       }
-      if (shown >= IOS_STANDARD_MAX) break;
+    } else if ((marks.logCount ?? 0) > 0) {
+      dots.push({
+        key: 'log',
+        color: 'bg-teal-400 dark:bg-teal-500',
+        label: `日志 ${marks.logCount} 条`,
+      });
     }
-    const overflow = total - shown;
-    if (bars.length === 0) return null;
+
+    if (dots.length < IOS_STANDARD_MAX && marks.todo > 0) {
+      dots.push({
+        key: 'todo',
+        color:
+          pendingTodo > 0 ? 'bg-amber-400 dark:bg-amber-500' : 'bg-emerald-400 dark:bg-emerald-500',
+        label: `待办 ${marks.done}/${marks.todo} 已完成`,
+      });
+    }
+    if (dots.length < IOS_STANDARD_MAX && marks.meeting > 0) {
+      dots.push({
+        key: 'meeting',
+        color: 'bg-violet-400 dark:bg-violet-500',
+        label: `会议 ${marks.meeting} 个`,
+      });
+    }
+
+    if (dots.length === 0) return null;
+    const overflow = (marks.logCount ?? 0) + marks.todo + marks.meeting - dots.length;
     return (
-      <div className="flex flex-col items-center gap-[3px] w-full">
-        {bars}
+      <div className="flex h-2 items-center justify-center gap-[3px]">
+        {dots.map((d) => (
+          <span key={d.key} className={`h-1 w-1 rounded-full ${d.color}`} title={d.label} />
+        ))}
         {overflow > 0 && (
-          <span className="text-[9px] leading-none text-zinc-400 dark:text-zinc-500">
+          <span className="text-[8px] leading-none text-zinc-400 dark:text-zinc-500">
             +{overflow}
           </span>
         )}
@@ -248,90 +246,8 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     );
   };
 
-  // iOS 日历风格横条：最多显示 3 条，超出折叠为 "+N"
-  const renderEventBars = (events: CalendarEvent[]) => {
-    const MAX_BARS = 3;
-    const visible = events.slice(0, MAX_BARS);
-    const overflow = events.length - visible.length;
-
-    return (
-      <div className="flex flex-col gap-[2px] w-full min-w-0">
-        {visible.map((ev) => {
-          const isDoneTodo = ev.type === 'todo' && ev.completed === 1;
-          return (
-            <div key={ev.id} className="relative group">
-              <div
-                className={[
-                  'h-[18px] rounded-sm text-[9px] leading-[18px] px-1 truncate text-white font-medium',
-                  ev.type === 'meeting' && 'bg-blue-500',
-                  ev.type === 'todo' && !isDoneTodo && 'bg-orange-400',
-                  isDoneTodo && 'bg-zinc-300 dark:bg-zinc-600',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                {ev.title}
-              </div>
-              {/* 自定义悬浮提示：标题 + 时间段 */}
-              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded-md bg-zinc-800 dark:bg-zinc-700 text-white text-[10px] leading-tight whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150 shadow-lg z-50">
-                <span className="font-medium">{ev.title}</span>
-                {ev.start_time && (
-                  <span className="ml-1.5 text-zinc-300 dark:text-zinc-400">
-                    {ev.start_time}
-                    {ev.end_time ? ` - ${ev.end_time}` : ''}
-                  </span>
-                )}
-                {/* 小箭头指向下方 */}
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-zinc-800 dark:border-t-zinc-700" />
-              </div>
-            </div>
-          );
-        })}
-        {overflow > 0 && (
-          <div className="relative group">
-            <span className="text-[9px] text-zinc-400 dark:text-zinc-500 leading-tight px-0.5 cursor-default">
-              +{overflow} more
-            </span>
-            {/* 自定义悬浮提示：列出被折叠的事件 */}
-            <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 rounded-md bg-zinc-800 dark:bg-zinc-700 text-white text-[10px] leading-relaxed whitespace-pre opacity-0 group-hover:opacity-100 transition-opacity duration-150 shadow-lg z-50">
-              {events
-                .slice(MAX_BARS)
-                .map((ev) => {
-                  const time = ev.start_time ? ` ${ev.start_time}` : '';
-                  return `${ev.type === 'meeting' ? '📅' : ev.completed ? '✅' : '⬜'} ${ev.title}${time}`;
-                })
-                .join('\n')}
-              <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-zinc-800 dark:border-t-zinc-700" />
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  // 无事件横条时的圆点回退：琥珀=未完成待办 / 绿=待办已完成 / 紫=会议
-  const renderEventDots = (marks?: EventMark, pendingTodo = 0) => {
-    if (!marks || (marks.todo === 0 && marks.meeting === 0)) return null;
-    return (
-      <div className="flex items-center justify-center gap-1">
-        {marks.todo > 0 && (
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${pendingTodo > 0 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-            title={pendingTodo > 0 ? `${pendingTodo} 项待办` : '待办已全部完成'}
-          />
-        )}
-        {marks.meeting > 0 && (
-          <span
-            className="w-1.5 h-1.5 rounded-full bg-purple-500"
-            title={`${marks.meeting} 个会议`}
-          />
-        )}
-      </div>
-    );
-  };
-
   const renderDay = (day: DayInfo, idx: number) => {
-    const { date, dateStr, isCurrent, lunarDay, lunarFull, festivals } = day;
+    const { date, dateStr, isCurrent, lunarDay, lunarFull, festivals, jieQi } = day;
     const dow = date.getDay();
     const isToday = date.toDateString() === today.toDateString();
     const holidayName = dateStr ? getHolidayName(holidays, dateStr) : '';
@@ -344,36 +260,27 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     const marks = dateStr ? eventMarks?.[dateStr] : undefined;
     const pendingTodo = marks ? marks.todo - marks.done : 0;
     const isSelected = !!dateStr && dateStr === selectedDateStr;
-    const hasEventBars = !!(marks?.events && marks.events.length > 0);
 
-    // 底部文字：节日名 > 农历节日 > "正月 初一"
+    // 底部文字：法定假日名 > 农历节日 > 节气 > "正月 初一"
     const subText =
-      holidayName || (festivals.length > 0 ? festivals[0] : `${lunarFull}${lunarDay}`);
-    // 有事件条时农历文字弱化为小号，给胶囊条和事件条让出空间
-    const subTextClass = hasEventBars
-      ? 'text-[9px] text-zinc-500 dark:text-zinc-400 leading-tight'
-      : [
-          'text-[10px] md:text-[11px]',
-          isHolidayDay
-            ? 'text-red-500 font-medium dark:text-red-400'
-            : 'text-zinc-500 dark:text-zinc-400',
-          isWorkdayDay && 'text-emerald-600/80 dark:text-emerald-400/80',
-        ]
-          .filter(Boolean)
-          .join(' ');
+      holidayName ||
+      (festivals.length > 0 ? festivals[0] : '') ||
+      jieQi ||
+      `${lunarFull}${lunarDay}`;
+    // 节日/节气用红色强调（参考 Calendr 的「大雪 / 冬至」标记）
+    const isSubEmphasis = !!holidayName || festivals.length > 0 || !!jieQi;
 
     return (
       <div
         key={idx}
         onClick={() => handleClick(day)}
         className={[
-          // iOS 27：不给格子画表格线，改用留白 + 独立圆角玻璃片区分日期；
-          // 悬停只抬升 1px，不放大、不额外做第二层 blur。
-          'calendar-day relative min-w-0 h-[86px] flex flex-col items-center pt-2.5 pb-2 cursor-pointer',
+          // 参考 Calendr：不用表格线、不给每格加玻璃底，只用留白和整块高亮
+          'calendar-day relative min-w-0 h-[84px] flex flex-col items-center justify-start pt-1.5 pb-1 cursor-pointer',
           isWeekend && 'calendar-day--weekend',
           !isCurrent && 'calendar-day--muted pointer-events-none',
           isToday && 'calendar-day--today',
-          isSelected && !isToday && 'calendar-day--selected',
+          isSelected && 'calendar-day--selected',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -400,25 +307,22 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           )}
         </div>
 
-        {/* 公历数字与农历紧贴成一组：避免农历被推到格子底部、和下一行日期混淆 */}
-        <div className="flex flex-col items-center gap-[3px] leading-none">
+        {/* 数字 + 农历合并为一个可高亮块：今天/选中时整块填充，而不是只圈数字 */}
+        <div className="calendar-day__body flex w-auto min-w-[48px] max-w-full flex-col items-center gap-[6px] px-2 py-1.5 leading-none">
           <span
             className={[
-              'flex items-center justify-center text-[17px] md:text-[18px] font-medium leading-none text-center',
-              // iOS 日历：今天红色实心圆白字；选中日期淡蓝圆底；其余深色字
-              isToday
-                ? 'w-7 h-7 rounded-full bg-[#ff3b30] dark:bg-[#ff453a] text-white font-semibold'
-                : isSelected
-                  ? 'w-7 h-7 rounded-full bg-blue-500/15 dark:bg-blue-400/20 text-blue-600 dark:text-blue-400 font-semibold'
-                  : 'text-zinc-900 dark:text-zinc-100',
-              isWeekend &&
-                !isWorkdayDay &&
-                !isHolidayDay &&
-                !isToday &&
-                !isSelected &&
-                'text-zinc-500 dark:text-zinc-400',
-              isHolidayDay && !isToday && !isSelected && 'text-red-500 dark:text-red-400',
-              isWorkdayDay && !isToday && !isSelected && 'text-emerald-600 dark:text-emerald-400',
+              'calendar-day__num flex items-center justify-center text-[17px] md:text-[18px] font-medium leading-none text-center',
+              isSelected
+                ? 'text-white'
+                : isToday
+                  ? 'text-blue-600 dark:text-blue-400'
+                  : isWeekend && !isWorkdayDay && !isHolidayDay
+                    ? 'text-zinc-500 dark:text-zinc-400'
+                    : isHolidayDay
+                      ? 'text-red-500 dark:text-red-400'
+                      : isWorkdayDay
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-zinc-900 dark:text-zinc-100',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -426,20 +330,31 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
             {date.getDate()}
           </span>
           {isCurrent && (
-            <span className={`${subTextClass} whitespace-nowrap text-center`} title={subText}>
+            <span
+              className={[
+                'calendar-day__sub max-w-full truncate text-center text-[10px] leading-tight',
+                isSelected
+                  ? 'text-white/85'
+                  : isToday
+                    ? 'text-blue-500/80 dark:text-blue-300/80'
+                    : isSubEmphasis
+                      ? 'text-red-500 font-medium dark:text-red-400'
+                      : isWorkdayDay
+                        ? 'text-emerald-600/80 dark:text-emerald-400/80'
+                        : 'text-zinc-400 dark:text-zinc-500',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              title={subText}
+            >
               {subText}
             </span>
           )}
         </div>
 
-        {/* 日志胶囊 + 事件横条或圆点回退：贴底对齐，日期与农历始终留在格子顶部 */}
+        {/* 事件圆点：紧贴格子底部，最多 3 个 + 溢出计数 */}
         {isCurrent && (
-          <div className="flex flex-col items-center gap-1 w-full min-w-0 mt-auto pt-1">
-            {marks && renderLogCapsules(marks)}
-            {marks?.events && marks.events.length > 0
-              ? renderEventBars(marks.events)
-              : renderEventDots(marks, pendingTodo)}
-          </div>
+          <div className="w-full min-w-0 mt-auto pb-0.5">{renderDots(marks, pendingTodo)}</div>
         )}
       </div>
     );
@@ -452,10 +367,16 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       onMouseLeave={onMouseLeave}
       className="calendar-glass flg-glass flg-glass--rimless w-full flex flex-col overflow-hidden select-none self-start"
     >
-      {/* 头部：上/下月圆钮 + 年份居中 + 今天（页面仅保留右面板一个 glisse Toolbar），下方大号粗体月份 */}
-      <div className="relative z-[1] px-5 pt-4 pb-3 shrink-0">
-        <div className="flex h-9 items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
+      {/* 头部：左「年 月」标题 + 右侧今天与翻页（参考 Calendr 的紧凑单行标题） */}
+      <div className="relative z-[1] px-4 pt-3.5 pb-1.5 shrink-0">
+        <div className="flex h-8 items-center justify-between gap-3">
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-50">
+            {currentYear}年{currentMonth}月
+          </span>
+          <div className="flex items-center gap-1">
+            <Button size="sm" variant="glass" onClick={goToday}>
+              今天
+            </Button>
             <Button
               size="sm"
               variant="glass"
@@ -471,35 +392,23 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
               onClick={goNext}
             />
           </div>
-          <Button size="sm" variant="glass" onClick={goToday}>
-            今天
-          </Button>
-        </div>
-        {/* 年份绝对定位居中，不受左右两侧控件宽度差影响 */}
-        <span className="pointer-events-none absolute left-5 right-5 top-4 flex h-9 items-center justify-center text-sm font-semibold text-zinc-700 dark:text-zinc-200">
-          {currentYear}年
-        </span>
-        <div className="flex items-end justify-between mt-1">
-          <span className="text-[38px] leading-none font-bold tracking-[-0.03em] text-zinc-900 dark:text-zinc-50">
-            {currentMonth}月
-          </span>
         </div>
       </div>
 
-      {/* 周几栏：与日期片同栅格、同留白，不用横线切表 */}
-      <div className="relative z-[1] grid grid-cols-7 gap-1.5 px-2.5 pb-2 text-center shrink-0">
+      {/* 周几栏：单字、低对比，不画横线切表 */}
+      <div className="relative z-[1] grid grid-cols-7 gap-1.5 px-2.5 pb-1 text-center shrink-0">
         {['日', '一', '二', '三', '四', '五', '六'].map((w, i) => (
           <div
             key={w}
-            className={`text-[11px] font-medium tracking-wide ${i === 0 || i === 6 ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-500 dark:text-zinc-400'}`}
+            className={`text-[10px] font-medium tracking-[0.08em] ${i === 0 || i === 6 ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-400 dark:text-zinc-500'}`}
           >
             {w}
           </div>
         ))}
       </div>
 
-      {/* 网格：日期是独立圆角玻璃片，靠 gap 与边框区分；不画横线/竖线 */}
-      <div className="relative z-[1] grid grid-cols-7 gap-1.5 px-2.5 pb-2.5">
+      {/* 网格：纯留白排版，选中日整块填充蓝底，其余不加玻璃片 */}
+      <div className="relative z-[1] grid grid-cols-7 gap-1 px-2.5 pb-2.5">
         {days.map(renderDay)}
       </div>
     </div>

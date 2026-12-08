@@ -25,7 +25,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { Message } from '@fauzitech/ai-ui';
-import { Button } from 'glisse';
+import { Button, SegmentedControl } from 'glisse';
 import { useAIPanelStore } from '../stores/aiPanelStore';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -300,6 +300,10 @@ export default function AIChatPanel() {
   const [currentConvId, setCurrentConvId] = useState<string>('');
   const [isHydrated, setIsHydrated] = useState(false);
   const [input, setInput] = useState('');
+  // 面板视图：对话（全宽聊天区）/ 会话（全宽列表）
+  // 视图状态在 aiPanelStore — 与悬浮 TabBar 入口共享，两处切换联动
+  const panelTab = useAIPanelStore((s) => s.tab);
+  const setPanelTab = useAIPanelStore((s) => s.setTab);
   const [isStreaming, setIsStreaming] = useState(false);
   const currentRequestIdRef = useRef<string>('');
   const [retryInfo, setRetryInfo] = useState<{
@@ -751,19 +755,49 @@ export default function AIChatPanel() {
             exit={{ x: '100%' }}
             transition={SPRING_PANEL}
             className="fixed top-[44px] right-0 bottom-0 z-40 w-[680px]
-                                   flex flex-row overflow-hidden
+                                   flex flex-col overflow-hidden
                                    bg-white dark:bg-panel-dark
                                    border-l border-zinc-200/80 dark:border-white/[0.06]
                                    shadow-[-8px_0_40px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_40px_rgba(0,0,0,0.5)]"
           >
-            {/* ── Left Sidebar: 会话导航 ── */}
-            <div className="w-[260px] shrink-0 flex flex-col border-r border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02]">
+            {/* ── 顶部：SegmentedControl 视图切换 + 关闭 ── */}
+            <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02]">
+              <SegmentedControl
+                aria-label="视图切换"
+                value={panelTab}
+                onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
+                items={[
+                  { value: 'chat', label: '对话' },
+                  { value: 'conversations', label: '会话' },
+                ]}
+              />
+              <div className="flex-1" />
+              <Button
+                variant="glass"
+                size="sm"
+                className="shrink-0"
+                onClick={closePanel}
+                title="关闭面板"
+                aria-label="关闭面板"
+                icon={<X />}
+              />
+            </div>
+
+            {/* ── Left Sidebar: 会话导航（会话视图全宽显示） ── */}
+            <div
+              className={`flex flex-col min-w-0 border-r border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02] ${
+                panelTab === 'conversations' ? 'w-full' : 'hidden'
+              }`}
+            >
               {/* 新建会话按钮 */}
               <div className="p-3 shrink-0">
                 <Button
                   variant="filled"
                   className="w-full"
-                  onClick={newConversation}
+                  onClick={() => {
+                    newConversation();
+                    setPanelTab('chat');
+                  }}
                   icon={<Plus />}
                 >
                   新建会话
@@ -794,7 +828,10 @@ export default function AIChatPanel() {
                       {group.items.map((conv) => (
                         <div
                           key={conv.id}
-                          onClick={() => setCurrentConvId(conv.id)}
+                          onClick={() => {
+                            setCurrentConvId(conv.id);
+                            setPanelTab('chat');
+                          }}
                           className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer transition-all duration-200 ${
                             conv.id === currentConvId
                               ? 'bg-gradient-to-r from-violet-500/15 via-blue-500/10 to-cyan-500/10 dark:from-violet-500/15 dark:via-blue-500/10 dark:to-cyan-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20'
@@ -830,8 +867,12 @@ export default function AIChatPanel() {
               </div>
             </div>
 
-            {/* ── Right Main Area: 对话内容 ── */}
-            <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+            {/* ── Right Main Area: 对话内容（对话视图全宽显示） ── */}
+            <div
+              className={`flex flex-col min-w-0 overflow-hidden ${
+                panelTab === 'chat' ? 'flex-1' : 'hidden'
+              }`}
+            >
               {/* Header — 简化：模型选择 + 关闭 */}
               <div className="flex items-center justify-between px-4 py-2.5 shrink-0 border-b border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02]">
                 <div className="flex items-center gap-2 min-w-0">
@@ -848,15 +889,6 @@ export default function AIChatPanel() {
                     />
                   )}
                 </div>
-                <Button
-                  variant="glass"
-                  size="sm"
-                  className="shrink-0"
-                  onClick={closePanel}
-                  title="关闭面板"
-                  aria-label="关闭面板"
-                  icon={<X />}
-                />
               </div>
 
               {/* Messages area */}

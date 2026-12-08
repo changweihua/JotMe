@@ -12,9 +12,23 @@
 - ✨ feat: 日程页工具区重排 — 左上方新增独立 `Toolbar`（列表/网格分组 + 新增 + `SearchField` 合并入列），右面板待办/会议切换改 glisse `SegmentedControl` 回到原位（避免同页第二个 Toolbar）；右侧恢复纯展示（内联表单移除），空态文案指向左上「新增」
 - ✨ feat: 日程页新增/编辑改用 glisse Modal 并加类型选项 — 内联表单改 `Modal`（`title`/`size="sm"`/`footer` 承载取消与 `variant="filled"` 保存，Enter 保存保留），表单顶部加待办/会议 `SegmentedControl`，字段随类型动态区分（会议才显示时间与地点），保存成功后自动切到该类型列表使新增项立即可见
 - ✨ feat: 日程页日历格接入日志胶囊 — 按月读取日志并按自然日聚合，以 iOS 日历原生风格在日期下方逐条显示固定长度的全圆角细胶囊（一条日志一根），最多 3 根、超出折叠为 `+N`；在设置页「启动与行为」中可开启「日程日志按标签分类」，开启后按标签用不同颜色区分胶囊，默认关闭即合并显示
+- ✨ feat: 看板任务编辑改用 glisse Modal — 卡片行内编辑（双击/铅笔进入的内联输入）改为 `Modal` 弹窗（title「编辑任务」、`size="sm"`、footer 取消 + `filled` 保存，Enter/Cmd+Enter 与 Esc 快捷键保留），卡片恢复纯展示；快速新增「添加」按钮文字并入 `icon` 节点使文字可见
+- ✨ feat: 模型配置页自研弹窗替换为 glisse Modal — Chat/Embedding 的新增与编辑原为自写 `fixed inset-0 z-50` + `backdrop-blur` 遮罩面板（违反 glisse overlays 走原生 top-layer 的规则），改用 `Modal`（`title`/`size="sm"`/footer 取消 + `filled` 保存），表单头尾按钮条移入 footer，遮罩与层叠交给 glisse
+- ✨ feat: 日志页条目编辑改用 glisse Modal — 日志行内编辑（内容/标签/日期的三行内联输入）改为 `Modal`（「操作」菜单进入，footer 取消 + `filled` 保存，Enter 保存/Alt+Enter 换行/Esc 取消保留），日志行恢复纯展示
+- ✨ feat: 日志页顶部工具区接入 glisse Toolbar — 搜索框、导入、导出合并为一行 `Toolbar`（`SearchField` 入列 + `spacer` 推按钮靠右），输入框挂 `worklog-input` 统一为 36px 高 / 18px 圆角，与搜索框同尺寸同圆角；`AutoGrowTextarea` 自适应高度补上边框厚度，消除单行 2px 裁切
+- ✨ feat: AI 助手悬浮按钮改为 TabBar 入口 — 右下角圆形悬浮按钮换成 glisse `TabBar`（对话/会话两枚 tab，点击直接打开面板并进入对应视图），面板内顶栏 `TabBar` 保留，两处选中态通过 `aiPanelStore.tab` 共享联动；面板关闭时入口无选中态，原按钮的拖拽、避让、呼吸动画与 tooltip 随之移除
+- ✨ feat: 报告页编辑态按钮主次对齐 — 编辑态「保存修改」升为 `filled` 主按钮、「复制到剪贴板」降为 `glass`，保证同屏每组唯一 filled
+- ✨ feat: 看板顶部三件套合并为一行 Toolbar — 快速新增输入框、「添加」按钮与草稿箱折叠钮收进同一 glisse `Toolbar`（输入入列 + `spacer` 推按钮靠右，草稿折叠钮为末位分组项，折叠态标签同步更新），草稿面板收进 Toolbar 下方的横排容器，不再各自为政
+- ✨ feat: 日程页新增按钮改用 Menu 选择类型 — Toolbar 中的「新增」改为图标下拉菜单，弹出「新增待办 / 新增会议」，选中后直接打开对应类型的表单（待办只填内容与备注，会议另含起止时间与地点），弹窗内不再需要类型切换
+- ✨ feat: 日程日历改版为 Calendr 风格 — 日期格去掉逐格玻璃底、格高提升到 84px 并拉开公历与农历间距；选中日为实心主题色胶囊（数字与农历转白）、今天为浅底描边，事件从胶囊条改为数字下方最多 3 个彩色圆点（日志按标签着色、待办、会议，溢出显示 `+N`）
+- ✨ feat: 日程页节日与节气宣传图 — 新增节日数据与宣传卡：选中节日/节气日时在右面板展示渐变宣传图、短句与简介，并飘落 14 枚庆祝粒子（换日期重播，`prefers-reduced-motion` 下自动关闭）；覆盖 24 节气、公历与农历主要节日
 
 ### 修复
 
+- 🐞 fix: 日历高亮色未跟随主题色 — 选中日、今天圈选与周末悬浮底色原本硬编码 #0a7cff 系统蓝，切换靛蓝/紫/青/翠绿/橙/玫红主题后日历仍是蓝色；改用基于 `--color-blue-500` 的 `color-mix()` 生成渐变、描边与投影，随主题即时同步
+- 🐞 fix: 日程右面板「当前选中」与「待办与会议」之间出现灰色色带 — 两段内容合并为一张玻璃卡，中间不再夹页面底色；分段控件加无轨道变体 `.flg-seg-fill--plain` 去掉 glisse 默认的整条灰色底，只保留带细描边与轻投影的白色选中胶囊
+- 🐞 fix: 弹出菜单改由 Portal 挂到 `body` 之上 — 新增 `OverlayMenu`（沿用 glisse 菜单卡外观，fixed 定位跟随触发钮、空间不足时自动上翻并夹在视口内），替换日志页「操作 / 导出」与日程页「新增」三处 glisse `Menu`，菜单不再被父容器裁剪、也不会被后绘制的列表行盖住，打开时自动聚焦首项并支持方向键/Esc；日志日期卡上的 `content-visibility`/`overflow` workaround 随之移除
+- 🐞 fix: 看板草稿箱新增按钮显示异常 — 输入行总宽被 `min-width:auto` 的输入框撑到溢出，`+` 按钮被 flex 压成 20×32 并推出面板右缘；输入框加 `min-w-0` 可收缩、按钮加 `shrink-0` 锁定 glisse 默认 32×32 正圆，行内恢复无溢出
 - 🐞 fix: 日程页「今天」按钮点击无效 — `goToday` 只把视图翻回当前年月、不选中日期，点完列表与高亮毫无变化；现补派发 `onDateClick`（含节假日信息），与点击今天格行为一致
 - 🐞 fix: 日程页保存失败无任何提示 — `handleSave` 的 catch 只打 `console.error`，用户点了保存却不知道失败；改为弹出 glisse `Dialog`（标题「保存失败」+ 错误信息 + 确认按钮）
 - 🐞 fix: 全局圆角规则不再压扁 glisse 控件 — `button`/`input` 的全局 12px 圆角特异性高于 `.lg-button`，把 glisse 胶囊按钮与输入框压成方角；规则统一加 `:not([class*='lg-'])` 排除 glisse 控件，胶囊与输入框形状恢复
@@ -25,9 +39,14 @@
 - 🐞 fix: 修复关闭「每日工作摘要」后日志页仍弹出摘要 — `WorkLogPage` 内的摘要弹窗只检查 `localStorage` 当天标记，未读取 `daily_summary_enabled` 设置；现在先读开关，关闭或读取失败都不弹
 - 🐞 fix: 修正「每日工作摘要」设置说明 — 原文案称「启动时弹窗」，实际生效的是打开日志页时的页内弹窗，中英文案已改为与真实行为一致
 - 🐞 fix: 侧栏触发钮恢复正圆 — glisse 把触发钮固定 36×36 却不设圆角，沿用 `.lg-button` 的 `calc(var(--lg-control-size)/2)`：官方默认 40px 档半径 20 会被浏览器归一到 18px 成正圆，本项目 32px 档只有 16px，四边各留 2px 平边明显不成圆；覆盖为 `border-radius: 50%`（= 盒子一半 18px），展开与折叠态均生效
+- 🐞 fix: 日志「操作」菜单展开被父容器裁剪 — 瀑布流日期卡的 `content-visibility: auto` 形成 paint containment，把卡内绝对定位的 glisse 菜单卡裁掉下半截，`overflow: hidden` 的行与卡片是第二层裁剪；`.surface-card:has(.lg-menu-card)` 处解除两者，菜单完整浮出
+- 🐞 fix: 日程页右面板分段控件居中悬浮留白 — 头行 `justify-center` 加 `max-w-[280px]` 使「待办与会议」控件缩成中间一小块、两侧大片留白；改用 `SegmentedControlFill` 按容器宽均分两个标签（`--lg-tab-width = calc(100cqw / 2)`），玻璃底、标签与选中 thumb 一并撑满，不再出现 glisse 玻璃底被 `w-full` 拉长而标签仍 200px 的右侧空白胶囊
+- 🐞 fix: 日程日历窄列下日期文字重影与末列裁切 — 格内农历 `whitespace-nowrap` 恒占 44px，窄列格宽不足时文字溢出与相邻格相贴成重影、末列贴玻璃卡右缘被裁；农历改 `truncate`（`title` 保留全文）并在内容组加 `min-w-0`，窄列截断进格内
+- 🐞 fix: 日程页空态文案指向过时的「左上方新增」— 新增按钮已改 Menu 并移入顶部 Toolbar，空态改为「点击上方「新增」添加 / 预约」
 
 ### 变更
 
+- ✨ feat: AI 助手面板内切换控件改回 SegmentedControl — 面板顶栏的 `TabBar`（与右下角悬浮入口重复）改为 glisse `SegmentedControl`（对话/会话），悬浮入口保持 `TabBar` 不变，两处选中态仍经 `aiPanelStore.tab` 联动
 - ✨ feat: 日程页收敛为单一 Toolbar — 页面同时存在日历头与右面板两个 glisse Toolbar（Toolbar 定义是窗口顶栏）；日历头部撤掉 Toolbar 改为纯按钮行（上/下月正圆钮 + 年份居中 + 今天胶囊，`aria-label` 圆钮规则同步删除），右面板工具栏加 `pt-2.5 px-2.5 pb-2.5` 内边距不再贴住卡片与列表
 - 🌈 style: 日程日历玻璃底与表面卡片统一 — `.calendar-glass`（含深色档）的渐变、16px 圆角、`blur(12px) saturate(150%)`、描边与投影逐项对齐 `.surface-card`，左栏不再是一套独立玻璃饰面
 - 📦 deps: 升级 23 个依赖包至最新版 — electron 45.5.0→45.6.1、vite 8.3.8→8.4.1、vitest 5.1.1→5.1.2、openai 7.64.0→7.69.0、lucide-react 1.79.0→1.87.0、mermaid 12.3.0→12.4.1、oxlint 1.95.0→1.96.0、oxfmt 0.79.0→0.81.0、commitizen 4.3.2→5.0.2 等；rcedit 保持 5.0.2（latest 标签更低）

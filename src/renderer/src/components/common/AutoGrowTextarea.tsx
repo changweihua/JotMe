@@ -29,8 +29,11 @@ export const AutoGrowTextarea = forwardRef<HTMLTextAreaElement, AutoGrowTextarea
       if (!el) return;
       // 先归零再读 scrollHeight，才能在处理内容变少时正确收缩
       el.style.height = 'auto';
-      el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
-      el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden';
+      // scrollHeight 不含边框，补回上下边框，否则单行时内容被裁掉 2px
+      const borders = el.offsetHeight - el.clientHeight;
+      const height = el.scrollHeight + borders;
+      el.style.height = `${Math.min(height, maxHeight)}px`;
+      el.style.overflowY = height > maxHeight ? 'auto' : 'hidden';
     }, [value, maxHeight]);
 
     return (

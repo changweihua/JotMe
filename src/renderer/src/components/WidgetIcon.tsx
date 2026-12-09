@@ -54,22 +54,22 @@ export interface WidgetIconMeta {
   shortLabel: string;
 }
 
-/** 应用快捷入口统一底座色：主图标的灰紫结构色（品牌图标本体多色，底座不再各用杂色） */
-const BRAND_TILE_TINT = '#7C7F95';
+/** 应用快捷入口统一底座色：主图标色的冷蓝灰结构色（品牌图标本体多色，底座不再各用杂色） */
+const BRAND_TILE_TINT = '#8C96B8';
 
 /**
- * 系统状态项 tint：收敛到主图标品牌色系（深蓝紫 #2C2F53/#4C4F6E、青 #11CBE5、灰紫 #7C7F95），
+ * 系统状态项 tint：收敛到主图标品牌色系（亮蓝紫 #3E49B5/#5B63D8、青 #22D3EE、蓝灰 #8C96B8），
  * 仅电池/亮度保留少量语义色（绿/琥珀）以便一眼识别。均为深色变体，保证浅底线性图标对比度。
  */
 export const WIDGET_ICON_META: Record<string, WidgetIconMeta> = {
   // ── 系统状态（Touch Bar 底栏常驻 / 设置页列表）：单色 lucide，保留动态状态表达 ──
-  clock: { icon: Clock, tint: '#7C7F95', shortLabel: '时钟' },
-  wifi: { icon: Wifi, tint: '#0E7490', shortLabel: 'Wi-Fi' },
-  bluetooth: { icon: Bluetooth, tint: '#4C4F6E', shortLabel: '蓝牙' },
+  clock: { icon: Clock, tint: '#8C96B8', shortLabel: '时钟' },
+  wifi: { icon: Wifi, tint: '#0891B2', shortLabel: 'Wi-Fi' },
+  bluetooth: { icon: Bluetooth, tint: '#5B63D8', shortLabel: '蓝牙' },
   battery: { icon: Battery, tint: '#0F766E', shortLabel: '电池' },
-  cpu: { icon: Cpu, tint: '#2C2F53', shortLabel: 'CPU' },
-  memory: { icon: MemoryStick, tint: '#4C4F6E', shortLabel: '内存' },
-  volume: { icon: Volume2, tint: '#0E7490', shortLabel: '音量' },
+  cpu: { icon: Cpu, tint: '#3E49B5', shortLabel: 'CPU' },
+  memory: { icon: MemoryStick, tint: '#5B63D8', shortLabel: '内存' },
+  volume: { icon: Volume2, tint: '#0891B2', shortLabel: '音量' },
   brightness: { icon: Sun, tint: '#b45309', shortLabel: '亮度' },
   // ── 应用快捷入口（Touch Bar 展开面板 / 径向菜单）：品牌多色图标 ──
   log: {
@@ -103,7 +103,7 @@ export const WIDGET_ICON_META: Record<string, WidgetIconMeta> = {
 /** 自定义程序兜底（用户未指定 emoji / exe 图标时） */
 export const PROGRAM_ICON_META: WidgetIconMeta = {
   icon: AppWindow,
-  tint: '#2563eb',
+  tint: '#5B63D8',
   shortLabel: '程序',
 };
 

@@ -54,7 +54,7 @@
       .splash-card::before {
         width: 500px;
         height: 500px;
-        background: linear-gradient(135deg, #91edf8, #11cbe5);
+        background: linear-gradient(135deg, #a5f3fc, #22d3ee);
         top: -150px;
         left: -150px;
       }
@@ -62,7 +62,7 @@
       .splash-card::after {
         width: 450px;
         height: 450px;
-        background: linear-gradient(135deg, #fdb8bf, #fa4659);
+        background: linear-gradient(135deg, #ffb3c7, #ff4d6d);
         bottom: -120px;
         right: -120px;
         animation-delay: -5s;
@@ -94,7 +94,7 @@
         position: relative;
         z-index: 1;
         animation: iconBreathe 2.8s ease-in-out infinite;
-        filter: drop-shadow(0 8px 16px rgba(44, 47, 83, 0.2));
+        filter: drop-shadow(0 8px 16px rgba(75, 91, 220, 0.22));
       }
 
       .brand-icon svg {
@@ -108,11 +108,11 @@
         0%,
         100% {
           transform: scale(0.96);
-          filter: drop-shadow(0 8px 14px rgba(44, 47, 83, 0.2));
+          filter: drop-shadow(0 8px 14px rgba(75, 91, 220, 0.22));
         }
         50% {
           transform: scale(1.04);
-          filter: drop-shadow(0 14px 22px rgba(44, 47, 83, 0.3));
+          filter: drop-shadow(0 14px 22px rgba(75, 91, 220, 0.28));
         }
       }
 
@@ -242,20 +242,21 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
           <defs>
             <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#4C4F6E" />
-              <stop offset="1" stop-color="#2C2F53" />
+              <stop offset="0" stop-color="#5B8DF7" />
+              <stop offset="1" stop-color="#6B63F0" />
             </linearGradient>
             <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#11CBE5" />
-              <stop offset="0.55" stop-color="#91EDF8" />
-              <stop offset="1" stop-color="#FA4659" />
+              <stop offset="0" stop-color="#22D3EE" />
+              <stop offset="0.5" stop-color="#22D3EE" />
+              <stop offset="0.5" stop-color="#FF4D6D" />
+              <stop offset="1" stop-color="#FF4D6D" />
             </linearGradient>
           </defs>
           <rect width="1024" height="1024" rx="180" fill="url(#bg)" />
           <g transform="translate(88.5,688) scale(0.8)">
             <path
               d="M756-633Q770-638 780-642Q790-646 794-647Q795-647 786-546Q784-512 782-495Q775-423 770.50-382Q766-341 764-340Q762-337 732-336Q702-335 640-335L520-335L519-317Q519-274 524-234Q525-215 527.50-203Q530-191 533.50-186Q537-181 549-171Q568-155 581-148Q602-138 651.50-130Q701-122 762-120L814-119L833-126Q853-133 863-140Q879-150 902-166Q925-182 942-195L954-204L954-195Q957-168 933-109.50Q909-51 884-23Q874-13 863-8Q852-3 836-3Q818-3 792-8.50Q766-14 718-26L615-53Q554-69 526.50-80Q499-91 483-107Q465-125 458-150.50Q451-176 447-232Q445-276 436-346Q429-417 430-417Q442-416 455-413Q469-410 481.50-409Q494-408 517-408L580-408L634-410Q685-412 686-412Q688-413 690-415Q692-417 693-420Q695-431 698.50-453.50Q702-476 704-501L705-519L662-518Q634-515 573-515Q566-514 552-514L508-513Q493-513 488.50-514Q484-515 483-518Q481-523 474.50-558Q468-593 466-606L477-604Q488-600 510.50-597.50Q533-595 558-595Q617-595 659.50-603.50Q702-612 756-633M322-640Q344-646 344-642Q344-638 320-578Q296-518 291-510Q284-500 280-500Q276-500 261-512Q256-515 215-548Q204-559 192-568Q185-573 176-582Q155-598 166-598Q168-598 200-606Q234-616 279-628Q294-633 322-640M273-455Q336-465 336-461L333-449Q328-430 312.50-341Q297-252 292-207Q291-195 291-189Q291-183 293-182Q296-178 307-181Q318-184 362-202L404-218Q405-215 378-177Q361-151 352.50-140.50Q344-130 329-118Q293-86 262-63Q231-40 226-40Q219-40 200-68Q181-96 168-126Q166-130 162.50-140Q159-150 158.50-153.50Q158-157 159-158Q160-160 185-162Q204-164 209-165.50Q214-167 215-173Q215-181 237-329Q244-371 244-382Q244-386 239-386.50Q234-387 222-386Q158-381 144-375Q137-370 134-370L128-387Q118-414 113-423Q105-442 105-446Q105-447 168-449Q228-450 273-455"
-              fill="#F4F6FB"
+              fill="#FFFFFF"
             />
           </g>
           <path
@@ -266,10 +267,10 @@
             stroke-linecap="round"
             stroke-linejoin="round"
           />
-          <circle cx="264" cy="856" r="14" fill="#11CBE5" />
-          <circle cx="344" cy="856" r="14" fill="#91EDF8" />
-          <circle cx="424" cy="856" r="14" fill="#FDB8BF" />
-          <circle cx="504" cy="856" r="14" fill="#FA4659" />
+          <circle cx="264" cy="856" r="14" fill="#22D3EE" />
+          <circle cx="344" cy="856" r="14" fill="#A5F3FC" />
+          <circle cx="424" cy="856" r="14" fill="#FFB3C7" />
+          <circle cx="504" cy="856" r="14" fill="#FF4D6D" />
         </svg>
       </div>
       <div class="brand-name">记了么</div>

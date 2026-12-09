@@ -4,11 +4,11 @@ const path = require('path');
 const OUTPUT_DIR = path.join(__dirname, '../resources');
 
 // 品牌色系（与 resources/icon.svg / BrandIcons.tsx 同源）：
-// 灰紫结构色做主线条，青 + 玫红做点缀，保证 16px 原生菜单下清晰可辨。
-const INK = '#7C7F95'; // 灰紫结构色（主图标机身色），比纯黑柔和、贴合品牌
-const CYAN = '#11CBE5'; // 品牌青（主图标脉搏起点 / 日志徽标）
+// 冷蓝灰结构色做主线条，青 + 玫红做点缀，保证 16px 原生菜单下清晰可辨。
+const INK = '#8C96B8'; // 冷蓝灰结构色，比纯黑柔和、贴合新主图标
+const CYAN = '#22D3EE'; // 品牌青（主图标脉搏起点 / 日志徽标）
 const CYAN_DEEP = '#0891b2'; // 深青（勾选勾，白底上对比更稳）
-const ROSE = '#FA4659'; // 品牌玫红（主图标脉搏终点 / 任务徽标 / 退出）
+const ROSE = '#FF4D6D'; // 品牌玫红（主图标脉搏终点 / 任务徽标 / 退出）
 
 // Menu item icons — 加粗线条（1.8px@16）、品牌色徽标，16px 可读性优先
 const icons = {

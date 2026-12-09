@@ -44,7 +44,7 @@ The name asks the daily question "Did you log it?" — one entry, one visible ef
 
 **Windows Mica Effect** — Native `backgroundMaterial` (Mica / Mica Tabbed / Acrylic, switchable in Settings) with unified title bar, navigation, and content painting for a seamless frosted-glass desktop integration.
 
-**Brand Visuals** — A unified icon system: a slate-purple monitor with a cyan-to-red pulse waveform and four task-state dots as the main mark, multicolor brand icons across navigation, tray, floating widget, and Touch Bar that brighten automatically in dark mode. MiSans is the default font.
+**Brand Visuals** — A unified icon system: a bright blue-violet tile with a white "记" glyph, a two-tone cyan-to-rose pulse and four task-state dots as the main mark, multicolor brand icons across navigation, tray, floating widget, and Touch Bar that brighten automatically in dark mode. MiSans is the default font.
 
 **Liquid Glass Widget** — The radial floating menu and Touch Bar share a liquid-glass finish: dispersion-edged color fringing, Fresnel highlights, and a mouse-following specular glow, all achieved with pure paint layers and no extra material passes. Automatically degrades when "reduce transparency" or "reduce motion" is enabled.
 

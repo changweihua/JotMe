@@ -25,6 +25,10 @@
 - ✨ feat: AI 悬浮入口恢复圆形按钮并支持开关 — 恢复右下角可拖拽 AI 悬浮按钮（玻璃渐变、位置记忆、与「返回顶部」避让、呼吸动画），外观设置新增「AI 悬浮入口」开关，切换即时显示/隐藏并持久化到 `ai_fab_enabled`
 - ✨ feat: 工具栏动作按钮统一为「图标 + 文字」— 日志页「导入/导出」改为同尺寸玻璃按钮对（导出菜单支持文字标签），日程页「新增」菜单显式展示文字，AI 用量页导出补文字；`OverlayMenu` 新增 `label` 属性，纯图标与带文字两种形态可复用
 
+### 变更
+
+- 📦 deps: 全量依赖升级 — `electron` 45.6.2、`motion` 15.0.2、`vite` 8.4.2、`openai` 7.71、`lucide-react` 1.89、`oxlint` 1.97、`oxfmt` 0.82、`commitizen` 6.0、`@iconify` 系列、`koffi`、`lint-staged` 等
+
 ### 修复
 
 - 🐞 fix: 卡片材质与左侧菜单统一为通透玻璃 — `.surface-card` / `.calendar-glass` / `.stat-card` 统一用 glisse `--lg-glass`（浅色 60% 白、深色 62% 深灰 + 20px blur saturate 180%），删除自绘渐变、stat-card 流光层与日历暗色覆盖，AI 助手面板背景同步

@@ -1008,40 +1008,33 @@ function WorkLogPage(): ReactNode {
                 className="w-56"
               />,
               'spacer',
-              [
-                {
-                  label: t('common.import'),
-                  icon: (
-                    <span className="flex items-center gap-1.5">
-                      <Upload size={15} />
-                      {t('common.import')}
-                    </span>
-                  ),
-                  onSelect: handleImport,
-                },
-              ],
-              <OverlayMenu
-                key="export"
-                aria-label={t('common.export')}
-                icon={<Download />}
-                align="end"
-                items={[
-                  {
-                    label: t('worklog.exportCsv'),
-                    onSelect: async () => {
-                      const pato = await window.api.export.logs('csv');
-                      if (pato) toast.success(t('worklog.exportedCsv'));
+              <span key="actions" className="flex items-center gap-2">
+                <Button variant="glass" icon={<Upload />} onClick={handleImport}>
+                  {t('common.import')}
+                </Button>
+                <OverlayMenu
+                  aria-label={t('common.export')}
+                  label={t('common.export')}
+                  icon={<Download />}
+                  align="end"
+                  items={[
+                    {
+                      label: t('worklog.exportCsv'),
+                      onSelect: async () => {
+                        const pato = await window.api.export.logs('csv');
+                        if (pato) toast.success(t('worklog.exportedCsv'));
+                      },
                     },
-                  },
-                  {
-                    label: t('worklog.exportMarkdown'),
-                    onSelect: async () => {
-                      const pato = await window.api.export.logs('markdown');
-                      if (pato) toast.success(t('worklog.exportedMarkdown'));
+                    {
+                      label: t('worklog.exportMarkdown'),
+                      onSelect: async () => {
+                        const pato = await window.api.export.logs('markdown');
+                        if (pato) toast.success(t('worklog.exportedMarkdown'));
+                      },
                     },
-                  },
-                ]}
-              />,
+                  ]}
+                />
+              </span>,
             ]}
           />
         </div>
@@ -1157,7 +1150,7 @@ function WorkLogPage(): ReactNode {
                 {Array.from({ length: 2 + gi }, (_, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between py-2 px-3 rounded-[var(--radius-md)] bg-zinc-50 dark:bg-white/5"
+                    className="flex items-center justify-between py-2 px-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)]"
                   >
                     <div className="flex-1 flex items-center gap-2">
                       <SkeletonLine width={`${60 + i * 8}%`} height="0.875rem" />

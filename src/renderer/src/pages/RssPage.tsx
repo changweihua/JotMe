@@ -31,7 +31,7 @@ function RssSkeleton(): React.ReactNode {
         <SkeletonLine width="40%" height="1rem" />
         <div className="space-y-2 pt-2">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="p-3 rounded-lg bg-zinc-50 dark:bg-white/5 space-y-2">
+            <div key={i} className="p-3 rounded-lg bg-[var(--color-surface-inset)] space-y-2">
               <SkeletonLine width={`${70 + i * 5}%`} height="0.8rem" />
               <SkeletonLine width="55%" height="0.625rem" />
             </div>

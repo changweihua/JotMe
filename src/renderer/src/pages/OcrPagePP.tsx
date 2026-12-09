@@ -238,7 +238,7 @@ function OcrPageContent() {
             />
           </div>
 
-          <div className="mt-4 bg-zinc-50 dark:bg-zinc-900/60 rounded-lg border border-[var(--color-border)] overflow-hidden flex-1 min-h-0 flex items-center justify-center">
+          <div className="mt-4 bg-[var(--color-surface-inset)] rounded-lg border border-[var(--color-border)] overflow-hidden flex-1 min-h-0 flex items-center justify-center">
             <canvas ref={canvasRef} className="max-w-full max-h-full object-contain" />
             {!hasImage && (
               <div className="absolute py-8 text-center text-zinc-400 dark:text-zinc-500">
@@ -374,7 +374,7 @@ function OcrPageContent() {
                   return (
                     <div
                       key={i}
-                      className="pl-3 border-l-4 rounded-r bg-zinc-50 dark:bg-zinc-900/40"
+                      className="pl-3 border-l-4 rounded-r bg-[var(--color-surface-inset)]"
                       style={{ borderLeftColor: color }}
                     >
                       <div className="text-xs text-zinc-500 dark:text-zinc-400">

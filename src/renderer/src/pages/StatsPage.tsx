@@ -372,7 +372,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
         {rows.map((row, idx) => (
           <div
             key={row.label}
-            className={`rounded-lg bg-zinc-50 dark:bg-white/5 px-3 py-2.5 ${
+            className={`rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5 ${
               idx === 3 ? 'col-span-2 flex items-center justify-between' : ''
             }`}
           >

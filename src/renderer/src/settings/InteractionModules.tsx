@@ -71,7 +71,7 @@ function ShortcutCapture({
       className={`flex items-center gap-2 px-3 min-h-[var(--lg-control-size)] border rounded-lg text-sm font-mono transition-all outline-none
         ${
           capturing
-            ? 'border-zinc-500 ring-2 ring-[var(--color-blue-500)]/30 dark:ring-[var(--color-blue-400)]/30 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+            ? 'border-zinc-500 ring-2 ring-[var(--color-blue-500)]/30 dark:ring-[var(--color-blue-400)]/30 bg-[var(--color-surface-inset)] text-zinc-500 dark:text-zinc-400'
             : 'border-[var(--color-border)] surface-input text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 cursor-pointer'
         }`}
     >
@@ -122,7 +122,7 @@ export function ShortcutsModule({ c }: { c: SettingsController }): ReactNode {
         <div className="space-y-1">
           {fixedShortcuts.map(([key, description]) => (
             <div key={key} className="flex items-center justify-between gap-3">
-              <code className="text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-600 px-1.5 py-0.5 rounded text-zinc-600 dark:text-zinc-400">
+              <code className="text-xs bg-[var(--color-surface-inset)] border border-zinc-200 dark:border-zinc-600 px-1.5 py-0.5 rounded text-zinc-600 dark:text-zinc-400">
                 {key}
               </code>
               <span className="text-xs text-zinc-400 text-right">{description}</span>

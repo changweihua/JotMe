@@ -462,17 +462,18 @@ function StatCard({
   color: string;
   highlight?: boolean;
 }) {
-  const colorMap: Record<string, string> = {
-    blue: 'from-[var(--color-blue-500)]/10 to-[var(--color-blue-600)]/5 dark:from-[var(--color-blue-500)]/20 dark:to-[var(--color-blue-600)]/10',
-    amber: 'from-amber-500/10 to-amber-600/5 dark:from-amber-500/20 dark:to-amber-600/10',
-    purple: 'from-purple-500/10 to-purple-600/5 dark:from-purple-500/20 dark:to-purple-600/10',
+  // 与 AI 用量页的 StatCard 同一块材质：surface-card + 彩色图标，不再用彩色渐变底
+  const iconTone: Record<string, string> = {
+    blue: 'text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]',
+    amber: 'text-amber-600 dark:text-amber-400',
+    purple: 'text-purple-600 dark:text-purple-400',
   };
   return (
     <div
-      className={`bg-gradient-to-r ${colorMap[color] || colorMap.blue} rounded-lg px-3 py-2.5 ${highlight ? 'ring-1 ring-purple-200 dark:ring-purple-800' : ''}`}
+      className={`surface-card rounded-[var(--radius-md)] px-3 py-2.5 ${highlight ? 'ring-1 ring-purple-200 dark:ring-purple-800' : ''}`}
     >
       <div className="flex items-center gap-2 mb-1">
-        {icon}
+        <span className={iconTone[color] || iconTone.blue}>{icon}</span>
         <span className="text-xs text-zinc-500 dark:text-zinc-400">{label}</span>
       </div>
       <div className="text-lg font-bold text-zinc-800 dark:text-zinc-100 font-mono">{value}</div>
@@ -985,8 +986,9 @@ export default function ChatPage() {
                 <div className="w-px h-5 bg-zinc-200 dark:bg-zinc-700" />
 
                 <Button
-                  variant={showStats ? 'filled' : 'glass'}
+                  variant="glass"
                   aria-label="Token 统计"
+                  aria-pressed={showStats}
                   title="Token 统计"
                   onClick={() => setShowStats(!showStats)}
                   icon={showStats ? <PanelRightClose /> : <PanelRightOpen />}
@@ -1078,31 +1080,28 @@ export default function ChatPage() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* 输入区 */}
+              {/* 输入区：与 AI 面板同一套输入卡（圆角、内边距、发送钮位置一致） */}
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">
-                <div className="flex items-end gap-2 max-w-4xl mx-auto">
-                  <div className="flex-1 relative">
-                    <textarea
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault();
-                          handleSend();
-                        }
-                      }}
-                      placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
-                      disabled={isStreaming}
-                      rows={1}
-                      className="w-full px-4 py-2.5 pr-12 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-[var(--color-blue-400)] resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
-                      style={{ height: 'auto' }}
-                      onInput={(e) => {
-                        const target = e.target as HTMLTextAreaElement;
-                        target.style.height = 'auto';
-                        target.style.height = Math.min(target.scrollHeight, 120) + 'px';
-                      }}
-                    />
-                  </div>
+                <div className="max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] pl-3 pr-2 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/20 focus-within:border-[var(--color-blue-400)]/40 transition-all duration-300">
+                  <textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
+                    placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
+                    disabled={isStreaming}
+                    rows={1}
+                    className="flex-1 min-w-0 bg-transparent text-sm text-zinc-800 dark:text-zinc-100 resize-none outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500 disabled:opacity-50 min-h-[24px] max-h-[140px] leading-relaxed py-1"
+                    onInput={(e) => {
+                      const target = e.target as HTMLTextAreaElement;
+                      target.style.height = 'auto';
+                      target.style.height = Math.min(target.scrollHeight, 140) + 'px';
+                    }}
+                  />
                   <Button
                     variant="filled"
                     destructive={isStreaming}
@@ -1120,7 +1119,7 @@ export default function ChatPage() {
                     icon={isStreaming ? <X /> : <Send />}
                   />
                 </div>
-                <div className="max-w-4xl mx-auto mt-1.5 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
+                <div className="max-w-4xl mx-auto mt-1.5 px-1 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
                   {retryInfo && (
                     <span className="text-amber-500 dark:text-amber-400">
                       连接中断，第 {retryInfo.attempt}/{retryInfo.maxRetries} 次重连中...

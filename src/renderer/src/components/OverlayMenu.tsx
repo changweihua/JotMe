@@ -16,6 +16,8 @@ interface OverlayMenuProps {
   items: MenuEntry[];
   /** 触发钮图标，缺省为省略号 */
   icon?: ReactNode;
+  /** 触发钮文字；仅给图标按钮留空（纯图标形态） */
+  label?: ReactNode;
   /** 菜单与触发钮哪条边对齐：end 为右缘，start 为左缘 */
   align?: 'start' | 'end';
   className?: string;
@@ -34,7 +36,14 @@ interface Placement {
  * 或被后绘制的兄弟节点盖住（日志列表就是这种结构）。挂到 body 后菜单不再
  * 受页面布局影响，永远绘制在内容之上。
  */
-export function OverlayMenu({ items, icon, align = 'end', className, ...rest }: OverlayMenuProps) {
+export function OverlayMenu({
+  items,
+  icon,
+  label: text,
+  align = 'end',
+  className,
+  ...rest
+}: OverlayMenuProps) {
   const label = rest['aria-label'];
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -137,10 +146,13 @@ export function OverlayMenu({ items, icon, align = 'end', className, ...rest }: 
         ref={triggerRef}
         icon={icon ?? <MoreHorizontal />}
         aria-label={label}
+        title={text ? label : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => (open ? close(false) : setOpen(true))}
-      />
+      >
+        {text}
+      </Button>
       {open &&
         createPortal(
           <div

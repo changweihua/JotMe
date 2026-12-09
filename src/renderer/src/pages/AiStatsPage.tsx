@@ -593,7 +593,9 @@ export default function AiStatsPage() {
                 aria-label="导出 CSV"
                 title="导出 CSV"
                 onClick={handleExport}
-              />
+              >
+                导出 CSV
+              </Button>
             </div>,
           ]}
         />
@@ -697,7 +699,7 @@ export default function AiStatsPage() {
                 {modelStats.map((m, idx) => (
                   <tr
                     key={m.model_id}
-                    className={`border-b border-zinc-100 dark:border-zinc-800 ${idx % 2 === 1 ? 'bg-zinc-50/50 dark:bg-zinc-800/30' : ''}`}
+                    className={`border-b border-zinc-100 dark:border-zinc-800 ${idx % 2 === 1 ? 'bg-[var(--color-surface-inset)]' : ''}`}
                   >
                     <td className="py-2.5 text-zinc-800 dark:text-zinc-200">
                       {m.model_name || m.model_id}
@@ -742,7 +744,7 @@ export default function AiStatsPage() {
           </div>
           <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-white/80 dark:bg-surface-subtle-dark/80 backdrop-blur-sm z-10">
+              <thead className="sticky top-0 bg-[var(--color-surface-elevated)] backdrop-blur-sm z-10">
                 <tr className="border-b border-[var(--color-border)]">
                   <th className="text-left py-2.5 text-zinc-500 dark:text-zinc-400 font-medium">
                     时间
@@ -771,7 +773,7 @@ export default function AiStatsPage() {
                 {recentLogs.map((log, idx) => (
                   <tr
                     key={log.id}
-                    className={`border-b border-zinc-100 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors ${idx % 2 === 1 ? 'bg-zinc-50/50 dark:bg-zinc-800/30' : ''}`}
+                    className={`border-b border-zinc-100 dark:border-zinc-800 hover:bg-[var(--color-surface-inset)]/50 transition-colors ${idx % 2 === 1 ? 'bg-[var(--color-surface-inset)]' : ''}`}
                   >
                     <td className="py-2 text-zinc-500 dark:text-zinc-400 text-xs whitespace-nowrap">
                       {log.created_at}

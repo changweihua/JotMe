@@ -351,6 +351,7 @@ const CalendarPage: React.FC = () => {
                 <OverlayMenu
                   key="new"
                   aria-label="新增"
+                  label="新增"
                   icon={<Plus />}
                   align="end"
                   items={[
@@ -544,7 +545,7 @@ const CalendarPage: React.FC = () => {
                       {visibleTodos.map((t) => (
                         <li
                           key={t.id}
-                          className="group flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition"
+                          className="group flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--color-surface-inset)] transition"
                         >
                           <Checkbox
                             className="shrink-0 mt-0.5"

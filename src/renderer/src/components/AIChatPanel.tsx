@@ -756,7 +756,7 @@ export default function AIChatPanel() {
             transition={SPRING_PANEL}
             className="fixed top-[44px] right-0 bottom-0 z-40 w-[680px]
                                    flex flex-col overflow-hidden
-                                   bg-[var(--color-surface-card)] backdrop-blur-2xl
+                                   bg-[var(--lg-glass,var(--color-surface-card))] backdrop-blur-2xl
                                    border-l border-[var(--color-border)]
                                    shadow-[-8px_0_40px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_40px_rgba(0,0,0,0.5)]"
           >
@@ -810,7 +810,7 @@ export default function AIChatPanel() {
               <div className="flex-1 overflow-y-auto px-2 pb-2 scrollbar-thin">
                 {conversations.length === 0 && (
                   <div className="text-center py-8 px-4">
-                    <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/[0.04] flex items-center justify-center mx-auto mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
                       <Bot size={18} className="text-zinc-400 dark:text-zinc-500" />
                     </div>
                     <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">

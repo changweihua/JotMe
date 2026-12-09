@@ -945,7 +945,7 @@ export default function ModelConfigPage(): ReactNode {
                       className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                         !chatProviderFilter
                           ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
                       }`}
                     >
                       全部
@@ -957,7 +957,7 @@ export default function ModelConfigPage(): ReactNode {
                         className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                           chatProviderFilter === p
                             ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
                         }`}
                       >
                         {getProviderName(p)}
@@ -1011,7 +1011,7 @@ export default function ModelConfigPage(): ReactNode {
                                   (window as any).api?.models?.setActiveChat?.(c.id);
                                 }
                           }
-                          className={`relative flex items-center gap-3 px-3 py-2.5 min-h-[100px] rounded-lg border transition cursor-pointer ${activeChatId === c.id ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20' : 'border-zinc-200/50 dark:border-zinc-700/50 hover:bg-zinc-50 dark:hover:bg-zinc-800'} ${isEditing ? 'ring-2 ring-[var(--color-blue-400)]/50' : ''}`}
+                          className={`relative flex items-center gap-3 px-3 py-2.5 min-h-[100px] rounded-lg border transition cursor-pointer ${activeChatId === c.id ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20' : 'border-zinc-200/50 dark:border-zinc-700/50 hover:bg-[var(--color-surface-inset)]'} ${isEditing ? 'ring-2 ring-[var(--color-blue-400)]/50' : ''}`}
                         >
                           {activeChatId === c.id && (
                             <img
@@ -1112,7 +1112,7 @@ export default function ModelConfigPage(): ReactNode {
                       className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                         !embedProviderFilter
                           ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
                       }`}
                     >
                       全部
@@ -1124,7 +1124,7 @@ export default function ModelConfigPage(): ReactNode {
                         className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                           embedProviderFilter === p
                             ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
                         }`}
                       >
                         {getProviderName(p)}
@@ -1171,7 +1171,7 @@ export default function ModelConfigPage(): ReactNode {
                       <React.Fragment key={e.id}>
                         <div
                           onClick={isAnyEmbedEditing ? undefined : () => setActiveEmbedId(e.id)}
-                          className={`relative flex items-center gap-3 px-3 py-2.5 min-h-[100px] rounded-lg border transition cursor-pointer ${activeEmbedId === e.id ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20' : 'border-zinc-200/50 dark:border-zinc-700/50 hover:bg-zinc-50 dark:hover:bg-zinc-800'} ${isEditing ? 'ring-2 ring-[var(--color-blue-400)]/50' : ''}`}
+                          className={`relative flex items-center gap-3 px-3 py-2.5 min-h-[100px] rounded-lg border transition cursor-pointer ${activeEmbedId === e.id ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20' : 'border-zinc-200/50 dark:border-zinc-700/50 hover:bg-[var(--color-surface-inset)]'} ${isEditing ? 'ring-2 ring-[var(--color-blue-400)]/50' : ''}`}
                         >
                           {activeEmbedId === e.id && (
                             <img

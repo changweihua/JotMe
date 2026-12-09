@@ -207,7 +207,7 @@ function ReportsPage(): ReactNode {
               {Array.from({ length: 4 }, (_, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-4 rounded-lg bg-zinc-50 dark:bg-white/5 px-3 py-2.5"
+                  className="flex items-center gap-4 rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5"
                 >
                   <div className="h-4 w-20 skeleton-shimmer rounded" />
                   <div className="h-3 w-16 skeleton-shimmer rounded" />
@@ -294,7 +294,7 @@ function ReportsPage(): ReactNode {
                 {report.dailyBreakdown.map((day) => (
                   <div
                     key={day.date}
-                    className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-zinc-50 dark:bg-white/5 px-3 py-2.5"
+                    className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5"
                   >
                     <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums w-24 shrink-0">
                       {day.date.slice(5)}

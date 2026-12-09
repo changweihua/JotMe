@@ -778,84 +778,26 @@ body,
   text-shadow: 0 0 8px rgba(234, 88, 12, 0.4);
 }
 
-/* Stat card: liquid glass surface */
+/* Stat card: 与 glisse Glass / 左侧菜单同一材质 */
 .stat-card {
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.02) 40%,
-      rgba(200, 220, 255, 0.06) 70%,
-      rgba(255, 255, 255, 0.12) 100%
-    ),
-    var(--color-surface-card);
-  /* L1 玻璃链（C4/C5）：仅 blur + saturate 两趟，radius 统一 12px（≤24px，每表面仅 1 处） */
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid var(--glass-border);
-  /* fresnel 边环：顶部高光 + 底部反光，伪造折射边缘（各玻璃工具类统一） */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
+  background-color: var(--lg-glass, var(--color-surface-card));
+  background-image: var(--lg-rim, none);
+  /* L1 玻璃链（C4/C5）：仅 blur + saturate 两趟 */
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--lg-surface-edge, var(--glass-border));
+  box-shadow: 0 1px 3px var(--lg-drop, var(--glass-shadow));
   transition:
     transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.dark .stat-card {
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      rgba(255, 255, 255, 0.01) 40%,
-      rgba(100, 120, 200, 0.04) 70%,
-      rgba(255, 255, 255, 0.06) 100%
-    ),
-    var(--color-surface-card);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
-}
 .stat-card:hover {
   transform: translateY(-3px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    0 8px 24px rgb(0 0 0 / 12%),
-    0 16px 48px rgb(0 0 0 / 6%);
-}
-.stat-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.12) 45%,
-    rgba(255, 255, 255, 0.18) 50%,
-    rgba(255, 255, 255, 0.12) 55%,
-    transparent 60%
-  );
-  transform: translateX(-100%) rotate(25deg);
-  animation: glass-shimmer 4s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 1;
-}
-.dark .stat-card::before {
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.04) 45%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.04) 55%,
-    transparent 60%
-  );
-}
-.stat-card:hover::before {
-  animation-duration: 2s;
+    0 1px 3px var(--lg-drop, var(--glass-shadow)),
+    0 8px 24px rgb(0 0 0 / 10%);
 }
 .stat-card-icon {
   box-shadow:
@@ -1266,70 +1208,18 @@ body,
 .surface-card {
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.02) 40%,
-      rgba(200, 220, 255, 0.08) 70%,
-      rgba(255, 255, 255, 0.12) 100%
-    ),
-    var(--color-surface-card);
+  /* 与 glisse Glass 同一份材质：菜单/弹窗/卡片共用 --lg-glass（0.6 透明底），
+     与左侧菜单的玻璃面板完全一致，随明暗主题切换 */
+  background-color: var(--lg-glass, var(--color-surface-card));
+  background-image: var(--lg-rim, none);
   /* L1 玻璃链（C4/C5）：blur + saturate 两趟，radius 对齐 glisse 主容器 16px */
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--lg-surface-edge, var(--glass-border));
   border-radius: var(--radius-lg);
-  /* fresnel 边环：顶部高光 + 底部反光 */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
+  /* glisse 表面阴影：内描边 + 一片轻投影，不再自绘高光层 */
+  box-shadow: 0 1px 3px var(--lg-drop, var(--glass-shadow));
 }
-.dark .surface-card {
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      rgba(255, 255, 255, 0.01) 40%,
-      rgba(100, 120, 200, 0.04) 70%,
-      rgba(255, 255, 255, 0.06) 100%
-    ),
-    var(--color-surface-card);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
-}
-.surface-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.1) 45%,
-    rgba(255, 255, 255, 0.16) 50%,
-    rgba(255, 255, 255, 0.1) 55%,
-    transparent 60%
-  );
-  transform: translateX(-100%) rotate(25deg);
-  animation: glass-shimmer 6s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 1;
-  border-radius: inherit;
-}
-.dark .surface-card::before {
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.03) 45%,
-    rgba(255, 255, 255, 0.06) 50%,
-    rgba(255, 255, 255, 0.03) 55%,
-    transparent 60%
-  );
-}
-
 /* Calendar: iOS 27 Liquid Glass。
    iOS 27 的液态玻璃强调「折射更均匀、对比度更高、层次更立体」，不是把底层
    灰色 Mica 直接透出来，也不是给容器描一圈彩虹。做法：容器一层浅冷色渐变
@@ -1352,22 +1242,12 @@ body,
   /* 饰面与 .surface-card 统一（背景/blur/边框/圆角/投影逐项对齐），
      flg-* 变量与流光仍由 .flg-glass 伪元素承担，保持日历的液态玻璃质感 */
   border-radius: var(--radius-lg);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.02) 40%,
-      rgba(200, 220, 255, 0.08) 70%,
-      rgba(255, 255, 255, 0.12) 100%
-    ),
-    var(--color-surface-card);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
+  background-color: var(--lg-glass, var(--color-surface-card));
+  background-image: var(--lg-rim, none);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--lg-surface-edge, var(--glass-border));
+  box-shadow: 0 1px 3px var(--lg-drop, var(--glass-shadow));
 }
 .dark .calendar-glass {
   --flg-dispersion: 0.42;
@@ -1379,19 +1259,6 @@ body,
   --flg-spot-soft: 0.14;
   --flg-spot-core: 0.18;
   --flg-caustic: 0.05;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      rgba(255, 255, 255, 0.01) 40%,
-      rgba(100, 120, 200, 0.04) 70%,
-      rgba(255, 255, 255, 0.06) 100%
-    ),
-    var(--color-surface-card);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    var(--glass-shadow);
 }
 
 /* 日期格：参考 Calendr 的紧凑月历——不画表格线、不给每格加玻璃底，
@@ -2250,6 +2117,11 @@ textarea:not([class*='lg-']) {
    加 margin-inline:auto 在加宽后的面板内水平居中，防止标签露头。 */
 :root {
   --lg-sidebar-width-icon: 64px;
+}
+/* 侧栏与窗口边缘留白对齐内容区 px-4（16px），与右侧内容间距一致。
+   glisse 在 .lg-sidebar-wrapper 上声明 8px，同选择器后置覆盖生效。 */
+.lg-sidebar-wrapper {
+  --lg-sidebar-inset: 16px;
 }
 
 .lg-sidebar[data-state='collapsed'][data-collapsible='icon'] .lg-sidebar-menu-button {

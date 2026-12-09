@@ -168,7 +168,7 @@ function DotnetBridgePage(): ReactNode {
       {result && (
         <div className="surface-card border border-[var(--color-border)] p-4">
           <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-2">Result</p>
-          <pre className="text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap break-all font-mono bg-zinc-50 dark:bg-zinc-900 rounded-lg p-3 max-h-64 overflow-auto">
+          <pre className="text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap break-all font-mono bg-[var(--color-surface-inset)] rounded-lg p-3 max-h-64 overflow-auto">
             {result}
           </pre>
         </div>

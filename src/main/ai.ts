@@ -224,7 +224,9 @@ export function buildReportMessages(
   const resolvedLanguage = getResolvedLanguage();
   const language =
     getSetting('report_language') || (resolvedLanguage === 'zh' ? '中文' : 'English');
-  const isZh = language === '中文';
+  // 语言设置允许自由填写（如「简体中文」「Chinese」），按 zh/中文 子串判定，
+  // 否则自定义语言会被当成英文模板，模板与 {{language}} 不一致
+  const isZh = /^(zh|中文)/i.test(language) || /中文|简体|繁体/.test(language);
   const style = getSetting('report_style') || (isZh ? '简洁专业' : 'Concise professional');
   const customPrompt =
     getSetting('system_prompt') || (isZh ? DEFAULT_SYSTEM_PROMPT : DEFAULT_SYSTEM_PROMPT_EN);
@@ -235,7 +237,32 @@ export function buildReportMessages(
   const systemPrompt = replaceVars(customPrompt, vars);
   const templateHint = replaceVars(reportTemplate, vars);
 
-  const logsText = logs.map((log) => `[${log.created_at}] ${log.content}`).join('\n');
+  // 日志预算：避免季度/自定义大范围把上千条日志一次性塞进提示词；
+  // 超出上限时显式告知模型（不做静默截断）
+  const MAX_LOG_LINES = 400;
+  const MAX_LOG_CHARS = 40_000;
+  const logLines: string[] = [];
+  let usedChars = 0;
+  for (const log of logs) {
+    const line = `[${log.created_at}] ${log.content}`;
+    if (logLines.length >= MAX_LOG_LINES || usedChars + line.length > MAX_LOG_CHARS) break;
+    logLines.push(line);
+    usedChars += line.length + 1;
+  }
+  const droppedLogs = logs.length - logLines.length;
+  const truncNote =
+    droppedLogs > 0
+      ? isZh
+        ? `\n\n（日志条数过多，已省略其余 ${droppedLogs} 条）`
+        : `\n\n(${droppedLogs} more logs omitted for length)`
+      : '';
+  const emptyLogsNote =
+    logs.length === 0
+      ? isZh
+        ? '（该时间范围内没有工作日志，以下仅提供任务记录，请基于任务生成报告）'
+        : '(No work logs in this range; only task records are provided. Build the report from tasks.)'
+      : '';
+  const logsText = logLines.join('\n') + truncNote || emptyLogsNote;
   const taskContext = formatTaskContext(tasks, isZh);
   const taskBlock = taskContext
     ? isZh
@@ -252,29 +279,37 @@ export function buildReportMessages(
 function formatTaskContext(tasks: ReportTaskContext[], isZh: boolean): string {
   if (tasks.length === 0) return '';
   const separator = isZh ? '，' : ', ';
+  const truncNote =
+    tasks.length > 100
+      ? isZh
+        ? `\n（仅列出前 100 条，共 ${tasks.length} 条）`
+        : `\n(first 100 of ${tasks.length} shown)`
+      : '';
 
   const statusLabel: Record<ReportTaskContext['status'], string> = isZh
     ? { todo: '待办', in_progress: '进行中', done: '已完成', draft: '草稿' }
     : { todo: 'Todo', in_progress: 'In Progress', done: 'Done', draft: 'Draft' };
 
-  return tasks
-    .slice(0, 100)
-    .map((task) => {
-      const meta = [
-        statusLabel[task.status],
-        task.due_date ? (isZh ? `截止 ${task.due_date}` : `due ${task.due_date}`) : '',
-        task.completed_at
-          ? isZh
-            ? `完成于 ${task.completed_at}`
-            : `completed ${task.completed_at}`
-          : '',
-      ]
-        .filter(Boolean)
-        .join(separator);
-      const description = task.description?.trim() ? ` — ${task.description.trim()}` : '';
-      return `- [${meta}] ${task.title}${description}`;
-    })
-    .join('\n');
+  return (
+    tasks
+      .slice(0, 100)
+      .map((task) => {
+        const meta = [
+          statusLabel[task.status],
+          task.due_date ? (isZh ? `截止 ${task.due_date}` : `due ${task.due_date}`) : '',
+          task.completed_at
+            ? isZh
+              ? `完成于 ${task.completed_at}`
+              : `completed ${task.completed_at}`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(separator);
+        const description = task.description?.trim() ? ` — ${task.description.trim()}` : '';
+        return `- [${meta}] ${task.title}${description}`;
+      })
+      .join('\n') + truncNote
+  );
 }
 
 // callOpenAI / callAnthropic / callDeepSeek 已合并到 callProvider

@@ -93,9 +93,15 @@ function ReportPage(): ReactNode {
       saveLockRef.current = true;
       try {
         const type = getReportType();
-        const saved = await window.api.report.create(type, dateFrom, dateTo, content, model);
+        // 同一日期范围 + 类型已有报告时原地覆盖，避免重新生成把历史堆满重复条目
+        const existing = history.find(
+          (item) => item.type === type && item.date_from === dateFrom && item.date_to === dateTo,
+        );
+        const saved = existing
+          ? await window.api.report.update(existing.id, content)
+          : await window.api.report.create(type, dateFrom, dateTo, content, model);
         if (saved) {
-          // 关联刚创建的记录：后续编辑可直接更新这条报告
+          // 关联刚保存的记录：后续编辑可直接更新这条报告
           setActiveReport(saved);
           toast.success(t('report.saved'));
           await loadHistory();
@@ -109,7 +115,7 @@ function ReportPage(): ReactNode {
         saveLockRef.current = false;
       }
     },
-    [getReportType, dateFrom, dateTo, toast, t, loadHistory],
+    [getReportType, dateFrom, dateTo, history, toast, t, loadHistory],
   );
 
   // 以下辅助函数把 setState 收敛到组件作用域，effect 只负责在正确时机调度
@@ -179,18 +185,24 @@ function ReportPage(): ReactNode {
     setActiveReport(null);
     resetStream();
 
-    const logs = await window.api.worklog.byDateRange(dateFrom, dateTo);
-    if (!logs || logs.length === 0) {
-      setStatus('no_data');
-      return;
-    }
-
+    const logs = (await window.api.worklog.byDateRange(dateFrom, dateTo)) ?? [];
     const tasks = await window.api.task.list();
+    // 任务上下文按日期范围裁剪：排除草稿箱与范围结束后才创建的任务，
+    // 已完成任务只保留在范围内完成的；未完成任务只要在范围内已存在就纳入
     const filteredTasks = tasks.filter((task) => {
+      if (task.status === 'draft') return false;
+      const createdDate = task.created_at?.slice(0, 10);
+      if (createdDate && createdDate > dateTo) return false;
       if (task.status !== 'done') return true;
       const completedDate = task.completed_at?.slice(0, 10);
       return Boolean(completedDate && completedDate >= dateFrom && completedDate <= dateTo);
     });
+
+    // 日志为空但范围内有任务时仍生成（纯任务报告）；两者都没有才算无数据
+    if (logs.length === 0 && filteredTasks.length === 0) {
+      setStatus('no_data');
+      return;
+    }
 
     // 提示词由主进程按 report_language / report_style / system_prompt / report_template 构造，
     // 渲染进程只传结构化数据，确保设置真正进入生成链路。

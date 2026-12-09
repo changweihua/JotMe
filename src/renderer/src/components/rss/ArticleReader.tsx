@@ -393,7 +393,7 @@ export default function ArticleReader() {
         <div className="flex items-center gap-3 text-xs text-[var(--color-text-tertiary)]">
           {article.feed_title && (
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              <span className="w-2 h-2 rounded-full bg-[var(--color-blue-500)]" />
               {article.feed_title}
             </span>
           )}

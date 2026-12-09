@@ -156,7 +156,7 @@ export default function ArticleList() {
               }}
               className={`w-full text-left px-3 py-2.5 border-b border-[var(--color-border-subtle)] transition-colors cursor-pointer ${
                 selectedArticleId === article.id
-                  ? 'bg-blue-500/8'
+                  ? 'bg-[var(--color-blue-500)]/8'
                   : 'hover:bg-[var(--color-surface-inset)]'
               }`}
             >
@@ -164,7 +164,7 @@ export default function ArticleList() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
                     {!article.is_read && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue-500)] shrink-0" />
                     )}
                     <h4
                       className={`text-xs leading-tight truncate ${

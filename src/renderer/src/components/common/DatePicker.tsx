@@ -233,10 +233,10 @@ export function DatePicker({
                     onClick={() => selectDate(day)}
                     className={`h-8 flex items-center justify-center rounded-md text-xs transition-colors ${
                       isSelected
-                        ? 'bg-blue-500 text-white font-medium hover:bg-blue-600'
+                        ? 'bg-[var(--color-blue-500)] text-white font-medium hover:bg-[var(--color-blue-600)]'
                         : `hover:bg-zinc-100 dark:hover:bg-white/10 ${
                             isToday
-                              ? 'text-blue-600 ring-1 ring-blue-400/60 dark:text-blue-400'
+                              ? 'text-[var(--color-blue-600)] ring-1 ring-[var(--color-blue-400)]/60 dark:text-[var(--color-blue-400)]'
                               : isWeekend
                                 ? 'text-zinc-400 dark:text-zinc-500'
                                 : 'text-zinc-700 dark:text-zinc-200'
@@ -257,7 +257,7 @@ export function DatePicker({
                   onChange(formatISO(today));
                   setOpen(false);
                 }}
-                className="px-2 py-1 text-xs text-blue-500 hover:text-blue-600 rounded-md hover:bg-blue-50/60 dark:hover:bg-blue-500/10 transition-colors"
+                className="px-2 py-1 text-xs text-[var(--color-blue-500)] hover:text-[var(--color-blue-600)] rounded-md hover:bg-[var(--color-blue-50)]/60 dark:hover:bg-[var(--color-blue-500)]/10 transition-colors"
               >
                 {t('common.today')}
               </button>

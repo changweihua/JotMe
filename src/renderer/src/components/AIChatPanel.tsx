@@ -130,7 +130,7 @@ function LoadingDots() {
       {[0, 1, 2].map((i) => (
         <motion.div
           key={i}
-          className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-violet-400 via-blue-400 to-cyan-400"
+          className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-violet-400 via-[var(--color-blue-400)] to-cyan-400"
           animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.1, 0.8] }}
           transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
         />
@@ -159,7 +159,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
         <div className="max-w-[768px] mx-auto">
           {/* AI 标签 — 多色渐变图标 */}
           <div className="flex items-center gap-2 mb-1.5">
-            <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-blue-500 to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/20">
+            <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/20">
               <Bot size={11} className="text-white" />
             </div>
             <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
@@ -185,7 +185,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
           </div>
           {/* 流式光标 — 多色渐变闪烁竖线 */}
           {revealed && content.length > 0 && (
-            <span className="inline-block w-[2px] h-[14px] bg-gradient-to-b from-violet-400 via-blue-400 to-cyan-400 ml-0.5 animate-pulse rounded-full" />
+            <span className="inline-block w-[2px] h-[14px] bg-gradient-to-b from-violet-400 via-[var(--color-blue-400)] to-cyan-400 ml-0.5 animate-pulse rounded-full" />
           )}
         </div>
       </div>
@@ -836,7 +836,7 @@ export default function AIChatPanel() {
                           }}
                           className={`group flex items-center justify-between px-3 py-2 rounded-[var(--radius-md)] text-xs cursor-pointer transition-all duration-200 ${
                             conv.id === currentConvId
-                              ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-blue-900/30 dark:text-blue-300 border border-[var(--color-blue-200)] dark:border-blue-800/50'
+                              ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-[var(--color-blue-900)]/30 dark:text-[var(--color-blue-300)] border border-[var(--color-blue-200)] dark:border-[var(--color-blue-800)]/50'
                               : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] hover:text-zinc-700 dark:hover:text-zinc-300 border border-transparent'
                           }`}
                         >
@@ -878,7 +878,7 @@ export default function AIChatPanel() {
               {/* Header — 简化：模型选择 + 关闭 */}
               <div className="flex items-center justify-between px-4 py-2.5 shrink-0 border-b border-[var(--color-border)] bg-transparent">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 via-blue-500 to-cyan-400 flex items-center justify-center shrink-0 shadow-md shadow-violet-500/20">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shrink-0 shadow-md shadow-violet-500/20">
                     <Bot size={14} className="text-white" />
                   </div>
                   {currentConfig && (
@@ -917,7 +917,7 @@ export default function AIChatPanel() {
                 )}
                 {visibleMessages.length === 0 && (
                   <div className="flex flex-col items-center justify-center h-full text-center px-6">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 via-blue-500 to-cyan-400 flex items-center justify-center mb-4 shadow-xl shadow-violet-500/25">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center mb-4 shadow-xl shadow-violet-500/25">
                       <Bot size={28} className="text-white" />
                     </div>
                     <p className="text-base font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
@@ -977,7 +977,7 @@ export default function AIChatPanel() {
                           >
                             <div className="max-w-[768px] mx-auto min-w-0">
                               <div className="flex items-center gap-2 mb-1.5">
-                                <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-blue-500 to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/15">
+                                <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/15">
                                   <Bot size={11} className="text-white" />
                                 </div>
                                 <span className="text-[11px] font-medium text-zinc-500">
@@ -1025,7 +1025,7 @@ export default function AIChatPanel() {
 
               {/* 输入区 — 亮/暗自适应 */}
               <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent">
-                <div className="flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-blue-400/20 focus-within:border-blue-400/30 transition-all duration-300">
+                <div className="flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/20 focus-within:border-[var(--color-blue-400)]/30 transition-all duration-300">
                   <textarea
                     ref={textareaRef}
                     value={input}

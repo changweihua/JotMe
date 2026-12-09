@@ -94,7 +94,7 @@ function AttachmentItem({
           rel="noreferrer"
           className="flex flex-col items-center gap-1 w-full"
         >
-          <LinkIcon className="w-6 h-6 text-blue-500" />
+          <LinkIcon className="w-6 h-6 text-[var(--color-blue-500)]" />
           <span className="text-[10px] text-zinc-500 dark:text-zinc-400 text-center line-clamp-2 w-full break-all">
             {att.original_name}
           </span>
@@ -368,7 +368,9 @@ const LogEntry = memo(function LogEntry({
         }}
         data-log-id={log.id}
         className={`group flex items-center justify-between py-2 px-3 rounded-[var(--radius-md)] surface-card transition-all hover:shadow-md ${
-          active ? 'ring-2 ring-blue-500/70 bg-blue-50 dark:bg-blue-900/30' : ''
+          active
+            ? 'ring-2 ring-[var(--color-blue-500)]/70 bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30'
+            : ''
         }`}
       >
         <>
@@ -381,7 +383,7 @@ const LogEntry = memo(function LogEntry({
               )}
             </span>
             {log.category && (
-              <span className="text-[10px] leading-4 px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 whitespace-nowrap shrink-0 self-center">
+              <span className="text-[10px] leading-4 px-1.5 py-0.5 rounded-full bg-[var(--color-blue-100)] dark:bg-[var(--color-blue-900)]/40 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] whitespace-nowrap shrink-0 self-center">
                 {log.category}
               </span>
             )}
@@ -1250,7 +1252,7 @@ function WorkLogPage(): ReactNode {
 
       {/* Undo bar */}
       {lastDeleted && (
-        <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-blue-600 dark:bg-blue-500 text-white rounded-lg shadow-lg text-sm animate-undo-slide-up">
+        <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-sm animate-undo-slide-up">
           <span>{t('worklog.deletedOne')}</span>
           <Button size="sm" variant="glass" onClick={handleUndo} icon={<Undo2 />}>
             {t('worklog.undo')}

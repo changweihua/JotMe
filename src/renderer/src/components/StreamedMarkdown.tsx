@@ -37,7 +37,7 @@ export function StreamedMarkdown({
   return (
     <div className={className || 'prose prose-zinc prose-sm max-w-none'} role="article">
       {think && (
-        <div className="mb-4 rounded-lg border border-[var(--color-border)] bg-zinc-50 dark:bg-zinc-800/50 overflow-hidden">
+        <div className="mb-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] overflow-hidden">
           <Button
             variant="glass"
             size="sm"

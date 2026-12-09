@@ -517,8 +517,8 @@ function ReportPage(): ReactNode {
                   {t('report.emptyFeat1')}
                 </div>
                 <div className="flex items-start gap-3 text-sm text-zinc-600 dark:text-zinc-300">
-                  <div className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                  <div className="w-5 h-5 rounded-full bg-[var(--color-blue-100)] dark:bg-[var(--color-blue-900)]/30 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check className="w-3 h-3 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]" />
                   </div>
                   {t('report.emptyFeat2')}
                 </div>
@@ -570,7 +570,7 @@ function ReportPage(): ReactNode {
                     <button
                       key={report.id}
                       onClick={() => handleViewReport(report)}
-                      className={`w-full text-left p-3 rounded-lg transition-all ${isActive ? 'bg-blue-500/[0.06] dark:bg-blue-400/[0.08] ring-1 ring-blue-500/10 dark:ring-blue-400/20' : 'hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'}`}
+                      className={`w-full text-left p-3 rounded-lg transition-all ${isActive ? 'bg-[var(--color-blue-500)]/[0.06] dark:bg-[var(--color-blue-400)]/[0.08] ring-1 ring-[var(--color-blue-500)]/10 dark:ring-[var(--color-blue-400)]/20' : 'hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'}`}
                     >
                       <div className="flex items-center gap-2">
                         <FileText

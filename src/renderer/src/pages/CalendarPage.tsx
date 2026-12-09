@@ -391,8 +391,8 @@ const CalendarPage: React.FC = () => {
             <div className="shrink-0 p-4 border-b border-[var(--color-border)]">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-blue-500 tracking-wide mb-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-blue-500)] tracking-wide mb-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue-500)]" />
                     当前选中
                   </h3>
                   <p className="text-lg font-medium text-zinc-800 dark:text-zinc-100">
@@ -750,7 +750,7 @@ const CalendarPage: React.FC = () => {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="备注（可选）"
             rows={2}
-            className="w-full px-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-blue-400"
+            className="w-full px-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-[var(--color-blue-400)]"
           />
         </div>
       </Modal>

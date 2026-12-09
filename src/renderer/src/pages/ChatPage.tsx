@@ -278,8 +278,8 @@ function ConversationSidebar({
             onClick={() => onSelect(conv.id)}
             className={`group flex items-center gap-2 px-3 py-2.5 mx-2 rounded-[var(--radius-md)] cursor-pointer transition-all ${
               currentId === conv.id
-                ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                ? 'bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
+                : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
             }`}
           >
             <MessageSquare size={15} className="shrink-0 opacity-50" />
@@ -337,7 +337,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
       <div className="shrink-0 px-4 py-3 border-b border-[var(--color-border)]">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-            <BarChart3 size={15} className="text-blue-500" />
+            <BarChart3 size={15} className="text-[var(--color-blue-500)]" />
             Token 统计
           </h3>
           <Button
@@ -354,7 +354,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
         {/* 总览 */}
         <div className="space-y-2">
           <StatCard
-            icon={<Coins size={14} className="text-blue-500" />}
+            icon={<Coins size={14} className="text-[var(--color-blue-500)]" />}
             label="输入 Tokens"
             value={stats.totalInput.toLocaleString()}
             color="blue"
@@ -405,7 +405,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
             </div>
             <div className="flex justify-between text-xs font-medium pt-1 border-t border-[var(--color-border)]">
               <span className="text-zinc-700 dark:text-zinc-200">合计</span>
-              <span className="font-mono text-blue-600 dark:text-blue-400">
+              <span className="font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                 ${costEstimate.totalCost.toFixed(4)}
               </span>
             </div>
@@ -428,7 +428,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
                 .map((m, i) => (
                   <div key={m.id} className="flex items-center gap-2 text-[11px]">
                     <span
-                      className={`shrink-0 w-1 h-1 rounded-full ${m.role === 'user' ? 'bg-blue-400' : 'bg-emerald-400'}`}
+                      className={`shrink-0 w-1 h-1 rounded-full ${m.role === 'user' ? 'bg-[var(--color-blue-400)]' : 'bg-emerald-400'}`}
                     />
                     <span className="text-zinc-400 dark:text-zinc-500 shrink-0">
                       {m.role === 'user' ? '用户' : 'AI'}
@@ -463,7 +463,7 @@ function StatCard({
   highlight?: boolean;
 }) {
   const colorMap: Record<string, string> = {
-    blue: 'from-blue-500/10 to-blue-600/5 dark:from-blue-500/20 dark:to-blue-600/10',
+    blue: 'from-[var(--color-blue-500)]/10 to-[var(--color-blue-600)]/5 dark:from-[var(--color-blue-500)]/20 dark:to-[var(--color-blue-600)]/10',
     amber: 'from-amber-500/10 to-amber-600/5 dark:from-amber-500/20 dark:to-amber-600/10',
     purple: 'from-purple-500/10 to-purple-600/5 dark:from-purple-500/20 dark:to-purple-600/10',
   };
@@ -1000,10 +1000,10 @@ export default function ChatPage() {
               >
                 {messages.length === 0 && (
                   <div className="flex flex-col items-center justify-center h-full text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4 shadow-lg">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600 flex items-center justify-center mb-4 shadow-lg">
                       <Bot size={28} className="text-white" />
                     </div>
-                    <h2 className="text-xl font-semibold text-zinc-800 dark:text-zinc-200 mb-2">
+                    <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">
                       AI 对话助手
                     </h2>
                     <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md">
@@ -1025,7 +1025,7 @@ export default function ChatPage() {
                         <div
                           className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-sm ${
                             isUser
-                              ? 'bg-blue-500 text-white'
+                              ? 'bg-[var(--color-blue-500)] text-white'
                               : 'bg-gradient-to-br from-zinc-600 to-zinc-700 dark:from-zinc-500 dark:to-zinc-600 text-white'
                           }`}
                         >
@@ -1039,7 +1039,7 @@ export default function ChatPage() {
                           <div
                             className={`rounded-[var(--radius-lg)] px-4 py-2.5 text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
                               isUser
-                                ? 'bg-blue-500 text-white rounded-br-md'
+                                ? 'bg-[var(--color-blue-500)] text-white rounded-br-[var(--radius-sm)]'
                                 : msg.isError
                                   ? 'border border-red-300/70 dark:border-red-500/40 bg-red-50/90 dark:bg-red-950/30 text-red-700 dark:text-red-300 rounded-bl-md'
                                   : 'surface-card text-zinc-800 dark:text-zinc-200 rounded-bl-md'
@@ -1094,7 +1094,7 @@ export default function ChatPage() {
                       placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
                       disabled={isStreaming}
                       rows={1}
-                      className="w-full px-4 py-2.5 pr-12 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400 resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
+                      className="w-full px-4 py-2.5 pr-12 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-[var(--color-blue-400)] resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
                       style={{ height: 'auto' }}
                       onInput={(e) => {
                         const target = e.target as HTMLTextAreaElement;

@@ -41,7 +41,7 @@ export function ScrollToTopButton({
           whileTap={{ scale: 0.92 }}
           className="fixed bottom-[88px] right-6 z-[35] w-14 h-14 rounded-full
                                flex items-center justify-center cursor-pointer
-                               bg-gradient-to-br from-blue-500 to-purple-600
+                               bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600
                                text-white shadow-lg hover:shadow-xl transition-shadow"
           aria-label="返回顶部"
         >

@@ -224,7 +224,7 @@ function ReportsPage(): ReactNode {
             {/* 概览 */}
             <FadeIn className="surface-card p-5" delay={0.1}>
               <div className="flex items-center gap-2 mb-4">
-                <CalendarRange className="w-4 h-4 text-blue-500" />
+                <CalendarRange className="w-4 h-4 text-[var(--color-blue-500)]" />
                 <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
                   {t('reports.period')}: {report.period.start} {t('common.to')} {report.period.end}
                 </h3>
@@ -232,7 +232,7 @@ function ReportsPage(): ReactNode {
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                 <SummaryCard
-                  icon={<BarChart3 className="w-5 h-5 text-blue-500" />}
+                  icon={<BarChart3 className="w-5 h-5 text-[var(--color-blue-500)]" />}
                   label={t('stats.totalLogs')}
                   value={report.summary.totalLogs}
                   iconBg="linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05))"

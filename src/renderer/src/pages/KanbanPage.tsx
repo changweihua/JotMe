@@ -62,7 +62,7 @@ const COLUMNS: {
   color: string;
 }[] = [
   { id: 'todo', labelKey: 'kanban.todo', color: 'border-[var(--color-border)]' },
-  { id: 'in_progress', labelKey: 'kanban.inProgress', color: 'border-blue-400' },
+  { id: 'in_progress', labelKey: 'kanban.inProgress', color: 'border-[var(--color-blue-400)]' },
   // done 列改走语义 success token：与折叠按钮、保存勾同源，亮/暗两档对比度更稳
   { id: 'done', labelKey: 'kanban.done', color: 'border-success' },
 ];
@@ -392,7 +392,7 @@ function SortableTaskCard({
           <textarea
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
-            className="w-full px-2 py-1 text-xs border border-[var(--color-border)] rounded outline-none focus:border-blue-400 surface-input dark:text-zinc-100 resize-none"
+            className="w-full px-2 py-1 text-xs border border-[var(--color-border)] rounded outline-none focus:border-[var(--color-blue-400)] surface-input dark:text-zinc-100 resize-none"
             placeholder={t('kanban.descriptionPlaceholder')}
             rows={3}
           />

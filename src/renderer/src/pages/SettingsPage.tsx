@@ -851,7 +851,7 @@ function SettingsPage(): ReactNode {
                               onClick={() => setActiveModule(item.id)}
                               className={`flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-md)] text-sm whitespace-nowrap transition-colors ${
                                 active
-                                  ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-blue-900/30 dark:text-blue-300 font-medium'
+                                  ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-[var(--color-blue-900)]/30 dark:text-[var(--color-blue-300)] font-medium'
                                   : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
                               }`}
                             >

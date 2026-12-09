@@ -161,14 +161,14 @@ export default function FeedSidebar() {
             onClick={() => setSelectedFeed(null)}
             className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
               selectedFeedId === null
-                ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium'
+                ? 'bg-[var(--color-blue-500)]/10 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] font-medium'
                 : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'
             }`}
           >
             <Rss className="w-3.5 h-3.5" />
             <span className="flex-1 text-left">全部文章</span>
             {totalUnread > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">
+              <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-[var(--color-blue-500)]/15 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                 {totalUnread}
               </span>
             )}
@@ -411,7 +411,7 @@ function FeedItem({
         indented ? 'pl-7 pr-2' : 'px-2'
       } py-1.5 ${
         isSelected
-          ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium'
+          ? 'bg-[var(--color-blue-500)]/10 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] font-medium'
           : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'
       }`}
     >
@@ -425,7 +425,7 @@ function FeedItem({
       />
       <span className="flex-1 text-left truncate">{feed.title ?? hostname}</span>
       {(feed.unread_count ?? 0) > 0 && (
-        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
+        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-[var(--color-blue-500)]/15 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] shrink-0">
           {feed.unread_count}
         </span>
       )}

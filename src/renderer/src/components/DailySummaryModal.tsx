@@ -126,7 +126,7 @@ function MiniBarChart({ data }: { data: DailyStats['daily'] }): ReactNode {
                   }}
                 />
                 <span
-                  className={`text-[10px] ${isToday ? 'font-semibold text-blue-500 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500'}`}
+                  className={`text-[10px] ${isToday ? 'font-semibold text-[var(--color-blue-500)] dark:text-[var(--color-blue-400)]' : 'text-zinc-400 dark:text-zinc-500'}`}
                 >
                   {weekDayNames[dayOfWeek]}
                 </span>
@@ -214,8 +214,8 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
               icon={<NotebookPen className="w-6 h-6" aria-hidden="true" />}
               label="今日日志"
               value={todayLogs}
-              accentClass="bg-blue-100 dark:bg-blue-900/30"
-              iconColor="text-blue-500 dark:text-blue-400"
+              accentClass="bg-[var(--color-blue-100)] dark:bg-[var(--color-blue-900)]/30"
+              iconColor="text-[var(--color-blue-500)] dark:text-[var(--color-blue-400)]"
               delay={0.25}
             />
           </div>
@@ -247,7 +247,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
 
       {/* 鼓励语 */}
       <FadeIn delay={0.6}>
-        <div className="text-center mt-4 px-4 py-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/30">
+        <div className="text-center mt-4 px-4 py-3 rounded-xl bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20 border border-[var(--color-blue-100)] dark:border-[var(--color-blue-800)]/30">
           <p className="text-[13px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
             {encouragement}
           </p>

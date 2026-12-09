@@ -57,7 +57,7 @@ const LOG_TAG_COLORS = [
   'bg-teal-400 dark:bg-teal-500',
   'bg-purple-400 dark:bg-purple-500',
   'bg-amber-400 dark:bg-amber-500',
-  'bg-blue-400 dark:bg-blue-500',
+  'bg-[var(--color-blue-400)] dark:bg-[var(--color-blue-500)]',
   'bg-pink-400 dark:bg-pink-500',
 ];
 
@@ -315,7 +315,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
               isSelected
                 ? 'text-white'
                 : isToday
-                  ? 'text-blue-600 dark:text-blue-400'
+                  ? 'text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]'
                   : isWeekend && !isWorkdayDay && !isHolidayDay
                     ? 'text-zinc-500 dark:text-zinc-400'
                     : isHolidayDay
@@ -336,7 +336,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
                 isSelected
                   ? 'text-white/85'
                   : isToday
-                    ? 'text-blue-500/80 dark:text-blue-300/80'
+                    ? 'text-[var(--color-blue-500)]/80 dark:text-[var(--color-blue-300)]/80'
                     : isSubEmphasis
                       ? 'text-red-500 font-medium dark:text-red-400'
                       : isWorkdayDay

@@ -299,7 +299,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
         />
         <label
           htmlFor="materialInputFullscreen"
-          className="px-3 py-1 bg-blue-600 rounded cursor-pointer hover:bg-blue-700"
+          className="px-3 py-1 bg-[var(--color-blue-600)] rounded cursor-pointer hover:bg-[var(--color-blue-700)]"
         >
           + 添加素材
         </label>
@@ -590,7 +590,7 @@ function ProcessorCore() {
           />
           <label
             htmlFor="fileInput"
-            className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-700 transition shadow-sm"
+            className="px-3 py-1.5 text-sm bg-[var(--color-blue-600)] text-white rounded-lg cursor-pointer hover:bg-[var(--color-blue-700)] transition shadow-sm"
           >
             📁 选择原图
           </label>

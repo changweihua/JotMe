@@ -325,7 +325,7 @@ export function EmojiPicker({
                   className={`px-2 py-1 text-xs rounded-md transition-colors ${
                     category === 'recent'
                       ? 'bg-zinc-200/70 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100'
-                      : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                      : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
                   }`}
                 >
                   {t('emoji.recent')}
@@ -339,7 +339,7 @@ export function EmojiPicker({
                   className={`px-2 py-1 text-xs rounded-md transition-colors ${
                     category === item.id
                       ? 'bg-zinc-200/70 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100'
-                      : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                      : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
                   }`}
                 >
                   {t(item.label)}
@@ -360,7 +360,7 @@ export function EmojiPicker({
                     key={`${emoji}-${index}`}
                     type="button"
                     onClick={() => handleSelect(emoji)}
-                    className="flex items-center justify-center h-9 rounded-md text-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                    className="flex items-center justify-center h-9 rounded-md text-xl hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] transition-colors"
                   >
                     {emoji}
                   </button>

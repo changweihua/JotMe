@@ -25,6 +25,9 @@
 
 ### 修复
 
+- 🐞 fix: 主题色补齐 200/300 档并全量落到 token — 6 套主题的 `--color-blue-*` 补上 200/300（此前浅色选中底与描边落到 Tailwind 默认蓝），全站 200 处 `bg/text/border/ring/from/to/via/shadow-blue-*` 显式改为 `var(--color-blue-*)`，含渐变图标与暗色 30% 透明度写法；焦点环由写死 rgba 改为 `color-mix(var(--color-blue-400))`
+- 🐞 fix: 弹层遮罩与选中态颜色不再脱离主题 — 快速创建遮罩补深色变体与轻度模糊，与 AI 面板层叠一致；会话列表选中项、聊天气泡、日期选择「今天」与日志撤销条改用 `--color-blue-*` 主题色，切换主题同步变色
+- 🐞 fix: 局部表面与悬停底色回归 token — 代码块、Markdown 面板、内联提示框的灰底与悬停灰底改用 `--color-surface-inset` 与中性微底，模型配置 / 对话页标题色与空态字号对齐其它页面
 - 🐞 fix: 页面标题与分段控件样式不统一 — 统计 / 报告 / OCR / .NET Bridge 页标题统一为 18px 半粗 + 12px 副标题；统计页时间范围、AI 统计页范围与 AI 助手面板视图切换加无轨道变体（`.flg-seg-fill--plain`），与日程页分段控件一致；组件内残留的 zinc 边框与纯白/纯黑底统一回设计 token
 - 🐞 fix: 设置页左侧模块高亮与整体风格不符 — 选中态由黑底白字改为主题浅蓝底 + 主色文字（深色模式用同色系半透明），hover 改中性微底，圆角对齐 `--radius-md`
 - 🐞 fix: 导航布局迁移后丢失全局快捷创建与快捷键 — `NavLayout` 未承接 `window.api.on.quickCreate`、Ctrl/⌘+1..5 页面切换、Ctrl/⌘+, 打开设置与设置页 Esc 返回；现补齐订阅与快捷键并渲染 `QuickCreate` 弹窗，唤起时按 `initialMode` 直接进入日志或任务

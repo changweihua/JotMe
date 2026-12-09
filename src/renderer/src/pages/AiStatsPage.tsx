@@ -90,7 +90,7 @@ function StatCard({
 }) {
   return (
     <div className="surface-card p-5 h-[88px] flex items-center gap-4">
-      <div className="w-10 h-10 shrink-0 rounded-lg bg-blue-500/10 dark:bg-blue-400/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
+      <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--color-blue-500)]/10 dark:bg-[var(--color-blue-400)]/10 flex items-center justify-center text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
         {icon}
       </div>
       <div className="min-w-0">
@@ -708,7 +708,7 @@ export default function AiStatsPage() {
                     <td className="py-2.5 text-right font-mono text-zinc-600 dark:text-zinc-300">
                       {m.total_tokens.toLocaleString()}
                     </td>
-                    <td className="py-2.5 text-right font-mono text-blue-600 dark:text-blue-400">
+                    <td className="py-2.5 text-right font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                       ${m.total_cost.toFixed(4)}
                     </td>
                   </tr>
@@ -780,14 +780,14 @@ export default function AiStatsPage() {
                       {log.model_name}
                     </td>
                     <td className="py-2 text-xs">
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                         {USAGE_TYPE_LABELS[log.usage_type] || log.usage_type}
                       </span>
                     </td>
                     <td className="py-2 text-right font-mono text-zinc-600 dark:text-zinc-300 text-xs">
                       {log.total_tokens.toLocaleString()}
                     </td>
-                    <td className="py-2 text-right font-mono text-blue-600 dark:text-blue-400 text-xs">
+                    <td className="py-2 text-right font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] text-xs">
                       ${log.cost_usd.toFixed(6)}
                     </td>
                     <td className="py-2 text-right font-mono text-zinc-500 dark:text-zinc-400 text-xs">

@@ -531,7 +531,7 @@ function CategoryBreakdown({ range, enabled }: { range: number; enabled: boolean
   return (
     <FadeIn className="surface-card p-5 relative" delay={0.24}>
       <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
-        <Tag size={14} className="text-blue-500" />
+        <Tag size={14} className="text-[var(--color-blue-500)]" />
         {t('stats.categoryDist')}
       </h3>
       {enabled ? (

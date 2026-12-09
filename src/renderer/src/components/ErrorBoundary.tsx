@@ -60,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     <summary className="text-xs text-zinc-400 dark:text-zinc-500 cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
                       查看错误详情
                     </summary>
-                    <pre className="mt-2 p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 text-[11px] text-zinc-600 dark:text-zinc-400 overflow-x-auto leading-relaxed border border-zinc-100 dark:border-zinc-700/50">
+                    <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-[11px] text-zinc-600 dark:text-zinc-400 overflow-x-auto leading-relaxed border border-[var(--color-border)]">
                       {this.state.errorInfo}
                     </pre>
                   </details>

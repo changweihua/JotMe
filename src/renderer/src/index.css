@@ -147,7 +147,7 @@ a:focus-visible,
 [role='button']:focus-visible,
 [tabindex]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.7); /* blue-400/70 */
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue-400) 70%, transparent);
 }
 
 /* ===== Accent themes（用户可选主题色）===== */
@@ -156,6 +156,8 @@ a:focus-visible,
 [data-accent='indigo'] {
   --color-blue-50: #eef2ff;
   --color-blue-100: #e0e7ff;
+  --color-blue-200: #c7d2fe;
+  --color-blue-300: #a5b4fc;
   --color-blue-400: #818cf8;
   --color-blue-500: #6366f1;
   --color-blue-600: #4f46e5;
@@ -167,6 +169,8 @@ a:focus-visible,
 [data-accent='violet'] {
   --color-blue-50: #f5f3ff;
   --color-blue-100: #ede9fe;
+  --color-blue-200: #ddd6fe;
+  --color-blue-300: #c4b5fd;
   --color-blue-400: #c084fc;
   --color-blue-500: #a855f7;
   --color-blue-600: #9333ea;
@@ -178,6 +182,8 @@ a:focus-visible,
 [data-accent='cyan'] {
   --color-blue-50: #ecfeff;
   --color-blue-100: #cffafe;
+  --color-blue-200: #a5f3fc;
+  --color-blue-300: #67e8f9;
   --color-blue-400: #22d3ee;
   --color-blue-500: #06b6d4;
   --color-blue-600: #0891b2;
@@ -189,6 +195,8 @@ a:focus-visible,
 [data-accent='emerald'] {
   --color-blue-50: #ecfdf5;
   --color-blue-100: #d1fae5;
+  --color-blue-200: #a7f3d0;
+  --color-blue-300: #6ee7b7;
   --color-blue-400: #34d399;
   --color-blue-500: #10b981;
   --color-blue-600: #059669;
@@ -200,6 +208,8 @@ a:focus-visible,
 [data-accent='orange'] {
   --color-blue-50: #fff7ed;
   --color-blue-100: #ffedd5;
+  --color-blue-200: #fed7aa;
+  --color-blue-300: #fdba74;
   --color-blue-400: #fb923c;
   --color-blue-500: #f97316;
   --color-blue-600: #ea580c;
@@ -211,6 +221,8 @@ a:focus-visible,
 [data-accent='rose'] {
   --color-blue-50: #fff1f2;
   --color-blue-100: #ffe4e6;
+  --color-blue-200: #fecdd3;
+  --color-blue-300: #fda4af;
   --color-blue-400: #fb7185;
   --color-blue-500: #f43f5e;
   --color-blue-600: #e11d48;

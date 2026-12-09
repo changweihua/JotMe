@@ -210,7 +210,7 @@ function OcrPageContent() {
     <div className="flex flex-col h-full px-8 py-4 gap-4 text-zinc-800 dark:text-zinc-100 overflow-hidden">
       <header className="flex items-center gap-4 px-6 py-3 border-b border-[var(--color-border)] surface-card shrink-0">
         <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">浏览器端 OCR</h1>
-        <span className="px-3 py-1 text-xs border border-blue-300 bg-blue-50 text-blue-600 rounded-full">
+        <span className="px-3 py-1 text-xs border border-[var(--color-blue-300)] bg-[var(--color-blue-50)] text-[var(--color-blue-600)] rounded-full">
           PP-OCRv6 {variant} + onnxruntime-web
         </span>
       </header>
@@ -219,7 +219,7 @@ function OcrPageContent() {
         {/* 左侧：图片上传 + Canvas */}
         <div className="flex-1 min-w-0 flex flex-col min-h-0 surface-card p-4">
           <div
-            className="border-2 border-dashed border-[var(--color-border)]/70 rounded-lg p-8 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition shrink-0"
+            className="border-2 border-dashed border-[var(--color-border)]/70 rounded-lg p-8 text-center cursor-pointer hover:border-[var(--color-blue-400)] hover:bg-[var(--color-blue-50)] transition shrink-0"
             onClick={() => fileInputRef.current?.click()}
             onDragOver={handleDragOver}
             onDragEnter={handleDragEnter}
@@ -291,7 +291,7 @@ function OcrPageContent() {
               <div className="mt-2">
                 <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700/60 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-green-500 transition-all duration-300"
+                    className="h-full bg-gradient-to-r from-[var(--color-blue-500)] to-green-500 transition-all duration-300"
                     style={{ width: `${progress.percent}%` }}
                   />
                 </div>
@@ -324,7 +324,7 @@ function OcrPageContent() {
               <div className="mt-2">
                 <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700/60 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-green-500 transition-all duration-300"
+                    className="h-full bg-gradient-to-r from-[var(--color-blue-500)] to-green-500 transition-all duration-300"
                     style={{ width: `${progress.percent}%` }}
                   />
                 </div>
@@ -358,7 +358,7 @@ function OcrPageContent() {
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 识别结果
               </span>
-              <span className="text-xs text-blue-500">
+              <span className="text-xs text-[var(--color-blue-500)]">
                 {results.length > 0 ? `${results.length} 个文本块` : '等待识别'}
               </span>
             </div>

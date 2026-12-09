@@ -63,8 +63,8 @@ function ModelPanel({
     : isGenerating
       ? {
           label: '识别中',
-          color: 'bg-blue-500 animate-pulse',
-          text: 'text-blue-600 dark:text-blue-400',
+          color: 'bg-[var(--color-blue-500)] animate-pulse',
+          text: 'text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]',
         }
       : status === 'ready'
         ? { label: '就绪', color: 'bg-green-500', text: 'text-green-600 dark:text-green-400' }

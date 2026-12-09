@@ -28,7 +28,12 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
       Icon: Monitor,
       color: 'bg-sky-400',
     },
-    { value: 'mica', label: t('settings.materialMica'), Icon: Layers, color: 'bg-blue-400' },
+    {
+      value: 'mica',
+      label: t('settings.materialMica'),
+      Icon: Layers,
+      color: 'bg-[var(--color-blue-400)]',
+    },
     {
       value: 'tabbed',
       label: t('settings.materialTabbed'),
@@ -108,9 +113,9 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                   title={t(labelKey)}
                   aria-label={t(labelKey)}
                   aria-pressed={c.accent === id}
-                  className={`w-[var(--lg-control-size)] h-[var(--lg-control-size)] rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 ${
+                  className={`w-[var(--lg-control-size)] h-[var(--lg-control-size)] rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-400)] focus-visible:ring-offset-2 ${
                     c.accent === id
-                      ? 'ring-2 ring-blue-600 dark:ring-blue-400 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 scale-110'
+                      ? 'ring-2 ring-[var(--color-blue-600)] dark:ring-[var(--color-blue-400)] ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 scale-110'
                       : ''
                   }`}
                   style={{ backgroundColor: color }}
@@ -218,7 +223,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                 {t('settings.fontPreview')}
               </span>
             </div>
-            <div className="mt-3 p-3 rounded-md bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-700/50">
+            <div className="mt-3 p-3 rounded-md bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
               <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                 {t('settings.fontLicenseNotice')}
               </p>
@@ -231,14 +236,14 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                       '_blank',
                     )
                   }
-                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-xs font-medium text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] hover:underline"
                 >
                   {t('settings.fontLicenseAgreement')}
                 </button>
                 <button
                   type="button"
                   onClick={() => window.open('https://hyperos.mi.com/font', '_blank')}
-                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-xs font-medium text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] hover:underline"
                 >
                   {t('settings.fontLicenseDownload')}
                 </button>

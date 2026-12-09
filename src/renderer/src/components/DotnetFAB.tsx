@@ -78,7 +78,7 @@ export function DotnetFAB(): ReactNode {
   return (
     <div id="dotnet-fab" style={fabStyle} className="z-[35]" onMouseDown={handleMouseDown}>
       <motion.div
-        className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
+        className="w-14 h-14 rounded-full bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600 text-white shadow-lg hover:shadow-xl transition-shadow flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={handleClick}

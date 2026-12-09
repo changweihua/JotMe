@@ -150,7 +150,9 @@ interface SkeletonTaskCardProps {
 /** 模拟 Kanban 任务卡片 */
 export function SkeletonTaskCard({ className = '' }: SkeletonTaskCardProps): ReactNode {
   return (
-    <div className={`p-3 rounded-lg bg-zinc-100 dark:bg-zinc-800/50 space-y-2 ${className}`}>
+    <div
+      className={`p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] space-y-2 ${className}`}
+    >
       <SkeletonLine width="85%" height="0.875rem" />
       <SkeletonLine width="60%" height="0.625rem" />
     </div>

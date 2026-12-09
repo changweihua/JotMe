@@ -88,7 +88,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                   className={`flex items-center gap-1.5 px-3 min-h-[var(--lg-control-size)] text-sm rounded-md border transition-colors ${
                     c.theme === value
                       ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                      : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
                   }`}
                 >
                   <span
@@ -163,7 +163,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                           ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                           : isSavedInPreview
                             ? 'border-zinc-400 dark:border-zinc-500 text-zinc-600 dark:text-zinc-300'
-                            : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                            : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
                     }`}
                   >
                     <span
@@ -264,6 +264,20 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
               onValueChange={(next) => c.changeFontSize(Number(next) as 11 | 12 | 13 | 14 | 16)}
             />
           </SettingField>
+        </div>
+
+        <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
+          <SettingRow
+            title={t('settings.aiFab')}
+            help={t('settings.aiFabHelp')}
+            control={
+              <Toggle
+                checked={c.aiFabEnabled}
+                onChange={() => void c.toggleAiFab()}
+                label={t('settings.aiFab')}
+              />
+            }
+          />
         </div>
       </div>
     </SettingsCard>

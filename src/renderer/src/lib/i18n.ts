@@ -442,6 +442,10 @@ export const translations = {
     'settings.reminderLead30': '提前 30 分钟',
     'settings.dailySummary': '每日工作摘要',
     'settings.dailySummaryHelp': '打开日志页时展示当日工作统计（每天一次）',
+    'settings.aiFab': 'AI 悬浮入口',
+    'settings.aiFabHelp': '在窗口右下角显示可拖动的 AI 助手按钮，关闭后可从侧栏进入 AI',
+    'settings.toastAiFabOn': 'AI 悬浮入口已显示',
+    'settings.toastAiFabOff': 'AI 悬浮入口已隐藏',
     'settings.calendarLogByTag': '日程日志按标签分类',
     'settings.calendarLogByTagHelp': '开启后日程日历按标签用不同颜色的胶囊展示日志，关闭则合并显示',
     'settings.widgetMode': '悬浮窗形态',
@@ -942,6 +946,11 @@ export const translations = {
     'settings.dailySummary': 'Daily work summary',
     'settings.dailySummaryHelp':
       "Show today's work stats when you open the work log page (once a day)",
+    'settings.aiFab': 'AI floating button',
+    'settings.aiFabHelp':
+      'Show a draggable AI assistant button in the bottom-right corner; when off, open AI from the sidebar',
+    'settings.toastAiFabOn': 'AI floating button shown',
+    'settings.toastAiFabOff': 'AI floating button hidden',
     'settings.calendarLogByTag': 'Group calendar logs by tag',
     'settings.calendarLogByTagHelp':
       'Show colored log capsules per tag in the calendar; turn off to merge all logs',

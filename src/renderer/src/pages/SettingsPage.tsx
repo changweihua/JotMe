@@ -42,6 +42,7 @@ import { ReportModule, SearchModule, TtsModule } from '../settings/AssistantModu
 import { ShortcutsModule, WidgetModule } from '../settings/InteractionModules';
 import { AboutModule, UpdatesModule } from '../settings/SupportModules';
 import { GlisseModule } from '../settings/GlisseModule';
+import { AI_FAB_VISIBILITY_EVENT } from '../components/AIFloatingButton';
 
 /** 读取百分比设置：缺省或越界时保留默认值，避免 Number(null) 被当成 0 */
 async function readPercentSetting(
@@ -109,6 +110,9 @@ function SettingsPage(): ReactNode {
 
   // 每日摘要设置
   const [dailySummaryEnabled, setDailySummaryEnabled] = useState(true);
+
+  // AI 悬浮入口是否显示
+  const [aiFabEnabled, setAiFabEnabled] = useState(true);
 
   // 日程页日志胶囊：是否按标签分类（与日程页共享同一份状态）
   const calendarLogByTag = useCalendarSettingsStore((s) => s.logGroupByTag);
@@ -234,6 +238,9 @@ function SettingsPage(): ReactNode {
     });
     void window.api.settings.get('daily_summary_enabled').then((value) => {
       if (value !== null) setDailySummaryEnabled(value === '1');
+    });
+    void window.api.settings.get('ai_fab_enabled').then((value) => {
+      if (value !== null) setAiFabEnabled(value === '1');
     });
     void useCalendarSettingsStore.getState().init();
 
@@ -551,6 +558,21 @@ function SettingsPage(): ReactNode {
     }
   };
 
+  const toggleAiFab = async (): Promise<void> => {
+    const next = !aiFabEnabled;
+    setAiFabEnabled(next);
+    try {
+      await window.api.settings.set('ai_fab_enabled', next ? '1' : '0');
+      // 广播给已挂载的悬浮按钮，免重启即时生效
+      window.dispatchEvent(new CustomEvent(AI_FAB_VISIBILITY_EVENT, { detail: next }));
+      toast.success(next ? t('settings.toastAiFabOn') : t('settings.toastAiFabOff'));
+    } catch (error) {
+      setAiFabEnabled(!next);
+      toast.error(t('settings.toastOperationFailed'));
+      console.error('Toggle AI fab error:', error);
+    }
+  };
+
   const toggleCalendarLogByTag = async (): Promise<void> => {
     await useCalendarSettingsStore.getState().setLogGroupByTag(!calendarLogByTag);
   };
@@ -755,12 +777,14 @@ function SettingsPage(): ReactNode {
     reminderLead,
     dailySummaryEnabled,
     calendarLogByTag,
+    aiFabEnabled,
     toggleAutoLaunch,
     changeCloseAction,
     toggleReminder,
     changeReminderLead,
     toggleDailySummary,
     toggleCalendarLogByTag,
+    toggleAiFab,
     widgetMode,
     radialEnabled,
     radialItems,

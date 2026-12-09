@@ -72,6 +72,7 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   'report_template',
   'shortcut_quick_log',
   'shortcut_quick_task',
+  'ai_fab_enabled',
   'app_language',
   'theme',
   'ui_accent',

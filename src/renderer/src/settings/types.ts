@@ -113,12 +113,14 @@ export interface SettingsController {
   reminderLead: string;
   dailySummaryEnabled: boolean;
   calendarLogByTag: boolean;
+  aiFabEnabled: boolean;
   toggleAutoLaunch: () => Promise<void>;
   changeCloseAction: (action: string) => Promise<void>;
   toggleReminder: () => Promise<void>;
   changeReminderLead: (value: string) => Promise<void>;
   toggleDailySummary: () => Promise<void>;
   toggleCalendarLogByTag: () => Promise<void>;
+  toggleAiFab: () => Promise<void>;
 
   // 悬浮窗
   widgetMode: 'radial' | 'touchbar';

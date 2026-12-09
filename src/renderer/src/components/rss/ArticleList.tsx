@@ -107,7 +107,7 @@ export default function ArticleList() {
   }, [selectedArticleId, articles, markRead]);
 
   return (
-    <div className="w-80 h-full flex flex-col surface-card rounded-xl overflow-hidden">
+    <div className="w-80 h-full flex flex-col surface-card overflow-hidden">
       {/* Header */}
       <div className="px-3 py-2.5 border-b border-[var(--color-border-subtle)]">
         <div className="flex items-center justify-between">

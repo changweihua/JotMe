@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm ${
+            className={`flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] shadow-lg text-sm ${
               toast.exiting ? 'animate-toast-out' : 'animate-toast'
             } ${
               toast.type === 'success'

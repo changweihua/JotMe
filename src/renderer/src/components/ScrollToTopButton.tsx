@@ -61,7 +61,7 @@ export function ScrollToTopButton({
                                            pointer-events-none
                                            text-zinc-700 dark:text-zinc-200
                                            bg-white dark:bg-zinc-800
-                                           border border-zinc-200 dark:border-zinc-700
+                                           border border-[var(--color-border)]
                                            shadow-lg"
               >
                 返回顶部

@@ -131,7 +131,7 @@ export default function FeedSidebar() {
 
   return (
     <>
-      <div className="w-64 h-full flex flex-col surface-card rounded-xl overflow-hidden">
+      <div className="w-64 h-full flex flex-col surface-card overflow-hidden">
         {/* Header */}
         <div className="p-3 border-b border-[var(--color-border-subtle)]">
           <div className="flex items-center justify-between mb-2">

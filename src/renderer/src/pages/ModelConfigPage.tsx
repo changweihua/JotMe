@@ -207,7 +207,7 @@ const BILLING_ICONS: Record<string, typeof Hash> = { calls: Hash, tokens: Coins,
 
 // ── 通用样式 ──
 const inputCls =
-  'w-full px-3 py-1.5 text-sm border border-zinc-300 dark:border-zinc-600 rounded-md outline-none focus:border-blue-400 surface-input dark:text-zinc-100';
+  'w-full px-3 py-1.5 text-sm border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-blue-400 surface-input dark:text-zinc-100';
 const monoCls = `${inputCls} font-mono`;
 
 // ── 计费类型选择器 ──
@@ -266,7 +266,7 @@ function ChatEditForm({
                 <button
                   key={p.key}
                   onClick={() => handleProviderSelect(p)}
-                  className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20'}`}
+                  className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20'}`}
                 >
                   <Icon icon={p.icon} className="w-5 h-5 shrink-0" />
                   <span className="truncate">{p.name}</span>
@@ -501,7 +501,7 @@ function EmbedEditForm({
                 <button
                   key={`${p.key}-${i}`}
                   onClick={() => handleProviderSelect(p)}
-                  className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20'}`}
+                  className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20'}`}
                 >
                   <Icon icon={p.icon} className="w-5 h-5 shrink-0" />
                   <span className="truncate">{p.name}</span>
@@ -945,7 +945,7 @@ export default function ModelConfigPage(): ReactNode {
                       className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                         !chatProviderFilter
                           ? 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                          : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                       }`}
                     >
                       全部
@@ -957,7 +957,7 @@ export default function ModelConfigPage(): ReactNode {
                         className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                           chatProviderFilter === p
                             ? 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                            : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                         }`}
                       >
                         {getProviderName(p)}
@@ -1112,7 +1112,7 @@ export default function ModelConfigPage(): ReactNode {
                       className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                         !embedProviderFilter
                           ? 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                          : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                       }`}
                     >
                       全部
@@ -1124,7 +1124,7 @@ export default function ModelConfigPage(): ReactNode {
                         className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
                           embedProviderFilter === p
                             ? 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                            : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                         }`}
                       >
                         {getProviderName(p)}

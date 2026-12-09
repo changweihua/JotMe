@@ -89,7 +89,7 @@ function StatCard({
   sub?: string;
 }) {
   return (
-    <div className="surface-card rounded-xl p-5 h-[88px] flex items-center gap-4">
+    <div className="surface-card p-5 h-[88px] flex items-center gap-4">
       <div className="w-10 h-10 shrink-0 rounded-lg bg-blue-500/10 dark:bg-blue-400/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
         {icon}
       </div>
@@ -544,18 +544,18 @@ export default function AiStatsPage() {
             <SkeletonStatCard key={i} />
           ))}
         </div>
-        <SkeletonRect className="surface-card rounded-xl" height="18rem" />
+        <SkeletonRect className="surface-card" height="18rem" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <SkeletonRect className="surface-card rounded-xl" height="16rem" />
-          <SkeletonRect className="surface-card rounded-xl" height="16rem" />
+          <SkeletonRect className="surface-card" height="16rem" />
+          <SkeletonRect className="surface-card" height="16rem" />
         </div>
-        <div className="surface-card rounded-xl p-5 space-y-3">
+        <div className="surface-card p-5 space-y-3">
           <SkeletonLine width="6rem" height="0.875rem" />
           {Array.from({ length: 5 }, (_, i) => (
             <SkeletonTableRow key={i} columns={7} />
           ))}
         </div>
-        <div className="surface-card rounded-xl p-5 space-y-3">
+        <div className="surface-card p-5 space-y-3">
           <SkeletonLine width="6rem" height="0.875rem" />
           {Array.from({ length: 5 }, (_, i) => (
             <SkeletonTableRow key={i} columns={7} />
@@ -576,15 +576,17 @@ export default function AiStatsPage() {
             </h1>,
             'spacer',
             <div key="controls" className="flex items-center gap-2">
-              <SegmentedControl
-                aria-label="统计时间范围"
-                items={daysOptions.map((d) => ({ value: String(d), label: `${d}天` }))}
-                value={String(days)}
-                onValueChange={(next) => {
-                  setDays(Number(next));
-                  setLoading(true);
-                }}
-              />
+              <div className="flg-seg-fill--plain">
+                <SegmentedControl
+                  aria-label="统计时间范围"
+                  items={daysOptions.map((d) => ({ value: String(d), label: `${d}天` }))}
+                  value={String(days)}
+                  onValueChange={(next) => {
+                    setDays(Number(next));
+                    setLoading(true);
+                  }}
+                />
+              </div>
               <Button
                 variant="glass"
                 icon={<Download />}
@@ -643,7 +645,7 @@ export default function AiStatsPage() {
 
       {/* 趋势折线图 */}
       <FadeIn delay={0.1}>
-        <div className="surface-card rounded-xl p-5">
+        <div className="surface-card p-5">
           <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-3">
             Token 用量趋势
           </h3>
@@ -654,7 +656,7 @@ export default function AiStatsPage() {
       {/* 模型分布 + 用途分布 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <FadeIn delay={0.15}>
-          <div className="surface-card rounded-xl p-5">
+          <div className="surface-card p-5">
             <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-3">
               模型调用分布
             </h3>
@@ -662,7 +664,7 @@ export default function AiStatsPage() {
           </div>
         </FadeIn>
         <FadeIn delay={0.2}>
-          <div className="surface-card rounded-xl p-5">
+          <div className="surface-card p-5">
             <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-3">用途分布</h3>
             <div ref={typeBarRef} className="w-full h-[240px]" />
           </div>
@@ -671,12 +673,12 @@ export default function AiStatsPage() {
 
       {/* 费用明细表 */}
       <FadeIn delay={0.25}>
-        <div className="surface-card rounded-xl p-5">
+        <div className="surface-card p-5">
           <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-3">费用明细</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-700">
+                <tr className="border-b border-[var(--color-border)]">
                   <th className="text-left py-2.5 text-zinc-500 dark:text-zinc-400 font-medium">
                     模型
                   </th>
@@ -729,7 +731,7 @@ export default function AiStatsPage() {
 
       {/* 最近调用日志 */}
       <FadeIn delay={0.3}>
-        <div className="surface-card rounded-xl p-5">
+        <div className="surface-card p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">最近调用</h3>
             {recentLogs.length > 0 && (
@@ -741,7 +743,7 @@ export default function AiStatsPage() {
           <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-white/80 dark:bg-surface-subtle-dark/80 backdrop-blur-sm z-10">
-                <tr className="border-b border-zinc-200 dark:border-zinc-700">
+                <tr className="border-b border-[var(--color-border)]">
                   <th className="text-left py-2.5 text-zinc-500 dark:text-zinc-400 font-medium">
                     时间
                   </th>

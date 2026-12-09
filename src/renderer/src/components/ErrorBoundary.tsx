@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
         this.props.fallback || (
           <div className="h-full flex items-center justify-center p-8">
             <div className="w-full max-w-lg">
-              <div className="surface-card rounded-2xl p-8 text-center">
+              <div className="surface-card p-8 text-center">
                 <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-red-50 dark:bg-red-950/30 flex items-center justify-center">
                   <svg
                     className="w-8 h-8 text-red-500"

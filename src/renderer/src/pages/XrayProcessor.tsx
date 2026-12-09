@@ -620,7 +620,7 @@ function ProcessorCore() {
         </div>
 
         {/* 全局参数 - 紧凑行布局 */}
-        <div className="mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-700/70 flex gap-4 shrink-0">
+        <div className="mt-2 pt-2 border-t border-[var(--color-border)] flex gap-4 shrink-0">
           <label className="flex-1 text-xs">
             <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
               饱和度 <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
@@ -715,7 +715,7 @@ function ProcessorCore() {
             </div>
           </div>
 
-          <div className="mt-2 text-center text-xs text-zinc-400 dark:text-zinc-500 border-t border-zinc-200 dark:border-zinc-700/70 pt-2 w-full">
+          <div className="mt-2 text-center text-xs text-zinc-400 dark:text-zinc-500 border-t border-[var(--color-border)] pt-2 w-full">
             点击预览图全屏查看 · 点击「预览」更新效果
           </div>
         </div>

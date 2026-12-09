@@ -849,10 +849,10 @@ function SettingsPage(): ReactNode {
                               type="button"
                               aria-current={active ? 'page' : undefined}
                               onClick={() => setActiveModule(item.id)}
-                              className={`flex items-center gap-2 px-2.5 py-2 rounded-md text-sm whitespace-nowrap transition-colors ${
+                              className={`flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-md)] text-sm whitespace-nowrap transition-colors ${
                                 active
-                                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                                  : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                                  ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-blue-900/30 dark:text-blue-300 font-medium'
+                                  : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
                               }`}
                             >
                               <Icon className="w-4 h-4 shrink-0" />

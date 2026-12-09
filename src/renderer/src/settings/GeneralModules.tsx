@@ -83,7 +83,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                   className={`flex items-center gap-1.5 px-3 min-h-[var(--lg-control-size)] text-sm rounded-md border transition-colors ${
                     c.theme === value
                       ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                      : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                   }`}
                 >
                   <span
@@ -158,7 +158,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                           ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                           : isSavedInPreview
                             ? 'border-zinc-400 dark:border-zinc-500 text-zinc-600 dark:text-zinc-300'
-                            : 'border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                            : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                     }`}
                   >
                     <span
@@ -212,7 +212,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                 items={FONT_PRESETS.map((preset) => ({ value: preset.id, label: preset.label }))}
               />
               <span
-                className="px-3 min-h-[var(--lg-control-size)] rounded-md border border-dashed border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300"
+                className="px-3 min-h-[var(--lg-control-size)] rounded-md border border-dashed border-[var(--color-border)] text-zinc-600 dark:text-zinc-300"
                 style={{ fontFamily: resolveFontStack(c.fontId) }}
               >
                 {t('settings.fontPreview')}

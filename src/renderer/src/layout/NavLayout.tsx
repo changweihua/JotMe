@@ -19,6 +19,7 @@ import {
 } from 'glisse';
 import AnimatedOutlet from '../components/AnimatedOutlet';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { QuickCreate } from '../components/QuickCreate';
 import { Search } from 'lucide-react';
 import {
   NAV_SECTIONS,
@@ -88,12 +89,51 @@ export default function NavLayout() {
   const navigate = useNavigate();
   // 全局命令面板（Ctrl/⌘ + K），入口按钮与快捷键共用同一状态
   const palette = useCommandPalette();
+  // 快速创建（主进程全局快捷键/托盘触发）
+  const [quickCreate, setQuickCreate] = useState<'log' | 'task' | null>(null);
+  useEffect(() => {
+    const cleanup = window.api.on.quickCreate((type) => {
+      setQuickCreate(type);
+    });
+    return cleanup;
+  }, []);
   useEffect(() => {
     const cleanup = window.api.on.navigate((page) => {
       navigate(`/${page}`);
     });
     return cleanup;
   }, [navigate]);
+
+  // ---- 键盘快捷键（与导航体系保持一致）----
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (quickCreate) return;
+      const isMod = e.metaKey || e.ctrlKey;
+      if (isMod && e.key === '1') {
+        e.preventDefault();
+        navigate('/worklog');
+      } else if (isMod && e.key === '2') {
+        e.preventDefault();
+        navigate('/kanban');
+      } else if (isMod && e.key === '3') {
+        e.preventDefault();
+        navigate('/report');
+      } else if (isMod && e.key === '4') {
+        e.preventDefault();
+        navigate('/stats');
+      } else if (isMod && e.key === '5') {
+        e.preventDefault();
+        navigate('/calendar');
+      } else if (isMod && e.key === ',') {
+        e.preventDefault();
+        navigate('/settings');
+      } else if (e.key === 'Escape' && location.pathname === '/settings') {
+        navigate('/worklog');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navigate, location.pathname, quickCreate]);
 
   const fluid = (matches[matches.length - 1]?.handle as { fluid?: boolean })?.fluid ?? false;
 
@@ -213,6 +253,11 @@ export default function NavLayout() {
           </ScrollArea>
         </SidebarInset>
       </SidebarProvider>
+
+      {/* 快速创建面板（全局快捷键/托盘触发） */}
+      {quickCreate && (
+        <QuickCreate initialMode={quickCreate} onClose={() => setQuickCreate(null)} />
+      )}
 
       {/* 全局命令面板（Ctrl/⌘ + K） */}
       <Suspense fallback={null}>

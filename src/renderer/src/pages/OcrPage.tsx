@@ -404,7 +404,7 @@ function OcrPageContent() {
         </div>
 
         <div className="flex-1 overflow-y-auto p-0 flex flex-col">
-          <div className="mx-auto w-full flex-1 flex flex-col gap-6 surface-card rounded-xl p-6">
+          <div className="mx-auto w-full flex-1 flex flex-col gap-6 surface-card p-6">
             {/* 图片上传区 */}
             {!imageUrl ? (
               <div
@@ -452,7 +452,7 @@ function OcrPageContent() {
               </div>
             ) : (
               /* 图片预览 */
-              <div className="relative surface-card rounded-xl p-3 group">
+              <div className="relative surface-card p-3 group">
                 <Button
                   size="sm"
                   icon={<X />}
@@ -506,7 +506,7 @@ function OcrPageContent() {
 
             {/* 识别结果 */}
             {(ocrResult || isGenerating) && (
-              <div className="surface-card rounded-xl p-4 relative group">
+              <div className="surface-card p-4 relative group">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                     识别结果

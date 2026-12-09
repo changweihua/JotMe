@@ -76,7 +76,7 @@ function AttachmentItem({
   t: (key: TranslationKey, values?: Record<string, string | number>) => string;
 }): ReactNode {
   return (
-    <div className="group/att relative surface-card rounded-lg border border-[var(--color-border)] p-2 flex flex-col items-center gap-1 w-24 shrink-0">
+    <div className="group/att relative surface-card rounded-[var(--radius-md)] border border-[var(--color-border)] p-2 flex flex-col items-center gap-1 w-24 shrink-0">
       <Button
         size="sm"
         variant="filled"
@@ -367,7 +367,7 @@ const LogEntry = memo(function LogEntry({
           show: { opacity: 1, y: 0, transition: { duration: 0.25 } },
         }}
         data-log-id={log.id}
-        className={`group flex items-center justify-between py-2 px-3 rounded-lg surface-card transition-all hover:shadow-md ${
+        className={`group flex items-center justify-between py-2 px-3 rounded-[var(--radius-md)] surface-card transition-all hover:shadow-md ${
           active ? 'ring-2 ring-blue-500/70 bg-blue-50 dark:bg-blue-900/30' : ''
         }`}
       >
@@ -466,7 +466,7 @@ const LogEntry = memo(function LogEntry({
                 if (e.key === 'Escape') onCancelEdit();
               }}
               maxHeight={180}
-              className="w-full px-2 py-1.5 text-sm leading-5 border border-[var(--color-border)] rounded-lg outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
+              className="w-full px-2 py-1.5 text-sm leading-5 border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
               autoFocus
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -1097,7 +1097,7 @@ function WorkLogPage(): ReactNode {
           {pendingAttachments.map((a, i) => (
             <div
               key={i}
-              className="relative surface-card rounded-lg border border-[var(--color-border)] p-1.5 flex items-center gap-1.5 w-32"
+              className="relative surface-card rounded-[var(--radius-md)] border border-[var(--color-border)] p-1.5 flex items-center gap-1.5 w-32"
             >
               <Button
                 size="sm"
@@ -1155,7 +1155,7 @@ function WorkLogPage(): ReactNode {
                 {Array.from({ length: 2 + gi }, (_, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between py-2 px-3 rounded-lg bg-zinc-50 dark:bg-white/5"
+                    className="flex items-center justify-between py-2 px-3 rounded-[var(--radius-md)] bg-zinc-50 dark:bg-white/5"
                   >
                     <div className="flex-1 flex items-center gap-2">
                       <SkeletonLine width={`${60 + i * 8}%`} height="0.875rem" />

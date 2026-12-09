@@ -127,7 +127,9 @@ interface SkeletonStatCardProps {
 /** 模拟 StatCard 布局：左侧文本 + 右侧图标 */
 export function SkeletonStatCard({ className = '' }: SkeletonStatCardProps): ReactNode {
   return (
-    <div className={`h-[88px] p-4 pr-5 rounded-2xl bg-zinc-100 dark:bg-zinc-800/50 ${className}`}>
+    <div
+      className={`h-[88px] p-4 pr-5 rounded-[var(--radius-lg)] bg-zinc-500/[0.06] dark:bg-zinc-100/[0.05] ${className}`}
+    >
       <div className="flex items-center gap-4 h-full">
         <div className="w-10 h-10 shrink-0 rounded-lg skeleton-shimmer bg-zinc-200 dark:bg-zinc-700/50" />
         <div className="flex-1 space-y-2">

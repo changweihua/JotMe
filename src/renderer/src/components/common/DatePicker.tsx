@@ -159,7 +159,7 @@ export function DatePicker({
         aria-label={ariaLabel ?? t('datePicker.chooseDate')}
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs rounded-lg border border-[var(--color-border)] outline-none transition-colors surface-input dark:text-zinc-100 hover:border-[var(--color-border-strong)] focus:border-zinc-400 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs rounded-[var(--radius-md)] border border-[var(--color-border)] outline-none transition-colors surface-input dark:text-zinc-100 hover:border-[var(--color-border-strong)] focus:border-zinc-400 ${className}`}
       >
         <CalendarDays className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
         <span className="whitespace-nowrap">{displayDate}</span>

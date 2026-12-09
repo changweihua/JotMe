@@ -93,7 +93,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
 
       {/* Panel */}
       <motion.div
-        className="relative w-full max-w-lg mx-4 surface-elevated backdrop-blur-sm rounded-xl shadow-2xl border border-zinc-200 dark:border-zinc-700 overflow-hidden"
+        className="relative w-full max-w-lg mx-4 surface-elevated rounded-[var(--radius-popover)] shadow-2xl border border-[var(--color-border)] overflow-hidden"
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: MOTION_EASE }}
@@ -141,7 +141,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
                 placeholder={t('quick.logPlaceholder')}
                 disabled={submitting}
                 maxHeight={140}
-                className="w-full pl-3 pr-10 py-2.5 text-base leading-6 border border-zinc-300 dark:border-zinc-600 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:focus:ring-blue-400/30 surface-input dark:text-zinc-100 disabled:opacity-50"
+                className="w-full pl-3 pr-10 py-2.5 text-base leading-6 border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 dark:focus:ring-blue-400/30 surface-input dark:text-zinc-100 disabled:opacity-50"
               />
               <div className="absolute right-2 top-1/2 -translate-y-1/2">
                 <EmojiPicker

@@ -32,7 +32,7 @@ export default function FluidGlassPage() {
 
   return (
     <div className="flex flex-col h-full px-8 py-4">
-      <div className="flex flex-col flex-1 surface-card rounded-xl overflow-hidden">
+      <div className="flex flex-col flex-1 surface-card overflow-hidden">
         {/* Header */}
         <div className="shrink-0 px-6 py-4 border-b border-zinc-200/40 dark:border-zinc-700/40">
           <MouseReactiveTitle

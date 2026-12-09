@@ -13,7 +13,7 @@ function RssSkeleton(): React.ReactNode {
   return (
     <div className="h-full overflow-hidden flex gap-3 p-4">
       {/* FeedSidebar 骨架 */}
-      <div className="w-64 shrink-0 surface-card rounded-xl p-4 space-y-3">
+      <div className="w-64 shrink-0 surface-card p-4 space-y-3">
         <SkeletonLine width="50%" height="1rem" />
         <div className="space-y-2 pt-2">
           {Array.from({ length: 5 }, (_, i) => (
@@ -27,7 +27,7 @@ function RssSkeleton(): React.ReactNode {
         </div>
       </div>
       {/* ArticleList 骨架 */}
-      <div className="w-80 shrink-0 surface-card rounded-xl p-4 space-y-3">
+      <div className="w-80 shrink-0 surface-card p-4 space-y-3">
         <SkeletonLine width="40%" height="1rem" />
         <div className="space-y-2 pt-2">
           {Array.from({ length: 4 }, (_, i) => (
@@ -39,7 +39,7 @@ function RssSkeleton(): React.ReactNode {
         </div>
       </div>
       {/* ArticleReader 骨架 */}
-      <div className="flex-1 surface-card rounded-xl p-6 space-y-4">
+      <div className="flex-1 surface-card p-6 space-y-4">
         <SkeletonLine width="60%" height="1.25rem" />
         <SkeletonLine width="35%" height="0.625rem" />
         <div className="pt-3 space-y-3">

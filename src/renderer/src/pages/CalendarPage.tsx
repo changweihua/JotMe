@@ -319,7 +319,7 @@ const CalendarPage: React.FC = () => {
         {/* 左侧：工具区（Toolbar 含搜索）在最左上方 */}
         <div className="lg:w-3/5 flex-1 flex flex-col min-h-0 gap-3">
           {/* 顶部工具行：列表/网格 + 新增 + 搜索（合并进 Toolbar） */}
-          <div className="shrink-0 surface-card rounded-2xl px-2.5 py-2">
+          <div className="shrink-0 surface-card px-2.5 py-2">
             <Toolbar
               aria-label="日程工具"
               items={[
@@ -386,7 +386,7 @@ const CalendarPage: React.FC = () => {
 
         {/* 右侧面板：选中日期与待办/会议合并为一张卡片，去掉中间的页面底色 */}
         <div className="lg:w-2/5 xl:w-[420px] flex flex-col min-h-0 overflow-y-auto">
-          <div className="surface-card rounded-2xl flex flex-col flex-1 min-h-[300px] overflow-hidden">
+          <div className="surface-card flex flex-col flex-1 min-h-[300px] overflow-hidden">
             {/* 选中日期区 */}
             <div className="shrink-0 p-4 border-b border-[var(--color-border)]">
               <div className="flex items-center justify-between">
@@ -750,7 +750,7 @@ const CalendarPage: React.FC = () => {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="备注（可选）"
             rows={2}
-            className="w-full px-3 py-2 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-blue-400"
+            className="w-full px-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-blue-400"
           />
         </div>
       </Modal>

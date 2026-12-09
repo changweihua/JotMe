@@ -72,7 +72,7 @@ function ShortcutCapture({
         ${
           capturing
             ? 'border-zinc-500 ring-2 ring-blue-500/30 dark:ring-blue-400/30 bg-zinc-50 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
-            : 'border-zinc-300 dark:border-zinc-600 surface-input text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 cursor-pointer'
+            : 'border-[var(--color-border)] surface-input text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 cursor-pointer'
         }`}
     >
       <Keyboard className="w-3.5 h-3.5 text-zinc-400 shrink-0" />

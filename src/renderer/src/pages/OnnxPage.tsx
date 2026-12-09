@@ -214,7 +214,7 @@ function ResultBlock({ content, cursor }: { content: string; cursor?: boolean })
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <div className="group relative surface-card rounded-xl p-3.5">
+    <div className="group relative surface-card p-3.5">
       <Button
         size="sm"
         icon={copied ? <Check className="text-green-500" /> : <Copy />}
@@ -413,7 +413,7 @@ function OnnxPageContent() {
         {/* 消息列表 */}
         <div className="flex-1 overflow-y-auto  py-4 flex flex-col gap-4">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center flex-1 text-center surface-card rounded-xl p-8">
+            <div className="flex flex-col items-center justify-center flex-1 text-center surface-card p-8">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-4 shadow-lg shadow-violet-500/20">
                 <Cpu size={28} className="text-white" />
               </div>
@@ -444,7 +444,7 @@ function OnnxPageContent() {
                   </div>
                   <div className={`max-w-[78%] ${isUser ? '' : 'flex-1 min-w-0'}`}>
                     {isUser ? (
-                      <div className="rounded-2xl rounded-br-md px-3.5 py-2 text-sm leading-relaxed bg-violet-500 text-white inline-block">
+                      <div className="rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-3.5 py-2 text-sm leading-relaxed bg-violet-500 text-white inline-block">
                         {msg.content}
                       </div>
                     ) : msg.content ? (
@@ -453,7 +453,7 @@ function OnnxPageContent() {
                         cursor={streamingId === msg.id && isGenerating}
                       />
                     ) : (
-                      <div className="inline-flex items-center gap-2 surface-card rounded-xl px-3.5 py-2.5">
+                      <div className="inline-flex items-center gap-2 surface-card px-3.5 py-2.5">
                         <Loader2 size={14} className="animate-spin text-violet-500" />
                         <span className="text-xs text-zinc-400">
                           {loadingMessage || '推理中...'}
@@ -490,7 +490,7 @@ function OnnxPageContent() {
               }
               disabled={!isReady || isGenerating}
               rows={1}
-              className="flex-1 px-3.5 py-2.5 border border-zinc-200 dark:border-zinc-700 rounded-xl text-sm surface-input dark:text-zinc-100 outline-none focus:border-violet-400 resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
+              className="flex-1 px-3.5 py-2.5 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-violet-400 resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
               style={{ height: 'auto' }}
               onInput={(e) => {
                 const t = e.target as HTMLTextAreaElement;

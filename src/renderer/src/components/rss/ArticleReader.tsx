@@ -341,7 +341,7 @@ export default function ArticleReader() {
 
   if (!article) {
     return (
-      <div className="flex-1 h-full flex flex-col items-center justify-center surface-card rounded-xl">
+      <div className="flex-1 h-full flex flex-col items-center justify-center surface-card">
         <div className="w-14 h-14 rounded-full bg-[var(--color-surface-inset)] flex items-center justify-center mb-4">
           <Clock className="w-7 h-7 text-[var(--color-text-tertiary)]" />
         </div>
@@ -384,7 +384,7 @@ export default function ArticleReader() {
   };
 
   return (
-    <div className="flex-1 h-full flex flex-col surface-card rounded-xl overflow-hidden">
+    <div className="flex-1 h-full flex flex-col surface-card overflow-hidden">
       {/* Article header */}
       <div className="px-6 py-4 border-b border-[var(--color-border-subtle)] shrink-0">
         <h1 className="text-lg font-semibold text-[var(--color-text)] leading-snug mb-2">

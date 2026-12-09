@@ -66,8 +66,8 @@ function DotnetBridgePage(): ReactNode {
     <div className="max-w-2xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-semibold text-zinc-800 dark:text-zinc-100">.NET Bridge</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{t('dotnet.subtitle')}</p>
+        <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">.NET Bridge</h1>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{t('dotnet.subtitle')}</p>
       </div>
 
       {/* Tab bar：自研按压态按钮组 → glisse SegmentedControl（受控） */}
@@ -90,7 +90,7 @@ function DotnetBridgePage(): ReactNode {
       />
 
       {/* Tab content */}
-      <div className="surface-card rounded-xl border border-[var(--color-border)] p-5 space-y-4">
+      <div className="surface-card border border-[var(--color-border)] p-5 space-y-4">
         {/* System Info / Performance — 一键查询 */}
         {(tab === 'system' || tab === 'performance') && (
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -166,7 +166,7 @@ function DotnetBridgePage(): ReactNode {
 
       {/* 结果 */}
       {result && (
-        <div className="surface-card rounded-xl border border-[var(--color-border)] p-4">
+        <div className="surface-card border border-[var(--color-border)] p-4">
           <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-2">Result</p>
           <pre className="text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap break-all font-mono bg-zinc-50 dark:bg-zinc-900 rounded-lg p-3 max-h-64 overflow-auto">
             {result}

@@ -364,7 +364,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
   ];
 
   return (
-    <FadeIn className="surface-card rounded-xl p-5" delay={0.12}>
+    <FadeIn className="surface-card p-5" delay={0.12}>
       <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4">
         {t('stats.weeklySummary')}
       </h3>
@@ -529,7 +529,7 @@ function CategoryBreakdown({ range, enabled }: { range: number; enabled: boolean
   }, []);
 
   return (
-    <FadeIn className="surface-card rounded-xl p-5 relative" delay={0.24}>
+    <FadeIn className="surface-card p-5 relative" delay={0.24}>
       <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
         <Tag size={14} className="text-blue-500" />
         {t('stats.categoryDist')}
@@ -581,7 +581,7 @@ function AISummary({ stats }: { stats: Stats }): ReactNode {
   ].filter(Boolean) as string[];
 
   return (
-    <FadeIn className="surface-card rounded-xl p-5" delay={0.28}>
+    <FadeIn className="surface-card p-5" delay={0.28}>
       <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
         <Sparkles className="w-4 h-4 text-sky-500" />
         {t('stats.aiSummary')}
@@ -727,7 +727,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
   }, []);
 
   return (
-    <FadeIn className="surface-card rounded-xl p-5" delay={0.2}>
+    <FadeIn className="surface-card p-5" delay={0.2}>
       <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4">
         {t('stats.dailyActivity')}
       </h3>
@@ -821,14 +821,14 @@ function StatsPage(): ReactNode {
             ))}
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-            <SkeletonRect className="lg:col-span-3 surface-card rounded-xl" height="18rem" />
+            <SkeletonRect className="lg:col-span-3 surface-card" height="18rem" />
             <div className="lg:col-span-2 space-y-5">
-              <SkeletonRect className="surface-card rounded-xl" height="12rem" />
-              <SkeletonRect className="surface-card rounded-xl" height="10rem" />
+              <SkeletonRect className="surface-card" height="12rem" />
+              <SkeletonRect className="surface-card" height="10rem" />
             </div>
           </div>
-          <SkeletonRect className="surface-card rounded-xl" height="16rem" />
-          <SkeletonRect className="surface-card rounded-xl" height="14rem" />
+          <SkeletonRect className="surface-card" height="16rem" />
+          <SkeletonRect className="surface-card" height="14rem" />
         </div>
       </div>
     );
@@ -854,25 +854,27 @@ function StatsPage(): ReactNode {
   return (
     <div className="h-full overflow-hidden">
       <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
-        {/* 标题 */}
+        {/* 标题 + 范围按钮 */}
         <FadeIn>
-          <div>
-            <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-              {t('stats.title')}
-            </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">{t('stats.subtitle')}</p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+                {t('stats.title')}
+              </h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                {t('stats.subtitle')}
+              </p>
+            </div>
+            <div className="flg-seg-fill--plain">
+              <SegmentedControl
+                aria-label="统计范围"
+                items={RANGE_OPTIONS.map((r) => ({ value: String(r), label: t(RANGE_LABELS[r]) }))}
+                value={String(range)}
+                onValueChange={(next) => setRange(Number(next))}
+              />
+            </div>
           </div>
         </FadeIn>
-
-        {/* 范围按钮 — fixed 固定顶部，无背景 */}
-        <div className="fixed top-16 right-6 z-10">
-          <SegmentedControl
-            aria-label="统计范围"
-            items={RANGE_OPTIONS.map((r) => ({ value: String(r), label: t(RANGE_LABELS[r]) }))}
-            value={String(range)}
-            onValueChange={(next) => setRange(Number(next))}
-          />
-        </div>
 
         <motion.div
           className="grid grid-cols-2 lg:grid-cols-4 gap-3"
@@ -920,7 +922,7 @@ function StatsPage(): ReactNode {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-          <FadeIn className="lg:col-span-3 surface-card rounded-xl p-5" delay={0.1}>
+          <FadeIn className="lg:col-span-3 surface-card p-5" delay={0.1}>
             <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-3 flex items-center gap-1.5">
               <Calendar size={14} className="text-violet-500" />
               {t('stats.contributionGraph')}
@@ -929,7 +931,7 @@ function StatsPage(): ReactNode {
           </FadeIn>
 
           <div className="lg:col-span-2 space-y-5">
-            <FadeIn className="surface-card rounded-xl p-5 flex flex-col" delay={0.16}>
+            <FadeIn className="surface-card p-5 flex flex-col" delay={0.16}>
               <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
                 <TrendingUp size={14} className="text-teal-500" />
                 {t('stats.logsVsTasks')}

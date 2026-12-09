@@ -48,7 +48,7 @@ function SummaryCard({
   iconBg: string;
 }): ReactNode {
   return (
-    <div className="surface-card rounded-xl p-4 flex items-center gap-3">
+    <div className="surface-card p-4 flex items-center gap-3">
       <div
         className="w-11 h-11 flex items-center justify-center rounded-xl text-xl shrink-0"
         style={{ background: iconBg }}
@@ -140,17 +140,17 @@ function ReportsPage(): ReactNode {
       <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
         <FadeIn>
           <div>
-            <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
               {t('reports.weeklyTitle')}
             </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               {t('reports.weeklySubtitle')}
             </p>
           </div>
         </FadeIn>
 
         {/* 控制区 */}
-        <FadeIn className="surface-card rounded-xl p-5" delay={0.08}>
+        <FadeIn className="surface-card p-5" delay={0.08}>
           {/* 时间范围预设：自研按压态按钮组 → glisse SegmentedControl */}
           <SegmentedControlFill
             className="mb-4"
@@ -179,10 +179,10 @@ function ReportsPage(): ReactNode {
         {loading && (
           <FadeIn className="space-y-5" delay={0.1}>
             {/* 概览卡片骨架 */}
-            <div className="surface-card rounded-xl p-5">
+            <div className="surface-card p-5">
               <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                 {Array.from({ length: 5 }, (_, i) => (
-                  <div key={i} className="surface-card rounded-xl p-4 flex items-center gap-3">
+                  <div key={i} className="surface-card p-4 flex items-center gap-3">
                     <div className="w-11 h-11 rounded-xl skeleton-shimmer shrink-0" />
                     <div className="space-y-1.5 flex-1">
                       <div className="h-2.5 w-12 skeleton-shimmer rounded" />
@@ -193,7 +193,7 @@ function ReportsPage(): ReactNode {
               </div>
             </div>
             {/* 高光骨架 */}
-            <div className="surface-card rounded-xl p-5 space-y-3">
+            <div className="surface-card p-5 space-y-3">
               <div className="h-4 w-24 skeleton-shimmer rounded" />
               <div className="flex gap-2">
                 <div className="h-7 w-32 skeleton-shimmer rounded-lg" />
@@ -202,7 +202,7 @@ function ReportsPage(): ReactNode {
               </div>
             </div>
             {/* 每日明细骨架 */}
-            <div className="surface-card rounded-xl p-5 space-y-2">
+            <div className="surface-card p-5 space-y-2">
               <div className="h-4 w-20 skeleton-shimmer rounded mb-4" />
               {Array.from({ length: 4 }, (_, i) => (
                 <div
@@ -222,7 +222,7 @@ function ReportsPage(): ReactNode {
         {!loading && report && (
           <div className="space-y-5">
             {/* 概览 */}
-            <FadeIn className="surface-card rounded-xl p-5" delay={0.1}>
+            <FadeIn className="surface-card p-5" delay={0.1}>
               <div className="flex items-center gap-2 mb-4">
                 <CalendarRange className="w-4 h-4 text-blue-500" />
                 <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
@@ -266,7 +266,7 @@ function ReportsPage(): ReactNode {
 
             {/* 高光时刻 */}
             {report.highlights.length > 0 && (
-              <FadeIn className="surface-card rounded-xl p-5" delay={0.14}>
+              <FadeIn className="surface-card p-5" delay={0.14}>
                 <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-3 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-amber-500" />
                   {t('reports.highlights')}
@@ -285,7 +285,7 @@ function ReportsPage(): ReactNode {
             )}
 
             {/* 每日明细 */}
-            <FadeIn className="surface-card rounded-xl p-5" delay={0.18}>
+            <FadeIn className="surface-card p-5" delay={0.18}>
               <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-violet-500" />
                 {t('reports.dailyBreakdown')}
@@ -331,7 +331,7 @@ function ReportsPage(): ReactNode {
         )}
 
         {!loading && !report && (
-          <FadeIn className="surface-card rounded-xl p-10 text-center" delay={0.1}>
+          <FadeIn className="surface-card p-10 text-center" delay={0.1}>
             <CalendarRange className="w-10 h-10 mx-auto text-zinc-300 dark:text-zinc-600 mb-3" />
             <p className="text-zinc-500 dark:text-zinc-400 text-sm">{t('reports.noData')}</p>
           </FadeIn>

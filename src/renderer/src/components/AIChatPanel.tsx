@@ -155,7 +155,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
   return (
     <div className="group w-full" style={{ contain: 'layout style' } as React.CSSProperties}>
       {/* 全宽AI消息 — 左侧微灰背景条 */}
-      <div className="w-full px-4 py-3.5 bg-gradient-to-br from-zinc-800/40 via-zinc-800/20 to-violet-900/10 dark:from-zinc-800/50 dark:via-zinc-800/30 dark:to-violet-900/10 rounded-xl border border-zinc-200/40 dark:border-zinc-700/30">
+      <div className="w-full px-4 py-3.5 bg-zinc-500/[0.03] dark:bg-zinc-100/[0.04] rounded-[var(--radius-lg)] border border-[var(--color-border)]">
         <div className="max-w-[768px] mx-auto">
           {/* AI 标签 — 多色渐变图标 */}
           <div className="flex items-center gap-2 mb-1.5">
@@ -174,7 +174,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
                 思考过程
                 <span className="text-zinc-300 dark:text-zinc-600">({reasoning.length} 字符)</span>
               </summary>
-              <div className="mt-1 pl-4 text-[12px] text-zinc-500 dark:text-zinc-400 leading-relaxed border-l-2 border-zinc-700 whitespace-pre-wrap">
+              <div className="mt-1 pl-4 text-[12px] text-zinc-500 dark:text-zinc-400 leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
                 {reasoning}
               </div>
             </details>
@@ -742,7 +742,7 @@ export default function AIChatPanel() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, pointerEvents: 'none' }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 bg-black/10 dark:bg-black/60 backdrop-blur-[2px] dark:backdrop-blur-[3px]"
+            className="fixed inset-0 z-40 bg-black/20 dark:bg-black/55 backdrop-blur-[2px]"
             style={{ top: 44, pointerEvents: 'auto' }}
             onClick={closePanel}
           />
@@ -756,21 +756,23 @@ export default function AIChatPanel() {
             transition={SPRING_PANEL}
             className="fixed top-[44px] right-0 bottom-0 z-40 w-[680px]
                                    flex flex-col overflow-hidden
-                                   bg-white dark:bg-panel-dark
-                                   border-l border-zinc-200/80 dark:border-white/[0.06]
+                                   bg-[var(--color-surface-card)] backdrop-blur-2xl
+                                   border-l border-[var(--color-border)]
                                    shadow-[-8px_0_40px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_40px_rgba(0,0,0,0.5)]"
           >
             {/* ── 顶部：SegmentedControl 视图切换 + 关闭 ── */}
-            <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02]">
-              <SegmentedControl
-                aria-label="视图切换"
-                value={panelTab}
-                onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
-                items={[
-                  { value: 'chat', label: '对话' },
-                  { value: 'conversations', label: '会话' },
-                ]}
-              />
+            <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)] bg-transparent">
+              <div className="flg-seg-fill--plain">
+                <SegmentedControl
+                  aria-label="视图切换"
+                  value={panelTab}
+                  onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
+                  items={[
+                    { value: 'chat', label: '对话' },
+                    { value: 'conversations', label: '会话' },
+                  ]}
+                />
+              </div>
               <div className="flex-1" />
               <Button
                 variant="glass"
@@ -785,7 +787,7 @@ export default function AIChatPanel() {
 
             {/* ── Left Sidebar: 会话导航（会话视图全宽显示） ── */}
             <div
-              className={`flex flex-col min-w-0 border-r border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02] ${
+              className={`flex flex-col min-w-0 border-r border-[var(--color-border)] bg-transparent ${
                 panelTab === 'conversations' ? 'w-full' : 'hidden'
               }`}
             >
@@ -832,10 +834,10 @@ export default function AIChatPanel() {
                             setCurrentConvId(conv.id);
                             setPanelTab('chat');
                           }}
-                          className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer transition-all duration-200 ${
+                          className={`group flex items-center justify-between px-3 py-2 rounded-[var(--radius-md)] text-xs cursor-pointer transition-all duration-200 ${
                             conv.id === currentConvId
-                              ? 'bg-gradient-to-r from-violet-500/15 via-blue-500/10 to-cyan-500/10 dark:from-violet-500/15 dark:via-blue-500/10 dark:to-cyan-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20'
-                              : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/[0.04] hover:text-zinc-700 dark:hover:text-zinc-300 border border-transparent'
+                              ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-blue-900/30 dark:text-blue-300 border border-[var(--color-blue-200)] dark:border-blue-800/50'
+                              : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] hover:text-zinc-700 dark:hover:text-zinc-300 border border-transparent'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
@@ -874,7 +876,7 @@ export default function AIChatPanel() {
               }`}
             >
               {/* Header — 简化：模型选择 + 关闭 */}
-              <div className="flex items-center justify-between px-4 py-2.5 shrink-0 border-b border-zinc-200/60 dark:border-white/[0.06] bg-zinc-50/80 dark:bg-white/[0.02]">
+              <div className="flex items-center justify-between px-4 py-2.5 shrink-0 border-b border-[var(--color-border)] bg-transparent">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 via-blue-500 to-cyan-400 flex items-center justify-center shrink-0 shadow-md shadow-violet-500/20">
                     <Bot size={14} className="text-white" />
@@ -933,9 +935,9 @@ export default function AIChatPanel() {
                         <button
                           key={item.text}
                           onClick={() => setInput(item.text)}
-                          className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl
-                                                             bg-zinc-50 dark:bg-white/[0.04] hover:bg-zinc-100 dark:hover:bg-white/[0.07]
-                                                             border border-zinc-200/60 dark:border-white/[0.06] hover:border-violet-500/20
+                          className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[var(--radius-md)]
+                                                             bg-zinc-500/[0.04] dark:bg-zinc-100/[0.04] hover:bg-zinc-500/[0.08] dark:hover:bg-zinc-100/[0.08]
+                                                             border border-[var(--color-border)] hover:border-[var(--color-blue-300)]
                                                              text-left text-[12px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200
                                                              transition-all duration-200"
                         >
@@ -957,7 +959,7 @@ export default function AIChatPanel() {
                         {/* 用户消息 — 右对齐气泡 + 下方操作栏 */}
                         {isUser ? (
                           <div className="flex flex-col items-end w-full min-w-0">
-                            <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-gradient-to-br from-zinc-100 via-zinc-50 to-white dark:from-zinc-700/90 dark:via-zinc-700/70 dark:to-zinc-800/90 text-zinc-800 dark:text-zinc-100 rounded-2xl rounded-br-md px-4 py-3 text-[13px] leading-relaxed border border-zinc-200/60 dark:border-white/[0.06] shadow-lg shadow-zinc-200/50 dark:shadow-black/20">
+                            <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-zinc-800 dark:text-zinc-100 rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-[13px] leading-relaxed border border-[var(--color-border)] shadow-sm">
                               <Message role={msg.role} content={msg.content} />
                             </div>
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1 mr-1">
@@ -967,10 +969,10 @@ export default function AIChatPanel() {
                         ) : (
                           /* AI消息 — 全宽，微渐变背景 */
                           <div
-                            className={`w-full px-4 py-3 rounded-xl border ${
+                            className={`w-full px-4 py-3 rounded-[var(--radius-lg)] border ${
                               msg.isError
                                 ? 'bg-red-50/90 dark:bg-red-950/30 border-red-300/70 dark:border-red-500/40'
-                                : 'bg-gradient-to-br from-zinc-50/80 via-violet-50/30 to-transparent dark:from-white/[0.03] dark:via-violet-500/[0.02] dark:to-transparent border-zinc-200/40 dark:border-white/[0.03]'
+                                : 'bg-zinc-500/[0.03] dark:bg-zinc-100/[0.04] border-[var(--color-border)]'
                             }`}
                           >
                             <div className="max-w-[768px] mx-auto min-w-0">
@@ -1022,8 +1024,8 @@ export default function AIChatPanel() {
               </div>
 
               {/* 输入区 — 亮/暗自适应 */}
-              <div className="shrink-0 p-3 border-t border-zinc-200/60 dark:border-white/[0.06] bg-white dark:bg-white/[0.01]">
-                <div className="flex items-end gap-2 bg-zinc-50 dark:bg-white/[0.04] rounded-2xl border border-zinc-200/60 dark:border-white/[0.06] px-3 py-2 focus-within:ring-2 focus-within:ring-blue-400/20 focus-within:border-blue-400/30 transition-all duration-300">
+              <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent">
+                <div className="flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-blue-400/20 focus-within:border-blue-400/30 transition-all duration-300">
                   <textarea
                     ref={textareaRef}
                     value={input}

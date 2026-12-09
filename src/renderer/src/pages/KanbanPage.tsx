@@ -61,7 +61,7 @@ const COLUMNS: {
   labelKey: 'kanban.todo' | 'kanban.inProgress' | 'kanban.done';
   color: string;
 }[] = [
-  { id: 'todo', labelKey: 'kanban.todo', color: 'border-zinc-300 dark:border-zinc-600' },
+  { id: 'todo', labelKey: 'kanban.todo', color: 'border-[var(--color-border)]' },
   { id: 'in_progress', labelKey: 'kanban.inProgress', color: 'border-blue-400' },
   // done 列改走语义 success token：与折叠按钮、保存勾同源，亮/暗两档对比度更稳
   { id: 'done', labelKey: 'kanban.done', color: 'border-success' },
@@ -105,7 +105,7 @@ function DroppableColumn({ id, children }: { id: string; children: React.ReactNo
   return (
     <div
       ref={setNodeRef}
-      className={`min-h-25 rounded-lg transition-colors ${isOver ? 'surface-card rounded-xl' : ''}`}
+      className={`min-h-25 rounded-lg transition-colors ${isOver ? 'surface-card' : ''}`}
     >
       {children}
     </div>
@@ -275,7 +275,7 @@ function SortableTaskCard({
       <motion.div
         ref={setNodeRef}
         style={style}
-        className="group flex items-start gap-2 p-3 surface-card rounded-lg shadow-sm hover:shadow-md transition-all duration-200 card-hover"
+        className="group flex items-start gap-2 p-3 surface-card rounded-[var(--radius-md)] shadow-sm hover:shadow-md transition-all duration-200 card-hover"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3, ease: MOTION_EASE }}
@@ -392,12 +392,12 @@ function SortableTaskCard({
           <textarea
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
-            className="w-full px-2 py-1 text-xs border border-zinc-300 dark:border-zinc-600 rounded outline-none focus:border-blue-400 surface-input dark:text-zinc-100 resize-none"
+            className="w-full px-2 py-1 text-xs border border-[var(--color-border)] rounded outline-none focus:border-blue-400 surface-input dark:text-zinc-100 resize-none"
             placeholder={t('kanban.descriptionPlaceholder')}
             rows={3}
           />
           {editDesc && (
-            <div className="p-2 border border-zinc-200 dark:border-zinc-700 rounded surface-inset">
+            <div className="p-2 border border-[var(--color-border)] rounded surface-inset">
               <p className="text-[10px] text-zinc-400 mb-0.5">预览：</p>
               <div className="text-xs prose prose-sm max-w-none">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
@@ -413,7 +413,7 @@ function SortableTaskCard({
 // --- Overlay Card (while dragging) ---
 function TaskCardOverlay({ task }: { task: Task }): ReactNode {
   return (
-    <div className="p-3 surface-elevated rounded-lg shadow-lg rotate-2 scale-105">
+    <div className="p-3 surface-elevated rounded-[var(--radius-md)] shadow-lg rotate-2 scale-105">
       <p className="text-sm text-zinc-800 dark:text-zinc-200">{task.title}</p>
     </div>
   );
@@ -479,7 +479,7 @@ function CompleteDialog({
         onChange={(e) => setLogContent(e.target.value)}
         onKeyDown={handleKeyDown}
         rows={3}
-        className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100 resize-none"
+        className="w-full px-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100 resize-none"
       />
     </Modal>
   );
@@ -727,7 +727,7 @@ function KanbanPage(): ReactNode {
                 </div>
                 <div className="space-y-2">
                   {Array.from({ length: 3 }, (_, i) => (
-                    <div key={i} className="surface-card rounded-lg p-3 space-y-2">
+                    <div key={i} className="surface-card rounded-[var(--radius-md)] p-3 space-y-2">
                       <SkeletonLine width={`${60 + i * 10}%`} height="0.875rem" />
                       <SkeletonLine width={`${40 + i * 8}%`} height="0.625rem" />
                     </div>
@@ -737,8 +737,8 @@ function KanbanPage(): ReactNode {
             ))}
           </div>
         </div>
-        <div className="shrink-0 w-56 border-l border-zinc-200 dark:border-zinc-700 rounded-lg">
-          <div className="px-3 py-3 border-b border-zinc-200 dark:border-zinc-700">
+        <div className="shrink-0 w-56 border-l border-[var(--color-border)] rounded-lg">
+          <div className="px-3 py-3 border-b border-[var(--color-border)]">
             <SkeletonLine width="5rem" height="0.875rem" />
           </div>
           <div className="px-3 py-2">
@@ -746,7 +746,7 @@ function KanbanPage(): ReactNode {
           </div>
           <div className="px-3 space-y-1.5">
             {Array.from({ length: 2 }, (_, i) => (
-              <div key={i} className="surface-card rounded-lg p-3">
+              <div key={i} className="surface-card rounded-[var(--radius-md)] p-3">
                 <SkeletonLine width={`${70 + i * 10}%`} height="0.875rem" />
               </div>
             ))}
@@ -951,7 +951,7 @@ function KanbanPage(): ReactNode {
 
           {/* Draft Box Sidebar */}
           <div
-            className={`shrink-0 border-l border-zinc-200 dark:border-zinc-700 rounded-lg transition-all flex flex-col ${
+            className={`shrink-0 border-l border-[var(--color-border)] rounded-lg transition-all flex flex-col ${
               draftOpen ? 'w-56' : 'w-10'
             }`}
           >
@@ -966,7 +966,7 @@ function KanbanPage(): ReactNode {
 
             {draftOpen && (
               <div className="flex flex-col flex-1 overflow-hidden">
-                <div className="flex items-center gap-2 px-3 py-3 border-b border-zinc-200 dark:border-zinc-700">
+                <div className="flex items-center gap-2 px-3 py-3 border-b border-[var(--color-border)]">
                   <Archive className="w-4 h-4 text-zinc-400" />
                   <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     {t('kanban.drafts')}

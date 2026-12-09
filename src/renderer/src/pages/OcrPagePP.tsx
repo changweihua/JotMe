@@ -208,8 +208,8 @@ function OcrPageContent() {
 
   return (
     <div className="flex flex-col h-full px-8 py-4 gap-4 text-zinc-800 dark:text-zinc-100 overflow-hidden">
-      <header className="flex items-center gap-4 px-6 py-3 border-b border-zinc-200 dark:border-zinc-700/70 surface-card shrink-0">
-        <h1 className="text-xl font-semibold">浏览器端 OCR</h1>
+      <header className="flex items-center gap-4 px-6 py-3 border-b border-[var(--color-border)] surface-card shrink-0">
+        <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">浏览器端 OCR</h1>
         <span className="px-3 py-1 text-xs border border-blue-300 bg-blue-50 text-blue-600 rounded-full">
           PP-OCRv6 {variant} + onnxruntime-web
         </span>
@@ -217,9 +217,9 @@ function OcrPageContent() {
 
       <div className="flex-1 flex flex-col lg:flex-row gap-6 p-6 min-h-0 overflow-hidden surface-card">
         {/* 左侧：图片上传 + Canvas */}
-        <div className="flex-1 min-w-0 flex flex-col min-h-0 surface-card rounded-xl p-4">
+        <div className="flex-1 min-w-0 flex flex-col min-h-0 surface-card p-4">
           <div
-            className="border-2 border-dashed border-zinc-300 dark:border-zinc-600/70 rounded-lg p-8 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition shrink-0"
+            className="border-2 border-dashed border-[var(--color-border)]/70 rounded-lg p-8 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition shrink-0"
             onClick={() => fileInputRef.current?.click()}
             onDragOver={handleDragOver}
             onDragEnter={handleDragEnter}
@@ -238,7 +238,7 @@ function OcrPageContent() {
             />
           </div>
 
-          <div className="mt-4 bg-zinc-50 dark:bg-zinc-900/60 rounded-lg border border-zinc-200 dark:border-zinc-700/70 overflow-hidden flex-1 min-h-0 flex items-center justify-center">
+          <div className="mt-4 bg-zinc-50 dark:bg-zinc-900/60 rounded-lg border border-[var(--color-border)] overflow-hidden flex-1 min-h-0 flex items-center justify-center">
             <canvas ref={canvasRef} className="max-w-full max-h-full object-contain" />
             {!hasImage && (
               <div className="absolute py-8 text-center text-zinc-400 dark:text-zinc-500">
@@ -251,7 +251,7 @@ function OcrPageContent() {
         {/* 右侧：状态、进度、结果 */}
         <div className="w-full lg:w-96 flex-shrink-0 space-y-4 flex flex-col min-h-0 overflow-hidden">
           {/* 模型状态 */}
-          <div className="surface-card border border-zinc-200 dark:border-zinc-700/70 rounded-lg p-4 shrink-0">
+          <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
             <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
               模型状态
             </div>
@@ -317,7 +317,7 @@ function OcrPageContent() {
 
           {/* OCR 进度（运行时） */}
           {isRunning && (
-            <div className="surface-card border border-zinc-200 dark:border-zinc-700/70 rounded-lg p-4 shrink-0">
+            <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
               <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 OCR 进度
               </div>
@@ -353,8 +353,8 @@ function OcrPageContent() {
           </div>
 
           {/* 识别结果 */}
-          <div className="surface-card border border-zinc-200 dark:border-zinc-700/70 rounded-lg flex-1 min-h-0 overflow-hidden flex flex-col">
-            <div className="flex justify-between items-center px-4 py-2 border-b border-zinc-200 dark:border-zinc-700/70 shrink-0">
+          <div className="surface-card border border-[var(--color-border)] rounded-lg flex-1 min-h-0 overflow-hidden flex flex-col">
+            <div className="flex justify-between items-center px-4 py-2 border-b border-[var(--color-border)] shrink-0">
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 识别结果
               </span>
@@ -388,7 +388,7 @@ function OcrPageContent() {
                 })
               )}
               {results.length > 0 && (
-                <div className="border-t border-zinc-200 dark:border-zinc-700/70 mt-2 pt-2">
+                <div className="border-t border-[var(--color-border)] mt-2 pt-2">
                   <div className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">全文：</div>
                   <div className="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap">
                     {results.map((r) => r.text).join('\n')}
@@ -401,7 +401,7 @@ function OcrPageContent() {
       </div>
 
       {/* 底部状态栏 */}
-      <div className="text-xs text-zinc-400 dark:text-zinc-500 text-center py-2 border-t border-zinc-200 dark:border-zinc-700/70 surface-card shrink-0">
+      <div className="text-xs text-zinc-400 dark:text-zinc-500 text-center py-2 border-t border-[var(--color-border)] surface-card shrink-0">
         {backend
           ? `推理后端: ${backend.toUpperCase()}`
           : IS_WEBGPU_AVAILABLE

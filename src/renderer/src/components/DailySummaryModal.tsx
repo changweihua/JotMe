@@ -74,7 +74,7 @@ function StatBlock({
 
   return (
     <FadeIn delay={delay}>
-      <div className="surface-card rounded-2xl p-4 flex items-center gap-4">
+      <div className="surface-card p-4 flex items-center gap-4">
         <div
           className={`shrink-0 w-12 h-12 flex items-center justify-center rounded-2xl ${accentClass} ${iconColor}`}
         >
@@ -100,7 +100,7 @@ function MiniBarChart({ data }: { data: DailyStats['daily'] }): ReactNode {
 
   return (
     <FadeIn delay={0.5}>
-      <div className="surface-card rounded-2xl p-5">
+      <div className="surface-card p-5">
         <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-3">本周活动</p>
         <div className="flex items-end gap-1.5 h-[60px]">
           {data.map((day, i) => {

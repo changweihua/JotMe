@@ -198,7 +198,7 @@ const StreamingMessage = memo(function StreamingMessage({
       </div>
       <div className="max-w-[75%] space-y-2 items-start">
         {reasoning && <ThinkingPanel reasoning={reasoning} />}
-        <div className="surface-card rounded-2xl rounded-bl-md px-4 py-3 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+        <div className="surface-card rounded-[var(--radius-lg)] rounded-bl-[var(--radius-sm)] px-4 py-3 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
           {revealed ? <Message role="assistant" content={revealed} /> : <LoadingDots />}
         </div>
         {revealed && (
@@ -222,7 +222,7 @@ function ThinkingPanel({ reasoning }: { reasoning: string }) {
   if (!reasoning) return null;
 
   return (
-    <div className="mb-2 border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden">
+    <div className="mb-2 border border-[var(--color-border)] rounded-lg overflow-hidden">
       <Button
         variant="glass"
         size="sm"
@@ -276,7 +276,7 @@ function ConversationSidebar({
           <div
             key={conv.id}
             onClick={() => onSelect(conv.id)}
-            className={`group flex items-center gap-2 px-3 py-2.5 mx-2 rounded-lg cursor-pointer transition-all ${
+            className={`group flex items-center gap-2 px-3 py-2.5 mx-2 rounded-[var(--radius-md)] cursor-pointer transition-all ${
               currentId === conv.id
                 ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
                 : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -390,7 +390,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
           <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
             费用估算
           </h4>
-          <div className="surface-card rounded-lg p-3 space-y-1.5">
+          <div className="surface-card p-3 space-y-1.5">
             <div className="flex justify-between text-xs">
               <span className="text-zinc-500 dark:text-zinc-400">输入</span>
               <span className="font-mono text-zinc-700 dark:text-zinc-300">
@@ -903,7 +903,7 @@ export default function ChatPage() {
         {!isHydrated ? (
           <div className="flex-1 flex gap-4">
             {/* 侧边栏骨架 */}
-            <div className="shrink-0 w-[240px] h-full surface-card rounded-xl p-4 space-y-3">
+            <div className="shrink-0 w-[240px] h-full surface-card p-4 space-y-3">
               <SkeletonLine width="7rem" height="1.25rem" />
               <SkeletonRect className="w-full h-9 rounded-lg" />
               <div className="space-y-2 pt-2">
@@ -919,7 +919,7 @@ export default function ChatPage() {
               </div>
             </div>
             {/* 消息区骨架 —— 第二列整体一张卡 */}
-            <div className="flex-1 min-w-0 flex flex-col surface-card rounded-xl overflow-hidden">
+            <div className="flex-1 min-w-0 flex flex-col surface-card overflow-hidden">
               <div className="shrink-0 px-4 py-2.5 border-b border-[var(--color-border)]">
                 <SkeletonLine width="10rem" height="0.875rem" />
               </div>
@@ -932,7 +932,7 @@ export default function ChatPage() {
                     <SkeletonRect className="shrink-0 w-8 h-8 rounded-full" />
                     <div className={`max-w-[60%] space-y-1.5 ${i % 2 === 1 ? 'items-end' : ''}`}>
                       <SkeletonRect
-                        className={`rounded-2xl ${i % 2 === 1 ? 'rounded-br-md' : 'rounded-bl-md'}`}
+                        className={`rounded-[var(--radius-lg)] ${i % 2 === 1 ? 'rounded-br-[var(--radius-sm)]' : 'rounded-bl-[var(--radius-sm)]'}`}
                         height={`${1.5 + (i % 3) * 0.5}rem`}
                         width={`${45 + (i % 4) * 10}%`}
                       />
@@ -949,7 +949,7 @@ export default function ChatPage() {
           <>
             {/* 左侧：会话列表 */}
             {showSidebar && (
-              <div className="shrink-0 w-[240px] h-full surface-card rounded-xl overflow-hidden">
+              <div className="shrink-0 w-[240px] h-full surface-card overflow-hidden">
                 <ConversationSidebar
                   conversations={conversations}
                   currentId={currentConvId}
@@ -961,7 +961,7 @@ export default function ChatPage() {
             )}
 
             {/* 中间：聊天区 —— 顶栏 / 消息 / 输入整体一张卡 */}
-            <div className="flex-1 min-w-0 min-h-0 h-full flex flex-col surface-card rounded-xl overflow-hidden">
+            <div className="flex-1 min-w-0 min-h-0 h-full flex flex-col surface-card overflow-hidden">
               {/* 顶部栏 */}
               <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 border-b border-[var(--color-border)]">
                 <Button
@@ -1037,7 +1037,7 @@ export default function ChatPage() {
                         >
                           {!isUser && msg.reasoning && <ThinkingPanel reasoning={msg.reasoning} />}
                           <div
-                            className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
+                            className={`rounded-[var(--radius-lg)] px-4 py-2.5 text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
                               isUser
                                 ? 'bg-blue-500 text-white rounded-br-md'
                                 : msg.isError
@@ -1094,7 +1094,7 @@ export default function ChatPage() {
                       placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
                       disabled={isStreaming}
                       rows={1}
-                      className="w-full px-4 py-2.5 pr-12 border border-zinc-200 dark:border-zinc-700 rounded-xl text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400 resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
+                      className="w-full px-4 py-2.5 pr-12 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-blue-400 resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
                       style={{ height: 'auto' }}
                       onInput={(e) => {
                         const target = e.target as HTMLTextAreaElement;
@@ -1143,7 +1143,7 @@ export default function ChatPage() {
 
             {/* 右侧：Token 统计 */}
             {showStats && (
-              <div className="shrink-0 w-[260px] h-full surface-card rounded-xl overflow-hidden">
+              <div className="shrink-0 w-[260px] h-full surface-card overflow-hidden">
                 <TokenStatsPanel stats={tokenStats} messages={messages} />
               </div>
             )}

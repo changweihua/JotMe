@@ -12,6 +12,7 @@ import {
 } from '../lib/chat-storage';
 import { useStreamingReveal } from '../hooks/useStreamingReveal';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
+import { ChatMessageActions } from '../components/ChatMessageActions';
 import {
   Bot,
   User,
@@ -23,9 +24,6 @@ import {
   BarChart3,
   Copy,
   Check,
-  ThumbsUp,
-  ThumbsDown,
-  Share2,
   X,
   ChevronLeft,
   ChevronRight,
@@ -121,61 +119,8 @@ function LoadingDots() {
   );
 }
 
-// ---------- 消息操作栏（参考 ChatGPT/Claude 设计） ----------
-function MessageActionBar({ content, isUser }: { content: string; isUser: boolean }) {
-  const [copied, setCopied] = useState(false);
-  const [liked, setLiked] = useState<'up' | 'down' | null>(null);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <div className={`flex items-center gap-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <Button
-        size="sm"
-        variant="glass"
-        icon={copied ? <Check className="text-green-500" /> : <Copy />}
-        title={copied ? '已复制' : '复制'}
-        aria-label={copied ? '已复制' : '复制'}
-        onClick={handleCopy}
-      >
-        {copied ? '已复制' : '复制'}
-      </Button>
-      {!isUser && (
-        <>
-          <div className="w-px h-3 bg-zinc-200 dark:bg-zinc-700 mx-0.5" />
-          <Button
-            size="sm"
-            variant="glass"
-            icon={<ThumbsUp />}
-            aria-label="有帮助"
-            title="有帮助"
-            onClick={() => setLiked(liked === 'up' ? null : 'up')}
-          />
-          <Button
-            size="sm"
-            variant="glass"
-            icon={<ThumbsDown />}
-            aria-label="没帮助"
-            title="没帮助"
-            onClick={() => setLiked(liked === 'down' ? null : 'down')}
-          />
-          <Button
-            size="sm"
-            variant="glass"
-            icon={<Share2 />}
-            aria-label="分享"
-            title="分享"
-            onClick={handleCopy}
-          />
-        </>
-      )}
-    </div>
-  );
-}
+// ---------- 消息操作栏 ----------
+// 由 ChatMessageActions 统一提供：glisse Toolbar + 「更多」菜单
 
 // ---------- 流式消息渲染（独立组件，避免 IIFE 导致的 diff 抖动） ----------
 interface StreamingMessageProps {
@@ -207,7 +152,7 @@ const StreamingMessage = memo(function StreamingMessage({
               {estimateTokens(content)} tokens
             </div>
             <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-              <MessageActionBar content={content} isUser={false} />
+              <ChatMessageActions content={content} />
             </div>
           </>
         )}
@@ -1061,8 +1006,10 @@ export default function ChatPage() {
                             {msgTokens} tokens
                           </div>
                           {/* 操作栏：hover 时显示 */}
-                          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                            <MessageActionBar content={msg.content} isUser={isUser} />
+                          <div
+                            className={`opacity-0 group-hover:opacity-100 transition-opacity duration-150 ${isUser ? 'flex justify-end' : ''}`}
+                          >
+                            <ChatMessageActions content={msg.content} isUser={isUser} />
                           </div>
                         </div>
                       </div>

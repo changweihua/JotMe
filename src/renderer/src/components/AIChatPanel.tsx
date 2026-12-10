@@ -10,22 +10,10 @@ import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from '
 import { AnimatePresence, motion } from 'motion/react';
 import { SPRING_PANEL } from './Motion';
 import { useInfiniteScroll } from '@reactuses/core';
-import {
-  Bot,
-  User,
-  X,
-  Plus,
-  Trash2,
-  Send,
-  Loader2,
-  Copy,
-  Check,
-  ThumbsUp,
-  ThumbsDown,
-  Share2,
-} from 'lucide-react';
+import { Bot, User, X, Plus, Trash2, Send, Loader2 } from 'lucide-react';
 import { Message } from '@fauzitech/ai-ui';
 import { Button, SegmentedControl } from 'glisse';
+import { ChatMessageActions } from './ChatMessageActions';
 import { useAIPanelStore } from '../stores/aiPanelStore';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -193,7 +181,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
       {revealed && (
         <div className="px-4 max-w-[768px] mx-auto">
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1">
-            <MessageActionBar content={content} isUser={false} />
+            <ChatMessageActions content={content} />
           </div>
         </div>
       )}
@@ -201,90 +189,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
   );
 });
 
-// ─── 复制按钮（独立组件，避免 memo 组件无法访问父级 state） ──────────────
-function PanelCopyButton({ content }: { content: string }) {
-  const [copied, setCopied] = useState(false);
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* ignore */
-    }
-  };
-  return (
-    <Button
-      variant="glass"
-      size="sm"
-      onClick={handleCopy}
-      title="复制"
-      aria-label="复制"
-      icon={copied ? <Check className="text-emerald-400" /> : <Copy />}
-    />
-  );
-}
-
-// ─── 消息操作栏（参考 ChatGPT/Claude 设计） ──────────────
-function MessageActionBar({ content, isUser }: { content: string; isUser: boolean }) {
-  const [copied, setCopied] = useState(false);
-  const [liked, setLiked] = useState<'up' | 'down' | null>(null);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(content);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <div className={`flex items-center gap-1 ${isUser ? 'justify-end' : 'justify-start'}`}>
-      {/* 复制按钮 */}
-      <Button
-        variant="glass"
-        size="sm"
-        onClick={handleCopy}
-        title={copied ? '已复制' : '复制'}
-        aria-label={copied ? '已复制' : '复制'}
-        icon={copied ? <Check className="text-green-500" /> : <Copy />}
-      >
-        {copied ? <span className="text-green-500">已复制</span> : <span>复制</span>}
-      </Button>
-
-      {/* AI 回复专属：点赞/踩/分享 */}
-      {!isUser && (
-        <>
-          <div className="w-px h-3 bg-zinc-200/60 dark:bg-white/[0.08] mx-0.5" />
-          <Button
-            variant="glass"
-            size="sm"
-            className={liked === 'up' ? 'text-violet-400' : ''}
-            onClick={() => setLiked(liked === 'up' ? null : 'up')}
-            title="有帮助"
-            aria-label="有帮助"
-            icon={<ThumbsUp />}
-          />
-          <Button
-            variant="glass"
-            size="sm"
-            className={liked === 'down' ? 'text-red-400' : ''}
-            onClick={() => setLiked(liked === 'down' ? null : 'down')}
-            title="没帮助"
-            aria-label="没帮助"
-            icon={<ThumbsDown />}
-          />
-          <Button
-            variant="glass"
-            size="sm"
-            onClick={handleCopy}
-            title="分享"
-            aria-label="分享"
-            icon={<Share2 />}
-          />
-        </>
-      )}
-    </div>
-  );
-}
+// ─── 消息操作栏由 ChatMessageActions 统一提供（glisse Toolbar + 更多菜单） ──────────────
 
 // ─── Main Component ───────────────────────────────────────────────────────
 
@@ -962,8 +867,8 @@ export default function AIChatPanel() {
                             <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-zinc-800 dark:text-zinc-100 rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-[13px] leading-relaxed border border-[var(--color-border)] shadow-sm">
                               <Message role={msg.role} content={msg.content} />
                             </div>
-                            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1 mr-1">
-                              <MessageActionBar content={msg.content} isUser={true} />
+                            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1 mr-1 flex justify-end">
+                              <ChatMessageActions content={msg.content} isUser />
                             </div>
                           </div>
                         ) : (
@@ -1002,7 +907,7 @@ export default function AIChatPanel() {
                             </div>
                             <div className="max-w-[768px] mx-auto px-0">
                               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1">
-                                <MessageActionBar content={msg.content} isUser={false} />
+                                <ChatMessageActions content={msg.content} />
                               </div>
                             </div>
                           </div>

@@ -24,6 +24,7 @@ import {
   Input,
   Modal,
   SearchField,
+  Spinner,
   Toolbar,
   ToolbarTitle,
 } from 'glisse';
@@ -153,7 +154,7 @@ export default function FeedSidebar() {
               [
                 {
                   label: '刷新全部订阅源',
-                  icon: <RefreshCw className={isRefreshing ? 'animate-spin' : undefined} />,
+                  icon: isRefreshing ? <Spinner /> : <RefreshCw />,
                   disabled: isRefreshing,
                   onSelect: () => refreshAll(),
                 },
@@ -198,7 +199,6 @@ export default function FeedSidebar() {
             placeholder="搜索订阅源..."
             value={searchQuery}
             onValueChange={(next) => setSearchQuery(next)}
-            size="sm"
           />
         </div>
 
@@ -206,7 +206,7 @@ export default function FeedSidebar() {
         <div className="px-2 py-2 space-y-0.5">
           <button
             onClick={() => setSelectedFeed(null)}
-            className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+            className={`w-full flex items-center gap-2 px-2.5 py-1.5 min-h-[var(--lg-control-size)] rounded-lg text-xs transition-colors ${
               selectedFeedId === null
                 ? 'bg-[var(--color-blue-500)]/10 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] font-medium'
                 : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'
@@ -226,7 +226,7 @@ export default function FeedSidebar() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+              className={`w-full flex items-center gap-2 px-2.5 py-1.5 min-h-[var(--lg-control-size)] rounded-lg text-xs transition-colors ${
                 filter === f && selectedFeedId === null
                   ? 'bg-[var(--color-surface-inset)] text-[var(--color-text)] font-medium'
                   : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'
@@ -283,7 +283,7 @@ export default function FeedSidebar() {
               <div key={cat.id}>
                 <button
                   onClick={() => toggleCategory(cat.id)}
-                  className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
+                  className="w-full flex items-center gap-1.5 px-2 py-1.5 min-h-[var(--lg-control-size)] rounded-md text-[11px] font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
                 >
                   {expanded ? (
                     <ChevronDown className="w-3.5 h-3.5" />
@@ -362,7 +362,6 @@ export default function FeedSidebar() {
               value={editTitle}
               onValueChange={setEditTitle}
               placeholder="订阅源标题"
-              size="sm"
             />
           </div>
           <div className="space-y-1.5">
@@ -372,7 +371,6 @@ export default function FeedSidebar() {
               value={editUrl}
               onValueChange={setEditUrl}
               placeholder="https://example.com/feed.rss"
-              size="sm"
             />
           </div>
           <div className="space-y-1.5">
@@ -384,7 +382,6 @@ export default function FeedSidebar() {
               ]}
               value={String(editCategoryId ?? '')}
               onValueChange={(next) => setEditCategoryId(next ? Number(next) : null)}
-              size="sm"
             />
           </div>
         </div>
@@ -417,7 +414,7 @@ function FeedItem({
       onClick={onSelect}
       className={`w-full flex items-center gap-2 rounded-lg text-xs transition-colors ${
         indented ? 'pl-7 pr-2' : 'px-2'
-      } py-1.5 ${
+      } min-h-[calc(var(--lg-control-size)_-_2px)] ${
         isSelected
           ? 'bg-[var(--color-blue-500)]/10 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] font-medium'
           : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'

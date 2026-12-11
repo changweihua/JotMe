@@ -58,7 +58,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
             onChange={(e) => c.changeSystemPrompt(e.target.value)}
             onBlur={() => void c.blurSystemPrompt()}
             rows={8}
-            className="w-full px-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input dark:text-zinc-100 font-mono leading-relaxed resize-y"
+            className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input dark:text-zinc-100 font-mono leading-relaxed resize-y"
           />
         </SettingField>
       </div>
@@ -81,7 +81,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
           onChange={(e) => c.changeReportTemplate(e.target.value)}
           onBlur={() => void c.blurReportTemplate()}
           rows={10}
-          className="w-full px-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input dark:text-zinc-100 font-mono leading-relaxed resize-y"
+          className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input dark:text-zinc-100 font-mono leading-relaxed resize-y"
         />
       </SettingField>
     </SettingsCard>

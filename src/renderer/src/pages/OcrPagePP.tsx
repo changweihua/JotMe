@@ -4,7 +4,7 @@ import { usePPOCR, MODEL_VARIANTS } from '../hooks/usePPOCR';
 import type { ModelVariant } from '../hooks/usePPOCR';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AlertTriangle } from 'lucide-react';
-import { Button, SegmentedControl } from 'glisse';
+import { Button, SegmentedControl, Progress } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -289,12 +289,12 @@ function OcrPageContent() {
             </div>
             {status === 'loading' && (
               <div className="mt-2">
-                <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700/60 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[var(--color-blue-500)] to-green-500 transition-all duration-300"
-                    style={{ width: `${progress.percent}%` }}
-                  />
-                </div>
+                <Progress
+                  aria-label="加载进度"
+                  value={progress.percent}
+                  max={100}
+                  className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
+                />
                 <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                   <span>{progress.step}</span>
                   <span>{progress.percent}%</span>
@@ -322,12 +322,12 @@ function OcrPageContent() {
                 OCR 进度
               </div>
               <div className="mt-2">
-                <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700/60 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[var(--color-blue-500)] to-green-500 transition-all duration-300"
-                    style={{ width: `${progress.percent}%` }}
-                  />
-                </div>
+                <Progress
+                  aria-label="OCR 进度"
+                  value={progress.percent}
+                  max={100}
+                  className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
+                />
                 <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                   <span>{progress.step}</span>
                   <span>{progress.percent}%</span>

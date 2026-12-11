@@ -10,9 +10,9 @@ import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from '
 import { AnimatePresence, motion } from 'motion/react';
 import { SPRING_PANEL } from './Motion';
 import { useInfiniteScroll } from '@reactuses/core';
-import { Bot, User, X, Plus, Trash2, Send, Loader2 } from 'lucide-react';
+import { Bot, User, X, Plus, Trash2, Send } from 'lucide-react';
 import { Message } from '@fauzitech/ai-ui';
-import { Button, SegmentedControl } from 'glisse';
+import { Button, SegmentedControl, Spinner, ScrollArea } from 'glisse';
 import { ChatMessageActions } from './ChatMessageActions';
 import { useAIPanelStore } from '../stores/aiPanelStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -681,7 +681,6 @@ export default function AIChatPanel() {
               <div className="flex-1" />
               <Button
                 variant="glass"
-                size="sm"
                 className="shrink-0"
                 onClick={closePanel}
                 title="关闭面板"
@@ -712,7 +711,7 @@ export default function AIChatPanel() {
               </div>
 
               {/* 会话列表 — 按月分组，占满剩余空间 */}
-              <div className="flex-1 overflow-y-auto px-2 pb-2 scrollbar-thin">
+              <ScrollArea className="flex-1 px-2 pb-2 [&_.lg-scroll-view]:scrollbar-thin">
                 {conversations.length === 0 && (
                   <div className="text-center py-8 px-4">
                     <div className="w-10 h-10 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
@@ -739,7 +738,7 @@ export default function AIChatPanel() {
                             setCurrentConvId(conv.id);
                             setPanelTab('chat');
                           }}
-                          className={`group flex items-center justify-between px-3 py-2 rounded-[var(--radius-md)] text-xs cursor-pointer transition-all duration-200 ${
+                          className={`group flex items-center justify-between px-3 py-2 min-h-[var(--lg-control-size)] rounded-[var(--radius-md)] text-xs cursor-pointer transition-all duration-200 ${
                             conv.id === currentConvId
                               ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-[var(--color-blue-900)]/30 dark:text-[var(--color-blue-300)] border border-[var(--color-blue-200)] dark:border-[var(--color-blue-800)]/50'
                               : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] hover:text-zinc-700 dark:hover:text-zinc-300 border border-transparent'
@@ -755,7 +754,6 @@ export default function AIChatPanel() {
                             </div>
                           </div>
                           <Button
-                            size="sm"
                             variant="glass"
                             destructive
                             aria-label="删除会话"
@@ -771,7 +769,7 @@ export default function AIChatPanel() {
                     </div>
                   </div>
                 ))}
-              </div>
+              </ScrollArea>
             </div>
 
             {/* ── Right Main Area: 对话内容（对话视图全宽显示） ── */}
@@ -791,7 +789,6 @@ export default function AIChatPanel() {
                       value={currentConfigId}
                       onValueChange={(next) => handleConfigChange(next ?? '')}
                       items={configs.map((c) => ({ value: c.id, label: `${c.name} — ${c.model}` }))}
-                      size="sm"
                       className="max-w-[280px]"
                     />
                   )}
@@ -808,13 +805,12 @@ export default function AIChatPanel() {
                   <div className="flex justify-center py-2">
                     <Button
                       variant="glass"
-                      size="sm"
                       onClick={() =>
                         setVisibleCount((prev) =>
                           Math.min(prev + INITIAL_MESSAGE_COUNT, allMessages.length),
                         )
                       }
-                      icon={<Loader2 className="animate-spin" />}
+                      icon={<Spinner />}
                     >
                       加载更多 ({allMessages.length - visibleCount} 条)
                     </Button>
@@ -837,18 +833,26 @@ export default function AIChatPanel() {
                         { icon: '📖', text: '解释这个概念' },
                         { icon: '🌐', text: '翻译成英文' },
                       ].map((item) => (
-                        <button
+                        <Button
                           key={item.text}
+                          variant="glass"
                           onClick={() => setInput(item.text)}
-                          className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[var(--radius-md)]
-                                                             bg-zinc-500/[0.04] dark:bg-zinc-100/[0.04] hover:bg-zinc-500/[0.08] dark:hover:bg-zinc-100/[0.08]
-                                                             border border-[var(--color-border)] hover:border-[var(--color-blue-300)]
-                                                             text-left text-[12px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200
-                                                             transition-all duration-200"
+                          className="w-full"
+                          style={{
+                            height: 'auto',
+                            padding: '10px 14px',
+                            gap: 10,
+                            borderRadius: 'var(--radius-md)',
+                            border: '1px solid var(--color-border)',
+                            justifyContent: 'flex-start',
+                            textAlign: 'left',
+                            fontSize: '12px',
+                            color: 'var(--color-text-secondary)',
+                          }}
                         >
                           <span className="text-base">{item.icon}</span>
                           <span>{item.text}</span>
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>
@@ -941,7 +945,7 @@ export default function AIChatPanel() {
                     rows={1}
                     className="flex-1 bg-transparent text-[13px] text-zinc-800 dark:text-zinc-200
                                                  resize-none outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-600
-                                                 disabled:opacity-50 min-h-[24px] max-h-[100px] leading-relaxed"
+                                                 disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[100px] leading-relaxed"
                     onInput={(e) => {
                       const t = e.target as HTMLTextAreaElement;
                       t.style.height = 'auto';
@@ -950,7 +954,6 @@ export default function AIChatPanel() {
                   />
                   <Button
                     variant="filled"
-                    size="sm"
                     destructive={isStreaming}
                     className="shrink-0"
                     onClick={() => {

@@ -32,7 +32,6 @@ export default function OpmlImportExport() {
   return (
     <div className="flex items-center gap-1.5">
       <Button
-        size="sm"
         icon={<Download />}
         title="导出 OPML"
         aria-label="导出 OPML"
@@ -41,7 +40,6 @@ export default function OpmlImportExport() {
         导出
       </Button>
       <Button
-        size="sm"
         icon={<Upload />}
         title="导入 OPML"
         aria-label="导入 OPML"

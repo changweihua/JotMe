@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button } from 'glisse';
+import { Button, Spinner } from 'glisse';
 import { AlertCircle, CheckCircle2, Download, FolderOpen, RefreshCw } from 'lucide-react';
 import { SettingsCard } from './ui';
 import type { SettingsController } from './types';
@@ -39,7 +39,7 @@ export function UpdatesModule({ c }: { c: SettingsController }): ReactNode {
             variant="glass"
             disabled={c.isCheckingUpdate}
             onClick={() => void c.checkUpdates()}
-            icon={<RefreshCw className={c.isCheckingUpdate ? 'animate-spin' : undefined} />}
+            icon={c.isCheckingUpdate ? <Spinner /> : <RefreshCw />}
           >
             {c.isCheckingUpdate ? t('settings.checkingUpdates') : t('settings.checkUpdates')}
           </Button>

@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Ban, Droplets, Layers, Monitor, Moon, PanelTop, Sun } from 'lucide-react';
-import { Button, Combobox, SegmentedControl } from 'glisse';
-import { ACCENTS, type ControlSize, type Theme } from '../stores/themeStore';
+import { Button, Combobox, RadioGroup, SegmentedControl } from 'glisse';
+import { ACCENTS, type Accent, type Theme } from '../stores/themeStore';
 import { FONT_PRESETS, FONT_SIZES, resolveFontStack } from '../../../shared/typography';
 import type { AppLanguage, TranslationKey } from '../lib/i18n';
 import { SettingsCard, SettingField, SettingRow, Toggle } from './ui';
@@ -55,6 +55,9 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
     },
   ] as const;
 
+  /** 主题切换的鼠标坐标：glisse SegmentedControl 的 onValueChange 拿不到事件，用 pointerdown 先行捕获（键盘触发时为 null，等价原 e.detail === 0） */
+  const themeOriginRef = useRef<{ x: number; y: number } | null>(null);
+
   return (
     <SettingsCard title={t('settings.navAppearance')} description={t('settings.descAppearance')}>
       <div className="space-y-5">
@@ -73,69 +76,63 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
         <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
           <SettingField label={t('settings.theme')} help={t('settings.themeHelp')}>
             <div className="flex flex-wrap gap-2">
-              {themeOptions.map(({ value, label, Icon, color }) => (
-                <button
-                  key={value}
-                  type="button"
-                  data-testid={`theme-${value}`}
-                  aria-pressed={c.theme === value}
-                  onClick={(e) =>
-                    void c.changeTheme(
-                      value,
-                      e.detail > 0 ? { x: e.clientX, y: e.clientY } : undefined,
-                    )
-                  }
-                  className={`flex items-center gap-1.5 px-3 min-h-[var(--lg-control-size)] text-sm rounded-md border transition-colors ${
-                    c.theme === value
-                      ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
-                  }`}
-                >
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${color} ${c.theme === value ? 'ring-2 ring-white dark:ring-zinc-900 ring-offset-1' : ''}`}
-                  />
-                  <Icon className="w-4 h-4" />
-                  {label}
-                </button>
-              ))}
+              <SegmentedControl
+                aria-label={t('settings.theme')}
+                // glisse 每段固定 84px，主题标签带图标更宽，放宽避免文字溢出到邻段
+                style={{ '--lg-tab-width': '104px' } as CSSProperties}
+                items={themeOptions.map(({ value, label, Icon, color }) => ({
+                  value,
+                  label: (
+                    <span data-testid={`theme-${value}`} className="flex items-center gap-1.5">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full ${color} ${c.theme === value ? 'ring-2 ring-white dark:ring-zinc-900 ring-offset-1' : ''}`}
+                      />
+                      <Icon className="w-4 h-4" />
+                      {label}
+                    </span>
+                  ),
+                }))}
+                value={c.theme}
+                onValueChange={(next) => {
+                  const origin = themeOriginRef.current;
+                  themeOriginRef.current = null;
+                  void c.changeTheme(next as Theme, origin ?? undefined);
+                }}
+                onPointerDown={(e) => {
+                  themeOriginRef.current = { x: e.clientX, y: e.clientY };
+                }}
+              />
             </div>
           </SettingField>
         </div>
 
         <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
           <SettingField label={t('settings.accent')} help={t('settings.accentHelp')}>
-            <div className="flex gap-2.5 flex-wrap">
-              {ACCENTS.map(({ id, color, labelKey }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => void c.changeAccent(id)}
-                  title={t(labelKey)}
-                  aria-label={t(labelKey)}
-                  aria-pressed={c.accent === id}
-                  className={`w-[var(--lg-control-size)] h-[var(--lg-control-size)] rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-400)] focus-visible:ring-offset-2 ${
-                    c.accent === id
-                      ? 'ring-2 ring-[var(--color-blue-600)] dark:ring-[var(--color-blue-400)] ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 scale-110'
-                      : ''
-                  }`}
-                  style={{ backgroundColor: color }}
-                />
-              ))}
-            </div>
-          </SettingField>
-        </div>
-
-        <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
-          <SettingField label={t('settings.controlSize')} help={t('settings.controlSizeHelp')}>
-            <SegmentedControl
-              aria-label={t('settings.controlSize')}
-              items={[
-                { value: 'compact', label: t('settings.controlSizeCompact') },
-                { value: 'standard', label: t('settings.controlSizeStandard') },
-                { value: 'spacious', label: t('settings.controlSizeSpacious') },
-              ]}
-              value={c.controlSize}
-              onValueChange={(next) => void c.changeControlSize(next as ControlSize)}
+            <RadioGroup
+              aria-label={t('settings.accent')}
+              orientation="horizontal"
+              // 原布局为 gap-2.5 换行；glisse 横向默认 gap16px，用 important 拉回原间距；
+              // 原生单选点（20px 蓝点）用 sr-only 隐藏，键盘聚焦环改画在色点上
+              className="gap-2.5! flex-wrap [&_input]:sr-only [&_.lg-radio:has(input:focus-visible)_.accent-dot]:ring-2 [&_.lg-radio:has(input:focus-visible)_.accent-dot]:ring-[var(--color-blue-400)] [&_.lg-radio:has(input:focus-visible)_.accent-dot]:ring-offset-2"
+              items={ACCENTS.map(({ id, color, labelKey }) => ({
+                value: id,
+                label: (
+                  <span className="inline-flex" title={t(labelKey)}>
+                    <span
+                      className={`accent-dot w-[var(--lg-control-size)] h-[var(--lg-control-size)] rounded-full transition-transform hover:scale-110 ${
+                        c.accent === id
+                          ? 'ring-2 ring-[var(--color-blue-600)] dark:ring-[var(--color-blue-400)] ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 scale-110'
+                          : ''
+                      }`}
+                      style={{ backgroundColor: color }}
+                    />
+                    {/* 原生单选点被隐藏，用 sr-only 文本提供可访问名（等价原 aria-label） */}
+                    <span className="sr-only">{t(labelKey)}</span>
+                  </span>
+                ),
+              }))}
+              value={c.accent}
+              onValueChange={(id) => void c.changeAccent(id as Accent)}
             />
           </SettingField>
         </div>
@@ -191,10 +188,10 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                   {t('settings.materialPreviewHint')}
                 </p>
                 <div className="ml-auto flex items-center gap-2">
-                  <Button size="sm" variant="glass" onClick={c.cancelMaterialPreview}>
+                  <Button variant="glass" onClick={c.cancelMaterialPreview}>
                     {t('settings.materialCancel')}
                   </Button>
-                  <Button size="sm" variant="filled" onClick={() => void c.applyMaterialPreview()}>
+                  <Button variant="filled" onClick={() => void c.applyMaterialPreview()}>
                     {t('settings.materialApply')}
                   </Button>
                 </div>
@@ -228,25 +225,23 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                 {t('settings.fontLicenseNotice')}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                <button
-                  type="button"
+                <Button
+                  variant="glass"
                   onClick={() =>
                     window.open(
                       'https://hyperos.mi.com/font-download/MiSans%E5%AD%97%E4%BD%93%E7%9F%A5%E8%AF%86%E4%BA%A7%E6%9D%83%E8%AE%B8%E5%8F%AF%E5%8D%8F%E8%AE%AE.pdf',
                       '_blank',
                     )
                   }
-                  className="text-xs font-medium text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] hover:underline"
                 >
                   {t('settings.fontLicenseAgreement')}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="glass"
                   onClick={() => window.open('https://hyperos.mi.com/font', '_blank')}
-                  className="text-xs font-medium text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] hover:underline"
                 >
                   {t('settings.fontLicenseDownload')}
-                </button>
+                </Button>
               </div>
             </div>
           </SettingField>

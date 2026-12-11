@@ -16,7 +16,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
-import { Button, Input, SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
+import { Button, Input, SegmentedControl, SidebarMenuButton, Toolbar, ToolbarTitle } from 'glisse';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
 import { StreamedMarkdown, useStreamChat } from '../components/StreamedMarkdown';
@@ -378,7 +378,7 @@ function ReportPage(): ReactNode {
         >
           {isViewingHistory && (
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Button size="sm" variant="glass" onClick={handleBackToNew}>
+              <Button variant="glass" onClick={handleBackToNew}>
                 &larr; {t('report.backToGenerate')}
               </Button>
               <span className="text-sm text-zinc-300 dark:text-zinc-600">|</span>
@@ -528,10 +528,10 @@ function ReportPage(): ReactNode {
               <div className="flex-1">
                 <p className="text-sm font-medium text-red-800 dark:text-red-300">{errorMsg}</p>
                 <div className="flex gap-3 mt-2">
-                  <Button size="sm" variant="glass" onClick={handleGenerate}>
+                  <Button variant="glass" onClick={handleGenerate}>
                     {t('common.retry')}
                   </Button>
-                  <Button size="sm" variant="glass" onClick={() => setStatus('idle')}>
+                  <Button variant="glass" onClick={() => setStatus('idle')}>
                     {t('report.checkSettings')}
                   </Button>
                 </div>
@@ -564,7 +564,6 @@ function ReportPage(): ReactNode {
                   'spacer',
                   <Button
                     key="copy"
-                    size="sm"
                     variant="glass"
                     icon={copied ? <Check /> : <Copy />}
                     onClick={handleCopy}
@@ -574,7 +573,6 @@ function ReportPage(): ReactNode {
                   !isStreaming ? <TTSButtons key="tts" tts={tts} text={reportContent} /> : null,
                   <Button
                     key="export"
-                    size="sm"
                     variant="glass"
                     icon={<Download />}
                     onClick={async () => {
@@ -616,7 +614,6 @@ function ReportPage(): ReactNode {
                   editing && activeReport ? (
                     <Button
                       key="save"
-                      size="sm"
                       variant="filled"
                       icon={<Save />}
                       onClick={handleSaveReport}
@@ -627,7 +624,6 @@ function ReportPage(): ReactNode {
                   !isViewingHistory ? (
                     <Button
                       key="regen"
-                      size="sm"
                       variant="glass"
                       icon={<RefreshCw />}
                       disabled={!canGenerate || status === 'generating' || status === 'streaming'}
@@ -715,7 +711,6 @@ function ReportPage(): ReactNode {
               </span>
               {history.length > 0 && (
                 <Button
-                  size="sm"
                   variant="glass"
                   className="ml-auto"
                   aria-label={historyOpen ? '收起历史' : '展开历史'}
@@ -734,10 +729,15 @@ function ReportPage(): ReactNode {
                 {history.map((report) => {
                   const isActive = report.id === activeId;
                   return (
-                    <button
+                    // glisse 侧栏行按钮（自带 isActive → data-active + aria-current）。
+                    // 其基础样式是无 layer 的 glisse 规则，会压过 Tailwind 工具类，
+                    // 故布局/内边距/背景用 important 拉回原手写行的形态：
+                    // 纵向三段、p-3、无额外 gap、原选中蓝底+ring 与 hover 底色
+                    <SidebarMenuButton
                       key={report.id}
+                      isActive={isActive}
                       onClick={() => handleViewReport(report)}
-                      className={`w-full text-left p-3 rounded-lg transition-all ${isActive ? 'bg-[var(--color-blue-500)]/[0.06] dark:bg-[var(--color-blue-400)]/[0.08] ring-1 ring-[var(--color-blue-500)]/10 dark:ring-[var(--color-blue-400)]/20' : 'hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'}`}
+                      className={`w-full text-left flex-col items-stretch gap-0! p-3! font-normal! transition-all! rounded-lg ${isActive ? 'bg-[var(--color-blue-500)]/[0.06]! dark:bg-[var(--color-blue-400)]/[0.08]! ring-1 ring-[var(--color-blue-500)]/10 dark:ring-[var(--color-blue-400)]/20' : 'hover:bg-zinc-500/[0.06]! dark:hover:bg-zinc-100/[0.04]!'}`}
                     >
                       <div className="flex items-center gap-2">
                         <FileText
@@ -764,7 +764,7 @@ function ReportPage(): ReactNode {
                           {formatReportDate(report.generated_at)}
                         </span>
                       </div>
-                    </button>
+                    </SidebarMenuButton>
                   );
                 })}
               </div>

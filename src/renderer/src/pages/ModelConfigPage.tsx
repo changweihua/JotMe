@@ -8,7 +8,7 @@
  */
 import React, { useState, useEffect, useMemo, ReactNode } from 'react';
 import { Plus, Trash2, Settings, Zap, Coins, Hash, SlidersHorizontal } from 'lucide-react';
-import { Button, Input, Modal, SegmentedControl, Switch } from 'glisse';
+import { Button, Input, Modal, RadioGroup, SegmentedControl, Switch } from 'glisse';
 import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
@@ -207,7 +207,7 @@ const BILLING_ICONS: Record<string, typeof Hash> = { calls: Hash, tokens: Coins,
 
 // ── 通用样式 ──
 const inputCls =
-  'w-full px-3 py-1.5 text-sm border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-[var(--color-blue-400)] surface-input dark:text-zinc-100';
+  'w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-[var(--color-blue-400)] surface-input dark:text-zinc-100';
 const monoCls = `${inputCls} font-mono`;
 
 // ── 计费类型选择器 ──
@@ -261,18 +261,28 @@ function ChatEditForm({
             <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">
               选择 Provider 类型
             </label>
-            <div className="grid grid-cols-4 gap-2">
-              {CHAT_PROVIDERS.map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => handleProviderSelect(p)}
-                  className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
-                >
-                  <Icon icon={p.icon} className="w-5 h-5 shrink-0" />
-                  <span className="truncate">{p.name}</span>
-                </button>
-              ))}
-            </div>
+            <RadioGroup
+              aria-label="选择 Provider 类型"
+              // glisse 组是 flex + gap10px，用 important 拉回原 grid-cols-4 布局；
+              // 原生单选点（20px 蓝点）隐藏，键盘聚焦环改画在卡片上
+              className="grid! grid-cols-4 gap-2! [&_input]:sr-only [&_.lg-radio:has(input:focus-visible)_.prov-option]:ring-2 [&_.lg-radio:has(input:focus-visible)_.prov-option]:ring-[var(--color-blue-400)]"
+              items={CHAT_PROVIDERS.map((p) => ({
+                value: p.key,
+                label: (
+                  <span
+                    className={`prov-option flex items-center gap-2 px-3 py-2 min-h-[var(--lg-control-size)] text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
+                  >
+                    <Icon icon={p.icon} className="w-5 h-5 shrink-0" />
+                    <span className="truncate">{p.name}</span>
+                  </span>
+                ),
+              }))}
+              value={editing.provider}
+              onValueChange={(key) => {
+                const p = CHAT_PROVIDERS.find((x) => x.key === key);
+                if (p) handleProviderSelect(p);
+              }}
+            />
           </div>
         }
 
@@ -501,7 +511,7 @@ function EmbedEditForm({
                 <button
                   key={`${p.key}-${i}`}
                   onClick={() => handleProviderSelect(p)}
-                  className={`flex items-center gap-2 px-3 py-2 text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
+                  className={`flex items-center gap-2 px-3 py-2 min-h-[var(--lg-control-size)] text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
                 >
                   <Icon icon={p.icon} className="w-5 h-5 shrink-0" />
                   <span className="truncate">{p.name}</span>
@@ -925,7 +935,6 @@ export default function ModelConfigPage(): ReactNode {
                 <div className="mb-3">
                   <div className="flex items-center gap-2 mb-2 sm:hidden">
                     <Button
-                      size="sm"
                       variant="glass"
                       onClick={() => setChatFilterCollapsed(!chatFilterCollapsed)}
                       icon={<SlidersHorizontal />}
@@ -940,29 +949,19 @@ export default function ModelConfigPage(): ReactNode {
                     className={`flex items-center gap-2 flex-wrap ${chatFilterCollapsed ? 'hidden sm:flex' : 'flex'}`}
                   >
                     <span className="text-xs text-zinc-400 mr-1">筛选：</span>
-                    <button
-                      onClick={() => setChatProviderFilter('')}
-                      className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
-                        !chatProviderFilter
-                          ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
-                      }`}
-                    >
-                      全部
-                    </button>
-                    {chatProviders.map((p) => (
-                      <button
-                        key={p}
-                        onClick={() => setChatProviderFilter(chatProviderFilter === p ? '' : p)}
-                        className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
-                          chatProviderFilter === p
-                            ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
-                        }`}
-                      >
-                        {getProviderName(p)}
-                      </button>
-                    ))}
+                    <SegmentedControlFill
+                      className="flex-1"
+                      aria-label="按 Provider 筛选"
+                      items={[
+                        { value: '', label: '全部' },
+                        ...chatProviders.map((p) => ({ value: p, label: getProviderName(p) })),
+                      ]}
+                      value={chatProviderFilter}
+                      // 「全部」是清除项；再次点击已选项等价原来的取消筛选
+                      onValueChange={(next) =>
+                        setChatProviderFilter(next === chatProviderFilter ? '' : next)
+                      }
+                    />
                   </div>
                 </div>
 
@@ -977,7 +976,6 @@ export default function ModelConfigPage(): ReactNode {
                   </span>
                   <Button
                     variant="filled"
-                    size="sm"
                     icon={<Plus />}
                     disabled={isAnyChatEditing}
                     onClick={() => {
@@ -1017,7 +1015,7 @@ export default function ModelConfigPage(): ReactNode {
                             <img
                               src={defaultModelSvg}
                               alt="默认"
-                              className="absolute top-2 right-2 w-10 h-10"
+                              className="absolute top-2 right-2 w-[var(--app-ctl-h)] h-[var(--app-ctl-h)]"
                             />
                           )}
                           <div className="flex-1 min-w-0 space-y-1.5">
@@ -1047,7 +1045,6 @@ export default function ModelConfigPage(): ReactNode {
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
                             <Button
-                              size="sm"
                               variant="glass"
                               aria-label="编辑"
                               title="编辑"
@@ -1061,7 +1058,6 @@ export default function ModelConfigPage(): ReactNode {
                             />
                             {chatConfigs.length > 1 && (
                               <Button
-                                size="sm"
                                 variant="filled"
                                 destructive
                                 aria-label="删除"
@@ -1092,7 +1088,6 @@ export default function ModelConfigPage(): ReactNode {
                 <div className="mb-3">
                   <div className="flex items-center gap-2 mb-2 sm:hidden">
                     <Button
-                      size="sm"
                       variant="glass"
                       onClick={() => setEmbedFilterCollapsed(!embedFilterCollapsed)}
                       icon={<SlidersHorizontal />}
@@ -1107,29 +1102,19 @@ export default function ModelConfigPage(): ReactNode {
                     className={`flex items-center gap-2 flex-wrap ${embedFilterCollapsed ? 'hidden sm:flex' : 'flex'}`}
                   >
                     <span className="text-xs text-zinc-400 mr-1">筛选：</span>
-                    <button
-                      onClick={() => setEmbedProviderFilter('')}
-                      className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
-                        !embedProviderFilter
-                          ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                          : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
-                      }`}
-                    >
-                      全部
-                    </button>
-                    {embedProviders.map((p) => (
-                      <button
-                        key={p}
-                        onClick={() => setEmbedProviderFilter(embedProviderFilter === p ? '' : p)}
-                        className={`px-2.5 py-1 text-xs font-medium rounded-full border transition ${
-                          embedProviderFilter === p
-                            ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                            : 'border-[var(--color-border)] text-zinc-500 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
-                        }`}
-                      >
-                        {getProviderName(p)}
-                      </button>
-                    ))}
+                    <SegmentedControlFill
+                      className="flex-1"
+                      aria-label="按 Provider 筛选"
+                      items={[
+                        { value: '', label: '全部' },
+                        ...embedProviders.map((p) => ({ value: p, label: getProviderName(p) })),
+                      ]}
+                      value={embedProviderFilter}
+                      // 「全部」是清除项；再次点击已选项等价原来的取消筛选
+                      onValueChange={(next) =>
+                        setEmbedProviderFilter(next === embedProviderFilter ? '' : next)
+                      }
+                    />
                   </div>
                 </div>
 
@@ -1144,7 +1129,6 @@ export default function ModelConfigPage(): ReactNode {
                   </span>
                   <Button
                     variant="filled"
-                    size="sm"
                     icon={<Plus />}
                     disabled={isAnyEmbedEditing}
                     onClick={() => {
@@ -1177,7 +1161,7 @@ export default function ModelConfigPage(): ReactNode {
                             <img
                               src={defaultModelSvg}
                               alt="默认"
-                              className="absolute top-2 right-2 w-10 h-10"
+                              className="absolute top-2 right-2 w-[var(--app-ctl-h)] h-[var(--app-ctl-h)]"
                             />
                           )}
                           <div className="flex-1 min-w-0 space-y-1.5">
@@ -1209,7 +1193,6 @@ export default function ModelConfigPage(): ReactNode {
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
                             <Button
-                              size="sm"
                               variant="glass"
                               aria-label="编辑"
                               title="编辑"
@@ -1223,7 +1206,6 @@ export default function ModelConfigPage(): ReactNode {
                             />
                             {embedConfigs.length > 1 && (
                               <Button
-                                size="sm"
                                 variant="filled"
                                 destructive
                                 aria-label="删除"
@@ -1258,7 +1240,6 @@ export default function ModelConfigPage(): ReactNode {
           }
         }}
         title={chatIsNew ? '添加 Chat 模型' : '编辑 Chat 模型'}
-        size="sm"
         footer={
           <>
             <Modal.Close>取消</Modal.Close>
@@ -1293,7 +1274,6 @@ export default function ModelConfigPage(): ReactNode {
           }
         }}
         title={embedIsNew ? '添加 Embedding 模型' : '编辑 Embedding 模型'}
-        size="sm"
         footer={
           <>
             <Modal.Close>取消</Modal.Close>

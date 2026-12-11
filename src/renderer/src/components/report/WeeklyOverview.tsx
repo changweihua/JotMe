@@ -9,6 +9,7 @@ import {
   Flame,
   Sparkles,
 } from 'lucide-react';
+import { ScrollArea } from 'glisse';
 import { useI18n } from '../../stores/languageStore';
 import { FadeIn } from '../Motion';
 import TTSButtons from '../common/TTSButtons';
@@ -133,7 +134,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
 
   if (loading) {
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto space-y-4 hide-scrollbar">
+      <ScrollArea className="flex-1 min-h-0 hide-scrollbar [&_.lg-scroll-view]:space-y-4 [&_.lg-scroll-view]:scrollbar-thin">
         <FadeIn className="surface-card p-4" delay={0.1}>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             {Array.from({ length: 5 }, (_, i) => (
@@ -161,7 +162,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
             </div>
           ))}
         </FadeIn>
-      </div>
+      </ScrollArea>
     );
   }
 
@@ -175,7 +176,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
   }
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto space-y-4 hide-scrollbar">
+    <ScrollArea className="flex-1 min-h-0 hide-scrollbar [&_.lg-scroll-view]:space-y-4 [&_.lg-scroll-view]:scrollbar-thin">
       {/* 概览 */}
       <FadeIn className="surface-card p-5" delay={0.1}>
         <div className="flex items-center gap-2 mb-4">
@@ -282,6 +283,6 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
           ))}
         </div>
       </FadeIn>
-    </div>
+    </ScrollArea>
   );
 }

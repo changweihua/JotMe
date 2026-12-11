@@ -1,8 +1,8 @@
 import React, { useEffect, useCallback } from 'react';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
-import { Star, Clock, RefreshCw } from 'lucide-react';
-import { Button, Toolbar, ToolbarTitle } from 'glisse';
+import { Star, Clock } from 'lucide-react';
+import { Button, Spinner, Toolbar, ToolbarTitle } from 'glisse';
 
 function timeAgo(dateStr: string | null): string {
   if (!dateStr) return '';
@@ -109,7 +109,7 @@ export default function ArticleList() {
       {/* Header: 标题 + 篇数，与订阅源栏共用 Toolbar 结构（刷新已并入标题栏工具栏） */}
       <div className="p-3 pb-2 border-b border-[var(--color-border-subtle)]">
         <Toolbar
-          className="w-full min-h-9"
+          className="w-full min-h-[var(--app-ctl-h)]"
           aria-label="文章列表"
           items={[
             <ToolbarTitle
@@ -125,7 +125,7 @@ export default function ArticleList() {
       <div className="flex-1 overflow-y-auto">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <RefreshCw className="w-5 h-5 text-[var(--color-text-tertiary)] animate-spin" />
+            <Spinner className="text-[var(--color-text-tertiary)]" />
           </div>
         ) : articles.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
@@ -139,22 +139,22 @@ export default function ArticleList() {
           </div>
         ) : (
           articles.map((article) => (
-            <div
+            <Button
               key={article.id}
-              role="button"
-              tabIndex={0}
               onClick={() => setSelectedArticle(article.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setSelectedArticle(article.id);
-                }
+              className="w-full text-left min-h-[var(--lg-control-size)] transition-colors cursor-pointer"
+              style={{
+                height: 'auto',
+                padding: '10px 12px',
+                borderRadius: 0,
+                border: 'none',
+                borderBottom: '1px solid var(--color-border-subtle)',
+                justifyContent: 'flex-start',
+                textAlign: 'left',
+                ...(selectedArticleId === article.id
+                  ? { backgroundColor: 'color-mix(in srgb, var(--color-blue-500) 8%, transparent)' }
+                  : {}),
               }}
-              className={`w-full text-left px-3 py-2.5 border-b border-[var(--color-border-subtle)] transition-colors cursor-pointer ${
-                selectedArticleId === article.id
-                  ? 'bg-[var(--color-blue-500)]/8'
-                  : 'hover:bg-[var(--color-surface-inset)]'
-              }`}
             >
               <div className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
@@ -179,7 +179,6 @@ export default function ArticleList() {
                   </div>
                 </div>
                 <Button
-                  size="sm"
                   icon={
                     <Star
                       className={
@@ -196,7 +195,7 @@ export default function ArticleList() {
                   }}
                 />
               </div>
-            </div>
+            </Button>
           ))
         )}
       </div>

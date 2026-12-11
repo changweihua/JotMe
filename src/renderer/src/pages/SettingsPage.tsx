@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from 'glisse';
 import { useToast } from '../components/Toast';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import {
   useThemeStore,
   type Accent,
-  type ControlSize,
   type Theme,
   type ThemeSwitchOrigin,
 } from '../stores/themeStore';
@@ -61,14 +61,12 @@ function SettingsPage(): ReactNode {
   const { language: appLanguage, resolvedLanguage, t } = useI18n();
   const setAppLanguage = useLanguageStore((s) => s.setLanguage);
   const toast = useToast();
-  const { theme, setTheme, accent, setAccent, controlSize, setControlSize } = useThemeStore(
+  const { theme, setTheme, accent, setAccent } = useThemeStore(
     useShallow((s) => ({
       theme: s.theme,
       setTheme: s.setTheme,
       accent: s.accent,
       setAccent: s.setAccent,
-      controlSize: s.controlSize,
-      setControlSize: s.setControlSize,
     })),
   );
 
@@ -756,7 +754,6 @@ function SettingsPage(): ReactNode {
     changeSearchMode,
     theme,
     accent,
-    controlSize,
     material,
     previewMaterial,
     fontId,
@@ -764,7 +761,6 @@ function SettingsPage(): ReactNode {
     changeAppLanguage,
     changeTheme,
     changeAccent: async (value: Accent) => setAccent(value),
-    changeControlSize: async (value: ControlSize) => setControlSize(value),
     previewWindowMaterial,
     cancelMaterialPreview,
     applyMaterialPreview,
@@ -863,28 +859,29 @@ function SettingsPage(): ReactNode {
                       <p className="hidden px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 lg:block">
                         {t(group.labelKey)}
                       </p>
-                      <div className="flex gap-0.5 lg:flex-col">
+                      <SidebarMenu className="flex gap-0.5 lg:flex-col">
                         {group.items.map((item) => {
                           const Icon = item.icon;
                           const active = item.id === activeModule;
                           return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              aria-current={active ? 'page' : undefined}
-                              onClick={() => setActiveModule(item.id)}
-                              className={`flex items-center gap-2 px-2.5 py-2 rounded-[var(--radius-md)] text-sm whitespace-nowrap transition-colors ${
-                                active
-                                  ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-[var(--color-blue-900)]/30 dark:text-[var(--color-blue-300)] font-medium'
-                                  : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
-                              }`}
-                            >
-                              <Icon className="w-4 h-4 shrink-0" />
-                              {t(item.labelKey)}
-                            </button>
+                            <SidebarMenuItem key={item.id}>
+                              <SidebarMenuButton
+                                type="button"
+                                isActive={active}
+                                onClick={() => setActiveModule(item.id)}
+                                className={`flex items-center gap-2 px-2.5! py-2! min-h-[var(--lg-control-size)]! rounded-[var(--radius-md)]! text-sm! whitespace-nowrap transition-colors! ${
+                                  active
+                                    ? 'bg-[var(--color-blue-50)]! text-[var(--color-blue-700)]! dark:bg-[var(--color-blue-900)]/30! dark:text-[var(--color-blue-300)]! font-medium!'
+                                    : 'text-zinc-500! dark:text-zinc-400! font-normal! hover:bg-zinc-500/[0.06]! dark:hover:bg-zinc-100/[0.04]!'
+                                }`}
+                              >
+                                <Icon className="w-4! h-4! shrink-0 text-inherit!" />
+                                {t(item.labelKey)}
+                              </SidebarMenuButton>
+                            </SidebarMenuItem>
                           );
                         })}
-                      </div>
+                      </SidebarMenu>
                     </div>
                   ))}
                 </nav>

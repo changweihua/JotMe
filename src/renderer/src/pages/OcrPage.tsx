@@ -10,7 +10,6 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import {
   ScanText,
   Download,
-  Loader2,
   AlertTriangle,
   Copy,
   Check,
@@ -21,7 +20,7 @@ import {
   Upload,
   RotateCcw,
 } from 'lucide-react';
-import { Button, Combobox } from 'glisse';
+import { Button, Combobox, Progress, Spinner } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -151,12 +150,12 @@ function ModelPanel({
                 加载模型中... {Math.round(overallProgress)}%
               </span>
             </div>
-            <div className="w-full bg-emerald-100 dark:bg-emerald-900/40 rounded-full h-1.5">
-              <div
-                className="bg-emerald-500 h-1.5 rounded-full transition-all duration-300"
-                style={{ width: `${Math.min(overallProgress, 100)}%` }}
-              />
-            </div>
+            <Progress
+              aria-label="加载进度"
+              value={Math.min(overallProgress, 100)}
+              max={100}
+              className="w-full max-w-none! h-1.5! rounded-full! bg-emerald-100! dark:bg-emerald-900/40! [&_.lg-progress-fill]:bg-emerald-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
+            />
             {progressItems.length > 0 && (
               <div className="mt-2 space-y-0.5">
                 {progressItems.map((item) => (
@@ -393,7 +392,6 @@ function OcrPageContent() {
           </div>
           {imageUrl && (
             <Button
-              size="sm"
               icon={<Trash2 />}
               aria-label="清除图片"
               title="清除图片"
@@ -454,7 +452,6 @@ function OcrPageContent() {
               /* 图片预览 */
               <div className="relative surface-card p-3 group">
                 <Button
-                  size="sm"
                   icon={<X />}
                   aria-label="移除图片"
                   title="移除图片"
@@ -474,7 +471,7 @@ function OcrPageContent() {
                   >
                     {imageFile?.name}
                   </span>
-                  <Button size="sm" className="shrink-0" onClick={() => inputRef.current?.click()}>
+                  <Button className="shrink-0" onClick={() => inputRef.current?.click()}>
                     更换图片
                   </Button>
                 </div>
@@ -515,7 +512,6 @@ function OcrPageContent() {
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] text-zinc-400">{charCount} 字符</span>
                       <Button
-                        size="sm"
                         icon={copied ? <Check className="text-green-500" /> : <Copy />}
                         aria-label="复制结果"
                         title="复制结果"
@@ -526,7 +522,7 @@ function OcrPageContent() {
                 </div>
                 {isGenerating && !ocrResult ? (
                   <div className="flex items-center gap-2 py-2">
-                    <Loader2 size={14} className="animate-spin text-emerald-500" />
+                    <Spinner size="sm" className="text-emerald-500" />
                     <span className="text-xs text-zinc-400">正在识别文字...</span>
                   </div>
                 ) : (

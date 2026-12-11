@@ -167,7 +167,6 @@ function DatePickerPortal({
       <Input
         ref={inputRef}
         type="date"
-        size="sm"
         defaultValue={defaultValue}
         onValueChange={(next) => {
           onChange(next);
@@ -303,7 +302,6 @@ function SortableTaskCard({
             <div className="flex items-center gap-2 mt-1">
               {task.due_date ? (
                 <Button
-                  size="sm"
                   variant="glass"
                   icon={<Calendar />}
                   onClick={openPicker}
@@ -314,7 +312,6 @@ function SortableTaskCard({
                 </Button>
               ) : (
                 <Button
-                  size="sm"
                   variant="glass"
                   icon={<Calendar />}
                   onClick={openPicker}
@@ -338,7 +335,6 @@ function SortableTaskCard({
           <div className="flex items-center gap-0.5 shrink-0">
             {canEdit && (
               <Button
-                size="sm"
                 variant="glass"
                 icon={<Pencil />}
                 onClick={startEdit}
@@ -347,7 +343,6 @@ function SortableTaskCard({
               />
             )}
             <Button
-              size="sm"
               variant="glass"
               icon={<Trash2 />}
               destructive
@@ -366,7 +361,6 @@ function SortableTaskCard({
           if (!next) cancelEdit();
         }}
         title={t('kanban.editTask')}
-        size="sm"
         footer={
           <>
             <Modal.Close>{t('common.cancel')}</Modal.Close>
@@ -392,7 +386,7 @@ function SortableTaskCard({
           <textarea
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
-            className="w-full px-2 py-1 text-xs border border-[var(--color-border)] rounded outline-none focus:border-[var(--color-blue-400)] surface-input dark:text-zinc-100 resize-none"
+            className="w-full px-2 py-1 min-h-[var(--lg-control-size)] text-xs border border-[var(--color-border)] rounded outline-none focus:border-[var(--color-blue-400)] surface-input dark:text-zinc-100 resize-none"
             placeholder={t('kanban.descriptionPlaceholder')}
             rows={3}
           />
@@ -479,7 +473,7 @@ function CompleteDialog({
         onChange={(e) => setLogContent(e.target.value)}
         onKeyDown={handleKeyDown}
         rows={3}
-        className="w-full px-3 py-2 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100 resize-none"
+        className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input dark:text-zinc-100 resize-none"
       />
     </Modal>
   );
@@ -918,7 +912,6 @@ function KanbanPage(): ReactNode {
                         {collapsible && (
                           <div className="mt-2 flex justify-center">
                             <Button
-                              size="sm"
                               variant="glass"
                               onClick={toggleDoneOpen}
                               aria-expanded={doneOpen}

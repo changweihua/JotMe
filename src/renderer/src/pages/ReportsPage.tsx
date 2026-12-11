@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
-import { Button, Input, SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
+import { Button, Input, ScrollArea, SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
 import { useI18n } from '../stores/languageStore';
 import { FadeIn } from '../components/Motion';
 import TTSButtons from '../components/common/TTSButtons';
@@ -150,7 +150,7 @@ function ReportsPage(): ReactNode {
 
   return (
     <div className="h-full overflow-hidden">
-      <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
+      <ScrollArea className="hide-scrollbar h-full px-6 py-4 [&_.lg-scroll-view]:space-y-5 [&_.lg-scroll-view]:scrollbar-thin">
         <FadeIn>
           <div className="flex flex-col gap-2.5">
             <Toolbar
@@ -366,7 +366,7 @@ function ReportsPage(): ReactNode {
             <p className="text-zinc-500 dark:text-zinc-400 text-sm">{t('reports.noData')}</p>
           </FadeIn>
         )}
-      </div>
+      </ScrollArea>
     </div>
   );
 }

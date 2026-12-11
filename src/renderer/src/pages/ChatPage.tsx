@@ -48,7 +48,7 @@ import {
   FileJson,
   ChevronDown,
 } from 'lucide-react';
-import { Button, Combobox } from 'glisse';
+import { Button, Combobox, ScrollArea } from 'glisse';
 
 // ---------- 类型定义 ----------
 interface ModelConfig {
@@ -170,7 +170,6 @@ function ThinkingPanel({ reasoning }: { reasoning: string }) {
     <div className="mb-2 border border-[var(--color-border)] rounded-lg overflow-hidden">
       <Button
         variant="glass"
-        size="sm"
         className="w-full justify-start"
         aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
@@ -210,7 +209,7 @@ function ConversationSidebar({
           新建会话
         </Button>
       </div>
-      <div className="flex-1 overflow-y-auto py-2 space-y-1.5">
+      <ScrollArea className="flex-1 py-2 [&_.lg-scroll-view]:space-y-1.5 [&_.lg-scroll-view]:scrollbar-thin">
         {conversations.length === 0 && (
           <div className="px-4 py-8 text-center text-zinc-400 dark:text-zinc-500 text-sm">
             <MessageSquare size={32} className="mx-auto mb-2 opacity-40" />
@@ -221,7 +220,7 @@ function ConversationSidebar({
           <div
             key={conv.id}
             onClick={() => onSelect(conv.id)}
-            className={`group flex items-center gap-2 px-3 py-2.5 mx-2 rounded-[var(--radius-md)] cursor-pointer transition-all ${
+            className={`group flex items-center gap-2 px-3 py-2.5 min-h-[var(--lg-control-size)] mx-2 rounded-[var(--radius-md)] cursor-pointer transition-all ${
               currentId === conv.id
                 ? 'bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
                 : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
@@ -235,7 +234,6 @@ function ConversationSidebar({
               </div>
             </div>
             <Button
-              size="sm"
               variant="filled"
               destructive
               icon={<Trash2 />}
@@ -248,7 +246,7 @@ function ConversationSidebar({
             />
           </div>
         ))}
-      </div>
+      </ScrollArea>
     </div>
   );
 }
@@ -286,7 +284,6 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
             Token 统计
           </h3>
           <Button
-            size="sm"
             variant="glass"
             icon={copied ? <Check className="text-green-500" /> : <Copy />}
             aria-label="复制统计"
@@ -1042,7 +1039,7 @@ export default function ChatPage() {
                     placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
                     disabled={isStreaming}
                     rows={1}
-                    className="flex-1 min-w-0 bg-transparent text-sm text-zinc-800 dark:text-zinc-100 resize-none outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500 disabled:opacity-50 min-h-[24px] max-h-[140px] leading-relaxed py-1"
+                    className="flex-1 min-w-0 bg-transparent text-sm text-zinc-800 dark:text-zinc-100 resize-none outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500 disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
                     onInput={(e) => {
                       const target = e.target as HTMLTextAreaElement;
                       target.style.height = 'auto';

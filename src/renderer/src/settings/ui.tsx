@@ -132,7 +132,7 @@ export function TextAction({
   title?: string;
 }): ReactNode {
   return (
-    <Button size="sm" onClick={onClick} title={title}>
+    <Button onClick={onClick} title={title}>
       {children}
     </Button>
   );

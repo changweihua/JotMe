@@ -159,7 +159,7 @@ export function DatePicker({
         aria-label={ariaLabel ?? t('datePicker.chooseDate')}
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 px-2 py-1 text-xs rounded-[var(--radius-md)] border border-[var(--color-border)] outline-none transition-colors surface-input dark:text-zinc-100 hover:border-[var(--color-border-strong)] focus:border-zinc-400 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-xs rounded-[var(--radius-md)] border border-[var(--color-border)] outline-none transition-colors surface-input dark:text-zinc-100 hover:border-[var(--color-border-strong)] focus:border-zinc-400 ${className}`}
       >
         <CalendarDays className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
         <span className="whitespace-nowrap">{displayDate}</span>
@@ -181,7 +181,6 @@ export function DatePicker({
           >
             <div className="flex items-center justify-between px-1 pb-2 border-b border-[var(--color-border)]">
               <Button
-                size="sm"
                 variant="glass"
                 aria-label={t('datePicker.prevMonth')}
                 title={t('datePicker.prevMonth')}
@@ -192,7 +191,6 @@ export function DatePicker({
                 {monthTitle}
               </span>
               <Button
-                size="sm"
                 variant="glass"
                 aria-label={t('datePicker.nextMonth')}
                 title={t('datePicker.nextMonth')}
@@ -205,7 +203,7 @@ export function DatePicker({
               {weekdays.map((weekday, i) => (
                 <div
                   key={weekday + i}
-                  className={`h-7 flex items-center justify-center text-[10px] font-medium ${
+                  className={`h-[var(--lg-control-size)] flex items-center justify-center text-[10px] font-medium ${
                     i === 0 || i === 6
                       ? 'text-zinc-400 dark:text-zinc-500'
                       : 'text-zinc-500 dark:text-zinc-400'
@@ -218,7 +216,7 @@ export function DatePicker({
 
             <div className="grid grid-cols-7 gap-0.5">
               {cells.map((day, i) => {
-                if (day === null) return <div key={`blank-${i}`} className="h-8" />;
+                if (day === null) return <div key={`blank-${i}`} className="h-[var(--lg-control-size)]" />;
                 const iso = formatISO(new Date(view.year, view.month, day));
                 const isSelected = iso === value;
                 const isToday = iso === formatISO(today);
@@ -231,7 +229,7 @@ export function DatePicker({
                     aria-label={iso}
                     aria-pressed={isSelected}
                     onClick={() => selectDate(day)}
-                    className={`h-8 flex items-center justify-center rounded-md text-xs transition-colors ${
+                    className={`h-[var(--lg-control-size)] flex items-center justify-center rounded-md text-xs transition-colors ${
                       isSelected
                         ? 'bg-[var(--color-blue-500)] text-white font-medium hover:bg-[var(--color-blue-600)]'
                         : `hover:bg-zinc-100 dark:hover:bg-white/10 ${
@@ -257,7 +255,7 @@ export function DatePicker({
                   onChange(formatISO(today));
                   setOpen(false);
                 }}
-                className="px-2 py-1 text-xs text-[var(--color-blue-500)] hover:text-[var(--color-blue-600)] rounded-md hover:bg-[var(--color-blue-50)]/60 dark:hover:bg-[var(--color-blue-500)]/10 transition-colors"
+                className="px-2 py-1 min-h-[var(--lg-control-size)] text-xs text-[var(--color-blue-500)] hover:text-[var(--color-blue-600)] rounded-md hover:bg-[var(--color-blue-50)]/60 dark:hover:bg-[var(--color-blue-500)]/10 transition-colors"
               >
                 {t('common.today')}
               </button>

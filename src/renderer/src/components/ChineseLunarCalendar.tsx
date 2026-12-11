@@ -372,23 +372,21 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     >
       {/* 头部：左「年 月」标题 + 右侧今天与翻页（参考 Calendr 的紧凑单行标题） */}
       <div className="relative z-[1] px-4 pt-3.5 pb-1.5 shrink-0">
-        <div className="flex h-8 items-center justify-between gap-3">
+        <div className="flex h-[var(--app-ctl-h)] items-center justify-between gap-3">
           <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-50">
             {currentYear}年{currentMonth}月
           </span>
           <div className="flex items-center gap-1">
-            <Button size="sm" variant="glass" onClick={goToday}>
+            <Button variant="glass" onClick={goToday}>
               今天
             </Button>
             <Button
-              size="sm"
               variant="glass"
               icon={<ChevronLeft />}
               aria-label="上一月"
               onClick={goPrev}
             />
             <Button
-              size="sm"
               variant="glass"
               icon={<ChevronRight />}
               aria-label="下一月"

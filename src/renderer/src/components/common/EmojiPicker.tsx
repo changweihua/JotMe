@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from 'react-dom';
 import { Smile } from 'lucide-react';
 import { Button } from 'glisse';
+import { SegmentedControlFill } from '../SegmentedControlFill';
 import { useI18n } from '../../stores/languageStore';
 import type { TranslationKey } from '../../lib/i18n';
 
@@ -298,7 +299,6 @@ export function EmojiPicker({
     <>
       <Button
         ref={triggerRef}
-        size="sm"
         variant="glass"
         onClick={() => setOpen((value) => !value)}
         disabled={disabled}
@@ -317,34 +317,18 @@ export function EmojiPicker({
             className="fixed z-[70] surface-elevated border border-[var(--color-border)] rounded-xl shadow-xl p-2"
             style={{ top: position.top, left: position.left, width: POPOVER_WIDTH }}
           >
-            <div className="flex flex-wrap gap-1 pb-2 mb-2 border-b border-[var(--color-border)]">
-              {recent.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setCategory('recent')}
-                  className={`px-2 py-1 text-xs rounded-md transition-colors ${
-                    category === 'recent'
-                      ? 'bg-zinc-200/70 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100'
-                      : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
-                  }`}
-                >
-                  {t('emoji.recent')}
-                </button>
-              )}
-              {CATEGORIES.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setCategory(item.id)}
-                  className={`px-2 py-1 text-xs rounded-md transition-colors ${
-                    category === item.id
-                      ? 'bg-zinc-200/70 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100'
-                      : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
-                  }`}
-                >
-                  {t(item.label)}
-                </button>
-              ))}
+            <div className="pb-2 mb-2 border-b border-[var(--color-border)]">
+              <SegmentedControlFill
+                aria-label={ariaLabel}
+                value={category}
+                onValueChange={(next) => setCategory(next as CategoryId)}
+                items={[
+                  ...(recent.length > 0
+                    ? [{ value: 'recent', label: t('emoji.recent') }]
+                    : []),
+                  ...CATEGORIES.map((item) => ({ value: item.id, label: t(item.label) })),
+                ]}
+              />
             </div>
             <div
               className="grid grid-cols-8 gap-0.5 overflow-y-auto overscroll-contain"
@@ -360,7 +344,7 @@ export function EmojiPicker({
                     key={`${emoji}-${index}`}
                     type="button"
                     onClick={() => handleSelect(emoji)}
-                    className="flex items-center justify-center h-9 rounded-md text-xl hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] transition-colors"
+                    className="flex items-center justify-center h-[var(--app-ctl-h)] rounded-md text-xl hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] transition-colors"
                   >
                     {emoji}
                   </button>

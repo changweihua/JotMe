@@ -1111,11 +1111,12 @@ body,
 }
 
 /* ── Task List Checkboxes (GitHub style) ── */
+/* 复选框尺寸随全站控件基线派生（基线 32px → 16px 方框） */
 .github-task-checkbox {
   appearance: none;
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
+  width: calc(var(--lg-control-size, 32px) * 0.5);
+  height: calc(var(--lg-control-size, 32px) * 0.5);
   margin-right: 6px;
   vertical-align: middle;
   border: 1px solid var(--color-border-strong);
@@ -1132,15 +1133,17 @@ body,
   background-color: #58a6ff;
   border-color: #58a6ff;
 }
+/* 勾形按方框同比例缩放（方框 = 基线 × 0.5，勾形取方框的 1/4、1/2、1/8） */
 .github-task-checkbox:checked::after {
   content: '';
   position: absolute;
-  left: 3px;
+  left: calc(var(--lg-control-size, 32px) * 0.5 * 0.25);
   top: 0;
-  width: 4px;
-  height: 8px;
+  width: calc(var(--lg-control-size, 32px) * 0.5 * 0.25);
+  height: calc(var(--lg-control-size, 32px) * 0.5 * 0.5);
   border: solid white;
-  border-width: 0 2px 2px 0;
+  border-width: 0 calc(var(--lg-control-size, 32px) * 0.5 * 0.125)
+    calc(var(--lg-control-size, 32px) * 0.5 * 0.125) 0;
   transform: rotate(45deg);
 }
 
@@ -1892,11 +1895,12 @@ html.theme-reveal::view-transition-image-pair(root) {
   align-items: flex-start;
   gap: 0.5em;
 }
+/* 复选框尺寸随全站控件基线派生（基线 32px → 16px 圆框） */
 .obsidian-markdown .task-list-item input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
+  width: calc(var(--lg-control-size, 32px) * 0.5);
+  height: calc(var(--lg-control-size, 32px) * 0.5);
   border: 2px solid var(--obs-border);
   border-radius: 50%;
   margin-top: 0.35em;
@@ -1909,15 +1913,17 @@ html.theme-reveal::view-transition-image-pair(root) {
   background: var(--obs-accent);
   border-color: var(--obs-accent);
 }
+/* 勾形按圆框同比例缩放（圆框 = 基线 × 0.5） */
 .obsidian-markdown .task-list-item input[type='checkbox']:checked::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 5px;
-  width: 4px;
-  height: 7px;
+  top: calc(var(--lg-control-size, 32px) * 0.5 * 0.125);
+  left: calc(var(--lg-control-size, 32px) * 0.5 * 0.3125);
+  width: calc(var(--lg-control-size, 32px) * 0.5 * 0.25);
+  height: calc(var(--lg-control-size, 32px) * 0.5 * 0.4375);
   border: solid white;
-  border-width: 0 2px 2px 0;
+  border-width: 0 calc(var(--lg-control-size, 32px) * 0.5 * 0.125)
+    calc(var(--lg-control-size, 32px) * 0.5 * 0.125) 0;
   transform: rotate(45deg);
 }
 .obsidian-markdown .task-list-item input[type='checkbox']:disabled {
@@ -2166,13 +2172,12 @@ textarea:not([class*='lg-']) {
 }
 
 /*
- * 全站控件尺寸统一（设置页 →外观 → 控件尺寸）
+ * 全站控件尺寸单一基线（方案三：与 glisse 官方一致，不再分档）
  * --------------------------------------------------
- * glisse 控件高度只由 --lg-control-size 决定（--lg-control-pad 跟随缩放，
- * --lg-control-font 跟随字号），而 Button/Modal/Dialog 等不传 data-size 时
- * 走各组件自己的 fallback（40/32 混用），导致无档控件高度不一。
- * 这里把基础值统一成 md=32px，并按档位整体重映射三档尺寸；
- * html 上的兜底规则让标准档在 JS 执行前即生效，避免首帧闪烁。
+ * glisse 控件高度由 --lg-control-size 决定，官方无默认值时 Button/Modal
+ * 等走各自 fallback（40/32 混用）。这里统一钉死 md=32px，全站控件
+ * 一律 32px；弹窗不再用 Modal size="sm" 缩小，页面与弹窗控件等大。
+ * html 上的兜底规则让 JS 执行前即生效，避免首帧闪烁。
  */
 html {
   --lg-control-size: 32px;
@@ -2180,88 +2185,14 @@ html {
   --lg-control-font: 13px;
 }
 
-/* 工具栏/侧栏件按控制尺寸派生：紧凑 32、标准 36、宽敞 40，
-   覆盖 glisse 里写死的 36px（.lg-toolbar .lg-input 等），让三档真正联动。 */
+/* 工具栏/侧栏件派生高度（覆盖 glisse 写死的 36px：.lg-toolbar .lg-input 等） */
 html {
   --app-ctl-h: calc(var(--lg-control-size, 32px) + 4px);
-  /* 开关/勾选/单选的固有小尺寸（26/20px）按档位等比缩放：
-     紧凑 0.88、标准 1、宽敞 1.12，避免与同排控件高度落差过大。 */
-  --app-small-zoom: 1;
 }
 
-html[data-control-size='compact'] {
-  --app-small-zoom: 0.88;
-}
-
-html[data-control-size='spacious'] {
-  --app-small-zoom: 1.12;
-}
-
-/* glisse 把开关画死在 26px、勾选/单选画死在 20px；zoom 会一起缩放
-   轨道、滑块位移与命中区，比改 --lg-scale 更不容易错位。 */
-:is(.lg-switch, .lg-checkbox, .lg-radio input) {
-  zoom: var(--app-small-zoom);
-}
-
-html[data-control-size='compact'] {
-  --lg-control-size: 28px;
-  --lg-control-pad: 12px;
-  --lg-control-font: 13px;
-}
-
-html[data-control-size='spacious'] {
-  --lg-control-size: 36px;
-  --lg-control-pad: 16px;
-  --lg-control-font: 14px;
-}
-
-/* 按档位重映射 [data-size] 三档（紧凑：sm24/md28/lg36） */
-html[data-control-size='compact']
-  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='sm'] {
-  --lg-control-size: 24px;
-  --lg-control-pad: 10px;
-  --lg-control-font: 12px;
-}
-
-html[data-control-size='compact']
-  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='md'] {
-  --lg-control-size: 28px;
-  --lg-control-pad: 12px;
-  --lg-control-font: 13px;
-}
-
-html[data-control-size='compact']
-  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='lg'] {
-  --lg-control-size: 36px;
-  --lg-control-pad: 15px;
-  --lg-control-font: 14px;
-}
-
-/* 按档位重映射 [data-size] 三档（宽松：sm32/md36/lg48） */
-html[data-control-size='spacious']
-  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='sm'] {
-  --lg-control-size: 32px;
-  --lg-control-pad: 14px;
-  --lg-control-font: 13px;
-}
-
-html[data-control-size='spacious']
-  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='md'] {
-  --lg-control-size: 36px;
-  --lg-control-pad: 16px;
-  --lg-control-font: 14px;
-}
-
-html[data-control-size='spacious']
-  :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size='lg'] {
-  --lg-control-size: 48px;
-  --lg-control-pad: 18px;
-  --lg-control-font: 15px;
-}
-
-/* 分段标签字号与 --lg-control-font 同步（glisse 原规则写死 13px） */
-.lg-segmented :is(.lg-tab, .lg-tab-copy) {
-  font-size: var(--lg-control-font, 13px);
+/* 工具栏/侧栏件派生高度（覆盖 glisse 写死的 36px：.lg-toolbar .lg-input 等） */
+html {
+  --app-ctl-h: calc(var(--lg-control-size, 32px) + 4px);
 }
 
 /* ===== 主题 token 与 glisse 打通（任务③）=====

@@ -79,7 +79,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
             )}
             <span>{toast.message}</span>
             <Button
-              size="sm"
               variant="glass"
               aria-label="关闭提示"
               className="ml-2 shrink-0"

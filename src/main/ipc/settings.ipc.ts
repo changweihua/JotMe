@@ -76,7 +76,6 @@ const ALLOWED_SETTINGS_KEYS = new Set([
   'app_language',
   'theme',
   'ui_accent',
-  'ui_control_size',
   'ui_glisse',
   'daily_summary_enabled',
   'search_mode',

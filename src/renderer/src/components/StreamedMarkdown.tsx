@@ -40,7 +40,6 @@ export function StreamedMarkdown({
         <div className="mb-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-inset)] overflow-hidden">
           <Button
             variant="glass"
-            size="sm"
             className="w-full justify-start"
             aria-expanded={thinkOpen}
             onClick={() => setThinkOpen(!thinkOpen)}

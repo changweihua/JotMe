@@ -42,7 +42,7 @@ export const AutoGrowTextarea = forwardRef<HTMLTextAreaElement, AutoGrowTextarea
         ref={innerRef}
         rows={1}
         value={value}
-        className={`block min-h-[34px] resize-none ${className}`}
+        className={`block min-h-[var(--lg-control-size)] resize-none ${className}`}
       />
     );
   },

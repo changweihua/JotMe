@@ -78,7 +78,6 @@ function AttachmentItem({
   return (
     <div className="group/att relative surface-card rounded-[var(--radius-md)] border border-[var(--color-border)] p-2 flex flex-col items-center gap-1 w-24 shrink-0">
       <Button
-        size="sm"
         variant="filled"
         destructive
         className="absolute top-1 right-1 opacity-0 group-hover/att:opacity-100 transition-opacity z-10"
@@ -440,7 +439,6 @@ const LogEntry = memo(function LogEntry({
             if (!next) onCancelEdit();
           }}
           title={t('worklog.editAria')}
-          size="sm"
           footer={
             <>
               <Modal.Close>{t('common.cancel')}</Modal.Close>
@@ -468,7 +466,7 @@ const LogEntry = memo(function LogEntry({
                 if (e.key === 'Escape') onCancelEdit();
               }}
               maxHeight={180}
-              className="w-full px-2 py-1.5 text-sm leading-5 border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
+              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-sm leading-5 border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
               autoFocus
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -481,7 +479,6 @@ const LogEntry = memo(function LogEntry({
                   if (e.key === 'Escape') onCancelEdit();
                 }}
                 placeholder="#tag"
-                size="sm"
                 className="w-24"
               />
               <DatePicker
@@ -1056,7 +1053,6 @@ function WorkLogPage(): ReactNode {
               onSelect={(emoji) => insertTextAtCursor(inputRef.current, input, setInput, emoji)}
             />
             <Button
-              size="sm"
               variant="glass"
               type="button"
               onClick={handlePickFile}
@@ -1088,7 +1084,6 @@ function WorkLogPage(): ReactNode {
               className="relative surface-card rounded-[var(--radius-md)] border border-[var(--color-border)] p-1.5 flex items-center gap-1.5 w-32"
             >
               <Button
-                size="sm"
                 variant="filled"
                 destructive
                 type="button"
@@ -1127,7 +1122,7 @@ function WorkLogPage(): ReactNode {
               {t('worklog.searchTruncated', { count: SEARCH_LIMIT })}
             </span>
           )}
-          <Button size="sm" variant="glass" className="ml-2" onClick={handleClearSearch}>
+          <Button variant="glass" className="ml-2" onClick={handleClearSearch}>
             {t('common.clear')}
           </Button>
         </div>
@@ -1228,7 +1223,7 @@ function WorkLogPage(): ReactNode {
             <div className="text-center py-4">
               {/* 触底自动加载哨兵：进入视口时触发 loadMore，下方按钮保留作兜底 */}
               <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
-              <Button size="sm" variant="glass" onClick={loadMore} disabled={loading}>
+              <Button variant="glass" onClick={loadMore} disabled={loading}>
                 {loading ? t('common.loading') : t('worklog.loadMore')}
               </Button>
             </div>
@@ -1240,11 +1235,10 @@ function WorkLogPage(): ReactNode {
       {lastDeleted && (
         <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-sm animate-undo-slide-up">
           <span>{t('worklog.deletedOne')}</span>
-          <Button size="sm" variant="glass" onClick={handleUndo} icon={<Undo2 />}>
+          <Button variant="glass" onClick={handleUndo} icon={<Undo2 />}>
             {t('worklog.undo')}
           </Button>
           <Button
-            size="sm"
             variant="glass"
             aria-label={t('common.cancel')}
             title={t('common.cancel')}

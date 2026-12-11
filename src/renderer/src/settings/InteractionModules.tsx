@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Keyboard, Loader2, Plus, Trash2 } from 'lucide-react';
-import { Button, Slider } from 'glisse';
+import { Keyboard, Plus, Trash2 } from 'lucide-react';
+import { Button, Slider, Spinner } from 'glisse';
 import WidgetIcon from '../components/WidgetIcon';
 import { FLOATING_SCALE_RANGE } from '../../../shared/floating-scale';
 import type { TouchbarItem } from '../../../shared/touchbar';
@@ -351,7 +351,6 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
                       </div>
                       <div className="flex items-center gap-2">
                         <Button
-                          size="sm"
                           variant="glass"
                           destructive
                           icon={<Trash2 />}
@@ -376,7 +375,7 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
               <Button
                 variant="glass"
                 className="mt-2 w-full"
-                icon={c.addingProgram ? <Loader2 /> : <Plus />}
+                icon={c.addingProgram ? <Spinner /> : <Plus />}
                 disabled={c.addingProgram}
                 onClick={() => void c.addProgram()}
               >

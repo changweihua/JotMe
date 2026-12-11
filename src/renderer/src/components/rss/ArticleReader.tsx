@@ -3,7 +3,7 @@ import mermaid from 'mermaid';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { ExternalLink, Star, Clock, User, FileDown, Hash } from 'lucide-react';
-import { Button } from 'glisse';
+import { Button, Progress } from 'glisse';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
@@ -412,7 +412,6 @@ export default function ArticleReader() {
         </div>
         <div className="flex items-center gap-2 mt-2">
           <Button
-            size="sm"
             icon={
               <Star
                 className={
@@ -428,7 +427,6 @@ export default function ArticleReader() {
           </Button>
           {article.url && (
             <Button
-              size="sm"
               icon={<ExternalLink />}
               onClick={() => {
                 // article.url 为 string | null，箭头回调内不会保留外层 JSX 的收窄，此处再判空
@@ -439,7 +437,6 @@ export default function ArticleReader() {
             </Button>
           )}
           <Button
-            size="sm"
             icon={<FileDown />}
             loading={exporting}
             disabled={exporting}
@@ -536,22 +533,23 @@ export default function ArticleReader() {
             </p>
 
             {/* 进度条 */}
-            <div
-              className="h-1.5 rounded-full overflow-hidden"
-              style={{ background: 'var(--color-surface-inset)' }}
-            >
-              <div
-                className="h-full rounded-full export-progress-bar"
-                style={{
-                  width: `${exportProgress.percent}%`,
-                  background:
+            <Progress
+              value={exportProgress.percent}
+              className="export-progress-bar w-full"
+              aria-label="导出进度"
+              style={
+                {
+                  height: 6,
+                  maxWidth: 'none',
+                  borderRadius: 9999,
+                  background: 'var(--color-surface-inset)',
+                  '--lg-fill':
                     exportProgress.stage === 'done'
                       ? 'var(--color-success)'
                       : 'linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 70%, white))',
-                  transition: 'width 0.4s ease-out',
-                }}
-              />
-            </div>
+                } as React.CSSProperties
+              }
+            />
 
             {/* 隐藏的动画触发样式 */}
             <style>{`
@@ -566,10 +564,10 @@ export default function ArticleReader() {
                 0%, 100% { opacity: 1; }
                 50% { opacity: 0.6; }
               }
-              .export-progress-bar {
+              .export-progress-bar .lg-progress-fill {
                 animation: exportProgressPulse 1.5s ease-in-out infinite;
               }
-              [export-progress-done] .export-progress-bar {
+              [export-progress-done] .export-progress-bar .lg-progress-fill {
                 animation: none;
               }
             `}</style>

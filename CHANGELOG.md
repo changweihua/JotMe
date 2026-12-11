@@ -34,6 +34,9 @@
 
 ### 变更
 
+- 🦄 refactor: 全站控件尺寸统一为单一 32px 基线 — 移除「紧凑 / 标准 / 宽松」三档密度机制（设置页控件尺寸 UI、`ControlSize` 状态与持久化、IPC 白名单、中英文文案、`[data-control-size]` 三档样式段全部删除），只保留 glisse 原生 `--lg-control-size: 32px` 单一基线；78 处 `size="sm"` 全部移除，弹窗与页面控件等大
+- 🦄 refactor: 40 处写死控件尺寸改为跟随 glisse 变量 — 手写 `h-[30px]` / `w-[34px]` / `gap` / 圆角等统一为 `--lg-control-size`、`--app-ctl-h`、`--radius-md` 等派生值，原生 `input` / `textarea` 补尺寸变量，CommandPalette 的行高、输入、快捷键帽与图标同步变量化
+- 🌈 style: 自定义控件替换为 glisse 组件 — 手写进度条换 `Progress`（5 处）、加载转圈换 `Spinner`（6 处）、主题三选 / Provider 卡片 / 强调色 / 筛选 pill 换 `SegmentedControl` / `SegmentedControlFill` / `RadioGroup`（6 处）、外链与快捷短语换 `Button`、文章行与历史报告行换 `Button` / `SidebarMenuButton`、设置页模块导航与会话列表、统计 / 报告 / 周报滚动区换 `SidebarMenuButton` / `ScrollArea`（7 处）；自绘右键与下拉 `OverlayMenu` 经源码验证保留（glisse `Menu` 无 portal，overflow 裁剪缺陷会复发），材质三态、快捷键捕获、FeedSidebar 双维度快筛等独有交互保持原样
 - 🌈 style: 主图标与品牌视觉换新配色 — 底由深蓝紫改亮蓝紫 `#5B8DF7 → #6B63F0`，字形改纯白，脉搏改青 `#22D3EE` / 玫红 `#FF4D6D` 双色硬切；同步启动屏、方形与横版 Logo，并重新生成 PNG / ICO / ICNS
 - 🌈 style: 全站图标系统换新配色 — 21 个品牌图标主体改亮蓝紫 `#3E49B5 / #5B63D8`、结构改冷蓝灰 `#8C96B8 / #D5DBEE`、点缀改青 `#22D3EE` / 玫红 `#FF4D6D`；同步悬浮窗底座与系统状态 tint、托盘三色柱、右键菜单图标，深色主题提亮滤镜由 1.35 降到 1.12 防止洗白
 - 📦 deps: 全量依赖升级 — `electron` 45.7.0、`vite` 8.4.2、`openai` 7.72、`lucide-react` 1.89、`oxlint` 1.97、`@iconify` 系列、`koffi` 3.5、`jsdom` 31.1、`playwright-core` 1.66、`lint-staged` 17.7、`javascript-obfuscator` 5.12、`streamdown` 2.8.2、`lunar-typescript` 1.8.8、`@types/node` 26.6.12 等（含 `npm-check-updates` 检出的 16 项 minor/patch）

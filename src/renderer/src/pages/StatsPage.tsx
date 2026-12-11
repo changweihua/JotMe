@@ -38,7 +38,7 @@ echarts.use([
 import type { TranslationKey } from '../lib/i18n';
 import { FONT_FAMILY, CHART_THEME } from '../lib/chartTheme';
 import ContributionGrid3D from '../components/ContributionGrid3D';
-import { SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
+import { SegmentedControl, ScrollArea, Toolbar, ToolbarTitle } from 'glisse';
 
 interface DailyStats {
   date: string;
@@ -808,7 +808,7 @@ function StatsPage(): ReactNode {
   if (!stats) {
     return (
       <div className="h-full overflow-hidden">
-        <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
+        <ScrollArea className="hide-scrollbar h-full px-6 py-4 [&_.lg-scroll-view]:space-y-5 [&_.lg-scroll-view]:scrollbar-thin">
           <FadeIn>
             <div>
               <SkeletonLine width="8rem" height="1.5rem" />
@@ -829,7 +829,7 @@ function StatsPage(): ReactNode {
           </div>
           <SkeletonRect className="surface-card" height="16rem" />
           <SkeletonRect className="surface-card" height="14rem" />
-        </div>
+        </ScrollArea>
       </div>
     );
   }
@@ -853,7 +853,7 @@ function StatsPage(): ReactNode {
 
   return (
     <div className="h-full overflow-hidden">
-      <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
+      <ScrollArea className="hide-scrollbar h-full px-6 py-4 [&_.lg-scroll-view]:space-y-5 [&_.lg-scroll-view]:scrollbar-thin">
         {/* 标题 + 范围切换：与 RSS 页同款 Toolbar 头部 */}
         <FadeIn>
           <div>
@@ -956,7 +956,7 @@ function StatsPage(): ReactNode {
         <CategoryBreakdown range={range} enabled={categoryReady} />
 
         <AISummary stats={stats} />
-      </div>
+      </ScrollArea>
     </div>
   );
 }

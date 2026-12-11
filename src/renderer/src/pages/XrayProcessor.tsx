@@ -317,12 +317,12 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
             e.target.value = ''; // 重置input，允许重复选择同一文件
           }}
         />
-        <Button size="sm" icon={<Plus />} onClick={() => materialInputRef.current?.click()}>
+        <Button icon={<Plus />} onClick={() => materialInputRef.current?.click()}>
           添加素材
         </Button>
-        <Button size="sm" icon={<ZoomIn />} onClick={zoomIn} aria-label="放大" />
-        <Button size="sm" icon={<ZoomOut />} onClick={zoomOut} aria-label="缩小" />
-        <Button size="sm" icon={<Maximize />} onClick={fitToScreen}>
+        <Button icon={<ZoomIn />} onClick={zoomIn} aria-label="放大" />
+        <Button icon={<ZoomOut />} onClick={zoomOut} aria-label="缩小" />
+        <Button icon={<Maximize />} onClick={fitToScreen}>
           适应
         </Button>
         <span className="text-xs text-[var(--color-text-muted)] ml-2">滚轮缩放 · 拖拽素材</span>
@@ -338,7 +338,6 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           >
             <img src={mat.image.src} alt="素材" className="w-16 h-16 object-contain" />
             <Button
-              size="sm"
               variant="filled"
               destructive
               aria-label="删除素材"

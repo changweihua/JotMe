@@ -6,7 +6,6 @@ import {
   Cpu,
   Download,
   Send,
-  Loader2,
   AlertTriangle,
   Copy,
   Check,
@@ -16,7 +15,7 @@ import {
   Zap,
   RotateCcw,
 } from 'lucide-react';
-import { Button, Combobox } from 'glisse';
+import { Button, Combobox, Progress, Spinner } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -151,12 +150,12 @@ function ModelPanel({
                 加载模型中... {Math.round(overallProgress)}%
               </span>
             </div>
-            <div className="w-full bg-violet-100 dark:bg-violet-900/40 rounded-full h-1.5">
-              <div
-                className="bg-violet-500 h-1.5 rounded-full transition-all duration-300"
-                style={{ width: `${Math.min(overallProgress, 100)}%` }}
-              />
-            </div>
+            <Progress
+              aria-label="加载进度"
+              value={Math.min(overallProgress, 100)}
+              max={100}
+              className="w-full max-w-none! h-1.5! rounded-full! bg-violet-100! dark:bg-violet-900/40! [&_.lg-progress-fill]:bg-violet-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
+            />
             {progressItems.length > 0 && (
               <div className="mt-2 space-y-0.5">
                 {progressItems.map((item) => (
@@ -216,7 +215,6 @@ function ResultBlock({ content, cursor }: { content: string; cursor?: boolean })
   return (
     <div className="group relative surface-card p-3.5">
       <Button
-        size="sm"
         icon={copied ? <Check className="text-green-500" /> : <Copy />}
         aria-label="复制"
         title="复制"
@@ -400,7 +398,6 @@ function OnnxPageContent() {
           </div>
           {messages.length > 0 && (
             <Button
-              size="sm"
               icon={<Trash2 />}
               aria-label="清空对话"
               title="清空对话"
@@ -454,7 +451,7 @@ function OnnxPageContent() {
                       />
                     ) : (
                       <div className="inline-flex items-center gap-2 surface-card px-3.5 py-2.5">
-                        <Loader2 size={14} className="animate-spin text-violet-500" />
+                        <Spinner size="sm" className="text-violet-500" />
                         <span className="text-xs text-zinc-400">
                           {loadingMessage || '推理中...'}
                         </span>
@@ -490,7 +487,7 @@ function OnnxPageContent() {
               }
               disabled={!isReady || isGenerating}
               rows={1}
-              className="flex-1 px-3.5 py-2.5 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-violet-400 resize-none disabled:opacity-50 min-h-[42px] max-h-[120px]"
+              className="flex-1 px-3.5 py-2.5 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-violet-400 resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
               style={{ height: 'auto' }}
               onInput={(e) => {
                 const t = e.target as HTMLTextAreaElement;

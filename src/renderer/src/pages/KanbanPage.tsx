@@ -214,8 +214,8 @@ function SortableTaskCard({
     dueStatus === 'overdue'
       ? 'text-red-500'
       : dueStatus === 'soon'
-        ? 'text-amber-500'
-        : 'text-zinc-400';
+        ? 'text-amber-600 dark:text-amber-500'
+        : 'text-zinc-500 dark:text-zinc-400';
 
   const canEdit = task.status !== 'done' && onUpdate;
 
@@ -283,7 +283,7 @@ function SortableTaskCard({
         <button
           {...attributes}
           {...listeners}
-          className="mt-0.5 p-0.5 text-zinc-300 hover:text-zinc-500 cursor-grab active:cursor-grabbing shrink-0"
+          className="mt-0.5 p-0.5 text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 cursor-grab active:cursor-grabbing shrink-0"
         >
           <GripVertical className="w-4 h-4" />
         </button>
@@ -295,7 +295,7 @@ function SortableTaskCard({
             {task.title}
           </p>
           {task.description && (
-            <div className="text-xs text-zinc-400 mt-1 prose prose-sm max-w-none">
+            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 prose prose-sm max-w-none">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
             </div>
           )}
@@ -398,7 +398,7 @@ function SortableTaskCard({
           />
           {editDesc && (
             <div className="p-2 border border-[var(--color-border)] rounded surface-inset">
-              <p className="text-[10px] text-zinc-400 mb-0.5">预览：</p>
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mb-0.5">预览：</p>
               <div className="text-xs prose prose-sm max-w-none">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
               </div>
@@ -472,7 +472,7 @@ function CompleteDialog({
         </>
       }
     >
-      <p className="text-sm text-zinc-500 mb-4">{t('kanban.completePrompt')}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{t('kanban.completePrompt')}</p>
       <textarea
         ref={inputRef}
         value={logContent}
@@ -844,7 +844,7 @@ function KanbanPage(): ReactNode {
                       <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         {t(col.labelKey)}
                       </h3>
-                      <span className="text-xs text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                      <span className="text-xs font-medium text-zinc-600 bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-300 px-1.5 py-0.5 rounded">
                         {columnTasks.length}
                       </span>
                     </div>
@@ -872,7 +872,7 @@ function KanbanPage(): ReactNode {
                             />
                           ))}
                           {columnTasks.length === 0 && (
-                            <div className="text-center py-8 text-xs text-text-tertiary">
+                            <div className="text-center py-8 text-xs text-zinc-500 dark:text-zinc-400">
                               {t('kanban.dropHere')}
                             </div>
                           )}
@@ -957,8 +957,11 @@ function KanbanPage(): ReactNode {
           >
             {!draftOpen && (
               <div className="flex flex-col items-center gap-1 pt-3">
-                <Archive className="w-4 h-4 text-zinc-400" />
-                <span className="text-xs text-zinc-400" style={{ writingMode: 'vertical-rl' }}>
+                <Archive className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                <span
+                  className="text-xs text-zinc-500 dark:text-zinc-400"
+                  style={{ writingMode: 'vertical-rl' }}
+                >
                   {t('kanban.draftsCollapsed', { count: draftTasks.length })}
                 </span>
               </div>
@@ -967,16 +970,18 @@ function KanbanPage(): ReactNode {
             {draftOpen && (
               <div className="flex flex-col flex-1 overflow-hidden">
                 <div className="flex items-center gap-2 px-3 py-3 border-b border-[var(--color-border)]">
-                  <Archive className="w-4 h-4 text-zinc-400" />
+                  <Archive className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                   <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     {t('kanban.drafts')}
                   </h3>
-                  <span className="text-xs text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                  <span className="text-xs font-medium text-zinc-600 bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-300 px-1.5 py-0.5 rounded">
                     {draftTasks.length}
                   </span>
                 </div>
 
-                <p className="text-xs text-zinc-400 px-3 py-2">{t('kanban.draftHelp')}</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 px-3 py-2">
+                  {t('kanban.draftHelp')}
+                </p>
 
                 {/* Draft Input */}
                 <div className="px-3 pb-3">
@@ -1013,7 +1018,7 @@ function KanbanPage(): ReactNode {
                         />
                       ))}
                       {draftTasks.length === 0 && (
-                        <div className="text-center py-6 text-xs text-text-tertiary">
+                        <div className="text-center py-6 text-xs text-zinc-500 dark:text-zinc-400">
                           {t('kanban.noDrafts')}
                         </div>
                       )}

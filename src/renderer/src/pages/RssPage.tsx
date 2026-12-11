@@ -92,7 +92,7 @@ export default function RssPage() {
   }
 
   return (
-    <div className="h-full overflow-hidden flex gap-3 p-4">
+    <div className="rss-page h-full overflow-hidden flex gap-3 p-4">
       <FeedSidebar />
       <ArticleList />
       <ArticleReader />

@@ -399,13 +399,13 @@ export default function ArticleReader() {
           )}
           {article.author && (
             <span className="flex items-center gap-1">
-              <User className="w-3 h-3" />
+              <User className="w-3.5 h-3.5" />
               {article.author}
             </span>
           )}
           {article.published_at && (
             <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
+              <Clock className="w-3.5 h-3.5" />
               {formatDate(article.published_at)}
             </span>
           )}

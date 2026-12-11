@@ -1,17 +1,17 @@
-import { useState, ReactNode } from 'react';
+import { useEffect, useState, ReactNode } from 'react';
 import {
   CalendarRange,
-  Sparkles,
   BarChart3,
   Calendar,
   CheckCircle2,
   ListTodo,
   Users,
   Flame,
+  RefreshCw,
+  Sparkles,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
-import { Button, Input } from 'glisse';
-import { SegmentedControlFill } from '../components/SegmentedControlFill';
+import { Button, Input, SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
 import { useI18n } from '../stores/languageStore';
 import { FadeIn } from '../components/Motion';
 import TTSButtons from '../components/common/TTSButtons';
@@ -66,12 +66,16 @@ function SummaryCard({
 }
 
 function ReportsPage(): ReactNode {
-  const [preset, setPreset] = useState<DatePreset>('this_week');
+  const [preset, setPreset] = useState<DatePreset | 'custom'>('this_week');
   // 初始日期直接由默认预设派生，省去挂载 effect 里的同步 setState
   const [start, setStart] = useState(() => getDateRange('this_week').from);
   const [end, setEnd] = useState(() => getDateRange('this_week').to);
-  const [loading, setLoading] = useState(false);
-  const [report, setReport] = useState<WeeklyReport | null>(null);
+  // 以「范围键 + 刷新计数」记录已加载的数据：范围变化时 loading 自动为 true
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [loaded, setLoaded] = useState<{ key: string; report: WeeklyReport } | null>(null);
+  const rangeKey = `${start}|${end}|${refreshTick}`;
+  const report = loaded && loaded.key === rangeKey ? loaded.report : null;
+  const loading = report === null;
   const { t, resolvedLanguage } = useI18n();
   // 语音播报控制器：重新生成时停止朗读
   const tts = useTTS();
@@ -109,70 +113,96 @@ function ReportsPage(): ReactNode {
     return parts.join('\n');
   };
 
-  const applyPreset = (p: DatePreset): void => {
+  const applyPreset = (p: DatePreset | 'custom'): void => {
     setPreset(p);
+    // 「自定义」保留当前日期，由用户手动选择区间
+    if (p === 'custom') return;
     const range = getDateRange(p);
     setStart(range.from);
     setEnd(range.to);
   };
 
-  const handleGenerate = async (): Promise<void> => {
+  // 默认加载本周数据；切换预设/日期或点击刷新时自动重新聚合
+  useEffect(() => {
     if (!start || !end) return;
+    let cancelled = false;
     tts.stop();
-    setLoading(true);
-    try {
-      const data = await window.api.report.weekly(start, end);
-      setReport(data);
-    } catch (err) {
-      console.error('Failed to generate weekly report:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    window.api.report
+      .weekly(start, end)
+      .then((data) => {
+        if (!cancelled) setLoaded({ key: `${start}|${end}|${refreshTick}`, report: data });
+      })
+      .catch((err) => {
+        console.error('Failed to load weekly report:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // tts 实例在组件生命周期内稳定，仅在范围或刷新变更时重新拉取
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start, end, refreshTick]);
 
-  const presets: { value: DatePreset; label: string }[] = [
+  const presets: { value: DatePreset | 'custom'; label: string }[] = [
     { value: 'this_week', label: t('report.thisWeek') },
     { value: 'last_week', label: t('report.lastWeek') },
+    { value: 'custom', label: t('report.custom') },
   ];
 
   return (
     <div className="h-full overflow-hidden">
       <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
         <FadeIn>
-          <div>
-            <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-              {t('reports.weeklyTitle')}
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {t('reports.weeklySubtitle')}
-            </p>
-          </div>
-        </FadeIn>
-
-        {/* 控制区 */}
-        <FadeIn className="surface-card p-5" delay={0.08}>
-          {/* 时间范围预设：自研按压态按钮组 → glisse SegmentedControl */}
-          <SegmentedControlFill
-            className="mb-4"
-            aria-label="时间范围预设"
-            items={presets.map((p) => ({ value: p.value, label: p.label }))}
-            value={preset}
-            onValueChange={(next) => applyPreset(next as DatePreset)}
-          />
-          <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
-            <Input type="date" value={start} onValueChange={setStart} aria-label="开始日期" />
-            <span>{t('common.to')}</span>
-            <Input type="date" value={end} onValueChange={setEnd} aria-label="结束日期" />
-            <Button
-              variant="filled"
-              className="ml-auto"
-              icon={<Sparkles />}
-              loading={loading}
-              disabled={loading}
-              onClick={handleGenerate}
-            >
-              {t('report.generate')}
-            </Button>
+          <div className="flex flex-col gap-2.5">
+            <Toolbar
+              className="w-full"
+              aria-label="周报"
+              items={[
+                <ToolbarTitle
+                  key="title"
+                  title={t('reports.weeklyTitle')}
+                  subtitle={t('reports.weeklySubtitle')}
+                />,
+                'spacer',
+                <Button
+                  key="refresh"
+                  variant="glass"
+                  icon={<RefreshCw />}
+                  disabled={loading}
+                  onClick={() => setRefreshTick((tick) => tick + 1)}
+                >
+                  {t('common.refresh')}
+                </Button>,
+              ]}
+            />
+            {/* 预设行；「自定义」才展开日期区间，避免宽屏换行 */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5">
+              <SegmentedControl
+                aria-label="时间范围预设"
+                items={presets.map((p) => ({ value: p.value, label: p.label }))}
+                value={preset}
+                onValueChange={(next) => applyPreset(next as DatePreset | 'custom')}
+              />
+              <span className="flex-1" />
+            </div>
+            {preset === 'custom' && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <Input
+                  type="date"
+                  aria-label="开始日期"
+                  value={start}
+                  onValueChange={setStart}
+                  style={{ width: 132 }}
+                />
+                <span>{t('common.to')}</span>
+                <Input
+                  type="date"
+                  aria-label="结束日期"
+                  value={end}
+                  onValueChange={setEnd}
+                  style={{ width: 132 }}
+                />
+              </div>
+            )}
           </div>
         </FadeIn>
 

@@ -13,14 +13,15 @@ import {
   Download,
   Save,
   Sparkles,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
-import { Button, Input, SegmentedControl } from 'glisse';
-import { SegmentedControlFill } from '../components/SegmentedControlFill';
+import { Button, Input, SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
 import { StreamedMarkdown, useStreamChat } from '../components/StreamedMarkdown';
 import TTSButtons from '../components/common/TTSButtons';
+import { OverlayMenu } from '../components/OverlayMenu';
 import { useTTS } from '../hooks/useTTS';
 
 interface Report {
@@ -37,8 +38,28 @@ interface Report {
 
 type Status = 'idle' | 'generating' | 'streaming' | 'success' | 'error' | 'no_data';
 
+interface RangeTask {
+  status: string;
+  created_at?: string | null;
+  completed_at?: string | null;
+}
+
+/** 任务按日期范围裁剪：排除草稿箱与范围结束后才创建的任务，已完成任务只保留在范围内完成的 */
+function filterTasksForRange<T extends RangeTask>(tasks: T[], from: string, to: string): T[] {
+  return tasks.filter((task) => {
+    if (task.status === 'draft') return false;
+    const createdDate = task.created_at?.slice(0, 10);
+    if (createdDate && createdDate > to) return false;
+    if (task.status !== 'done') return true;
+    const completedDate = task.completed_at?.slice(0, 10);
+    return Boolean(completedDate && completedDate >= from && completedDate <= to);
+  });
+}
+
+type Availability = 'checking' | 'invalid' | { logs: number; tasks: number };
+
 function ReportPage(): ReactNode {
-  const [preset, setPreset] = useState<DatePreset>('this_week');
+  const [preset, setPreset] = useState<DatePreset | 'custom'>('this_week');
   // 初始日期直接由默认预派派生，避免挂载 effect 里同步 setState
   const [dateFrom, setDateFrom] = useState(() => getDateRange('this_week').from);
   const [dateTo, setDateTo] = useState(() => getDateRange('this_week').to);
@@ -51,6 +72,10 @@ function ReportPage(): ReactNode {
   const [viewingReport, setViewingReport] = useState<Report | null>(null);
   const [activeReport, setActiveReport] = useState<Report | null>(null);
   const [historyOpen, setHistoryOpen] = useState(true);
+  // 生成参数：报告风格沿用设置里的 report_style，可直接在页面切换
+  const [style, setStyle] = useState('');
+  // 所选区间的数据可用量：决定「生成报告」能否点击
+  const [availability, setAvailability] = useState<Availability>('checking');
   const toast = useToast();
   const { t } = useI18n();
   const {
@@ -72,11 +97,59 @@ function ReportPage(): ReactNode {
     setHistory(reports);
   }, []);
 
-  const applyPreset = (p: DatePreset): void => {
+  const applyPreset = (p: DatePreset | 'custom'): void => {
     setPreset(p);
+    // 「自定义」保留当前日期，由用户手动选择区间
+    if (p === 'custom') return;
     const range = getDateRange(p);
     setDateFrom(range.from);
     setDateTo(range.to);
+  };
+
+  // 读取当前报告风格（设置页同一键），首次进入同步到页面
+  useEffect(() => {
+    window.api.settings
+      .get('report_style')
+      .then((value) => {
+        if (typeof value === 'string' && value) setStyle(value);
+        else setStyle(t('report.styleConcise'));
+      })
+      .catch(() => setStyle(t('report.styleConcise')));
+  }, [t]);
+
+  // 预检所选区间的日志/任务数量：无记录或日期非法时禁用生成
+  useEffect(() => {
+    if (!dateFrom || !dateTo || dateFrom > dateTo) {
+      setAvailability('invalid');
+      return;
+    }
+    let cancelled = false;
+    setAvailability('checking');
+    (async () => {
+      const logs = (await window.api.worklog.byDateRange(dateFrom, dateTo)) ?? [];
+      const tasks = await window.api.task.list();
+      if (cancelled) return;
+      setAvailability({
+        logs: logs.length,
+        tasks: filterTasksForRange(tasks, dateFrom, dateTo).length,
+      });
+    })().catch(() => {
+      // 预检失败不阻塞生成，交给生成时的 no_data 兜底
+      if (!cancelled) setAvailability({ logs: 1, tasks: 0 });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [dateFrom, dateTo]);
+
+  const canGenerate =
+    availability !== 'checking' &&
+    availability !== 'invalid' &&
+    !(availability.logs === 0 && availability.tasks === 0);
+
+  const applyStyle = (value: string): void => {
+    setStyle(value);
+    void window.api.settings.set('report_style', value).catch(() => {});
   };
 
   const getReportType = useCallback((): string => {
@@ -175,7 +248,7 @@ function ReportPage(): ReactNode {
   }, [streamError, status, applyStreamError]);
 
   const handleGenerate = async (): Promise<void> => {
-    if (!dateFrom || !dateTo) return;
+    if (!dateFrom || !dateTo || dateFrom > dateTo) return;
 
     tts.stop();
     setStatus('generating');
@@ -187,16 +260,7 @@ function ReportPage(): ReactNode {
 
     const logs = (await window.api.worklog.byDateRange(dateFrom, dateTo)) ?? [];
     const tasks = await window.api.task.list();
-    // 任务上下文按日期范围裁剪：排除草稿箱与范围结束后才创建的任务，
-    // 已完成任务只保留在范围内完成的；未完成任务只要在范围内已存在就纳入
-    const filteredTasks = tasks.filter((task) => {
-      if (task.status === 'draft') return false;
-      const createdDate = task.created_at?.slice(0, 10);
-      if (createdDate && createdDate > dateTo) return false;
-      if (task.status !== 'done') return true;
-      const completedDate = task.completed_at?.slice(0, 10);
-      return Boolean(completedDate && completedDate >= dateFrom && completedDate <= dateTo);
-    });
+    const filteredTasks = filterTasksForRange(tasks, dateFrom, dateTo);
 
     // 日志为空但范围内有任务时仍生成（纯任务报告）；两者都没有才算无数据
     if (logs.length === 0 && filteredTasks.length === 0) {
@@ -293,12 +357,13 @@ function ReportPage(): ReactNode {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   };
 
-  const presets: { value: DatePreset; label: string }[] = [
+  const presets: { value: DatePreset | 'custom'; label: string }[] = [
     { value: 'this_week', label: t('report.thisWeek') },
     { value: 'last_week', label: t('report.lastWeek') },
     { value: 'this_month', label: t('report.thisMonth') },
     { value: 'last_month', label: t('report.lastMonth') },
     { value: 'this_quarter', label: t('report.thisQuarter') },
+    { value: 'custom', label: t('report.custom') },
   ];
 
   const isViewingHistory = viewingReport !== null;
@@ -312,7 +377,7 @@ function ReportPage(): ReactNode {
           style={{ height: '100%' }}
         >
           {isViewingHistory && (
-            <div className="flex flex-wrap items-center gap-3 px-4 py-2.5 surface-card shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Button size="sm" variant="glass" onClick={handleBackToNew}>
                 &larr; {t('report.backToGenerate')}
               </Button>
@@ -332,50 +397,117 @@ function ReportPage(): ReactNode {
           )}
 
           {!isViewingHistory && (
-            <div className="surface-card p-4 shrink-0">
-              <div className="flex flex-wrap gap-2 mb-3">
-                <SegmentedControlFill
+            <div className="flex flex-col gap-2.5 shrink-0">
+              <Toolbar
+                className="w-full"
+                aria-label="报告生成"
+                items={[
+                  <ToolbarTitle
+                    key="title"
+                    title={t('report.title')}
+                    subtitle={t('report.subtitle')}
+                  />,
+                  'spacer',
+                  <OverlayMenu
+                    key="style"
+                    align="end"
+                    aria-label={`${t('report.style')}：${style || t('report.styleConcise')}`}
+                    icon={<SlidersHorizontal />}
+                    items={[
+                      {
+                        label: t('report.styleConcise'),
+                        icon:
+                          style.includes('简洁') || /concise/i.test(style) ? <Check /> : undefined,
+                        onSelect: () => applyStyle(t('report.styleConcise')),
+                      },
+                      {
+                        label: t('report.styleDetailed'),
+                        icon:
+                          style.includes('详细') || /detailed/i.test(style) ? <Check /> : undefined,
+                        onSelect: () => applyStyle(t('report.styleDetailed')),
+                      },
+                      {
+                        label: t('report.styleBullets'),
+                        icon:
+                          style.includes('清单') || /bullet/i.test(style) ? <Check /> : undefined,
+                        onSelect: () => applyStyle(t('report.styleBullets')),
+                      },
+                    ]}
+                  />,
+                  <Button
+                    key="generate"
+                    variant="filled"
+                    onClick={handleGenerate}
+                    disabled={!canGenerate || status === 'generating' || status === 'streaming'}
+                    loading={status === 'generating' || status === 'streaming'}
+                    icon={
+                      status === 'generating' || status === 'streaming' ? (
+                        <RefreshCw />
+                      ) : (
+                        <Sparkles />
+                      )
+                    }
+                  >
+                    {status === 'generating' || status === 'streaming'
+                      ? status === 'streaming'
+                        ? t('report.streaming')
+                        : t('report.generating')
+                      : t('report.generate')}
+                  </Button>,
+                ]}
+              />
+              {/* 预设行；「自定义」才额外展开日期区间，避免与预设挤在同一行换行 */}
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5">
+                <SegmentedControl
                   aria-label="报告时间范围预设"
                   items={presets.map((p) => ({ value: p.value, label: p.label }))}
                   value={preset}
-                  onValueChange={(next) => applyPreset(next as DatePreset)}
+                  onValueChange={(next) => applyPreset(next as DatePreset | 'custom')}
                 />
+                <span className="flex-1" />
+                <span
+                  className={`text-[11px] tabular-nums ${
+                    availability === 'invalid'
+                      ? 'text-red-500'
+                      : availability !== 'checking' &&
+                          availability.logs === 0 &&
+                          availability.tasks === 0
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-zinc-400 dark:text-zinc-500'
+                  }`}
+                >
+                  {availability === 'invalid'
+                    ? t('report.rangeInvalid')
+                    : availability === 'checking'
+                      ? '…'
+                      : availability.logs === 0 && availability.tasks === 0
+                        ? t('report.availEmpty')
+                        : `${t('report.availLogs', { count: availability.logs })} · ${t(
+                            'report.availTasks',
+                            { count: availability.tasks },
+                          )}`}
+                </span>
               </div>
-              <div className="flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
-                <Input
-                  type="date"
-                  aria-label="开始日期"
-                  value={dateFrom}
-                  onValueChange={(next) => setDateFrom(next)}
-                />
-                <span>{t('common.to')}</span>
-                <Input
-                  type="date"
-                  aria-label="结束日期"
-                  value={dateTo}
-                  onValueChange={(next) => setDateTo(next)}
-                />
-              </div>
+              {preset === 'custom' && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  <Input
+                    type="date"
+                    aria-label="开始日期"
+                    value={dateFrom}
+                    onValueChange={(next) => setDateFrom(next)}
+                    style={{ width: 132 }}
+                  />
+                  <span>{t('common.to')}</span>
+                  <Input
+                    type="date"
+                    aria-label="结束日期"
+                    value={dateTo}
+                    onValueChange={(next) => setDateTo(next)}
+                    style={{ width: 132 }}
+                  />
+                </div>
+              )}
             </div>
-          )}
-
-          {!isViewingHistory && (
-            <Button
-              variant="filled"
-              className="shrink-0"
-              onClick={handleGenerate}
-              disabled={status === 'generating' || status === 'streaming'}
-              loading={status === 'generating' || status === 'streaming'}
-              icon={
-                status === 'generating' || status === 'streaming' ? <RefreshCw /> : <Sparkles />
-              }
-            >
-              {status === 'generating' || status === 'streaming'
-                ? status === 'streaming'
-                  ? t('report.streaming')
-                  : t('report.generating')
-                : t('report.generate')}
-            </Button>
           )}
 
           {status === 'no_data' && !isViewingHistory && (
@@ -408,26 +540,62 @@ function ReportPage(): ReactNode {
           )}
 
           {(status === 'success' || status === 'streaming' || status === 'generating') && (
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between mb-2 gap-3 flex-wrap shrink-0">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                  {isStreaming && (
-                    <span className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden gap-2">
+              <Toolbar
+                className="w-full shrink-0"
+                aria-label="报告操作"
+                items={[
+                  <span
+                    key="range"
+                    className="flex items-center gap-1.5 text-[11px] text-zinc-400 dark:text-zinc-500 px-1 whitespace-nowrap"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    {`${dateFrom} ${t('common.to')} ${dateTo}`}
+                  </span>,
+                  isStreaming ? (
+                    <span
+                      key="streaming"
+                      className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400"
+                    >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
                       {t('report.streaming')}
                     </span>
-                  )}
-                </div>
-                <div className="flex shrink-0">
+                  ) : null,
+                  'spacer',
+                  <Button
+                    key="copy"
+                    size="sm"
+                    variant="glass"
+                    icon={copied ? <Check /> : <Copy />}
+                    onClick={handleCopy}
+                  >
+                    {copied ? t('report.copiedState') : t('report.copy')}
+                  </Button>,
+                  !isStreaming ? <TTSButtons key="tts" tts={tts} text={reportContent} /> : null,
+                  <Button
+                    key="export"
+                    size="sm"
+                    variant="glass"
+                    icon={<Download />}
+                    onClick={async () => {
+                      const range = viewingReport
+                        ? `${viewingReport.date_from}-${viewingReport.date_to}`
+                        : `${dateFrom}-${dateTo}`;
+                      const path = await window.api.export.report(reportContent, range);
+                      if (path) toast.success(t('report.exported'));
+                    }}
+                  >
+                    {t('common.export')}
+                  </Button>,
                   <SegmentedControl
+                    key="mode"
                     aria-label="预览或编辑"
                     items={[
                       {
                         value: 'preview',
                         label: (
                           <span className="flex items-center gap-1">
-                            <Eye />
+                            <Eye className="w-4 h-4" strokeWidth={1.8} />
                             {t('report.preview')}
                           </span>
                         ),
@@ -436,7 +604,7 @@ function ReportPage(): ReactNode {
                         value: 'edit',
                         label: (
                           <span className="flex items-center gap-1">
-                            <Pencil />
+                            <Pencil className="w-4 h-4" strokeWidth={1.8} />
                             {t('report.edit')}
                           </span>
                         ),
@@ -444,69 +612,56 @@ function ReportPage(): ReactNode {
                     ]}
                     value={editing ? 'edit' : 'preview'}
                     onValueChange={(next) => setEditing(next === 'edit')}
-                  />
-                </div>
-              </div>
+                  />,
+                  editing && activeReport ? (
+                    <Button
+                      key="save"
+                      size="sm"
+                      variant="filled"
+                      icon={<Save />}
+                      onClick={handleSaveReport}
+                    >
+                      {t('report.saveChanges')}
+                    </Button>
+                  ) : null,
+                  !isViewingHistory ? (
+                    <Button
+                      key="regen"
+                      size="sm"
+                      variant="glass"
+                      icon={<RefreshCw />}
+                      disabled={!canGenerate || status === 'generating' || status === 'streaming'}
+                      onClick={handleGenerate}
+                    >
+                      {t('report.regenerate')}
+                    </Button>
+                  ) : null,
+                ]}
+              />
 
               {editing ? (
-                <textarea
-                  value={reportContent}
-                  onChange={(e) => setReportContent(e.target.value)}
-                  className="flex-1 min-h-0 w-full px-4 py-3 border border-[var(--color-border)] rounded-[var(--radius-md)] surface-input dark:text-zinc-100 text-sm font-mono leading-relaxed outline-none focus:border-zinc-400 resize-none"
-                />
-              ) : (
-                <div
-                  className={`flex-1 min-h-0 border border-[var(--color-border)] rounded-xl p-5 surface-card ${isStreaming ? 'streaming-border' : ''}`}
-                  style={{ overflow: 'auto' }}
-                >
-                  <StreamedMarkdown
-                    content={reportContent}
-                    isStreaming={isStreaming}
-                    className="obsidian-markdown"
+                <div className="flex-1 min-h-0 surface-card border border-[var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden">
+                  <textarea
+                    value={reportContent}
+                    onChange={(e) => setReportContent(e.target.value)}
+                    aria-label={t('report.edit')}
+                    className="block w-full h-full max-w-[720px] mx-auto px-8 py-7 bg-transparent dark:text-zinc-100 text-sm font-mono leading-[1.8] outline-none resize-none"
                   />
                 </div>
-              )}
-
-              <div className="surface-elevated rounded-xl p-2 flex flex-wrap gap-2 mt-3 shrink-0">
-                <Button variant={editing && activeReport ? 'glass' : 'filled'} onClick={handleCopy}>
-                  {copied ? (
-                    <>
-                      <Check />
-                      {t('report.copiedState')}
-                    </>
-                  ) : (
-                    <>
-                      <Copy />
-                      {t('report.copy')}
-                    </>
-                  )}
-                </Button>
-                {/* 流式生成中内容不完整，完成后才允许播报 */}
-                {!isStreaming && <TTSButtons tts={tts} text={reportContent} />}
-                <Button
-                  variant="glass"
-                  icon={<Download />}
-                  onClick={async () => {
-                    const range = viewingReport
-                      ? `${viewingReport.date_from}-${viewingReport.date_to}`
-                      : `${dateFrom}-${dateTo}`;
-                    const path = await window.api.export.report(reportContent, range);
-                    if (path) toast.success(t('report.exported'));
-                  }}
+              ) : (
+                <div
+                  className={`flex-1 min-h-0 border border-[var(--color-border)] rounded-[var(--radius-lg)] surface-card ${isStreaming ? 'streaming-border' : ''}`}
+                  style={{ overflow: 'auto' }}
                 >
-                  {t('common.export')}
-                </Button>
-                {editing && activeReport && (
-                  <Button variant="filled" icon={<Save />} onClick={handleSaveReport}>
-                    {t('report.saveChanges')}
-                  </Button>
-                )}
-                {!isViewingHistory && (
-                  <Button variant="glass" icon={<RefreshCw />} onClick={handleGenerate}>
-                    {t('report.regenerate')}
-                  </Button>
-                )}
-              </div>
+                  <div className="max-w-[720px] mx-auto px-8 py-7">
+                    <StreamedMarkdown
+                      content={reportContent}
+                      isStreaming={isStreaming}
+                      className="obsidian-markdown report-markdown"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

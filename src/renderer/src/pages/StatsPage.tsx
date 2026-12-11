@@ -38,7 +38,7 @@ echarts.use([
 import type { TranslationKey } from '../lib/i18n';
 import { FONT_FAMILY, CHART_THEME } from '../lib/chartTheme';
 import ContributionGrid3D from '../components/ContributionGrid3D';
-import { SegmentedControl } from 'glisse';
+import { SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
 
 interface DailyStats {
   date: string;
@@ -854,25 +854,32 @@ function StatsPage(): ReactNode {
   return (
     <div className="h-full overflow-hidden">
       <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
-        {/* 标题 + 范围按钮 */}
+        {/* 标题 + 范围切换：与 RSS 页同款 Toolbar 头部 */}
         <FadeIn>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
-                {t('stats.title')}
-              </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                {t('stats.subtitle')}
-              </p>
-            </div>
-            <div className="flg-seg-fill--plain">
-              <SegmentedControl
-                aria-label="统计范围"
-                items={RANGE_OPTIONS.map((r) => ({ value: String(r), label: t(RANGE_LABELS[r]) }))}
-                value={String(range)}
-                onValueChange={(next) => setRange(Number(next))}
-              />
-            </div>
+          <div>
+            <Toolbar
+              className="w-full"
+              aria-label="统计"
+              items={[
+                <ToolbarTitle
+                  key="title"
+                  title={t('stats.title')}
+                  subtitle={t('stats.subtitle')}
+                />,
+                'spacer',
+                <div key="range" className="flg-seg-fill--plain">
+                  <SegmentedControl
+                    aria-label="统计范围"
+                    items={RANGE_OPTIONS.map((r) => ({
+                      value: String(r),
+                      label: t(RANGE_LABELS[r]),
+                    }))}
+                    value={String(range)}
+                    onValueChange={(next) => setRange(Number(next))}
+                  />
+                </div>,
+              ]}
+            />
           </div>
         </FadeIn>
 

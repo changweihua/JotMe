@@ -276,7 +276,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         onClick={() => handleClick(day)}
         className={[
           // 参考 Calendr：不用表格线、不给每格加玻璃底，只用留白和整块高亮
-          'calendar-day relative min-w-0 h-[84px] flex flex-col items-center justify-start pt-1.5 pb-1 cursor-pointer',
+          'calendar-day relative min-w-0 min-h-[64px] flex flex-col items-center justify-center pt-1.5 pb-1 cursor-pointer',
           isWeekend && 'calendar-day--weekend',
           !isCurrent && 'calendar-day--muted pointer-events-none',
           isToday && 'calendar-day--today',
@@ -329,33 +329,36 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           >
             {date.getDate()}
           </span>
-          {isCurrent && (
-            <span
-              className={[
-                'calendar-day__sub max-w-full truncate text-center text-[10px] leading-tight',
-                isSelected
-                  ? 'text-white/85'
-                  : isToday
-                    ? 'text-[var(--color-blue-500)]/80 dark:text-[var(--color-blue-300)]/80'
-                    : isSubEmphasis
-                      ? 'text-red-500 font-medium dark:text-red-400'
-                      : isWorkdayDay
-                        ? 'text-emerald-600/80 dark:text-emerald-400/80'
-                        : 'text-zinc-400 dark:text-zinc-500',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              title={subText}
-            >
-              {subText}
-            </span>
-          )}
+          {/* 占位：非本月也保留农历行，保证同一行内数字基线对齐 */}
+          <span
+            style={isCurrent ? undefined : { visibility: 'hidden' }}
+            className={[
+              'calendar-day__sub max-w-full truncate text-center text-[10px] leading-tight',
+              isSelected
+                ? 'text-white/85'
+                : isToday
+                  ? 'text-[var(--color-blue-500)]/80 dark:text-[var(--color-blue-300)]/80'
+                  : isSubEmphasis
+                    ? 'text-red-500 font-medium dark:text-red-400'
+                    : isWorkdayDay
+                      ? 'text-emerald-600/80 dark:text-emerald-400/80'
+                      : 'text-zinc-400 dark:text-zinc-500',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            title={isCurrent ? subText : undefined}
+          >
+            {isCurrent ? subText : '初十'}
+          </span>
         </div>
 
-        {/* 事件圆点：紧贴格子底部，最多 3 个 + 溢出计数 */}
-        {isCurrent && (
-          <div className="w-full min-w-0 mt-auto pb-0.5">{renderDots(marks, pendingTodo)}</div>
-        )}
+        {/* 事件圆点：放在内容下方并保留固定高度，保证同排数字基线一致 */}
+        <div
+          className="h-2.5 w-full min-w-0"
+          style={isCurrent ? undefined : { visibility: 'hidden' }}
+        >
+          {isCurrent ? renderDots(marks, pendingTodo) : null}
+        </div>
       </div>
     );
   };
@@ -365,7 +368,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       ref={glassRef}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
-      className="calendar-glass flg-glass flg-glass--rimless w-full flex flex-col overflow-hidden select-none self-start"
+      className="calendar-glass flg-glass flg-glass--rimless w-full flex flex-col flex-1 min-h-0 overflow-hidden select-none"
     >
       {/* 头部：左「年 月」标题 + 右侧今天与翻页（参考 Calendr 的紧凑单行标题） */}
       <div className="relative z-[1] px-4 pt-3.5 pb-1.5 shrink-0">
@@ -408,7 +411,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       </div>
 
       {/* 网格：纯留白排版，选中日整块填充蓝底，其余不加玻璃片 */}
-      <div className="relative z-[1] grid grid-cols-7 gap-1 px-2.5 pb-2.5">
+      <div className="relative z-[1] grid grid-cols-7 auto-rows-fr flex-1 min-h-0 gap-1 px-2.5 pb-2.5">
         {days.map(renderDay)}
       </div>
     </div>

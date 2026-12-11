@@ -17,7 +17,17 @@ import {
   Upload,
   Pencil,
 } from 'lucide-react';
-import { Button, Combobox, ContextMenu, Input, Modal, SearchField } from 'glisse';
+import {
+  Button,
+  Combobox,
+  ContextMenu,
+  Input,
+  Modal,
+  SearchField,
+  Toolbar,
+  ToolbarTitle,
+} from 'glisse';
+import { OverlayMenu } from '@/components/OverlayMenu';
 
 export default function FeedSidebar() {
   const {
@@ -132,20 +142,57 @@ export default function FeedSidebar() {
   return (
     <>
       <div className="w-64 h-full flex flex-col surface-card overflow-hidden">
-        {/* Header */}
-        <div className="p-3 border-b border-[var(--color-border-subtle)]">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold text-[var(--color-text)]">订阅源</h2>
-            <Button
-              size="sm"
-              icon={<RefreshCw />}
-              aria-label="刷新全部订阅源"
-              title="Refresh all feeds"
-              loading={isRefreshing}
-              disabled={isRefreshing}
-              onClick={() => refreshAll()}
-            />
-          </div>
+        {/* Header: 标题 + 刷新 + 添加订阅 + OPML 菜单，统一收进 Toolbar */}
+        <div className="p-3 pb-2 border-b border-[var(--color-border-subtle)]">
+          <Toolbar
+            className="w-full"
+            aria-label="订阅源操作"
+            items={[
+              <ToolbarTitle key="title" title="订阅源" subtitle={`${feeds.length} 个订阅`} />,
+              'spacer',
+              [
+                {
+                  label: '刷新全部订阅源',
+                  icon: <RefreshCw className={isRefreshing ? 'animate-spin' : undefined} />,
+                  disabled: isRefreshing,
+                  onSelect: () => refreshAll(),
+                },
+                {
+                  label: '添加订阅',
+                  icon: <Plus />,
+                  onSelect: () => setShowAddFeedDialog(true),
+                },
+              ],
+              <OverlayMenu
+                key="opml"
+                aria-label="更多操作"
+                icon={<MoreHorizontal />}
+                align="end"
+                items={[
+                  {
+                    label: '导入 OPML',
+                    icon: <Upload />,
+                    onSelect: () => fileInputRef.current?.click(),
+                  },
+                  {
+                    label: '导出 OPML',
+                    icon: <Download />,
+                    onSelect: () => void handleExportOpml(),
+                  },
+                ]}
+              />,
+            ]}
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".opml,.xml"
+            onChange={handleImportOpml}
+            className="hidden"
+          />
+        </div>
+
+        <div className="px-3 pb-3">
           {/* Search */}
           <SearchField
             placeholder="搜索订阅源..."
@@ -239,9 +286,9 @@ export default function FeedSidebar() {
                   className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
                 >
                   {expanded ? (
-                    <ChevronDown className="w-3 h-3" />
+                    <ChevronDown className="w-3.5 h-3.5" />
                   ) : (
-                    <ChevronRight className="w-3 h-3" />
+                    <ChevronRight className="w-3.5 h-3.5" />
                   )}
                   <span className="flex-1 text-left truncate">{cat.name}</span>
                   {catUnread > 0 && (
@@ -286,45 +333,6 @@ export default function FeedSidebar() {
               </div>
             );
           })}
-        </div>
-
-        {/* Footer: Add feed + OPML */}
-        <div className="p-2 border-t border-[var(--color-border-subtle)] space-y-1">
-          <Button
-            size="sm"
-            icon={<Plus />}
-            className="w-full"
-            onClick={() => setShowAddFeedDialog(true)}
-          >
-            添加订阅
-          </Button>
-          <div className="flex items-center justify-center gap-2">
-            <Button
-              size="sm"
-              icon={<Download />}
-              title="导出 OPML"
-              aria-label="导出 OPML"
-              onClick={handleExportOpml}
-            >
-              导出
-            </Button>
-            <Button
-              size="sm"
-              icon={<Upload />}
-              title="导入 OPML"
-              aria-label="导入 OPML"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              导入
-            </Button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".opml,.xml"
-              onChange={handleImportOpml}
-              className="hidden"
-            />
-          </div>
         </div>
       </div>
 

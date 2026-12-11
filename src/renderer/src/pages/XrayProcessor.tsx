@@ -1,7 +1,22 @@
 import React, { Suspense, use, useRef, useState, useEffect, useCallback } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Button, Slider } from 'glisse';
-import { X } from 'lucide-react';
+import {
+  Camera,
+  Check,
+  Download,
+  Eye,
+  Maximize,
+  Moon,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Sun,
+  Upload,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import init, { apply_light_advanced, apply_dark_advanced } from '../pkg/xray_processor.js';
 
 const wasmPromise = init();
@@ -37,6 +52,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null); // 主显示画布
   const offscreenCanvasRef = useRef<HTMLCanvasElement>(null); // 离屏缓存
+  const materialInputRef = useRef<HTMLInputElement>(null);
 
   // ---------- 编辑状态 ----------
   const [materials, setMaterials] = useState<Material[]>(initialMaterials);
@@ -270,21 +286,25 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black bg-opacity-95 flex flex-col">
       {/* 标题栏 */}
-      <div className="flex justify-between items-center p-4 bg-zinc-900 text-white">
-        <h2 className="text-xl font-bold">✏️ 全屏编辑</h2>
-        <div className="flex gap-3">
-          <Button variant="filled" onClick={handleConfirm}>
-            ✅ 确认
+      <div className="flex justify-between items-center gap-3 px-4 py-2.5 border-b border-[var(--color-border)] surface-card rounded-none">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Pencil className="w-4 h-4" />
+          全屏编辑
+        </h2>
+        <div className="flex gap-2">
+          <Button variant="filled" icon={<Check />} onClick={handleConfirm}>
+            确认
           </Button>
-          <Button variant="filled" destructive onClick={handleCancel}>
-            ❌ 取消
+          <Button variant="glass" destructive icon={<X />} onClick={handleCancel}>
+            取消
           </Button>
         </div>
       </div>
 
       {/* 工具栏 */}
-      <div className="flex flex-wrap items-center gap-2 p-2 bg-zinc-800 text-white">
+      <div className="flex flex-wrap items-center gap-2 p-2 border-b border-[var(--color-border)]">
         <input
+          ref={materialInputRef}
           type="file"
           accept="image/*"
           id="materialInputFullscreen"
@@ -297,30 +317,23 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
             e.target.value = ''; // 重置input，允许重复选择同一文件
           }}
         />
-        <label
-          htmlFor="materialInputFullscreen"
-          className="px-3 py-1 bg-[var(--color-blue-600)] rounded cursor-pointer hover:bg-[var(--color-blue-700)]"
-        >
-          + 添加素材
-        </label>
-        <Button size="sm" onClick={zoomIn} aria-label="放大">
-          🔍+
+        <Button size="sm" icon={<Plus />} onClick={() => materialInputRef.current?.click()}>
+          添加素材
         </Button>
-        <Button size="sm" onClick={zoomOut} aria-label="缩小">
-          🔍-
-        </Button>
-        <Button size="sm" onClick={fitToScreen}>
+        <Button size="sm" icon={<ZoomIn />} onClick={zoomIn} aria-label="放大" />
+        <Button size="sm" icon={<ZoomOut />} onClick={zoomOut} aria-label="缩小" />
+        <Button size="sm" icon={<Maximize />} onClick={fitToScreen}>
           适应
         </Button>
-        <span className="text-sm text-zinc-400 dark:text-zinc-500 ml-4">滚轮缩放 · 拖拽素材</span>
+        <span className="text-xs text-[var(--color-text-muted)] ml-2">滚轮缩放 · 拖拽素材</span>
       </div>
 
       {/* 素材缩略图列表 */}
-      <div className="flex gap-2 p-2 bg-zinc-800 border-t border-zinc-700 overflow-x-auto">
+      <div className="flex gap-2 p-2 border-b border-[var(--color-border)] overflow-x-auto">
         {materials.map((mat) => (
           <div
             key={mat.id}
-            className={`relative border-2 p-1 cursor-pointer ${selectedId === mat.id ? 'border-green-500' : 'border-zinc-600'}`}
+            className={`relative border-2 p-1 cursor-pointer ${selectedId === mat.id ? 'border-[var(--color-blue-500)]' : 'border-[var(--color-border)]'}`}
             onClick={() => setSelectedId(mat.id)}
           >
             <img src={mat.image.src} alt="素材" className="w-16 h-16 object-contain" />
@@ -339,7 +352,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           </div>
         ))}
         {materials.length === 0 && (
-          <span className="text-zinc-400 dark:text-zinc-500 text-sm">暂无素材</span>
+          <span className="text-[var(--color-text-muted)] text-sm">暂无素材</span>
         )}
       </div>
 
@@ -370,6 +383,7 @@ function ProcessorCore() {
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const brightPreviewRef = useRef<HTMLCanvasElement>(null);
   const darkPreviewRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // ---- 状态 ----
   const [originalImageData, setOriginalImageData] = useState<ImageData | null>(null);
@@ -563,11 +577,19 @@ function ProcessorCore() {
   return (
     <div className="flex flex-col lg:flex-row gap-8 px-6 py-4 h-full overflow-hidden">
       {/* 左侧：原图预览 + 控制 */}
-      <div className="flex-1 flex flex-col surface-card p-4 rounded-xl shadow-md min-h-0 min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col surface-card p-4 min-h-0 min-w-0 overflow-hidden">
         <div className="flex justify-between items-center mb-3 shrink-0">
-          <h3 className="text-lg font-bold text-zinc-800 dark:text-zinc-100">📷 原图</h3>
-          <Button variant="filled" onClick={() => setIsEditorOpen(true)} disabled={!imageLoaded}>
-            ✏️ 编辑
+          <h3 className="flex items-center gap-2 text-lg font-semibold">
+            <Camera className="w-4 h-4" />
+            原图
+          </h3>
+          <Button
+            variant="filled"
+            icon={<Pencil />}
+            onClick={() => setIsEditorOpen(true)}
+            disabled={!imageLoaded}
+          >
+            编辑
           </Button>
         </div>
 
@@ -578,6 +600,7 @@ function ProcessorCore() {
         {/* 操作按钮 - 合并为一行 */}
         <div className="mt-3 flex flex-wrap gap-2 justify-center shrink-0">
           <input
+            ref={fileInputRef}
             type="file"
             accept="image/*"
             onChange={(e) => {
@@ -588,41 +611,56 @@ function ProcessorCore() {
             className="hidden"
             id="fileInput"
           />
-          <label
-            htmlFor="fileInput"
-            className="px-3 py-1.5 text-sm bg-[var(--color-blue-600)] text-white rounded-lg cursor-pointer hover:bg-[var(--color-blue-700)] transition shadow-sm"
-          >
-            📁 选择原图
-          </label>
+          <Button icon={<Upload />} onClick={() => fileInputRef.current?.click()}>
+            选择原图
+          </Button>
           <Button
             variant="filled"
+            icon={<Eye />}
             onClick={() => setPreviewTrigger((prev) => prev + 1)}
             disabled={!imageLoaded}
           >
-            👁️ 预览
-          </Button>
-          <Button variant="filled" destructive onClick={handleResetEditor} disabled={!imageLoaded}>
-            🔄 重置
+            预览
           </Button>
           <Button
             variant="filled"
+            destructive
+            icon={<RotateCcw />}
+            onClick={handleResetEditor}
+            disabled={!imageLoaded}
+          >
+            重置
+          </Button>
+          <Button
+            variant="filled"
+            icon={<Download />}
             onClick={() => exportCanvas(previewCanvasRef.current, 'composite')}
             disabled={!imageLoaded}
           >
-            ⬇️ 合成
+            合成
           </Button>
-          <Button variant="filled" onClick={() => exportProcessed('light')} disabled={!imageLoaded}>
-            ⬇️ 加亮
+          <Button
+            variant="filled"
+            icon={<Download />}
+            onClick={() => exportProcessed('light')}
+            disabled={!imageLoaded}
+          >
+            加亮
           </Button>
-          <Button variant="filled" onClick={() => exportProcessed('dark')} disabled={!imageLoaded}>
-            ⬇️ 加暗
+          <Button
+            variant="filled"
+            icon={<Download />}
+            onClick={() => exportProcessed('dark')}
+            disabled={!imageLoaded}
+          >
+            加暗
           </Button>
         </div>
 
         {/* 全局参数 - 紧凑行布局 */}
         <div className="mt-2 pt-2 border-t border-[var(--color-border)] flex gap-4 shrink-0">
           <label className="flex-1 text-xs">
-            <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
+            <span className="flex justify-between text-[var(--color-text-muted)]">
               饱和度 <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
             </span>
             <Slider
@@ -635,7 +673,7 @@ function ProcessorCore() {
             />
           </label>
           <label className="flex-1 text-xs">
-            <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
+            <span className="flex justify-between text-[var(--color-text-muted)]">
               细节 <span className="font-mono">{Math.round(detailBoost * 100)}%</span>
             </span>
             <Slider
@@ -651,25 +689,28 @@ function ProcessorCore() {
       </div>
 
       {/* 右侧：预览区 */}
-      <div className="flex-1 flex flex-col surface-card p-4 rounded-xl shadow-md min-w-0 min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col surface-card p-4 min-w-0 min-h-0 overflow-hidden">
         <div className="flex-1 flex flex-col items-center min-h-0 overflow-y-auto">
           <div className="flex flex-col items-center mb-4 w-full">
-            <h4 className="text-sm font-semibold text-zinc-600 dark:text-zinc-200 mb-1">☀️ 加亮</h4>
+            <h4 className="flex items-center gap-1.5 text-sm font-semibold mb-1">
+              <Sun className="w-4 h-4" />
+              加亮
+            </h4>
             <div
-              className="w-full max-w-md border border-zinc-200 dark:border-zinc-600/70 rounded-lg overflow-hidden bg-black cursor-pointer relative"
+              className="w-full max-w-md border border-[var(--color-border)] rounded-lg overflow-hidden bg-black cursor-pointer relative"
               onClick={() => {
                 const canvas = brightPreviewRef.current;
                 if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
               }}
             >
               <canvas ref={brightPreviewRef} className="w-full h-auto block max-h-[300px]" />
-              <div className="absolute bottom-1 right-1 text-white bg-black bg-opacity-50 px-2 py-0.5 text-xs rounded">
+              <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
                 点击全屏
               </div>
             </div>
             <div className="w-full max-w-md mt-1.5">
               <label className="block text-xs">
-                <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
+                <span className="flex justify-between text-[var(--color-text-muted)]">
                   加亮强度 <span className="font-mono">{Math.round(brightStrength * 100)}%</span>
                 </span>
                 <Slider
@@ -685,22 +726,25 @@ function ProcessorCore() {
           </div>
 
           <div className="flex flex-col items-center w-full">
-            <h4 className="text-sm font-semibold text-zinc-600 dark:text-zinc-200 mb-1">🌙 加暗</h4>
+            <h4 className="flex items-center gap-1.5 text-sm font-semibold mb-1">
+              <Moon className="w-4 h-4" />
+              加暗
+            </h4>
             <div
-              className="w-full max-w-md border border-zinc-200 dark:border-zinc-600/70 rounded-lg overflow-hidden bg-black cursor-pointer relative"
+              className="w-full max-w-md border border-[var(--color-border)] rounded-lg overflow-hidden bg-black cursor-pointer relative"
               onClick={() => {
                 const canvas = darkPreviewRef.current;
                 if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
               }}
             >
               <canvas ref={darkPreviewRef} className="w-full h-auto block max-h-[300px]" />
-              <div className="absolute bottom-1 right-1 text-white bg-black bg-opacity-50 px-2 py-0.5 text-xs rounded">
+              <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
                 点击全屏
               </div>
             </div>
             <div className="w-full max-w-md mt-1.5">
               <label className="block text-xs">
-                <span className="flex justify-between text-zinc-500 dark:text-zinc-300">
+                <span className="flex justify-between text-[var(--color-text-muted)]">
                   加暗强度 <span className="font-mono">{Math.round(darkStrength * 100)}%</span>
                 </span>
                 <Slider

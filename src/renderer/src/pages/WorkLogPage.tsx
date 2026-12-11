@@ -986,58 +986,51 @@ function WorkLogPage(): ReactNode {
     <div className="px-6 py-4">
       {/* 顶部工具行：glisse Toolbar（搜索 + 导入/导出） */}
       {/* 输入区：与工具栏内搜索框同高同圆角（.worklog-input 36px/18px） */}
-      <div className="mb-4 surface-card p-3 flex flex-col gap-3">
-        <div className="relative isolate">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden sm:block worklog-toolbar-art"
-          />
-          <Toolbar
-            aria-label={t('worklog.toolbar')}
-            className="relative z-10"
-            items={[
-              <SearchField
-                key="search"
-                ref={searchInputRef}
-                value={search}
-                onValueChange={(next) => handleSearchChange(next)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder={t('worklog.searchPlaceholder')}
-                aria-label={t('worklog.searchPlaceholder')}
-                icon={<Search />}
-                className="w-56"
-              />,
-              'spacer',
-              <span key="actions" className="flex items-center gap-2">
-                <Button variant="glass" icon={<Upload />} onClick={handleImport}>
-                  {t('common.import')}
-                </Button>
-                <OverlayMenu
-                  aria-label={t('common.export')}
-                  label={t('common.export')}
-                  icon={<Download />}
-                  align="end"
-                  items={[
-                    {
-                      label: t('worklog.exportCsv'),
-                      onSelect: async () => {
-                        const pato = await window.api.export.logs('csv');
-                        if (pato) toast.success(t('worklog.exportedCsv'));
-                      },
+      <div className="mb-4 flex flex-col gap-3">
+        <Toolbar
+          aria-label={t('worklog.toolbar')}
+          items={[
+            <SearchField
+              key="search"
+              ref={searchInputRef}
+              value={search}
+              onValueChange={(next) => handleSearchChange(next)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder={t('worklog.searchPlaceholder')}
+              aria-label={t('worklog.searchPlaceholder')}
+              icon={<Search />}
+              className="w-56"
+            />,
+            'spacer',
+            <span key="actions" className="flex items-center gap-2">
+              <Button variant="glass" icon={<Upload />} onClick={handleImport}>
+                {t('common.import')}
+              </Button>
+              <OverlayMenu
+                aria-label={t('common.export')}
+                label={t('common.export')}
+                icon={<Download />}
+                align="end"
+                items={[
+                  {
+                    label: t('worklog.exportCsv'),
+                    onSelect: async () => {
+                      const pato = await window.api.export.logs('csv');
+                      if (pato) toast.success(t('worklog.exportedCsv'));
                     },
-                    {
-                      label: t('worklog.exportMarkdown'),
-                      onSelect: async () => {
-                        const pato = await window.api.export.logs('markdown');
-                        if (pato) toast.success(t('worklog.exportedMarkdown'));
-                      },
+                  },
+                  {
+                    label: t('worklog.exportMarkdown'),
+                    onSelect: async () => {
+                      const pato = await window.api.export.logs('markdown');
+                      if (pato) toast.success(t('worklog.exportedMarkdown'));
                     },
-                  ]}
-                />
-              </span>,
-            ]}
-          />
-        </div>
+                  },
+                ]}
+              />
+            </span>,
+          ]}
+        />
 
         {/* 输入区 */}
         <div className="relative w-full">

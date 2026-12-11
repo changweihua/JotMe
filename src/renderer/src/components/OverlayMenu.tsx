@@ -139,14 +139,17 @@ export function OverlayMenu({
   const hasIcons = items.some(
     (item) => item !== 'separator' && item.icon !== null && item.icon !== undefined,
   );
+  // 带文字时按文字按钮渲染：glisse Button 在 icon 非空时按 icon-only 布局，
+  // 再给 children 会让文字溢出圆形按钮外（日程页「新增」就踩了这个坑）。
+  const hasText = text !== undefined && text !== null && text !== false;
 
   return (
-    <div className={`lg-menu ${className ?? ''}`.trim()}>
+    <div className={`lg-menu ${className ?? ''}`.trim()} data-trigger={hasText ? 'label' : 'icon'}>
       <Button
         ref={triggerRef}
-        icon={icon ?? <MoreHorizontal />}
+        icon={hasText ? undefined : (icon ?? <MoreHorizontal />)}
         aria-label={label}
-        title={text ? label : undefined}
+        title={hasText ? undefined : label}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => (open ? close(false) : setOpen(true))}

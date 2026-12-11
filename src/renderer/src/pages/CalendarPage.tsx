@@ -319,7 +319,7 @@ const CalendarPage: React.FC = () => {
         {/* 左侧：工具区（Toolbar 含搜索）在最左上方 */}
         <div className="lg:w-3/5 flex-1 flex flex-col min-h-0 gap-3">
           {/* 顶部工具行：列表/网格 + 新增 + 搜索（合并进 Toolbar） */}
-          <div className="shrink-0 surface-card px-2.5 py-2">
+          <div className="shrink-0">
             <Toolbar
               aria-label="日程工具"
               items={[
@@ -351,8 +351,12 @@ const CalendarPage: React.FC = () => {
                 <OverlayMenu
                   key="new"
                   aria-label="新增"
-                  label="新增"
-                  icon={<Plus />}
+                  label={
+                    <span className="flex items-center gap-1.5">
+                      <Plus size={15} />
+                      新增
+                    </span>
+                  }
                   align="end"
                   items={[
                     {
@@ -410,6 +414,17 @@ const CalendarPage: React.FC = () => {
                       ) : isWorkdaySwap(holidays, selectedDate.dateStr) ? (
                         <span className="text-emerald-600 dark:text-emerald-400">
                           💼 调休上班（{holidays[selectedDate.dateStr]?.name}）
+                        </span>
+                      ) : festivalInfo ? (
+                        <span
+                          className={
+                            festivalInfo.kind === 'jieqi'
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-red-500 dark:text-red-400'
+                          }
+                        >
+                          {festivalInfo.kind === 'jieqi' ? '🍃 节气' : '🎉 节日'} ·{' '}
+                          {festivalInfo.name}
                         </span>
                       ) : (
                         '📅 普通日'

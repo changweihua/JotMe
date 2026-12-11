@@ -1,8 +1,8 @@
 import React, { useEffect, useCallback } from 'react';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
-import { Star, Clock, ArrowDown, RefreshCw } from 'lucide-react';
-import { Button } from 'glisse';
+import { Star, Clock, RefreshCw } from 'lucide-react';
+import { Button, Toolbar, ToolbarTitle } from 'glisse';
 
 function timeAgo(dateStr: string | null): string {
   if (!dateStr) return '';
@@ -25,7 +25,6 @@ export default function ArticleList() {
     toggleStar,
     isLoading,
     filter,
-    loadArticles,
     selectedFeedId,
   } = useRssStore(
     useShallow((s) => ({
@@ -36,7 +35,6 @@ export default function ArticleList() {
       toggleStar: s.toggleStar,
       isLoading: s.isLoading,
       filter: s.filter,
-      loadArticles: s.loadArticles,
       selectedFeedId: s.selectedFeedId,
     })),
   );
@@ -108,21 +106,19 @@ export default function ArticleList() {
 
   return (
     <div className="w-80 h-full flex flex-col surface-card overflow-hidden">
-      {/* Header */}
-      <div className="px-3 py-2.5 border-b border-[var(--color-border-subtle)]">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-medium text-[var(--color-text-secondary)]">
-            {filter === 'starred' ? '已收藏' : filter === 'unread' ? '未读' : '全部文章'}
-            <span className="ml-1.5 text-[var(--color-text-tertiary)]">({articles.length})</span>
-          </h3>
-          <Button
-            size="sm"
-            icon={<ArrowDown />}
-            aria-label="刷新文章列表"
-            title="刷新"
-            onClick={() => loadArticles()}
-          />
-        </div>
+      {/* Header: 标题 + 篇数，与订阅源栏共用 Toolbar 结构（刷新已并入标题栏工具栏） */}
+      <div className="p-3 pb-2 border-b border-[var(--color-border-subtle)]">
+        <Toolbar
+          className="w-full min-h-9"
+          aria-label="文章列表"
+          items={[
+            <ToolbarTitle
+              key="title"
+              title={filter === 'starred' ? '已收藏' : filter === 'unread' ? '未读' : '全部文章'}
+              subtitle={`${articles.length} 篇`}
+            />,
+          ]}
+        />
       </div>
 
       {/* Article list */}

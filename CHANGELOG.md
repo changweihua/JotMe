@@ -107,6 +107,10 @@
 - 🦄 refactor: 手写通用 hooks 换用 @reactuses/core — `LiquidGlassSurface` 删除本地 `useMediaQuery`/`useReducedMotion`/`usePageVisible`/`useInView` 实现，改用 core 的 `useMediaQuery`/`useReducedMotion`/`useDocumentVisibility`/`useIntersectionObserver`（保留「未回调前 inView=true 不误杀渲染」与 `prefers-reduced-transparency` 降级语义，调用点与性能门控逻辑不变）；`FluidGlass` 的 `useViewportClass` 改由 `useWindowSize` 驱动，删除手写 resize 监听，视口档位纯函数化为 `getViewportClass(width)`
 - ✨ feat: NavLayout 接入 glisse ScrollArea 统一滚动 — 主内容区原生 `overflow-auto` 容器改用 `ScrollArea`（ref 仍指向滚动视图，`ScrollToTopButton` 返回顶部行为不变），获得 glisse 自定义滚动条与内容滚动时的顶部玻璃渐隐；侧栏 `SidebarContent` 外包 `ScrollArea` 并给定 `bar`/`foot` 深度（`bar = calc(62px + var(--lg-control-size))`、`foot = 51`），header/footer 按 glisse 官方侧栏组合覆叠在滚动区上，展开与 icon 折叠两态实测高度恒定（94px / 50.8px），ghost 渐隐外观与官方文档站逐点一致
 
+### 移除
+
+- 🗑️ remove: 移除 AGENTS.md 的 Git Worktree 规范与 worktree-manage.ps1 管理脚本 — 「AI Agent 并行开发」章节（命名规范、操作流程、禁止事项、强制规则、Orchestrator 职责）整体删除，配套的 worktree 管理脚本一并移除（无任何引用）
+
 ## [1.0.0] - 2026-11-27
 
 ### 修复

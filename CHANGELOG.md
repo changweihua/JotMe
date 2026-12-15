@@ -6,6 +6,8 @@
 
 ### 新增
 
+- ✨ feat: 新增控件规范审计脚本 — `npm run audit:controls` 检查焦点揭示、破坏性实心按钮、图标按钮命名、表单语义、原生控件等 11 条规则，strict 规则零容忍，budget 规则只降不升，基线存于 `scripts/audit-controls.baseline.json`
+- 📃 docs: 新增 `docs/CONTROL-AUDIT.md` 控件盘点报告 — 基于 Glisse 与 Apple Design 规范核对全站控件，含 10 条结论、P0/P1/P2 清单、L0/L1/L2 三层方案与 S0–S4 路线图
 - ✨ feat: 日程页新增节气物候与数九三伏 — 选中日期后展示当前节气、三候名称与候应解释、距下一节气天数，并标注数九/三伏进度与「九九歌」；日历格在每个九、每一伏首日显示「一九」「初伏」等标记
 - ✨ feat: 报告页与周报页头部统一为 Toolbar — 报告页保留 AI 生成与历史，预设新增「自定义」（选中后才展开起止日期，1920 宽屏不再换行）；周报页保留独立页面，头部改为「标题 + 刷新」工具条，默认自动加载本周数据，切换预设或日期即重新聚合，不再需要手动点「生成报告」
 - ✨ feat: 报告页生成条件与正文排版 — 生成前预检所选区间的日志与任务并显示「N 条日志 · N 个任务」，区间无记录或起始晚于结束则禁用按钮并给出原因；「报告风格」（简洁专业 / 详细展开 / 要点清单）改为图标菜单并记忆到设置；正文改为 Apple 文档式排版（限宽 720px、分级标题与分隔线），预览与编辑宽度一致，复制/播报/导出/预览切换/保存/重新生成收进正文上方工具条
@@ -35,6 +37,9 @@
 
 ### 变更
 
+- 🌈 style: 全站次级文本统一到语义色令牌 — 251 处 `text-zinc-400` 迁移为 `text-text-tertiary`，tertiary 由 #a1a1aa 压深到 #71717a（白底 4.83:1），secondary 压到 #52525b（7.3:1）；新增 `--color-border-control`（浅色 24% 黑 / 深色 22% 白）用于输入框边框
+- 🌈 style: 破坏性操作统一为红玻璃 — 7 处 `variant="filled" destructive` 去掉实心填充，删除/清空类按钮保留红色文字但不再充当页面主按钮；「重试加载」不再标记 destructive，「重置」改中性玻璃
+- 🌈 style: 工具栏控件高度收口 36px — `.lg-toolbar` 内 `.lg-button` / `.lg-select` 与搜索框同高同圆角，`--app-ctl-h` 删除重复块并拆出 `--app-ctl-h-toolbar`
 - 🌈 style: 日程日历节日与农历分行显示 — 法定假日、农历节日、节气、数九/三伏首日固定第一行，农历日期固定第二行，节日不再顶掉「正月 初一」；两行占位保证同排数字基线对齐
 - 🦄 refactor: 全站控件尺寸统一为单一 32px 基线 — 移除「紧凑 / 标准 / 宽松」三档密度机制（设置页控件尺寸 UI、`ControlSize` 状态与持久化、IPC 白名单、中英文文案、`[data-control-size]` 三档样式段全部删除），只保留 glisse 原生 `--lg-control-size: 32px` 单一基线；78 处 `size="sm"` 全部移除，弹窗与页面控件等大
 - 🦄 refactor: 40 处写死控件尺寸改为跟随 glisse 变量 — 手写 `h-[30px]` / `w-[34px]` / `gap` / 圆角等统一为 `--lg-control-size`、`--app-ctl-h`、`--radius-md` 等派生值，原生 `input` / `textarea` 补尺寸变量，CommandPalette 的行高、输入、快捷键帽与图标同步变量化
@@ -91,6 +96,9 @@
 - 🐞 fix: 日程页右面板分段控件居中悬浮留白 — 头行 `justify-center` 加 `max-w-[280px]` 使「待办与会议」控件缩成中间一小块、两侧大片留白；改用 `SegmentedControlFill` 按容器宽均分两个标签（`--lg-tab-width = calc(100cqw / 2)`），玻璃底、标签与选中 thumb 一并撑满，不再出现 glisse 玻璃底被 `w-full` 拉长而标签仍 200px 的右侧空白胶囊
 - 🐞 fix: 日程日历窄列下日期文字重影与末列裁切 — 格内农历 `whitespace-nowrap` 恒占 44px，窄列格宽不足时文字溢出与相邻格相贴成重影、末列贴玻璃卡右缘被裁；农历改 `truncate`（`title` 保留全文）并在内容组加 `min-w-0`，窄列截断进格内
 - 🐞 fix: 日程页空态文案指向过时的「左上方新增」— 新增按钮已改 Menu 并移入顶部 Toolbar，空态改为「点击上方「新增」添加 / 预约」
+- 🐞 fix: 键盘操作下表单与自定义输入框没有焦点提示 — 全局 `:focus-visible` 覆盖 `input/textarea/select/[role=combobox]`，`.surface-input` 补 2px 焦点环（浅色/深色各一条，排除 glisse 自带环的控件避免双环）
+- 🐞 fix: 键盘 Tab 会停在看不见的按钮上 — 15 处 `group-hover:opacity-100` 补 `focus-visible:opacity-100`
+- 🐞 fix: Toast 提示读屏器感知不到 — 容器加 `role="status" aria-live="polite" aria-atomic="false"`，并改 `pointer-events-none/auto` 避免遮挡点击
 
 ### 变更
 

@@ -35,7 +35,8 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "audit:glass": "node scripts/audit-glass-budget.mjs",
-    "ai-commit": "tsx scripts/ai-commit.ts"
+    "ai-commit": "tsx scripts/ai-commit.ts",
+    "audit:controls": "node scripts/audit-controls.mjs"
   },
   "config": {
     "commitizen": {

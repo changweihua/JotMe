@@ -16,7 +16,7 @@ export function SettingsCard({
   return (
     <section className={`surface-card p-5 ${className}`}>
       <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">{title}</h2>
-      {description ? <p className="text-xs text-zinc-400 mb-3">{description}</p> : null}
+      {description ? <p className="text-xs text-text-tertiary mb-3">{description}</p> : null}
       <div className="h-px bg-zinc-200/50 dark:bg-zinc-700/50 mb-4" />
       {children}
     </section>
@@ -53,7 +53,7 @@ export function SettingField({
         )}
         {action}
       </div>
-      {help ? <p className="text-xs text-zinc-400 mb-2">{help}</p> : null}
+      {help ? <p className="text-xs text-text-tertiary mb-2">{help}</p> : null}
       {children}
     </div>
   );
@@ -75,7 +75,7 @@ export function SettingRow({
     <div className={`flex items-center justify-between gap-4 ${className}`}>
       <div className="min-w-0">
         <p className="text-sm text-zinc-700 dark:text-zinc-300">{title}</p>
-        {help ? <p className="text-xs text-zinc-400 mt-0.5">{help}</p> : null}
+        {help ? <p className="text-xs text-text-tertiary mt-0.5">{help}</p> : null}
       </div>
       <div className="shrink-0">{control}</div>
     </div>

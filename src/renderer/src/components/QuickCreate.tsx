@@ -165,7 +165,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
             />
           )}
           <div className="flex items-center justify-between mt-3 gap-2">
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-text-tertiary">
               {mode === 'log' ? t('quick.helpLog') : t('quick.help')}
             </span>
             <Button

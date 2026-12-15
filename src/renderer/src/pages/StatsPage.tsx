@@ -154,20 +154,20 @@ function StatCard({
       style={{ backgroundImage: gradient }}
     >
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] font-medium text-zinc-400 dark:text-zinc-500 mb-1">{label}</p>
+        <p className="text-[11px] font-medium text-text-tertiary mb-1">{label}</p>
         <p
           className="text-[32px] font-extrabold tabular-nums leading-none tracking-tight"
           style={{ color: valueColor }}
         >
           {displayValue}
           {suffix && (
-            <span className="text-sm font-semibold text-zinc-400 dark:text-zinc-500 ml-0.5">
+            <span className="text-sm font-semibold text-text-tertiary ml-0.5">
               {suffix}
             </span>
           )}
         </p>
         {delta && (
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1.5">
+          <p className="text-[11px] text-text-tertiary mt-1.5">
             {deltaLabel && <span className="mr-1">{deltaLabel}</span>}
             <span
               className={`font-medium ${delta.startsWith('+') ? 'text-emerald-500' : 'text-red-500'}`}
@@ -377,7 +377,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
             }`}
           >
             <p
-              className={`text-[11px] text-zinc-500 dark:text-zinc-400 ${idx === 3 ? '' : 'mb-1'}`}
+              className={`text-[11px] text-zinc-500 dark:text-text-tertiary ${idx === 3 ? '' : 'mb-1'}`}
             >
               {row.label}
             </p>
@@ -540,12 +540,12 @@ function CategoryBreakdown({ range, enabled }: { range: number; enabled: boolean
         <div className="h-52 w-full animate-pulse bg-zinc-100 dark:bg-zinc-800 rounded" />
       )}
       {loading && (
-        <div className="flex items-center justify-center py-8 text-zinc-400 text-xs absolute inset-0">
+        <div className="flex items-center justify-center py-8 text-text-tertiary text-xs absolute inset-0">
           {t('common.loading')}
         </div>
       )}
       {!loading && !hasData && (
-        <div className="flex items-center justify-center py-8 text-zinc-400 text-xs absolute inset-0">
+        <div className="flex items-center justify-center py-8 text-text-tertiary text-xs absolute inset-0">
           {t('stats.noData')}
         </div>
       )}

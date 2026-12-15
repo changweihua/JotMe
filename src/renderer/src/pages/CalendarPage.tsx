@@ -406,7 +406,7 @@ const CalendarPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-600 dark:text-text-tertiary">
                     {selectedDate ? (
                       isHolidayDate(holidays, selectedDate.dateStr) ? (
                         <span className="text-red-500 dark:text-red-400">
@@ -435,14 +435,14 @@ const CalendarPage: React.FC = () => {
                     )}
                   </p>
                   {holidaySourceLabel && (
-                    <p className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+                    <p className="text-[10px] text-text-tertiary mt-0.5">
                       数据来源：{holidaySourceLabel}
                     </p>
                   )}
                 </div>
               </div>
               {/* 当日概览 */}
-              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-zinc-500 dark:text-text-tertiary">
                 <span className="flex items-center gap-1">
                   <ListTodo size={13} />
                   待办 {todos.length - doneCount}/{todos.length}
@@ -536,7 +536,7 @@ const CalendarPage: React.FC = () => {
                             <p
                               className={`text-sm leading-snug break-words ${
                                 t.completed
-                                  ? 'text-zinc-400 dark:text-zinc-500 line-through'
+                                  ? 'text-text-tertiary line-through'
                                   : 'text-zinc-800 dark:text-zinc-100'
                               }`}
                             >
@@ -544,11 +544,11 @@ const CalendarPage: React.FC = () => {
                             </p>
                           </div>
                           {t.description && (
-                            <p className="text-xs text-zinc-400 dark:text-zinc-500 break-words line-clamp-2">
+                            <p className="text-xs text-text-tertiary break-words line-clamp-2">
                               {t.description}
                             </p>
                           )}
-                          <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition -mt-0.5">
+                          <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition -mt-0.5">
                             <IconBtn onClick={() => openEditForm(t)} title="编辑">
                               <Pencil size={12} />
                             </IconBtn>
@@ -576,14 +576,14 @@ const CalendarPage: React.FC = () => {
                             <p
                               className={`text-sm leading-snug break-words ${
                                 t.completed
-                                  ? 'text-zinc-400 dark:text-zinc-500 line-through'
+                                  ? 'text-text-tertiary line-through'
                                   : 'text-zinc-800 dark:text-zinc-100'
                               }`}
                             >
                               {t.title}
                             </p>
                             {t.description && (
-                              <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5 break-words">
+                              <p className="text-xs text-text-tertiary mt-0.5 break-words">
                                 {t.description}
                               </p>
                             )}
@@ -616,7 +616,7 @@ const CalendarPage: React.FC = () => {
                         <p className="text-sm font-medium leading-snug text-zinc-800 dark:text-zinc-100 break-words">
                           {m.title}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500 dark:text-text-tertiary">
                           {m.start_time && (
                             <span className="flex items-center gap-1">
                               <Clock size={11} />
@@ -632,11 +632,11 @@ const CalendarPage: React.FC = () => {
                           )}
                         </div>
                         {m.description && (
-                          <p className="text-xs text-zinc-400 dark:text-zinc-500 break-words line-clamp-2">
+                          <p className="text-xs text-text-tertiary break-words line-clamp-2">
                             {m.description}
                           </p>
                         )}
-                        <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 transition -mt-0.5">
+                        <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition -mt-0.5">
                           <IconBtn onClick={() => openEditForm(m)} title="编辑">
                             <Pencil size={12} />
                           </IconBtn>
@@ -659,7 +659,7 @@ const CalendarPage: React.FC = () => {
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100 truncate">
                               {m.title}
                             </p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-zinc-500 dark:text-text-tertiary">
                               {m.start_time && (
                                 <span className="flex items-center gap-1">
                                   <Clock size={11} />
@@ -675,7 +675,7 @@ const CalendarPage: React.FC = () => {
                               )}
                             </div>
                             {m.description && (
-                              <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1 break-words">
+                              <p className="text-xs text-text-tertiary mt-1 break-words">
                                 {m.description}
                               </p>
                             )}
@@ -697,7 +697,7 @@ const CalendarPage: React.FC = () => {
 
               {/* 底部统计 */}
               {activeTab === 'todo' && todos.length > 0 && (
-                <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)] text-xs text-zinc-400 dark:text-zinc-500 flex items-center justify-between">
+                <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)] text-xs text-text-tertiary flex items-center justify-between">
                   <span>共 {todos.length} 项</span>
                   <span className="flex items-center gap-1">
                     <CheckCircle2 size={12} className="text-green-500" />
@@ -819,7 +819,7 @@ function EmptyState({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[120px] text-zinc-300 dark:text-zinc-600 gap-2">
       {icon}
-      <p className="text-xs text-zinc-400 dark:text-zinc-500">{text}</p>
+      <p className="text-xs text-text-tertiary">{text}</p>
     </div>
   );
 }

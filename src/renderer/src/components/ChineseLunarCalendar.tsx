@@ -254,7 +254,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           <span key={d.key} className={`h-1 w-1 rounded-full ${d.color}`} title={d.label} />
         ))}
         {overflow > 0 && (
-          <span className="text-[8px] leading-none text-zinc-400 dark:text-zinc-500">
+          <span className="text-[8px] leading-none text-text-tertiary">
             +{overflow}
           </span>
         )}
@@ -334,7 +334,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
                 : isToday
                   ? 'text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]'
                   : isWeekend && !isWorkdayDay && !isHolidayDay
-                    ? 'text-zinc-500 dark:text-zinc-400'
+                    ? 'text-zinc-500 dark:text-text-tertiary'
                     : isHolidayDay
                       ? 'text-red-500 dark:text-red-400'
                       : isWorkdayDay
@@ -366,7 +366,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
                         ? shuJiu
                           ? 'text-sky-600 font-medium dark:text-sky-400'
                           : 'text-orange-500 font-medium dark:text-orange-400'
-                        : 'text-zinc-400 dark:text-zinc-500',
+                        : 'text-text-tertiary',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -382,7 +382,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
                     ? 'text-[var(--color-blue-500)]/80 dark:text-[var(--color-blue-300)]/80'
                     : isWorkdayDay
                       ? 'text-emerald-600/80 dark:text-emerald-400/80'
-                      : 'text-zinc-400 dark:text-zinc-500',
+                      : 'text-text-tertiary',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -431,7 +431,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         {['日', '一', '二', '三', '四', '五', '六'].map((w, i) => (
           <div
             key={w}
-            className={`text-[10px] font-medium tracking-[0.08em] ${i === 0 || i === 6 ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-400 dark:text-zinc-500'}`}
+            className={`text-[10px] font-medium tracking-[0.08em] ${i === 0 || i === 6 ? 'text-zinc-300 dark:text-zinc-600' : 'text-text-tertiary'}`}
           >
             {w}
           </div>

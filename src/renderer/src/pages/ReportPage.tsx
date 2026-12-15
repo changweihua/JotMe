@@ -382,10 +382,10 @@ function ReportPage(): ReactNode {
                 &larr; {t('report.backToGenerate')}
               </Button>
               <span className="text-sm text-zinc-300 dark:text-zinc-600">|</span>
-              <span className="text-sm text-zinc-600 dark:text-zinc-400">
+              <span className="text-sm text-zinc-600 dark:text-text-tertiary">
                 {viewingReport.date_from} {t('common.to')} {viewingReport.date_to}
               </span>
-              <span className="text-xs text-zinc-400">
+              <span className="text-xs text-text-tertiary">
                 {t('report.generatedAt', { time: formatReportDate(viewingReport.generated_at) })}
               </span>
               {viewingReport.model_name && (
@@ -473,7 +473,7 @@ function ReportPage(): ReactNode {
                           availability.logs === 0 &&
                           availability.tasks === 0
                         ? 'text-amber-600 dark:text-amber-400'
-                        : 'text-zinc-400 dark:text-zinc-500'
+                        : 'text-text-tertiary'
                   }`}
                 >
                   {availability === 'invalid'
@@ -489,7 +489,7 @@ function ReportPage(): ReactNode {
                 </span>
               </div>
               {preset === 'custom' && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-zinc-500 dark:text-text-tertiary">
                   <Input
                     type="date"
                     aria-label="开始日期"
@@ -513,10 +513,10 @@ function ReportPage(): ReactNode {
           {status === 'no_data' && !isViewingHistory && (
             <div className="text-center py-10 surface-card shrink-0">
               <FileText className="w-10 h-10 mx-auto text-zinc-300 dark:text-zinc-600 mb-3" />
-              <p className="text-zinc-600 dark:text-zinc-400 font-medium mb-1">
+              <p className="text-zinc-600 dark:text-text-tertiary font-medium mb-1">
                 {t('report.noDataTitle')}
               </p>
-              <p className="text-zinc-400 dark:text-zinc-500 text-sm">
+              <p className="text-text-tertiary text-sm">
                 {t('report.noDataSubtitle')}
               </p>
             </div>
@@ -547,7 +547,7 @@ function ReportPage(): ReactNode {
                 items={[
                   <span
                     key="range"
-                    className="flex items-center gap-1.5 text-[11px] text-zinc-400 dark:text-zinc-500 px-1 whitespace-nowrap"
+                    className="flex items-center gap-1.5 text-[11px] text-text-tertiary px-1 whitespace-nowrap"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     {`${dateFrom} ${t('common.to')} ${dateTo}`}
@@ -669,7 +669,7 @@ function ReportPage(): ReactNode {
               <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
                 {t('report.emptyTitle')}
               </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6 leading-relaxed text-center max-w-md">
+              <p className="text-sm text-zinc-500 dark:text-text-tertiary mb-6 leading-relaxed text-center max-w-md">
                 {t('report.emptyDesc')}
               </p>
               <div className="space-y-3">
@@ -702,7 +702,7 @@ function ReportPage(): ReactNode {
         >
           <div className="surface-card p-4 flex flex-col h-full">
             <div className="flex items-center gap-2 mb-3 shrink-0">
-              <Clock className="w-4 h-4 text-zinc-400" />
+              <Clock className="w-4 h-4 text-text-tertiary" />
               <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
                 {t('report.history')}
               </h3>
@@ -721,7 +721,7 @@ function ReportPage(): ReactNode {
             </div>
 
             {history.length === 0 ? (
-              <p className="text-xs text-zinc-400 dark:text-zinc-500 py-4 text-center">
+              <p className="text-xs text-text-tertiary py-4 text-center">
                 {t('report.noHistory')}
               </p>
             ) : historyOpen ? (
@@ -741,13 +741,13 @@ function ReportPage(): ReactNode {
                     >
                       <div className="flex items-center gap-2">
                         <FileText
-                          className={`w-4 h-4 shrink-0 ${isActive ? 'text-zinc-700 dark:text-zinc-200' : 'text-zinc-400'}`}
+                          className={`w-4 h-4 shrink-0 ${isActive ? 'text-zinc-700 dark:text-zinc-200' : 'text-text-tertiary'}`}
                         />
                         <span className="text-sm text-zinc-700 dark:text-zinc-300 truncate">
                           {report.date_from} {t('common.to')} {report.date_to}
                         </span>
                       </div>
-                      <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1.5 ml-6 line-clamp-2">
+                      <p className="text-xs text-text-tertiary mt-1.5 ml-6 line-clamp-2">
                         {report.content
                           .slice(0, 80)
                           .replace(/[#*\n]/g, ' ')
@@ -755,12 +755,12 @@ function ReportPage(): ReactNode {
                         ...
                       </p>
                       <div className="flex items-center justify-between gap-2 mt-1.5">
-                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                        <span className="text-[11px] text-zinc-500 dark:text-text-tertiary truncate">
                           {report.model_name
                             ? t('report.modelUsed', { model: report.model_name })
                             : ''}
                         </span>
-                        <span className="text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">
+                        <span className="text-[11px] text-text-tertiary shrink-0">
                           {formatReportDate(report.generated_at)}
                         </span>
                       </div>

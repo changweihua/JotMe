@@ -56,7 +56,7 @@ function SummaryCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{label}</p>
+        <p className="text-[11px] font-medium text-zinc-500 dark:text-text-tertiary">{label}</p>
         <p className="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100 leading-none mt-0.5">
           {value}
         </p>
@@ -185,7 +185,7 @@ function ReportsPage(): ReactNode {
               <span className="flex-1" />
             </div>
             {preset === 'custom' && (
-              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-zinc-500 dark:text-text-tertiary">
                 <Input
                   type="date"
                   aria-label="开始日期"
@@ -329,15 +329,15 @@ function ReportsPage(): ReactNode {
                     <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums w-24 shrink-0">
                       {day.date.slice(5)}
                     </span>
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="text-xs text-zinc-500 dark:text-text-tertiary">
                       {t('stats.logLegend')}{' '}
                       <b className="text-zinc-700 dark:text-zinc-200">{day.logs}</b>
                     </span>
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="text-xs text-zinc-500 dark:text-text-tertiary">
                       {t('stats.doneLegend')}{' '}
                       <b className="text-zinc-700 dark:text-zinc-200">{day.tasksDone}</b>
                     </span>
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="text-xs text-zinc-500 dark:text-text-tertiary">
                       {t('reports.meetings')}{' '}
                       <b className="text-zinc-700 dark:text-zinc-200">{day.meetings}</b>
                     </span>
@@ -363,7 +363,7 @@ function ReportsPage(): ReactNode {
         {!loading && !report && (
           <FadeIn className="surface-card p-10 text-center" delay={0.1}>
             <CalendarRange className="w-10 h-10 mx-auto text-zinc-300 dark:text-zinc-600 mb-3" />
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm">{t('reports.noData')}</p>
+            <p className="text-zinc-500 dark:text-text-tertiary text-sm">{t('reports.noData')}</p>
           </FadeIn>
         )}
       </ScrollArea>

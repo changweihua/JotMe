@@ -847,7 +847,7 @@ function SettingsPage(): ReactNode {
           <div className="flex h-full min-h-0 flex-col gap-4 lg:flex-row lg:gap-5">
             <aside className="shrink-0 lg:w-52">
               <div className="surface-card flex h-full min-h-0 flex-col p-2">
-                <p className="hidden px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 lg:block">
+                <p className="hidden px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-text-tertiary lg:block">
                   {t('settings.title')}
                 </p>
                 <nav
@@ -856,7 +856,7 @@ function SettingsPage(): ReactNode {
                 >
                   {SETTINGS_NAV.map((group) => (
                     <div key={group.id} className="lg:mb-2">
-                      <p className="hidden px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 lg:block">
+                      <p className="hidden px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-tertiary lg:block">
                         {t(group.labelKey)}
                       </p>
                       <SidebarMenu className="flex gap-0.5 lg:flex-col">
@@ -872,7 +872,7 @@ function SettingsPage(): ReactNode {
                                 className={`flex items-center gap-2 px-2.5! py-2! min-h-[var(--lg-control-size)]! rounded-[var(--radius-md)]! text-sm! whitespace-nowrap transition-colors! ${
                                   active
                                     ? 'bg-[var(--color-blue-50)]! text-[var(--color-blue-700)]! dark:bg-[var(--color-blue-900)]/30! dark:text-[var(--color-blue-300)]! font-medium!'
-                                    : 'text-zinc-500! dark:text-zinc-400! font-normal! hover:bg-zinc-500/[0.06]! dark:hover:bg-zinc-100/[0.04]!'
+                                    : 'text-zinc-500! dark:text-text-tertiary! font-normal! hover:bg-zinc-500/[0.06]! dark:hover:bg-zinc-100/[0.04]!'
                                 }`}
                               >
                                 <Icon className="w-4! h-4! shrink-0 text-inherit!" />

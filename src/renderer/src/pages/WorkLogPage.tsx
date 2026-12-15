@@ -78,9 +78,8 @@ function AttachmentItem({
   return (
     <div className="group/att relative surface-card rounded-[var(--radius-md)] border border-[var(--color-border)] p-2 flex flex-col items-center gap-1 w-24 shrink-0">
       <Button
-        variant="filled"
         destructive
-        className="absolute top-1 right-1 opacity-0 group-hover/att:opacity-100 transition-opacity z-10"
+        className="absolute top-1 right-1 opacity-0 group-hover/att:opacity-100 focus-visible:opacity-100 transition-opacity z-10"
         onClick={onDelete}
         title={t('worklog.deleteAttachment')}
         aria-label={t('worklog.deleteAttachment')}
@@ -94,7 +93,7 @@ function AttachmentItem({
           className="flex flex-col items-center gap-1 w-full"
         >
           <LinkIcon className="w-6 h-6 text-[var(--color-blue-500)]" />
-          <span className="text-[10px] text-zinc-500 dark:text-zinc-400 text-center line-clamp-2 w-full break-all">
+          <span className="text-[10px] text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
             {att.original_name}
           </span>
         </a>
@@ -108,7 +107,7 @@ function AttachmentItem({
       ) : (
         <div className="flex flex-col items-center gap-1">
           <FileText className="w-6 h-6 text-zinc-500" />
-          <span className="text-[10px] text-zinc-500 dark:text-zinc-400 text-center line-clamp-2 w-full break-all">
+          <span className="text-[10px] text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
             {att.original_name}
           </span>
         </div>
@@ -399,10 +398,10 @@ const LogEntry = memo(function LogEntry({
                 <span>{attCount}</span>
               </Button>
             )}
-            <span className="text-xs text-zinc-400">{formatTime(log.created_at)}</span>
+            <span className="text-xs text-text-tertiary">{formatTime(log.created_at)}</span>
             {deleting ? (
               <div className="flex items-center gap-1">
-                <Button variant="filled" destructive onClick={() => onDelete(log.id)}>
+                <Button destructive onClick={() => onDelete(log.id)}>
                   {t('common.confirm')}
                 </Button>
                 <Button variant="glass" onClick={() => onSetDeleting(null)}>
@@ -486,7 +485,7 @@ const LogEntry = memo(function LogEntry({
                 onChange={setEditDate}
                 ariaLabel={t('worklog.editDateAria')}
               />
-              <span className="text-[10px] text-zinc-400 hidden sm:inline">
+              <span className="text-[10px] text-text-tertiary hidden sm:inline">
                 {t('worklog.editHint')}
               </span>
             </div>
@@ -504,7 +503,7 @@ const LogEntry = memo(function LogEntry({
           >
             <div className="ml-3 mt-1 mb-2 pl-3 border-l-2 border-[var(--color-border)]">
               {atts.length === 0 ? (
-                <p className="text-xs text-zinc-400 py-1">{t('worklog.noAttachments')}</p>
+                <p className="text-xs text-text-tertiary py-1">{t('worklog.noAttachments')}</p>
               ) : (
                 <div className="flex flex-wrap gap-2 py-1">
                   {atts.map((att) => (
@@ -1073,7 +1072,7 @@ function WorkLogPage(): ReactNode {
             />
           </div>
           {input.length > 0 && (
-            <span className="pointer-events-none absolute bottom-1.5 right-[66px] text-[10px] tabular-nums text-zinc-400">
+            <span className="pointer-events-none absolute bottom-1.5 right-[66px] text-[10px] tabular-nums text-text-tertiary">
               {t('worklog.inputStats', {
                 lines: input.split('\n').length,
                 chars: Array.from(input).length,
@@ -1095,7 +1094,6 @@ function WorkLogPage(): ReactNode {
               className="relative surface-card rounded-[var(--radius-md)] border border-[var(--color-border)] p-1.5 flex items-center gap-1.5 w-32"
             >
               <Button
-                variant="filled"
                 destructive
                 type="button"
                 onClick={() => setPendingAttachments((prev) => prev.filter((_, idx) => idx !== i))}
@@ -1113,7 +1111,7 @@ function WorkLogPage(): ReactNode {
               ) : (
                 <FileText className="w-5 h-5 text-zinc-500 shrink-0" />
               )}
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate flex-1">
+              <span className="text-[10px] text-zinc-500 dark:text-text-tertiary truncate flex-1">
                 {a.originalName}
               </span>
             </div>
@@ -1168,12 +1166,12 @@ function WorkLogPage(): ReactNode {
           {searchKeyword ? (
             <>
               <p className="text-zinc-500 text-lg mb-1">{t('worklog.noResults')}</p>
-              <p className="text-zinc-400 text-sm">{t('worklog.tryOtherKeywords')}</p>
+              <p className="text-text-tertiary text-sm">{t('worklog.tryOtherKeywords')}</p>
             </>
           ) : (
             <>
               <p className="text-zinc-500 text-lg mb-1">{t('worklog.emptyTitle')}</p>
-              <p className="text-zinc-400 text-sm">{t('worklog.emptySubtitle')}</p>
+              <p className="text-text-tertiary text-sm">{t('worklog.emptySubtitle')}</p>
             </>
           )}
         </Fade>
@@ -1184,7 +1182,7 @@ function WorkLogPage(): ReactNode {
               entries={Array.from(grouped.entries())}
               renderCard={(dateKey, dateLogs, cardIdx) => (
                 <>
-                  <h3 className="text-sm font-medium text-zinc-400 dark:text-zinc-500 mb-2">
+                  <h3 className="text-sm font-medium text-text-tertiary mb-2">
                     {formatDate(dateKey + 'T00:00:00', resolvedLanguage)}
                   </h3>
                   <motion.div

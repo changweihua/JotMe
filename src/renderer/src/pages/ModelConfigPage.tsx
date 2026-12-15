@@ -258,7 +258,7 @@ function ChatEditForm({
         {/* Provider 类型选择器 — 新增和编辑均显示，点击可切换 */}
         {
           <div className="mb-4">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-2">
               选择 Provider 类型
             </label>
             <RadioGroup
@@ -288,7 +288,7 @@ function ChatEditForm({
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               名称
             </label>
             <Input
@@ -298,7 +298,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               模型名称
             </label>
             <Input
@@ -310,7 +310,7 @@ function ChatEditForm({
           </div>
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             API 地址
           </label>
           <Input
@@ -321,7 +321,7 @@ function ChatEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             API Key
           </label>
           <Input
@@ -333,7 +333,7 @@ function ChatEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             自定义 Headers (JSON)
           </label>
           <textarea
@@ -346,7 +346,7 @@ function ChatEditForm({
         </div>
         <div className="grid grid-cols-4 gap-3 mb-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               Temperature
             </label>
             <Input
@@ -362,7 +362,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               Max Tokens
             </label>
             <Input
@@ -375,7 +375,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               Top P
             </label>
             <Input
@@ -389,7 +389,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               Top K
             </label>
             <Input
@@ -403,7 +403,7 @@ function ChatEditForm({
           </div>
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             系统提示词 (System Prompt)
           </label>
           <textarea
@@ -415,18 +415,18 @@ function ChatEditForm({
           />
         </div>
         <div className="flex items-center gap-3 mb-3">
-          <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">流式输出</label>
+          <label className="text-xs font-medium text-zinc-600 dark:text-text-tertiary">流式输出</label>
           <Switch
             checked={editing.stream}
             onCheckedChange={(next) => onChange({ ...editing, stream: next })}
             aria-label="流式输出"
           />
-          <span className="text-xs text-zinc-400">{editing.stream ? '开启' : '关闭'}</span>
+          <span className="text-xs text-text-tertiary">{editing.stream ? '开启' : '关闭'}</span>
         </div>
 
         {/* 计费类型 */}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1.5">
             计费方式
           </label>
           <BillingTypeSelector
@@ -438,7 +438,7 @@ function ChatEditForm({
         {/* 配额限制 */}
         {editing.billingType === 'calls' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               每日调用限额（0=不限）
             </label>
             <Input
@@ -454,7 +454,7 @@ function ChatEditForm({
         )}
         {editing.billingType === 'tokens' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               每月 Token 限额（0=不限）
             </label>
             <Input
@@ -469,7 +469,7 @@ function ChatEditForm({
           </div>
         )}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             额度共享组（同组共享计数）
           </label>
           <Input
@@ -503,7 +503,7 @@ function EmbedEditForm({
         {/* Provider 类型选择器 — 新增和编辑均显示，点击可切换 */}
         {
           <div className="mb-4">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-2">
               选择 Provider 类型
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -523,7 +523,7 @@ function EmbedEditForm({
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               名称
             </label>
             <Input
@@ -533,7 +533,7 @@ function EmbedEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               模型名称
             </label>
             <Input
@@ -545,7 +545,7 @@ function EmbedEditForm({
           </div>
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             向量维度
           </label>
           <Input
@@ -557,7 +557,7 @@ function EmbedEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             API 地址
           </label>
           <Input
@@ -568,7 +568,7 @@ function EmbedEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             自定义 Headers (JSON)
           </label>
           <textarea
@@ -580,7 +580,7 @@ function EmbedEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             API Key
           </label>
           <Input
@@ -594,7 +594,7 @@ function EmbedEditForm({
 
         {/* 计费类型 */}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1.5">
             计费方式
           </label>
           <BillingTypeSelector
@@ -605,7 +605,7 @@ function EmbedEditForm({
 
         {editing.billingType === 'calls' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               每日调用限额（0=不限）
             </label>
             <Input
@@ -621,7 +621,7 @@ function EmbedEditForm({
         )}
         {editing.billingType === 'tokens' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
               每月 Token 限额（0=不限）
             </label>
             <Input
@@ -636,7 +636,7 @@ function EmbedEditForm({
           </div>
         )}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
             额度共享组（同组共享计数）
           </label>
           <Input
@@ -910,7 +910,7 @@ export default function ModelConfigPage(): ReactNode {
             <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-1">
               AI 模型配置
             </h1>
-            <p className="text-xs text-zinc-400 mb-3">
+            <p className="text-xs text-text-tertiary mb-3">
               统一管理 Chat 和 Embedding 模型。支持按 Provider 筛选、计费方式标记和 Token 限额管理。
             </p>
 
@@ -948,7 +948,7 @@ export default function ModelConfigPage(): ReactNode {
                   <div
                     className={`flex items-center gap-2 flex-wrap ${chatFilterCollapsed ? 'hidden sm:flex' : 'flex'}`}
                   >
-                    <span className="text-xs text-zinc-400 mr-1">筛选：</span>
+                    <span className="text-xs text-text-tertiary mr-1">筛选：</span>
                     <SegmentedControlFill
                       className="flex-1"
                       aria-label="按 Provider 筛选"
@@ -969,7 +969,7 @@ export default function ModelConfigPage(): ReactNode {
                   <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     模型列表（点击设为默认）
                     {chatProviderFilter && (
-                      <span className="text-xs text-zinc-400 ml-2">
+                      <span className="text-xs text-text-tertiary ml-2">
                         共 {filteredChat.length} 个
                       </span>
                     )}
@@ -988,7 +988,7 @@ export default function ModelConfigPage(): ReactNode {
                 </div>
 
                 {filteredChat.length === 0 && !chatIsNew && (
-                  <p className="text-xs text-zinc-400 text-center py-4">
+                  <p className="text-xs text-text-tertiary text-center py-4">
                     {chatProviderFilter
                       ? `没有 ${getProviderName(chatProviderFilter)} 的模型`
                       : '暂无配置'}
@@ -1022,7 +1022,7 @@ export default function ModelConfigPage(): ReactNode {
                             <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all leading-tight">
                               {c.name || '未命名'}
                             </span>
-                            <div className="text-[11px] text-zinc-400 truncate">
+                            <div className="text-[11px] text-text-tertiary truncate">
                               {c.model} · {c.baseURL?.replace(/https?:\/\//, '').slice(0, 40)}
                             </div>
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -1030,7 +1030,7 @@ export default function ModelConfigPage(): ReactNode {
                                 默认
                               </span>
                               {c.provider && (
-                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-medium rounded">
+                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-[10px] font-medium rounded">
                                   {getProviderName(c.provider)}
                                 </span>
                               )}
@@ -1058,7 +1058,6 @@ export default function ModelConfigPage(): ReactNode {
                             />
                             {chatConfigs.length > 1 && (
                               <Button
-                                variant="filled"
                                 destructive
                                 aria-label="删除"
                                 title="删除"
@@ -1101,7 +1100,7 @@ export default function ModelConfigPage(): ReactNode {
                   <div
                     className={`flex items-center gap-2 flex-wrap ${embedFilterCollapsed ? 'hidden sm:flex' : 'flex'}`}
                   >
-                    <span className="text-xs text-zinc-400 mr-1">筛选：</span>
+                    <span className="text-xs text-text-tertiary mr-1">筛选：</span>
                     <SegmentedControlFill
                       className="flex-1"
                       aria-label="按 Provider 筛选"
@@ -1122,7 +1121,7 @@ export default function ModelConfigPage(): ReactNode {
                   <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     模型列表（点击设为默认）
                     {embedProviderFilter && (
-                      <span className="text-xs text-zinc-400 ml-2">
+                      <span className="text-xs text-text-tertiary ml-2">
                         共 {filteredEmbed.length} 个
                       </span>
                     )}
@@ -1141,7 +1140,7 @@ export default function ModelConfigPage(): ReactNode {
                 </div>
 
                 {filteredEmbed.length === 0 && !embedIsNew && (
-                  <p className="text-xs text-zinc-400 text-center py-4">
+                  <p className="text-xs text-text-tertiary text-center py-4">
                     {embedProviderFilter
                       ? `没有 ${getProviderName(embedProviderFilter)} 的模型`
                       : '暂无配置'}
@@ -1168,7 +1167,7 @@ export default function ModelConfigPage(): ReactNode {
                             <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all leading-tight">
                               {e.name || '未命名'}
                             </span>
-                            <div className="text-[11px] text-zinc-400 truncate">
+                            <div className="text-[11px] text-text-tertiary truncate">
                               {e.model} · {e.baseURL?.replace(/https?:\/\//, '').slice(0, 40)} ·
                               dim=
                               {e.dimension}
@@ -1178,7 +1177,7 @@ export default function ModelConfigPage(): ReactNode {
                                 默认
                               </span>
                               {e.provider && (
-                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-[10px] font-medium rounded">
+                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-[10px] font-medium rounded">
                                   {getProviderName(e.provider)}
                                 </span>
                               )}
@@ -1206,7 +1205,6 @@ export default function ModelConfigPage(): ReactNode {
                             />
                             {embedConfigs.length > 1 && (
                               <Button
-                                variant="filled"
                                 destructive
                                 aria-label="删除"
                                 title="删除"

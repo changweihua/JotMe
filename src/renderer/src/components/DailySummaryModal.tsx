@@ -107,7 +107,7 @@ function StatBlock({
           {icon}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-medium text-zinc-400 dark:text-zinc-500 mb-0.5">{label}</p>
+          <p className="text-[11px] font-medium text-text-tertiary mb-0.5">{label}</p>
           <p className="text-[32px] font-extrabold leading-none tabular-nums text-zinc-900 dark:text-zinc-100">
             {display}
           </p>
@@ -125,7 +125,7 @@ function MiniBarChart({ data, today }: { data: DailyEntry[]; today: string }): R
   return (
     <FadeIn delay={0.5}>
       <div className="surface-card p-5">
-        <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-3">最近 7 天</p>
+        <p className="text-xs font-medium text-text-tertiary mb-3">最近 7 天</p>
         <div className="flex items-end gap-1.5 h-[60px]">
           {data.map((day, i) => {
             const total = day.log_count + day.task_completed;
@@ -150,7 +150,7 @@ function MiniBarChart({ data, today }: { data: DailyEntry[]; today: string }): R
                   }}
                 />
                 <span
-                  className={`text-[10px] ${isToday ? 'font-semibold text-[var(--color-blue-500)] dark:text-[var(--color-blue-400)]' : 'text-zinc-400 dark:text-zinc-500'}`}
+                  className={`text-[10px] ${isToday ? 'font-semibold text-[var(--color-blue-500)] dark:text-[var(--color-blue-400)]' : 'text-text-tertiary'}`}
                 >
                   {weekDayNames[dayOfWeek]}
                 </span>
@@ -330,7 +330,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
             <p className="mt-3 text-base font-bold text-zinc-900 dark:text-zinc-100">
               从今天的第一件事开始
             </p>
-            <p className="mt-2 text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="mt-2 text-[13px] text-zinc-500 dark:text-text-tertiary leading-relaxed">
               完成一件事或写一条日志，明天打开时这里会有一份回顾。
             </p>
             {stats.totalTasksActive > 0 && (
@@ -346,12 +346,12 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
       {/* 底部页脚：日期与摘要标签放这里，避免和主标题抢层级 */}
       <FadeIn delay={0.7}>
         <div className="mt-4 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-          <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-center text-xs text-zinc-500 dark:text-text-tertiary">
             <span className="font-medium text-zinc-600 dark:text-zinc-300">每日工作摘要</span>
             <span className="mx-1.5 text-zinc-300 dark:text-zinc-600">·</span>
             {focusDateDisplay} · {dateSuffix}
           </p>
-          <p className="mt-1 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="mt-1 text-center text-[11px] text-text-tertiary">
             点击任意处或按 ESC 关闭
           </p>
         </div>

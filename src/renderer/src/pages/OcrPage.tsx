@@ -81,7 +81,7 @@ function ModelPanel({
             <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
               本地 OCR 识别
             </h2>
-            <p className="text-[11px] text-zinc-400 dark:text-zinc-500">ONNX + WebGPU</p>
+            <p className="text-[11px] text-text-tertiary">ONNX + WebGPU</p>
           </div>
         </div>
       </div>
@@ -89,7 +89,7 @@ function ModelPanel({
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
-          <span className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+          <span className="text-xs text-zinc-500 dark:text-text-tertiary flex items-center gap-1.5">
             <Zap size={12} /> 运行状态
           </span>
           <span className={`text-xs font-medium flex items-center gap-1.5 ${statusMeta.text}`}>
@@ -111,7 +111,7 @@ function ModelPanel({
 
         {/* 识别类型 */}
         <div>
-          <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
             识别类型
           </label>
           <Combobox
@@ -124,7 +124,7 @@ function ModelPanel({
 
         {/* 具体模型 */}
         <div>
-          <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
             具体模型
           </label>
           <Combobox
@@ -134,7 +134,7 @@ function ModelPanel({
             items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
           />
           <p
-            className="mt-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 truncate"
+            className="mt-1.5 text-[10px] text-text-tertiary truncate"
             title={currentModel}
           >
             {currentModel}
@@ -181,7 +181,6 @@ function ModelPanel({
             <p className="text-[10px] text-red-400/70 mt-1.5">可尝试切换镜像或更换模型</p>
             <Button
               variant="filled"
-              destructive
               className="mt-2 w-full"
               icon={<RotateCcw />}
               disabled={isLoading}
@@ -194,7 +193,7 @@ function ModelPanel({
       </div>
 
       <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)]">
-        <p className="text-[10px] text-zinc-400 dark:text-zinc-500 text-center">
+        <p className="text-[10px] text-text-tertiary text-center">
           WebGPU {IS_WEBGPU_AVAILABLE ? '已启用' : '未支持'} · {status}
         </p>
       </div>
@@ -433,7 +432,7 @@ function OcrPageContent() {
                 <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
                   点击选择、拖拽或粘贴图片
                 </p>
-                <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+                <p className="text-xs text-text-tertiary mt-1">
                   支持 PNG / JPG / WebP，可直接 Ctrl+V 粘贴截图
                 </p>
                 <input
@@ -455,7 +454,7 @@ function OcrPageContent() {
                   icon={<X />}
                   aria-label="移除图片"
                   title="移除图片"
-                  className="absolute top-5 right-5 z-10 bg-black/40 hover:bg-black/60 text-white opacity-0 group-hover:opacity-100"
+                  className="absolute top-5 right-5 z-10 bg-black/40 hover:bg-black/60 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                   onClick={clearImage}
                 />
                 <img
@@ -466,7 +465,7 @@ function OcrPageContent() {
                 />
                 <div className="flex items-center justify-between mt-2.5 px-1">
                   <span
-                    className="text-xs text-zinc-400 dark:text-zinc-500 truncate max-w-[70%]"
+                    className="text-xs text-text-tertiary truncate max-w-[70%]"
                     title={imageFile?.name}
                   >
                     {imageFile?.name}
@@ -505,12 +504,12 @@ function OcrPageContent() {
             {(ocrResult || isGenerating) && (
               <div className="surface-card p-4 relative group">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
                     识别结果
                   </h3>
                   {ocrResult && !isGenerating && (
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-zinc-400">{charCount} 字符</span>
+                      <span className="text-[10px] text-text-tertiary">{charCount} 字符</span>
                       <Button
                         icon={copied ? <Check className="text-green-500" /> : <Copy />}
                         aria-label="复制结果"
@@ -523,7 +522,7 @@ function OcrPageContent() {
                 {isGenerating && !ocrResult ? (
                   <div className="flex items-center gap-2 py-2">
                     <Spinner size="sm" className="text-emerald-500" />
-                    <span className="text-xs text-zinc-400">正在识别文字...</span>
+                    <span className="text-xs text-text-tertiary">正在识别文字...</span>
                   </div>
                 ) : (
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800 dark:text-zinc-100 select-text">

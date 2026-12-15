@@ -161,7 +161,7 @@ export function DatePicker({
         onClick={() => setOpen((prev) => !prev)}
         className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-xs rounded-[var(--radius-md)] border border-[var(--color-border)] outline-none transition-colors surface-input dark:text-zinc-100 hover:border-[var(--color-border-strong)] focus:border-zinc-400 ${className}`}
       >
-        <CalendarDays className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+        <CalendarDays className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
         <span className="whitespace-nowrap">{displayDate}</span>
       </button>
 
@@ -205,8 +205,8 @@ export function DatePicker({
                   key={weekday + i}
                   className={`h-[var(--lg-control-size)] flex items-center justify-center text-[10px] font-medium ${
                     i === 0 || i === 6
-                      ? 'text-zinc-400 dark:text-zinc-500'
-                      : 'text-zinc-500 dark:text-zinc-400'
+                      ? 'text-text-tertiary'
+                      : 'text-zinc-500 dark:text-text-tertiary'
                   }`}
                 >
                   {weekday}
@@ -236,7 +236,7 @@ export function DatePicker({
                             isToday
                               ? 'text-[var(--color-blue-600)] ring-1 ring-[var(--color-blue-400)]/60 dark:text-[var(--color-blue-400)]'
                               : isWeekend
-                                ? 'text-zinc-400 dark:text-zinc-500'
+                                ? 'text-text-tertiary'
                                 : 'text-zinc-700 dark:text-zinc-200'
                           }`
                     }`}
@@ -248,7 +248,7 @@ export function DatePicker({
             </div>
 
             <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--color-border)]">
-              <span className="text-[10px] text-zinc-400 truncate">{displayDate}</span>
+              <span className="text-[10px] text-text-tertiary truncate">{displayDate}</span>
               <button
                 type="button"
                 onClick={() => {

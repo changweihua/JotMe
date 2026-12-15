@@ -148,10 +148,10 @@ const StreamingMessage = memo(function StreamingMessage({
         </div>
         {revealed && (
           <>
-            <div className="text-[10px] text-zinc-400 dark:text-zinc-500">
+            <div className="text-[10px] text-text-tertiary">
               {estimateTokens(content)} tokens
             </div>
-            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+            <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150">
               <ChatMessageActions content={content} />
             </div>
           </>
@@ -176,11 +176,11 @@ function ThinkingPanel({ reasoning }: { reasoning: string }) {
       >
         <span className="text-sm">🧠</span>
         <span>思考过程</span>
-        <span className="text-zinc-400 dark:text-zinc-500">({reasoning.length} 字符)</span>
+        <span className="text-text-tertiary">({reasoning.length} 字符)</span>
         <span className="ml-auto text-xs">{expanded ? '▼' : '▶'}</span>
       </Button>
       {expanded && (
-        <div className="px-3 py-2 surface-inset text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
+        <div className="px-3 py-2 surface-inset text-xs text-zinc-600 dark:text-text-tertiary whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
           {reasoning}
         </div>
       )}
@@ -211,7 +211,7 @@ function ConversationSidebar({
       </div>
       <ScrollArea className="flex-1 py-2 [&_.lg-scroll-view]:space-y-1.5 [&_.lg-scroll-view]:scrollbar-thin">
         {conversations.length === 0 && (
-          <div className="px-4 py-8 text-center text-zinc-400 dark:text-zinc-500 text-sm">
+          <div className="px-4 py-8 text-center text-text-tertiary text-sm">
             <MessageSquare size={32} className="mx-auto mb-2 opacity-40" />
             暂无会话
           </div>
@@ -229,16 +229,15 @@ function ConversationSidebar({
             <MessageSquare size={15} className="shrink-0 opacity-50" />
             <div className="flex-1 min-w-0">
               <div className="text-sm truncate">{conv.title}</div>
-              <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+              <div className="text-[11px] text-text-tertiary mt-0.5">
                 {conv.messages.length} 条消息 · {formatTime(conv.updatedAt)}
               </div>
             </div>
             <Button
-              variant="filled"
               destructive
               icon={<Trash2 />}
               aria-label="删除会话"
-              className="shrink-0 opacity-0 group-hover:opacity-100"
+              className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(conv.id);
@@ -318,7 +317,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
 
         {/* 会话信息 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-          <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+          <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
             会话信息
           </h4>
           <div className="space-y-1.5">
@@ -329,18 +328,18 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
 
         {/* 费用估算 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-          <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+          <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
             费用估算
           </h4>
           <div className="surface-card p-3 space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-500 dark:text-zinc-400">输入</span>
+              <span className="text-zinc-500 dark:text-text-tertiary">输入</span>
               <span className="font-mono text-zinc-700 dark:text-zinc-300">
                 ${costEstimate.inputCost.toFixed(4)}
               </span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-500 dark:text-zinc-400">输出</span>
+              <span className="text-zinc-500 dark:text-text-tertiary">输出</span>
               <span className="font-mono text-zinc-700 dark:text-zinc-300">
                 ${costEstimate.outputCost.toFixed(4)}
               </span>
@@ -352,7 +351,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
               </span>
             </div>
           </div>
-          <p className="text-[10px] text-zinc-400 dark:text-zinc-500 leading-tight">
+          <p className="text-[10px] text-text-tertiary leading-tight">
             基于 DeepSeek 定价估算（输入 $0.50/M，输出 $2.00/M）
           </p>
         </div>
@@ -360,7 +359,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
         {/* 每条消息的 Token 使用 */}
         {messages.filter((m) => m.tokenUsage).length > 0 && (
           <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-            <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+            <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
               逐条明细
             </h4>
             <div className="space-y-1 max-h-48 overflow-y-auto">
@@ -372,10 +371,10 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
                     <span
                       className={`shrink-0 w-1 h-1 rounded-full ${m.role === 'user' ? 'bg-[var(--color-blue-400)]' : 'bg-emerald-400'}`}
                     />
-                    <span className="text-zinc-400 dark:text-zinc-500 shrink-0">
+                    <span className="text-text-tertiary shrink-0">
                       {m.role === 'user' ? '用户' : 'AI'}
                     </span>
-                    <span className="flex-1 truncate text-zinc-500 dark:text-zinc-400">
+                    <span className="flex-1 truncate text-zinc-500 dark:text-text-tertiary">
                       {m.content.slice(0, 30)}...
                     </span>
                     <span className="font-mono text-zinc-600 dark:text-zinc-300 shrink-0">
@@ -416,7 +415,7 @@ function StatCard({
     >
       <div className="flex items-center gap-2 mb-1">
         <span className={iconTone[color] || iconTone.blue}>{icon}</span>
-        <span className="text-xs text-zinc-500 dark:text-zinc-400">{label}</span>
+        <span className="text-xs text-zinc-500 dark:text-text-tertiary">{label}</span>
       </div>
       <div className="text-lg font-bold text-zinc-800 dark:text-zinc-100 font-mono">{value}</div>
     </div>
@@ -426,7 +425,7 @@ function StatCard({
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between text-xs">
-      <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
+      <span className="text-zinc-500 dark:text-text-tertiary">{label}</span>
       <span className="font-mono text-zinc-700 dark:text-zinc-300">{value}</span>
     </div>
   );
@@ -950,7 +949,7 @@ export default function ChatPage() {
                     <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">
                       AI 对话助手
                     </h2>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md">
+                    <p className="text-sm text-zinc-500 dark:text-text-tertiary max-w-md">
                       选择模型配置，输入消息开始对话。支持流式输出、思考过程展示和 Token 用量统计。
                     </p>
                   </div>
@@ -998,13 +997,13 @@ export default function ChatPage() {
                             )}
                           </div>
                           <div
-                            className={`text-[10px] text-zinc-400 dark:text-zinc-500 ${isUser ? 'text-right' : ''}`}
+                            className={`text-[10px] text-text-tertiary ${isUser ? 'text-right' : ''}`}
                           >
                             {msgTokens} tokens
                           </div>
                           {/* 操作栏：hover 时显示 */}
                           <div
-                            className={`opacity-0 group-hover:opacity-100 transition-opacity duration-150 ${isUser ? 'flex justify-end' : ''}`}
+                            className={`opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 ${isUser ? 'flex justify-end' : ''}`}
                           >
                             <ChatMessageActions content={msg.content} isUser={isUser} />
                           </div>
@@ -1039,7 +1038,7 @@ export default function ChatPage() {
                     placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
                     disabled={isStreaming}
                     rows={1}
-                    className="flex-1 min-w-0 bg-transparent text-sm text-zinc-800 dark:text-zinc-100 resize-none outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500 disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
+                    className="flex-1 min-w-0 bg-transparent text-sm text-zinc-800 dark:text-zinc-100 resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-zinc-500 disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
                     onInput={(e) => {
                       const target = e.target as HTMLTextAreaElement;
                       target.style.height = 'auto';
@@ -1048,7 +1047,6 @@ export default function ChatPage() {
                   />
                   <Button
                     variant="filled"
-                    destructive={isStreaming}
                     aria-label={isStreaming ? '取消' : '发送'}
                     title={isStreaming ? '取消' : '发送'}
                     className="shrink-0"
@@ -1063,7 +1061,7 @@ export default function ChatPage() {
                     icon={isStreaming ? <X /> : <Send />}
                   />
                 </div>
-                <div className="max-w-4xl mx-auto mt-1.5 px-1 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
+                <div className="max-w-4xl mx-auto mt-1.5 px-1 flex items-center justify-between text-[11px] text-text-tertiary">
                   {retryInfo && (
                     <span className="text-amber-500 dark:text-amber-400">
                       连接中断，第 {retryInfo.attempt}/{retryInfo.maxRetries} 次重连中...

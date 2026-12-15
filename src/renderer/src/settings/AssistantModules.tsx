@@ -94,7 +94,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
   return (
     <SettingsCard title={t('settings.navTts')} description={t('settings.descTts')}>
       {!c.ttsSupported ? (
-        <p className="text-xs text-zinc-400">{t('settings.ttsUnavailable')}</p>
+        <p className="text-xs text-text-tertiary">{t('settings.ttsUnavailable')}</p>
       ) : (
         <div className="space-y-5">
           <SettingField label={t('settings.ttsVoice')} help={t('settings.ttsVoiceHelp')}>
@@ -115,7 +115,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsVolume')}</span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                <span className="text-xs tabular-nums text-zinc-500 dark:text-text-tertiary">
                   {c.ttsVolume}%
                 </span>
               </span>
@@ -135,7 +135,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsRate')}</span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                <span className="text-xs tabular-nums text-zinc-500 dark:text-text-tertiary">
                   ×{(c.ttsRate / 100).toFixed(1)}
                 </span>
               </span>
@@ -155,7 +155,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsPitch')}</span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                <span className="text-xs tabular-nums text-zinc-500 dark:text-text-tertiary">
                   ×{(c.ttsPitch / 100).toFixed(1)}
                 </span>
               </span>

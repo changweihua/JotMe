@@ -12,7 +12,7 @@ export function UpdatesModule({ c }: { c: SettingsController }): ReactNode {
       ? 'text-red-500'
       : updateState.status === 'downloaded' || updateState.status === 'not_available'
         ? 'text-green-600 dark:text-green-400'
-        : 'text-zinc-400';
+        : 'text-text-tertiary';
   const statusIcon =
     updateState.status === 'downloaded' || updateState.status === 'not_available' ? (
       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -64,8 +64,8 @@ export function AboutModule({ c }: { c: SettingsController }): ReactNode {
   const { t } = c;
   return (
     <SettingsCard title={t('settings.navAbout')} description={t('settings.descAbout')}>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">JotMe {c.currentVersion}</p>
-      <p className="text-xs text-zinc-400 mt-1">{t('settings.aboutText')}</p>
+      <p className="text-sm text-zinc-500 dark:text-text-tertiary">JotMe {c.currentVersion}</p>
+      <p className="text-xs text-text-tertiary mt-1">{t('settings.aboutText')}</p>
       <Button
         variant="glass"
         className="mt-3"

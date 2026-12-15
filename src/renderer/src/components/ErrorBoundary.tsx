@@ -52,15 +52,15 @@ export class ErrorBoundary extends Component<Props, State> {
                 <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
                   页面出现错误
                 </h2>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-1 leading-relaxed">
+                <p className="text-sm text-zinc-500 dark:text-text-tertiary mb-1 leading-relaxed">
                   {this.state.error?.message || '未知错误'}
                 </p>
                 {this.state.errorInfo && (
                   <details className="mt-3 text-left">
-                    <summary className="text-xs text-zinc-400 dark:text-zinc-500 cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
+                    <summary className="text-xs text-text-tertiary cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
                       查看错误详情
                     </summary>
-                    <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-[11px] text-zinc-600 dark:text-zinc-400 overflow-x-auto leading-relaxed border border-[var(--color-border)]">
+                    <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-[11px] text-zinc-600 dark:text-text-tertiary overflow-x-auto leading-relaxed border border-[var(--color-border)]">
                       {this.state.errorInfo}
                     </pre>
                   </details>

@@ -338,7 +338,6 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           >
             <img src={mat.image.src} alt="素材" className="w-16 h-16 object-contain" />
             <Button
-              variant="filled"
               destructive
               aria-label="删除素材"
               className="absolute -top-2 -right-2"
@@ -622,8 +621,7 @@ function ProcessorCore() {
             预览
           </Button>
           <Button
-            variant="filled"
-            destructive
+            variant="glass"
             icon={<RotateCcw />}
             onClick={handleResetEditor}
             disabled={!imageLoaded}
@@ -758,7 +756,7 @@ function ProcessorCore() {
             </div>
           </div>
 
-          <div className="mt-2 text-center text-xs text-zinc-400 dark:text-zinc-500 border-t border-[var(--color-border)] pt-2 w-full">
+          <div className="mt-2 text-center text-xs text-text-tertiary border-t border-[var(--color-border)] pt-2 w-full">
             点击预览图全屏查看 · 点击「预览」更新效果
           </div>
         </div>

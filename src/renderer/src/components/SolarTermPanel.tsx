@@ -21,7 +21,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
           <Leaf size={12} />
           节气物候
         </span>
-        <span className="text-[10px] text-zinc-400 dark:text-zinc-500">
+        <span className="text-[10px] text-text-tertiary">
           距{info.nextTerm} · {info.nextTermDate} · 还有 {info.daysToNext} 天
         </span>
       </div>
@@ -30,7 +30,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
         <span className="text-[15px] font-semibold text-zinc-800 dark:text-zinc-100">
           {info.term}
         </span>
-        <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+        <span className="text-[11px] text-zinc-500 dark:text-text-tertiary">
           第 {info.termDay} 天 · {info.currentHou.order}
         </span>
       </div>
@@ -48,7 +48,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
                 className={`text-[10px] font-medium ${
                   hou.current
                     ? 'text-amber-700 dark:text-amber-300'
-                    : 'text-zinc-400 dark:text-zinc-500'
+                    : 'text-text-tertiary'
                 }`}
               >
                 {hou.order}
@@ -57,7 +57,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
                 className={`text-[11px] font-medium ${
                   hou.current
                     ? 'text-zinc-800 dark:text-zinc-100'
-                    : 'text-zinc-500 dark:text-zinc-400'
+                    : 'text-zinc-500 dark:text-text-tertiary'
                 }`}
               >
                 {hou.name}
@@ -68,7 +68,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500 dark:text-text-tertiary">
               {hou.desc}
             </p>
           </div>
@@ -93,7 +93,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
       )}
 
       {info.shuJiu?.song && (
-        <p className="mt-1 text-[10px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+        <p className="mt-1 text-[10px] leading-relaxed text-text-tertiary">
           {info.shuJiu.song}
         </p>
       )}

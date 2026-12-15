@@ -160,7 +160,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                           ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                           : isSavedInPreview
                             ? 'border-zinc-400 dark:border-zinc-500 text-zinc-600 dark:text-zinc-300'
-                            : 'border-[var(--color-border)] text-zinc-600 dark:text-zinc-400 hover:bg-[var(--color-surface-inset)]'
+                            : 'border-[var(--color-border)] text-zinc-600 dark:text-text-tertiary hover:bg-[var(--color-surface-inset)]'
                     }`}
                   >
                     <span
@@ -221,7 +221,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
               </span>
             </div>
             <div className="mt-3 p-3 rounded-md bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
-              <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs leading-relaxed text-zinc-500 dark:text-text-tertiary">
                 {t('settings.fontLicenseNotice')}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -306,7 +306,7 @@ export function StartupModule({ c }: { c: SettingsController }): ReactNode {
             )
           }
         />
-        <p className="text-xs text-zinc-400 -mt-2">{t('settings.autoLaunchHint')}</p>
+        <p className="text-xs text-text-tertiary -mt-2">{t('settings.autoLaunchHint')}</p>
 
         <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
           <SettingRow

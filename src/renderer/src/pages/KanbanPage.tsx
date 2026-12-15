@@ -214,7 +214,7 @@ function SortableTaskCard({
       ? 'text-red-500'
       : dueStatus === 'soon'
         ? 'text-amber-600 dark:text-amber-500'
-        : 'text-zinc-500 dark:text-zinc-400';
+        : 'text-zinc-500 dark:text-text-tertiary';
 
   const canEdit = task.status !== 'done' && onUpdate;
 
@@ -282,7 +282,7 @@ function SortableTaskCard({
         <button
           {...attributes}
           {...listeners}
-          className="mt-0.5 p-0.5 text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 cursor-grab active:cursor-grabbing shrink-0"
+          className="mt-0.5 p-0.5 text-text-tertiary hover:text-zinc-600 dark:text-zinc-400 dark:hover:text-zinc-300 cursor-grab active:cursor-grabbing shrink-0"
         >
           <GripVertical className="w-4 h-4" />
         </button>
@@ -294,7 +294,7 @@ function SortableTaskCard({
             {task.title}
           </p>
           {task.description && (
-            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 prose prose-sm max-w-none">
+            <div className="text-xs text-zinc-500 dark:text-text-tertiary mt-1 prose prose-sm max-w-none">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
             </div>
           )}
@@ -315,7 +315,7 @@ function SortableTaskCard({
                   variant="glass"
                   icon={<Calendar />}
                   onClick={openPicker}
-                  className="opacity-0 group-hover:opacity-100 transition-all"
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
                 >
                   {t('kanban.due')}
                 </Button>
@@ -338,7 +338,7 @@ function SortableTaskCard({
                 variant="glass"
                 icon={<Pencil />}
                 onClick={startEdit}
-                className="opacity-0 group-hover:opacity-100 transition-all"
+                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
                 aria-label={t('kanban.editTask')}
               />
             )}
@@ -347,7 +347,7 @@ function SortableTaskCard({
               icon={<Trash2 />}
               destructive
               onClick={() => onDelete(task.id)}
-              className="opacity-0 group-hover:opacity-100 transition-all"
+              className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
               aria-label={t('kanban.deleteTask')}
             />
           </div>
@@ -392,7 +392,7 @@ function SortableTaskCard({
           />
           {editDesc && (
             <div className="p-2 border border-[var(--color-border)] rounded surface-inset">
-              <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mb-0.5">预览：</p>
+              <p className="text-[10px] text-zinc-500 dark:text-text-tertiary mb-0.5">预览：</p>
               <div className="text-xs prose prose-sm max-w-none">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
               </div>
@@ -866,7 +866,7 @@ function KanbanPage(): ReactNode {
                             />
                           ))}
                           {columnTasks.length === 0 && (
-                            <div className="text-center py-8 text-xs text-zinc-500 dark:text-zinc-400">
+                            <div className="text-center py-8 text-xs text-zinc-500 dark:text-text-tertiary">
                               {t('kanban.dropHere')}
                             </div>
                           )}
@@ -950,9 +950,9 @@ function KanbanPage(): ReactNode {
           >
             {!draftOpen && (
               <div className="flex flex-col items-center gap-1 pt-3">
-                <Archive className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                <Archive className="w-4 h-4 text-zinc-500 dark:text-text-tertiary" />
                 <span
-                  className="text-xs text-zinc-500 dark:text-zinc-400"
+                  className="text-xs text-zinc-500 dark:text-text-tertiary"
                   style={{ writingMode: 'vertical-rl' }}
                 >
                   {t('kanban.draftsCollapsed', { count: draftTasks.length })}
@@ -963,7 +963,7 @@ function KanbanPage(): ReactNode {
             {draftOpen && (
               <div className="flex flex-col flex-1 overflow-hidden">
                 <div className="flex items-center gap-2 px-3 py-3 border-b border-[var(--color-border)]">
-                  <Archive className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                  <Archive className="w-4 h-4 text-zinc-500 dark:text-text-tertiary" />
                   <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     {t('kanban.drafts')}
                   </h3>
@@ -972,7 +972,7 @@ function KanbanPage(): ReactNode {
                   </span>
                 </div>
 
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 px-3 py-2">
+                <p className="text-xs text-zinc-500 dark:text-text-tertiary px-3 py-2">
                   {t('kanban.draftHelp')}
                 </p>
 
@@ -1011,7 +1011,7 @@ function KanbanPage(): ReactNode {
                         />
                       ))}
                       {draftTasks.length === 0 && (
-                        <div className="text-center py-6 text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="text-center py-6 text-xs text-zinc-500 dark:text-text-tertiary">
                           {t('kanban.noDrafts')}
                         </div>
                       )}

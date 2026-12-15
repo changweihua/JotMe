@@ -67,7 +67,7 @@ function DotnetBridgePage(): ReactNode {
       {/* Header */}
       <div>
         <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">.NET Bridge</h1>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{t('dotnet.subtitle')}</p>
+        <p className="text-xs text-zinc-500 dark:text-text-tertiary mt-0.5">{t('dotnet.subtitle')}</p>
       </div>
 
       {/* Tab bar：自研按压态按钮组 → glisse SegmentedControl（受控） */}
@@ -93,7 +93,7 @@ function DotnetBridgePage(): ReactNode {
       <div className="surface-card border border-[var(--color-border)] p-5 space-y-4">
         {/* System Info / Performance — 一键查询 */}
         {(tab === 'system' || tab === 'performance') && (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-zinc-500 dark:text-text-tertiary">
             {tab === 'system' ? t('dotnet.systemDesc') : t('dotnet.perfDesc')}
           </p>
         )}
@@ -167,7 +167,7 @@ function DotnetBridgePage(): ReactNode {
       {/* 结果 */}
       {result && (
         <div className="surface-card border border-[var(--color-border)] p-4">
-          <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-2">Result</p>
+          <p className="text-xs font-medium text-text-tertiary mb-2">Result</p>
           <pre className="text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap break-all font-mono bg-[var(--color-surface-inset)] rounded-lg p-3 max-h-64 overflow-auto">
             {result}
           </pre>

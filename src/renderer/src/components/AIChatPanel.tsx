@@ -150,19 +150,19 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
             <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/20">
               <Bot size={11} className="text-white" />
             </div>
-            <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            <span className="text-[11px] font-medium text-zinc-500 dark:text-text-tertiary">
               AI 助手
             </span>
           </div>
           {/* 思考过程 — 可折叠 */}
           {reasoning && (
             <details className="mb-2 group/reasoning">
-              <summary className="text-[11px] text-zinc-400 dark:text-zinc-500 cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 select-none flex items-center gap-1">
+              <summary className="text-[11px] text-text-tertiary cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 select-none flex items-center gap-1">
                 <span className="text-sm">🧠</span>
                 思考过程
                 <span className="text-zinc-300 dark:text-zinc-600">({reasoning.length} 字符)</span>
               </summary>
-              <div className="mt-1 pl-4 text-[12px] text-zinc-500 dark:text-zinc-400 leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
+              <div className="mt-1 pl-4 text-[12px] text-zinc-500 dark:text-text-tertiary leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
                 {reasoning}
               </div>
             </details>
@@ -180,7 +180,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
       {/* 操作栏 — hover 显示，右对齐 */}
       {revealed && (
         <div className="px-4 max-w-[768px] mx-auto">
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1">
+          <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1">
             <ChatMessageActions content={content} />
           </div>
         </div>
@@ -715,19 +715,19 @@ export default function AIChatPanel() {
                 {conversations.length === 0 && (
                   <div className="text-center py-8 px-4">
                     <div className="w-10 h-10 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
-                      <Bot size={18} className="text-zinc-400 dark:text-zinc-500" />
+                      <Bot size={18} className="text-text-tertiary" />
                     </div>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    <p className="text-[11px] text-zinc-500 dark:text-text-tertiary leading-relaxed">
                       暂无会话记录
                     </p>
-                    <p className="text-[10px] text-zinc-400 dark:text-zinc-600 mt-1">
+                    <p className="text-[10px] text-text-tertiary dark:text-zinc-600 mt-1">
                       点击上方按钮开始对话
                     </p>
                   </div>
                 )}
                 {groupConversationsByMonth(conversations).map((group) => (
                   <div key={group.label} className="mb-2">
-                    <div className="px-2 py-1.5 text-[10px] font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                    <div className="px-2 py-1.5 text-[10px] font-medium text-text-tertiary uppercase tracking-wider">
                       {group.label}
                     </div>
                     <div className="space-y-0.5">
@@ -746,7 +746,7 @@ export default function AIChatPanel() {
                         >
                           <div className="min-w-0 flex-1">
                             <div className="truncate leading-relaxed">{conv.title}</div>
-                            <div className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-0.5">
+                            <div className="text-[10px] text-text-tertiary mt-0.5">
                               {formatConvTime(conv.updatedAt)}
                               {conv.messages.length > 0 && (
                                 <span className="ml-1.5">· {conv.messages.length} 条消息</span>
@@ -757,7 +757,7 @@ export default function AIChatPanel() {
                             variant="glass"
                             destructive
                             aria-label="删除会话"
-                            className="shrink-0 opacity-0 group-hover:opacity-100 ml-1"
+                            className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ml-1"
                             onClick={(e) => {
                               e.stopPropagation();
                               deleteConversation(conv.id);
@@ -871,7 +871,7 @@ export default function AIChatPanel() {
                             <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-zinc-800 dark:text-zinc-100 rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-[13px] leading-relaxed border border-[var(--color-border)] shadow-sm">
                               <Message role={msg.role} content={msg.content} />
                             </div>
-                            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1 mr-1 flex justify-end">
+                            <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1 mr-1 flex justify-end">
                               <ChatMessageActions content={msg.content} isUser />
                             </div>
                           </div>
@@ -910,7 +910,7 @@ export default function AIChatPanel() {
                               </div>
                             </div>
                             <div className="max-w-[768px] mx-auto px-0">
-                              <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 mt-1">
+                              <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1">
                                 <ChatMessageActions content={msg.content} />
                               </div>
                             </div>
@@ -944,7 +944,7 @@ export default function AIChatPanel() {
                     disabled={isStreaming}
                     rows={1}
                     className="flex-1 bg-transparent text-[13px] text-zinc-800 dark:text-zinc-200
-                                                 resize-none outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-600
+                                                 resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-zinc-600
                                                  disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[100px] leading-relaxed"
                     onInput={(e) => {
                       const t = e.target as HTMLTextAreaElement;
@@ -954,7 +954,6 @@ export default function AIChatPanel() {
                   />
                   <Button
                     variant="filled"
-                    destructive={isStreaming}
                     className="shrink-0"
                     onClick={() => {
                       if (isStreaming && currentRequestIdRef.current) {

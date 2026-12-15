@@ -60,7 +60,7 @@ export function StreamedMarkdown({
             </svg>
           </Button>
           {thinkOpen && (
-            <div className="px-3 pb-3 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
+            <div className="px-3 pb-3 text-xs text-zinc-600 dark:text-text-tertiary leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
               {think}
             </div>
           )}
@@ -82,7 +82,7 @@ export function StreamedMarkdown({
           {rest}
         </Streamdown>
       ) : isStreaming && !think ? (
-        <div className="flex items-center gap-2 text-zinc-400 dark:text-zinc-500 text-sm">
+        <div className="flex items-center gap-2 text-text-tertiary text-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           正在生成...
         </div>

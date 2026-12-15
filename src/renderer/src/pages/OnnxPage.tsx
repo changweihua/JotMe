@@ -80,7 +80,7 @@ function ModelPanel({
           </div>
           <div>
             <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">本地 AI 推理</h2>
-            <p className="text-[11px] text-zinc-400 dark:text-zinc-500">ONNX + WebGPU</p>
+            <p className="text-[11px] text-text-tertiary">ONNX + WebGPU</p>
           </div>
         </div>
       </div>
@@ -88,7 +88,7 @@ function ModelPanel({
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
-          <span className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+          <span className="text-xs text-zinc-500 dark:text-text-tertiary flex items-center gap-1.5">
             <Zap size={12} /> 运行状态
           </span>
           <span className={`text-xs font-medium flex items-center gap-1.5 ${statusMeta.text}`}>
@@ -111,7 +111,7 @@ function ModelPanel({
 
         {/* 量级分组 */}
         <div>
-          <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
             量级分组
           </label>
           <Combobox
@@ -124,7 +124,7 @@ function ModelPanel({
 
         {/* 具体模型 */}
         <div>
-          <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
             具体模型
           </label>
           <Combobox
@@ -134,7 +134,7 @@ function ModelPanel({
             items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
           />
           <p
-            className="mt-1.5 text-[10px] text-zinc-400 dark:text-zinc-500 truncate"
+            className="mt-1.5 text-[10px] text-text-tertiary truncate"
             title={currentModel}
           >
             {currentModel}
@@ -182,7 +182,6 @@ function ModelPanel({
             <p className="text-[10px] text-red-400/70 mt-1.5">可尝试切换镜像或更换模型</p>
             <Button
               variant="filled"
-              destructive
               className="mt-2 w-full"
               icon={<RotateCcw />}
               disabled={isLoading}
@@ -196,7 +195,7 @@ function ModelPanel({
 
       {/* 底部状态栏 */}
       <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)]">
-        <p className="text-[10px] text-zinc-400 dark:text-zinc-500 text-center">
+        <p className="text-[10px] text-text-tertiary text-center">
           WebGPU {IS_WEBGPU_AVAILABLE ? '已启用' : '未支持'} · {status}
         </p>
       </div>
@@ -218,7 +217,7 @@ function ResultBlock({ content, cursor }: { content: string; cursor?: boolean })
         icon={copied ? <Check className="text-green-500" /> : <Copy />}
         aria-label="复制"
         title="复制"
-        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100"
+        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
         onClick={copy}
       />
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800 dark:text-zinc-100 pr-6">
@@ -417,7 +416,7 @@ function OnnxPageContent() {
               <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-1.5">
                 本地 AI 推理
               </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-sm leading-relaxed">
+              <p className="text-sm text-zinc-500 dark:text-text-tertiary max-w-sm leading-relaxed">
                 模型完全运行在本地浏览器内（WebGPU 加速），数据不出设备。
                 在左侧选择模型，首次使用需下载权重文件。
               </p>
@@ -452,7 +451,7 @@ function OnnxPageContent() {
                     ) : (
                       <div className="inline-flex items-center gap-2 surface-card px-3.5 py-2.5">
                         <Spinner size="sm" className="text-violet-500" />
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-xs text-text-tertiary">
                           {loadingMessage || '推理中...'}
                         </span>
                       </div>

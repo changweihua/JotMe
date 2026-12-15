@@ -125,6 +125,7 @@ interface API {
     setCloseAction: (action: string) => Promise<void>;
     setLanguage: (language: AppLanguage) => Promise<void>;
     getVersion: () => Promise<string>;
+    isPackaged: () => Promise<boolean>;
     getUpdateState: () => Promise<AppUpdateState>;
     checkForUpdates: () => Promise<AppUpdateState>;
     installUpdate: () => Promise<boolean>;

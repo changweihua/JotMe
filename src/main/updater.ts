@@ -258,6 +258,11 @@ export function registerUpdateIpc(): void {
     return ok(getFullAppVersion());
   });
 
+  // 未打包运行（dev / preview / 本地 electron 启动）与安装版的区分依据
+  guardedQuery('app:is-packaged', () => {
+    return ok(app.isPackaged);
+  });
+
   guardedQuery('app:updates:get-state', () => {
     return ok(updateState);
   });

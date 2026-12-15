@@ -32,7 +32,7 @@ import {
 } from '../components/common/AutoGrowTextarea';
 import { DatePicker } from '../components/common/DatePicker';
 import { EmojiPicker } from '../components/common/EmojiPicker';
-import { formatDate, formatTime, groupLogsByDate } from '../lib/dateUtils';
+import { formatDate, formatDateShort, formatTime, groupLogsByDate } from '../lib/dateUtils';
 import { useI18n } from '../stores/languageStore';
 import type { TranslationKey } from '../lib/i18n';
 
@@ -653,16 +653,27 @@ function WorkLogPage(): ReactNode {
       inputRef.current?.focus();
     }
 
-    // 每日摘要弹窗：先读设置开关，关闭时绝不弹；再按天去重（开发模式忽略去重）
+    // 每日摘要弹窗：先读设置开关，关闭时绝不弹。
+    // 本地运行（dev / preview / 未打包 electron）每次进入都弹出，便于反复查看；
+    // 只有安装包按天去重。
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     void (async () => {
       try {
         const enabled = await window.api.settings.get('daily_summary_enabled');
         if (cancelled || enabled === '0') return;
-        const today = new Date().toISOString().slice(0, 10);
+        const today = formatDateShort(new Date());
         const lastShown = localStorage.getItem('daily_summary_last_shown');
-        if (import.meta.env.DEV || lastShown !== today) {
+        // dev / preview / 本地 electron 启动都算本地运行；只有安装包按天去重。
+        // 判定失败时按本地运行处理：宁可多弹一次，也不要静默不弹。
+        let packaged = false;
+        try {
+          packaged = await window.api.app.isPackaged();
+        } catch {
+          packaged = false;
+        }
+        const localRun = import.meta.env.DEV || !packaged;
+        if (localRun || lastShown !== today) {
           // 延迟弹出，等页面加载完成
           timer = setTimeout(() => setShowDailySummary(true), 800);
         }

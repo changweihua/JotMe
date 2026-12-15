@@ -11,6 +11,7 @@ import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
 import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { FestivalBanner } from '../components/FestivalBanner';
+import { SolarTermPanel } from '../components/SolarTermPanel';
 import { getFestivalInfo } from '../lib/festival';
 import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import {
@@ -464,6 +465,9 @@ const CalendarPage: React.FC = () => {
                   seed={selectedDate.dateStr}
                 />
               )}
+
+              {/* 节气物候：当前节气三候解释、距下一节气天数与数九/三伏进度 */}
+              {selectedDate && <SolarTermPanel date={selectedDate.date} />}
             </div>
 
             {/* 待办 / 会议 面板 */}
@@ -560,10 +564,10 @@ const CalendarPage: React.FC = () => {
                       {visibleTodos.map((t) => (
                         <li
                           key={t.id}
-                          className="group flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--color-surface-inset)] transition"
+                          className="group flex min-h-10 items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--color-surface-inset)] transition"
                         >
                           <Checkbox
-                            className="shrink-0 mt-0.5"
+                            className="shrink-0"
                             checked={Boolean(t.completed)}
                             onCheckedChange={() => handleToggleTodo(t)}
                             aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
@@ -650,7 +654,7 @@ const CalendarPage: React.FC = () => {
                         key={m.id}
                         className="group relative px-3 py-2.5 rounded-xl bg-gradient-to-r from-purple-50/80 to-indigo-50/50 dark:from-purple-900/20 dark:to-indigo-900/10 border border-purple-100/70 dark:border-purple-800/40 hover:shadow-sm transition"
                       >
-                        <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100 truncate">
                               {m.title}
@@ -801,6 +805,7 @@ function IconBtn({
 }) {
   return (
     <Button
+      className="calendar-row-action"
       icon={children}
       aria-label={title}
       title={title}

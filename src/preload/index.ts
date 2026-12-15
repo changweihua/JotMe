@@ -110,6 +110,7 @@ const api = {
     setLanguage: (language: AppLanguage) =>
       invoke(ipcRenderer.invoke('app:language:update', language)),
     getVersion: () => invoke(ipcRenderer.invoke('app:get-version')) as Promise<string>,
+    isPackaged: () => invoke(ipcRenderer.invoke('app:is-packaged')) as Promise<boolean>,
     getUpdateState: () =>
       invoke(ipcRenderer.invoke('app:updates:get-state')) as Promise<AppUpdateState>,
     checkForUpdates: () =>

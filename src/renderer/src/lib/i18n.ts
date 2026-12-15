@@ -445,7 +445,7 @@ export const translations = {
     'settings.reminderLead15': '提前 15 分钟',
     'settings.reminderLead30': '提前 30 分钟',
     'settings.dailySummary': '每日工作摘要',
-    'settings.dailySummaryHelp': '打开日志页时展示当日工作统计（每天一次）',
+    'settings.dailySummaryHelp': '每天首次打开日志页时，回顾最近的工作节奏（每天一次）',
     'settings.aiFab': 'AI 悬浮入口',
     'settings.aiFabHelp': '在窗口右下角显示可拖动的 AI 助手按钮，关闭后可从侧栏进入 AI',
     'settings.toastAiFabOn': 'AI 悬浮入口已显示',
@@ -952,7 +952,7 @@ export const translations = {
     'settings.reminderLead30': '30 minutes before',
     'settings.dailySummary': 'Daily work summary',
     'settings.dailySummaryHelp':
-      "Show today's work stats when you open the work log page (once a day)",
+      'Recap your latest work rhythm the first time you open the work log page each day (once a day)',
     'settings.aiFab': 'AI floating button',
     'settings.aiFabHelp':
       'Show a draggable AI assistant button in the bottom-right corner; when off, open AI from the sidebar',

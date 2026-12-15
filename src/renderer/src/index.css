@@ -2239,6 +2239,15 @@ html {
     0 1px 2px rgb(0 0 0 / 0.12);
 }
 
+/* ===== Toolbar 内嵌按钮 =====
+   普通按钮此前仍是 glisse 默认 32px，而菜单触发钮与输入框已是 36px，
+   同一行会出现两种高度（报告页「生成报告」与设置圆钮最明显）。
+   这里统一按 --app-ctl-h 取高与圆角，工具栏内所有控件保持同高。 */
+.lg-toolbar .lg-button {
+  height: var(--app-ctl-h);
+  border-radius: calc(var(--app-ctl-h) / 2);
+}
+
 /* ===== Toolbar 内嵌菜单触发钮 =====
    纯图标触发钮取派生高度做正圆；带文字触发钮（如日程「新增」）保持胶囊，
    否则文字会被圆形按钮裁掉或压出边缘。 */
@@ -2294,6 +2303,11 @@ html {
 .lg-button > svg {
   width: calc(var(--lg-control-size, 32px) * 0.56);
   height: calc(var(--lg-control-size, 32px) * 0.56);
+}
+
+/* 日程列表行内的编辑/删除钮：24px 紧凑圆钮，图标随 0.56 倍派生为 13.4px */
+.calendar-row-action.lg-button {
+  --lg-control-size: 24px;
 }
 
 /* 侧栏折叠钮的凹槽写死 34px，跟随折叠钮一起派生 */

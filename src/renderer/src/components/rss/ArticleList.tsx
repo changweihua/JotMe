@@ -2,18 +2,23 @@ import React, { useEffect, useCallback } from 'react';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { Star, Clock } from 'lucide-react';
-import { Button, Spinner, Toolbar, ToolbarTitle } from 'glisse';
+import { Button, ScrollArea, Spinner, Toolbar, ToolbarTitle } from 'glisse';
+import { useI18n } from '@/stores/languageStore';
 
-function timeAgo(dateStr: string | null): string {
+function timeAgo(
+  dateStr: string | null,
+  t: ReturnType<typeof useI18n>['t'],
+  locale: string,
+): string {
   if (!dateStr) return '';
   const now = Date.now();
   const then = new Date(dateStr).getTime();
   const diff = Math.floor((now - then) / 1000);
-  if (diff < 60) return '刚刚';
-  if (diff < 3600) return `${Math.floor(diff / 60)}分钟前`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}小时前`;
-  if (diff < 2592000) return `${Math.floor(diff / 86400)}天前`;
-  return new Date(dateStr).toLocaleDateString();
+  if (diff < 60) return t('rss.justNow');
+  if (diff < 3600) return t('rss.minutesAgo', { n: Math.floor(diff / 60) });
+  if (diff < 86400) return t('rss.hoursAgo', { n: Math.floor(diff / 3600) });
+  if (diff < 2592000) return t('rss.daysAgo', { n: Math.floor(diff / 86400) });
+  return new Date(dateStr).toLocaleDateString(locale);
 }
 
 export default function ArticleList() {
@@ -39,6 +44,8 @@ export default function ArticleList() {
     })),
   );
 
+  const { t, resolvedLanguage } = useI18n();
+  const locale = resolvedLanguage === 'zh' ? 'zh-CN' : 'en-US';
   const currentIndex = articles.findIndex((a) => a.id === selectedArticleId);
 
   const handleKeyDown = useCallback(
@@ -110,19 +117,25 @@ export default function ArticleList() {
       <div className="p-3 pb-2 border-b border-[var(--color-border-subtle)]">
         <Toolbar
           className="w-full min-h-[var(--app-ctl-h)]"
-          aria-label="文章列表"
+          aria-label={t('rss.articleList')}
           items={[
             <ToolbarTitle
               key="title"
-              title={filter === 'starred' ? '已收藏' : filter === 'unread' ? '未读' : '全部文章'}
-              subtitle={`${articles.length} 篇`}
+              title={
+                filter === 'starred'
+                  ? t('rss.starred')
+                  : filter === 'unread'
+                    ? t('rss.unread')
+                    : t('rss.allArticles')
+              }
+              subtitle={t('rss.articleCount', { n: articles.length })}
             />,
           ]}
         />
       </div>
 
       {/* Article list */}
-      <div className="flex-1 overflow-y-auto">
+      <ScrollArea className="flex-1">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Spinner className="text-[var(--color-text-tertiary)]" />
@@ -132,9 +145,9 @@ export default function ArticleList() {
             <div className="w-10 h-10 rounded-full bg-[var(--color-surface-inset)] flex items-center justify-center mb-3">
               <Clock className="w-5 h-5 text-[var(--color-text-tertiary)]" />
             </div>
-            <p className="text-xs text-[var(--color-text-secondary)]">暂无文章</p>
-            <p className="text-[10px] text-[var(--color-text-tertiary)] mt-1">
-              添加订阅源或刷新以查看文章
+            <p className="text-xs text-[var(--color-text-secondary)]">{t('rss.empty')}</p>
+            <p className="text-caption text-[var(--color-text-tertiary)] mt-1">
+              {t('rss.emptyHint')}
             </p>
           </div>
         ) : (
@@ -172,10 +185,10 @@ export default function ArticleList() {
                       {article.title}
                     </h4>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-[var(--color-text-tertiary)]">
+                  <div className="flex items-center gap-1.5 text-caption text-[var(--color-text-tertiary)]">
                     {article.feed_title && <span className="truncate">{article.feed_title}</span>}
                     {article.feed_title && article.published_at && <span>·</span>}
-                    <span className="shrink-0">{timeAgo(article.published_at)}</span>
+                    <span className="shrink-0">{timeAgo(article.published_at, t, locale)}</span>
                   </div>
                 </div>
                 <Button
@@ -188,7 +201,7 @@ export default function ArticleList() {
                       }
                     />
                   }
-                  aria-label="收藏"
+                  aria-label={t('rss.star')}
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleStar(article.id);
@@ -198,7 +211,7 @@ export default function ArticleList() {
             </Button>
           ))
         )}
-      </div>
+      </ScrollArea>
     </div>
   );
 }

@@ -244,6 +244,7 @@ export function usePopover({ align = 'end', offset = 6 }: PopoverOptions): Popov
 | **S1 P0** | 焦点环扩展、`opacity-0` 补 `focus-visible`、图标按钮命名核对、破坏性操作改造、浅色对比度令牌、Toast 播报 | 规则集 P0 全部归零；键盘走查 6 个主流程无「看不见的焦点」 | 2–3 天 |
 | **S2 原语** | `Field/Textarea/IconButton/ConfirmDialog/EmptyState/SearchInput/usePopover`；Toast 升级；`loading` 全覆盖 | 新页面只允许用原语；`audit-controls` 禁止新增裸控件 | 1 周 |
 | **S3 收敛** | 逐页替换；字号体系改造（`--text-scale`）；`usePopover` 统一三个弹层；删 CSS 补丁 | `text-xs` 出现次数下降 ≥50%；`overflow-y-auto` 收进 `ScrollArea`；硬编码中文清零 | 2 周（可并行） |
+| | **已完成（2026-12-15）**：字号阶梯 9 档 token + 99 处任意 px 清零；`Tooltip` 原语上线、14 处图标控件收编；审计新增 `arbitraryFontSize`/`nativeTooltip`/`compactTarget` | | |
 | **S4 打磨** | Tooltip 原语、DatePicker 网格键盘、Stepper/Sheet 按需引入、排版下限 | 10px 仅剩 kbd 角标；`DatePicker` 支持方向键与 Esc 返回 | 1 周 |
 
 ---
@@ -254,15 +255,20 @@ export function usePopover({ align = 'end', offset = 6 }: PopoverOptions): Popov
 
 | 规则 | 阈值 | 级别 |
 |------|------|------|
-| `opacity-0 group-hover:*` 缺少 `focus-visible` | 0 | error |
+| `opacity-0 group-hover:*` 缺少 `focus-visible`/`focus-within` | 0 | error |
 | `<Button icon=...>` 无 `aria-label/title` 且无文本 | 0 | error |
 | `variant="filled" destructive` | 0 | error |
-| 表单控件无 `id`/`htmlFor` | 0 | error |
+| 表单控件无 `id`/`htmlFor`/`aria-label` | 0 | error |
 | `aria-invalid` 缺 `aria-describedby` | 0 | error |
-| 异步 `onClick` 只有 `disabled` 无 `loading` | 0 | warn |
-| `text-\[(10|11)px\]` 数量 | ≤ 20（仅 kbd） | warn |
+| 异步 `onClick` 只有 `disabled` 无 `loading`/`aria-busy` | 0 | warn |
+| 任意 px 字号 `text-[Npx]`（改用 `text-caption` 等档位） | 0 | error |
 | `text-zinc-400` 出现在文本节点 | 0 | warn |
-| `window.confirm` / 裸 `confirm(` / 原生 `<select` | ≤ 1（存量，只降不升） | warn |
+| `window.confirm` / 裸 `confirm(` / 原生 `<select` | 0 | warn |
+| `useSortable` + `PointerSensor` 缺 `KeyboardSensor` | 0 | error |
+| `<Button>` 同时带 `title` 与 `aria-label`（提示应走 `Tooltip`） | 0 | error |
+| `<Button>` 显式高度 < 24px 且无 `min-h-`（WCAG 2.5.8） | 0 | warn |
+| `aria-keyshortcuts` / `aria-busy` 声明 | ≥ 1 | error |
+| `forced-colors` / `prefers-contrast: more` / `scroll-margin-block` 分支 | ≥ 1 | error |
 
 配套手动检查（每迭代一次）：键盘走查 6 条主流程（新建日志、编辑、删除、切换主题、字体放大、命令面板），在 200% 字号 + 键盘 + 读屏（Windows Narrator）三种条件下各走一遍。
 
@@ -303,7 +309,7 @@ rg -o 'disabled=\{' src/renderer/src -g '*.tsx' | wc -l                # 50
 
 | 改动 | 位置 | 结果 |
 |------|------|------|
-| 新增控件审计脚本 | `scripts/audit-controls.mjs`、`scripts/audit-controls.baseline.json`、`npm run audit:controls` | 11 条规则；strict 规则零容忍，budget 规则只降不升 |
+| 新增控件审计脚本 | `scripts/audit-controls.mjs`、`scripts/audit-controls.baseline.json`、`npm run audit:controls` | 11 条规则（S2a 后 16 条）；strict 规则零容忍，budget 规则只降不升 |
 | 焦点环覆盖表单控件 | `src/renderer/src/index.css` | `input/textarea/select/[role=combobox]` 纳入 `:focus-visible`，排除 glisse 自带环的 `.lg-input/.lg-select` |
 | 自定义输入框补焦点态 | `src/renderer/src/index.css` 的 `.surface-input` | 新增 `:focus-visible` 2px 焦点环（浅色/深色各一条） |
 | 文本对比度令牌 | `--color-text-secondary` → `rgb(82 82 91)`（7.3:1）、`--color-text-tertiary` → `rgb(113 113 122)`（4.83:1） | 251 处 `text-zinc-400` 迁移为 `text-text-tertiary` |
@@ -316,3 +322,172 @@ rg -o 'disabled=\{' src/renderer/src -g '*.tsx' | wc -l                # 50
 验证：`npm run typecheck`、`npm run lint`、`npm run build`、`npm run audit:controls` 全部通过。
 
 遗留（进入 S2）：原生 `confirm()` 2 处（`src/renderer/src/pages/ModelConfigPage.tsx:1067`、`:1214`）迁 `ConfirmDialog`；表单 `htmlFor/aria-describedby` 19 处；`loading` 覆盖 27 处；`text-[10px]` 95 处。
+
+---
+
+## 10. 第二轮：对照 WCAG 2.2 与平台能力的增补项
+
+> 依据：W3C《Understanding WCAG 2.2》SC 2.5.8 Target Size、SC 2.4.11 Focus Not Obscured、SC 2.5.7 Dragging Movements 原文；Apple HIG 的 Increase Contrast / Reduce Transparency / Differentiate Without Color 三组系统偏好；Electron 在 Windows 上唯一能接住系统高对比度主题的入口 `forced-colors`。
+> 说明：本地 websearch 接口返回 402 不可用，本节结论直接来自 W3C 文档抓取 + 仓库实测计数，未做第三方二手归纳。
+
+### P0（规范硬性缺口）
+
+| # | 问题 | 证据 | 方案 | 估时 | 状态 |
+|---|------|------|------|------|------|
+| 1 | 键盘无法给看板卡片换列，也没有单击替代路径 | `KanbanPage.tsx:545` 只有 `PointerSensor`，无 `KeyboardSensor`；全页无「移动到…」菜单 | dnd-kit 加 `KeyboardSensor + sortableKeyboardCoordinates`；卡片「更多」菜单增「移动到：待办/进行中/已完成」。满足 SC 2.5.7 与 2.1.1 | 2h | 已完成（S2a） |
+| 2 | Windows 高对比度（强制色）未适配 | `forced-colors` 0 处；玻璃面靠 3%～24% 透明边框，强制色下全部消失，状态点/彩色标签只剩系统色 | `@media (forced-colors: active)`：`.surface-card/.surface-input` 边框改 `CanvasText`、焦点环改 `Highlight`、状态徽标 `forced-color-adjust: none` 或补形状/文字 | 3h | 已完成（S2a：边框 + 焦点环；彩色标签交给系统色） |
+| 3 | 无 `prefers-contrast: more` 分支 | `prefers-contrast` 0 处（`prefers-reduced-transparency` 已有 8 处、`prefers-reduced-motion` 10 处） | 与 `prefers-reduced-transparency` 合并成一份 block：边框升到 45%、tertiary 回退到 secondary、玻璃降透明度 | 2h | 已完成（S2a） |
+| 4 | 焦点可能被固定层压住 | `AIFloatingButton.tsx:398` 为 `fixed` 右下 56px；`AiStatsPage.tsx:747` 表头 `sticky top-0` | 滚动容器 `scroll-padding-block-end: 72px`，或全局 `:focus-visible { scroll-margin-block: 72px 12px }`。满足 SC 2.4.11 | 0.5h | 已完成（S2a） |
+
+### P1
+
+| # | 问题 | 证据 | 方案 | 状态 |
+|---|------|------|------|------|
+| 5 | 加载态读屏器无感知 | `aria-busy` 仅 1 处；8 处真实忙态按钮无 `loading` | 原语内统一 `aria-busy`；忙态按钮改 `loading`/`aria-busy`；长任务补 `role="status"` 文本（「正在生成报告…」） | 已完成（S2b） |
+| 6 | 自定义弹层 Tab 不闭环 | `DatePicker.tsx:172`、`EmojiPicker.tsx:315` 有 `role="dialog"`、Esc 与焦点归还，但无 `aria-modal`、无 Tab 循环 | 结论修正：glisse `Modal` 基于原生 `dialog.showModal()`，已自带焦点陷阱与 Esc；`QuickCreate` 的 Tab 是「切换记录/任务」的既定语义、Esc 可退出（满足 SC 2.1.2），S2b 只补关闭后的焦点归还 | 已完成（S2b） |
+| 7 | 快捷键对读屏用户不可见 | `aria-keyshortcuts` 0 处（应用有 ⌘K、⌘Enter、Alt+Enter 等） | 入口按钮补 `aria-keyshortcuts`，命令面板内标注快捷键 | 已完成（S2a） |
+
+### P2
+
+- `title=` 100 处原生 tooltip：延迟不可控、键盘不可触发，S4 的 Tooltip 原语可直接收编。
+- 12 处 `h-6`（24px）紧凑按钮正好卡在 SC 2.5.8 下限，密集行需保证 ≥4px 间距或命中「间距例外」；审计脚本应加「24px 按钮是否贴边」规则。
+- 日历格现在是 42 个顺序 tab 停靠点：可用但冗长，后续可改 roving tabindex + 方向键在日期间移动。
+
+### 不建议做（避免过度工程）
+
+- 全站上 44px 触控尺寸（SC 2.5.5 是 AAA，桌面鼠标场景不需要，会破坏 32px 基线）。
+- 用 APCA 替换 WCAG 对比度（WCAG 3 尚未定稿，当前令牌已满足 AA，替换会引入不可验收的主观标准）。
+
+### 下一轮建议（S2a，约 1 天）
+
+看板键盘换列 → 强制色/提高对比度 → 焦点不被遮挡 → `aria-busy` 与原语补齐，四项一起做，做完给审计脚本补 3 条规则（强制色分支存在性、24px 贴边、`aria-busy` 覆盖）。
+
+---
+
+## 11. S2a 执行记录（2026-12-15）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| 看板键盘换列 | `src/renderer/src/pages/KanbanPage.tsx` | 注册 `KeyboardSensor + sortableKeyboardCoordinates`（拖拽手柄 aria-label 说明按键）；卡片「移动到」菜单（`Menu`，列出其余三列），目标为已完成时复用同一个完成对话框 |
+| 强制颜色适配 | `src/renderer/src/index.css` | `@media (forced-colors: active)`：`.surface-card/.surface-input/.surface-elevated/.lg-input/.lg-select/.lg-button/.lg-toolbar-group` 补 `CanvasText` 边框；焦点环由 box-shadow 换 `Highlight` outline；关闭 shimmer 饰面 |
+| 更高对比 | `src/renderer/src/index.css` | `@media (prefers-contrast: more)`：`--color-border` 30%、`--color-border-control` 50%，tertiary 回退 secondary |
+| 焦点净空 | `src/renderer/src/index.css` | 全局 `:focus-visible { scroll-margin-block: 88px 24px }`，吸顶/悬浮层不再压住刚聚焦的控件（SC 2.4.11） |
+| 快捷键语义 | `src/renderer/src/layout/NavLayout.tsx` | 命令面板入口补 `aria-keyshortcuts`（Mac `Meta+K` / 其余 `Control+K`） |
+| 新增文案 | `src/renderer/src/lib/i18n.ts` | `kanban.moveTask` / `kanban.moveTo` / `kanban.dragTask`（中英） |
+| 审计脚本 4 条新规则 | `scripts/audit-controls.mjs` | `dragNoKeyboard`（strict）、`ariaKeyshortcuts`/`ariaBusy`/`forcedColorsBranch`/`contrastMoreBranch`/`focusScrollMargin`（下限规则）；`hoverOnlyNoFocus` 接受 `focus-within` |
+
+验证：`npm run typecheck`、`npm run lint`、`npm run build`、`npm run audit:controls` 全部通过（16 条规则）。
+
+## 12. S2b 执行记录（2026-12-15）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| 原生确认框下线 | `src/renderer/src/components/common/ConfirmDialog.tsx`（新增） | `useConfirmDialog()` 返回 `{ confirm, dialog }`，Promise 化；危险操作用 `glass + destructive` 确认键；`ModelConfigPage` 两处删除改用该对话框，全仓 `window.confirm` 归零 |
+| 非 button 容器键盘可达 | `src/renderer/src/lib/pressable.ts`（新增） | `pressable(onActivate, { pressed, label })` 输出 `role="button" + tabIndex + Enter/Space`；接入会话列表（AI 面板 / 聊天页）、日历格子、模型卡片（`aria-pressed` 表达「当前默认」）、两处上传区、X 光素材缩略图与两处预览全屏 |
+| 遮罩层键盘出口 | `QuickCreate.tsx`、`XrayProcessor.tsx` | 遮罩点击标注 `data-pointer-only`（指针快捷方式）；X 光全屏预览补 Esc 关闭，QuickCreate 关闭后把焦点还给打开前的元素 |
+| 表单控件名称 | 19 处（聊天/ONNX/日历/看板/模型配置/助手/报告/RSS/OCR） | 全部补 `aria-label` 或 `htmlFor`+`id`，审计 `formControlNoName` 19 → 0 |
+| 忙态语义 | 8 处异步按钮 | `loading` 或 `aria-busy`：速记提交、OCR/ONNX 重试、报告重新生成、助手加程序/检查更新；发消息与停止共用一个钮，用 `aria-busy` 避免流式时丢掉「停止」图标 |
+| 长任务播报 | `ReportPage.tsx` | 流式状态标 `role="status" aria-live="polite"`，读屏器能听到「正在生成」 |
+| 日志页导入/导出成对 | `OverlayMenu.tsx` | 带文字触发钮不再丢弃传入图标（glisse 的 `data-icon` 只在「无图标且有文字」时才算 text 形态），「导出」重新显示下载图标，与「导入」对称 |
+| 审计规则校准 | `scripts/audit-controls.mjs` | `disabledNoLoading` 只盯忙态字样（避免把「未填写所以禁用」算成缺陷）；`windowConfirm` 排除 `await confirm({...})`；`divClickable` 接受 `pressable(...)` 与 `data-pointer-only` 遮罩 |
+
+验证：`npm run typecheck`、`npm run lint`、`npm run build`、`npm run audit:controls` 全部通过；`divClickable`、`formControlNoName`、`disabledNoLoading`、`windowConfirm` 预算已归零（基线同步刷新）。
+
+## 13. S3 执行记录（2026-12-15）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| 字号阶梯 | `src/renderer/src/index.css` | `@theme` 增加 `--text-micro(10px) / caption(11) / body(13) / lead(15) / title(17) / title-lg(18) / display-sm(26) / display(32) / display-lg(86)`；不再写行高，保持原有继承行高，避免容器高度跳变 |
+| 任意字号清零 | 25 个文件、99 处 | `text-[10px]/[11px]` → `text-caption`（11px，Apple 桌面正文档下限）、`[8px]/[9px]` → `text-micro`（日历角标）、`[12px]` → `text-xs`、`[13px]` → `text-body`、`[15px]` → `text-lead`、`[17px]/[18px]` → `text-title/-lg`、`[26px]/[32px]/[86px]` → `display-sm/display/display-lg`；审计新增 `arbitraryFontSize`（strict），99 → 0 |
+| 提示气泡原语 | `src/renderer/src/components/common/Tooltip.tsx`（新增） | `<Tooltip label side className>` 用 span 包裹控件，气泡由 `index.css` 的 `.tooltip-host::after` 绘制（悬停/键盘聚焦 350ms 后出现，`prefers-reduced-motion` 关过渡）；不用按钮伪元素，避免覆盖 glisse 的 `lg-glass::after` 高光 |
+| 原生 title 收编 | 日历 `IconBtn`、聊天页 3、OCR 3、ONNX 2、模型配置 4、AI 面板 1 | 纯图标控件去掉与 `aria-label` 重复的 `title`，改挂 `Tooltip`；绝对定位按钮（OCR 移除图片、ONNX 复制）把定位类挪到 `Tooltip` 的 `className` 上；带文字的「导出 OPML/导入 OPML」「导出 CSV」只删 `title`（文本已自解释） |
+| 目标尺寸规则 | `scripts/audit-controls.mjs` | 新增 `nativeTooltip`（strict，`<Button>` 同时有 `title` 与 `aria-label`）与 `compactTarget`（warn，显式高度 < 24px 且无 `min-h-`）；`calendar-row-action` 实测 24px，正好等于 WCAG 2.5.8 下限，判定合规 |
+| 滚动条统一 | `src/renderer/src/index.css` | 全局 `* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent }`，与 glisse `.lg-scroll-area` 同一套参数；避免 Chromium 在 Windows 回落到经典粗滚动条（Lightning CSS 自动补 `@supports` 分级） |
+| 消息流滚动区 | `src/renderer/src/pages/ChatPage.tsx:945`、`src/renderer/src/components/AIChatPanel.tsx:802`、`src/renderer/src/components/rss/ArticleList.tsx:125` | 三处 `flex-1 overflow-y-auto` 换成 glisse `ScrollArea`（`ref` 落在 `.lg-scroll-view` 上，`scrollTop` 逻辑不变），获得滚动时顶部渐隐；内边距/间距下沉到内层 div |
+
+验证：`npm run typecheck`、`npm run lint`、`npm run build`、`npm run audit:controls`（18 条规则）全部通过；`arbitraryFontSize`、`nativeTooltip`、`compactTarget` 基线为 0。
+
+S3 剩余（未做，2026-12-16 更新：`h-7/h-8` 联动已核销、硬编码中文已完成日志页与 RSS，见 §16）：`text-xs` 188 处与容器 `h-7/h-8` 的联动（需先转 `min-h`）、其余 24 处 `overflow-y-auto`（多为 `max-h` 日志/思考块/表格/表情面板的局部滚动，保留原生 overflow 更稳）、硬编码中文清零、删除 `index.css` 里"移除描边、加自绘背景"的 CSS 补丁。
+
+## 14. S3 第三批：弹层入口统一（2026-12-15）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| 弹层入口原语 | `src/renderer/src/lib/usePopover.ts`（新增） | `usePopover({ open, onClose, width, height, align, gap, margin, onScroll, stopEscape, focusFirst })` 返回 `{ triggerRef, panelRef, placement, close }`：统一负责翻转/夹取定位、resize+scroll 跟随（`dismiss` 或 `reposition`）、点击外部关闭、Esc 关闭并回焦触发钮、打开后聚焦首项 |
+| 菜单弹层 | `src/renderer/src/components/OverlayMenu.tsx` | 改用 `usePopover`，删掉自带定位与外部点击监听；方向键/Home/End/Tab 导航保留；纯图标触发钮改挂 `Tooltip`，去掉与 `aria-label` 重复的 `title` |
+| 表情面板 | `src/renderer/src/components/common/EmojiPicker.tsx` | 改用 `usePopover`（`align:'center'`、`onScroll:'reposition'`、`stopEscape`）；删除 46 行定位/关闭样板；选中表情后回焦触发钮 |
+| 日历弹层 | `src/renderer/src/components/common/DatePicker.tsx` | 同样改用 `usePopover`（`align:'start'`、`stopEscape`）；选日期/「今天」后回焦，Esc 不再连带取消日志编辑 |
+| 不合并的例外 | `src/renderer/src/components/QuickCreate.tsx` | 它是居中的命令面板（`fixed inset-0` + 遮罩 + `pt-32`），几何与锚定式弹层不同，留待 S4 评估是否改 `Modal` |
+| 提示规则收紧 | `scripts/audit-controls.mjs` | `nativeTooltip` 由 `title="` 扩到任意 `title=` 表达式（排除 `data-title`），暴露 11 处历史遗留，全部清理后基线 0 |
+| 文案补键 | `src/renderer/src/lib/i18n.ts` | 新增 `chat.send` / `chat.stop`，聊天输入框的「发送/取消」不再硬编码中文 |
+
+验证：`npm run typecheck`、`npm run lint`（仅既有告警）、`npm run build`、`npm run audit:controls`（18 条规则全过，`nativeTooltip` 11 → 0）。
+
+## 15. 弹层材质与聊天链路收尾（2026-12-16）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| 弹层材质 | `src/renderer/src/index.css` | 新增 `.popover-material`：浅色 `rgb(255 255 255 / .86)`、深色 `rgb(30 30 35 / .88)`，`backdrop-filter: blur(24px) saturate(160%)`；`prefers-reduced-transparency` 降为实色，`forced-colors` 用 `Canvas`。承载「弹层必须比卡片更实」的层级：`surface-elevated`（0.6 透明度）透出下层文本的问题只出现在弹层，不整体调高卡片透明度 |
+| 表情面板布局 | `src/renderer/src/components/common/EmojiPicker.tsx` | 宽 320 → 336、高 330 → 348；`flex flex-col` + 网格 `flex-1 min-h-0`，滚动区不再用固定 `maxHeight: 250`，面板高度正好容纳 7 整行（36px + 4px gap），最后一行不再被切半；单元格改 `aspect-square min-w-0`，8 列等宽不再触边 |
+| 分类标签折行 | `src/renderer/src/index.css`、`src/renderer/src/lib/i18n.ts` | `emoji.recent` 文案「最近使用」→「最近」；`.popover-material .lg-segmented .lg-tab` 加 `white-space: nowrap` + 省略号，glisse 默认允许中文标签折成两行 |
+| 聊天链路 i18n | `src/renderer/src/pages/ChatPage.tsx`、`src/renderer/src/components/AIChatPanel.tsx`、`src/renderer/src/components/ChatMessageActions.tsx` | 三个文件的界面文案、`aria-label`、`placeholder`、复制到剪贴板的统计文本全部走 `t()`；`chat.*` 键共 61 条，中英同序 |
+| 时间文案收敛 | `src/renderer/src/lib/conversationTime.ts`（新增） | `formatRelativeTime` / `groupConversationsByMonth` 取代 ChatPage 与 AIChatPanel 各自的两份硬编码中文时间函数；月份名交给 `Intl`，英文不再出现「12月」 |
+| 朗读语言 | `src/renderer/src/components/ChatMessageActions.tsx` | `SpeechSynthesisUtterance.lang` 由硬编码 `zh-CN` 改为跟随 `resolvedLanguage`（`zh-CN` / `en-US`） |
+
+验证：`npm run typecheck`、`npx oxlint`（6 个改动文件无告警）、`npm run build`（`popover-material` 进入产物 CSS）、`npm run audit:controls`（18 条全过）。
+
+## 16. S3 第四批：固定高度收口与日志/RSS 文案（2026-12-16）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| 固定高度盘点 | `src/renderer/src/**/*.tsx` | `h-6 / h-7 / h-8` 共 34 处，逐一核对后全部是图标（`w-6 h-6` 等）、骨架块（`skeleton-shimmer`）与装饰圆环，没有任何一处承载文字；「12px 文字塞进 28–32px 盒子」的情形在仓库里不存在，`text-xs` 无需为此批量改字号 |
+| 新规则 `textInFixedBox` | `scripts/audit-controls.mjs` | 严格规则（恒为 0）：同一行出现 `text-xs / text-caption / text-[10px]` 与 `h-6 / h-7 / h-8`（无 `min-h-` 兜底）即报错，防止后续把带文字的容器写成固定高度 |
+| 每日摘要 i18n | `src/renderer/src/components/DailySummaryModal.tsx` | 标题分支、四项统计标签、鼓励语 7 条、空态、页脚、关闭按钮全部走 `summary.*`；`getEncouragement` 改收 `t`；星期缩写改 `format(..., 'EEEEE', { locale })`，日期列跟随 `resolvedLanguage`（`M月d日 EEEE` / `MMM d, EEEE`） |
+| RSS 模块 i18n | `src/renderer/src/components/rss/{OpmlImportExport,AddFeedDialog,ArticleList,FeedSidebar,ArticleReader}.tsx` | 订阅源栏、过滤标签、上下文菜单、增删改弹窗、文章列表相对时间、阅读器工具栏（收藏/浏览器打开/导出 PDF）、PDF 进度五阶段、代码块复制提示、Mermaid 失败提示全部走 `rss.*`；`timeAgo` 改收 `t` 与 locale |
+| 新增文案键 | `src/renderer/src/lib/i18n.ts` | `summary.*` 28 条、`rss.*` 56 条、`common.close` 1 条，中英同序；`translations.en` 由 `TranslationKey` 约束，漏键在 `npm run typecheck` 阶段即报错 |
+
+验证：`npm run typecheck` 通过；`npx oxlint` 五个 RSS 文件与摘要弹窗无告警；`npm run build` 通过；`npm run audit:controls` 19 条规则全过（新增 `textInFixedBox` 基线 0）。
+
+剩余（未做，§17 已清掉其中日历页 / Touch Bar / OCR / ONNX / AI 统计 / 模型配置六项）：`HardwareStatusRing`、`RadialMenu` 与 hooks 层文案见 §17 末尾清单；其余 24 处 `overflow-y-auto` 按上一节结论保留原生滚动。
+
+## 17. S3 第五批：页面级中文清零（2026-12-16）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| 文案键扩容 | `src/renderer/src/lib/i18n.ts` | 新增 `cal.*` 75 条、`stats.*` 31 条、`model.*` 60 条、`tb.*` 39 条、`ocr.*` 19 条、`onnx.*` 15 条、`localai.*` 14 条、`error.*` 5 条、`common.*` 3 条，中英同序；`translations.en` 仍由 `TranslationKey` 约束 |
+| 日历页 | `src/renderer/src/components/ChineseLunarCalendar.tsx`、`SolarTermPanel.tsx` | 月份标题、视线内全部控件（今天/上下一月/周几/圆点提示/休班徽标）、节气卡（倒计时/第几天/当令/三伏三九）全部走 `cal.*`；英文月份用 `format(..., 'MMMM yyyy', { locale: enUS })`，避开「12月」残留 |
+| 文化专名策略 | `src/renderer/src/lib/solarTerm.ts`、`festival.ts` | 节气、农历、节日、七十二候解释属文化数据，英文界面保留中文专名，只翻译 UI 壳 —— 与 Apple HIG「本地化不改造专有名词」一致 |
+| 本地 AI 页 | `src/renderer/src/pages/OcrPage.tsx`、`OnnxPage.tsx` | 模型面板、状态标签、识别按钮、结果区、聊天区空态/占位/复制全部走 `localai.*` / `ocr.*` / `onnx.*`；`handleRecognize` 的 `useCallback` 依赖补 `t` |
+| Touch Bar 卡片 | `src/renderer/src/components/TouchBarPopover.tsx` | 70+ 条 `tb.*`；时钟分支的 `'zh-CN'` 改为跟随 `resolvedLanguage` 的 `localeCode`，英文下不再出现中文日期格式 |
+| AI 统计 | `src/renderer/src/pages/AiStatsPage.tsx` | `USAGE_TYPE_LABELS` 改为 `USAGE_TYPE_KEYS` + 调用点 `t()`；表头、图表标题、导出按钮、echarts tooltip 内嵌「预测」标签全部走 `stats.*`，`t(USAGE_TYPE_KEYS[...])` 用 `Parameters<typeof t>[0]` 收窄 |
+| 模型配置 | `src/renderer/src/pages/ModelConfigPage.tsx` | 60 处文案（表单标签/占位符/配额/计费/弹窗标题与按钮/筛选栏/空态/提示）全部走 `model.*`；`BILLING_LABELS` → `BILLING_KEYS`；Provider 品牌名改语言中立写法（`Zhipu AI` / `Qwen` / `Custom`），避免三处 `getProviderName` 穿透 `t` |
+| 错误与通用件 | `ErrorBoundary.tsx`、`StreamedMarkdown.tsx`、`ScrollToTopButton.tsx`、`Toast.tsx`、`AIFloatingButton.tsx`、`QuickCreate.tsx` | class 组件用 `translate(getState().resolvedLanguage, key)`；「返回顶部」按钮同时输出 `data-scroll-top`，`AIFloatingButton` 的 `SCROLL_TOP_SELECTOR` 改用该属性，翻译后不再靠中文 `aria-label` 定位 |
+
+验证：`npm run typecheck` 通过；`npm run lint` 仅既有告警；`npm run build` 通过；`npm run audit:controls` 19 条全过。
+
+剩余（未做，下一轮候选）：
+
+| 位置 | 残留 | 说明 |
+|------|------|------|
+| `src/renderer/src/components/TouchBar.tsx` | 9 处 | `showFeedback` 的置顶/Wi-Fi/蓝牙/亮度反馈与面板空态、pin/expand 的 `aria-label`；需先给该窗口接 `useI18n` |
+| `src/renderer/src/components/WidgetIcon.tsx` | 12 处 | `shortLabel` 数据字段，改为 `shortLabelKey` 后由 `TouchBar.tsx:605` 与径向菜单消费 |
+| `src/renderer/src/config/navigation.ts` | 5 处 | 分区标题（核心/洞察/阅读/工具）与 `AI 模型` fallback，需同步改 `NavLayout`、`CommandPalette` 三处渲染点 |
+| `src/renderer/src/layout/NavLayout.tsx` | 1 处 | 侧栏品牌字「工作台」 |
+| `src/renderer/src/hooks/{usePPOCR,useHuggingFaceModel,useOCRModel,useONNXModel}.ts` | 46 处 | 模型加载进度与错误文案，应与错误码体系一起改，单独一轮 |
+| `HardwareStatusRing.tsx`、`hw-scene.ts`、演示数据 | 9 处 | 硬件环标题与演示设备名（`XM4 耳机`、`iPhone 的热点`），属 mock 数据 |
+
+## 18. S3 第六批：Touch Bar 与导航收口（2026-12-16）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| Touch Bar 反馈与按钮 | `src/renderer/src/components/TouchBar.tsx` | 接 `useI18n`；置顶/取消置顶、切换失败、Wi-Fi 与蓝牙权限/开关、亮度不支持、面板空态、pin/expand 的 `aria-label` 共 12 处走 `tb.*`；两处 `useCallback` 依赖补 `t` |
+| 入口短标签 | `src/renderer/src/components/WidgetIcon.tsx` | `shortLabel: string` 改为 `shortLabelKey: TranslationKey`（15 个键），`TouchBar.tsx` 的 `renderAppItem` 改为 `meta ? t(meta.shortLabelKey) : item.label`；自定义程序仍用用户填写的名称 |
+| 侧栏分区标题 | `src/renderer/src/config/navigation.ts`、`src/renderer/src/layout/NavLayout.tsx` | `NavSectionConfig.label` 改为必填 `labelKey`，核心/洞察/阅读/工具走 `nav.section*`；`AI 模型` 的 `fallbackLabel` 改为 `labelKey: 'nav.modelConfig'`；侧栏品牌字「工作台」走 `nav.workbench` |
+| 词条 | `src/renderer/src/lib/i18n.ts` | 新增 `tb.*` 30 条（短标签 15 + 反馈 11 + aria 4）与 `nav.*` 6 条，中英同序 |
+
+验证：`npm run typecheck` 通过；`npx oxlint` 五个改动文件无告警；`npm run build` 通过；`npm run audit:controls` 20 条全过。
+
+### 有意保留（不再列入待办）
+
+- `HardwareStatusRing.tsx` 的 9 处中文全部位于 `aria-hidden` 的 SVG `<title>` 或 mock 演示数据（`XM4 耳机`、`iPhone 的热点`），不出现在可见界面；接入 i18n 只会给 1700 行组件增加无收益的 hook。
+- `chartTheme.ts` 字体栈、`useTTS.ts` 的 CJK 正则、`dateUtils.ts`（已带 `language` 参数）、`RadialMenu.tsx`（自带 zh/en 映射）、节气/节日/农历专名。

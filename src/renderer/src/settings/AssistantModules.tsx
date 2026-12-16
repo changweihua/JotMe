@@ -54,6 +54,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
           }
         >
           <textarea
+            aria-label={t('settings.systemPrompt')}
             value={c.systemPrompt}
             onChange={(e) => c.changeSystemPrompt(e.target.value)}
             onBlur={() => void c.blurSystemPrompt()}
@@ -77,6 +78,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
         }
       >
         <textarea
+          aria-label={t('settings.reportTemplate')}
           value={c.reportTemplate}
           onChange={(e) => c.changeReportTemplate(e.target.value)}
           onBlur={() => void c.blurReportTemplate()}

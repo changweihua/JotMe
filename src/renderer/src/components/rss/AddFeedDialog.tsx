@@ -3,8 +3,10 @@ import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { AlertCircle } from 'lucide-react';
 import { Button, Combobox, Input, Modal } from 'glisse';
+import { useI18n } from '@/stores/languageStore';
 
 export default function AddFeedDialog() {
+  const { t } = useI18n();
   const { showAddFeedDialog, setShowAddFeedDialog, addFeed, categories } = useRssStore(
     useShallow((s) => ({
       showAddFeedDialog: s.showAddFeedDialog,
@@ -30,7 +32,7 @@ export default function AddFeedDialog() {
       setCategoryId(null);
       setShowAddFeedDialog(false);
     } catch (e: any) {
-      setError(e?.message ?? '添加订阅失败');
+      setError(e?.message ?? t('rss.addError'));
     } finally {
       setIsAdding(false);
     }
@@ -42,14 +44,14 @@ export default function AddFeedDialog() {
       onOpenChange={(next) => {
         if (!next) setShowAddFeedDialog(false);
       }}
-      title="添加订阅源"
+      title={t('rss.addTitle')}
       footer={
         <>
           <Button variant="glass" onClick={() => setShowAddFeedDialog(false)}>
-            取消
+            {t('common.cancel')}
           </Button>
           <Button variant="filled" loading={isAdding} disabled={!url.trim()} onClick={handleAdd}>
-            订阅
+            {t('rss.subscribe')}
           </Button>
         </>
       }
@@ -57,7 +59,7 @@ export default function AddFeedDialog() {
       <div className="space-y-3">
         <div>
           <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
-            订阅地址
+            {t('rss.feedUrl')}
           </label>
           <Input
             type="url"
@@ -74,11 +76,11 @@ export default function AddFeedDialog() {
 
         <div>
           <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
-            分类（可选）
+            {t('rss.categoryOptional')}
           </label>
           <Combobox
             items={[
-              { value: '', label: '未分类' },
+              { value: '', label: t('rss.uncategorized') },
               ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
             ]}
             value={String(categoryId ?? '')}

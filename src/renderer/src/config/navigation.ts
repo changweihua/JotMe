@@ -45,8 +45,8 @@ export interface NavItemConfig {
 
 export interface NavSectionConfig {
   id: string;
-  /** 分区标题（与现有侧栏一致，直接使用固定中文文案） */
-  label: string;
+  /** 分区标题 i18n key */
+  labelKey: TranslationKey;
   items: NavItemConfig[];
 }
 
@@ -65,7 +65,7 @@ export function resolveNavLabel(item: NavItemConfig, t: (key: TranslationKey) =>
 export const NAV_SECTIONS: NavSectionConfig[] = [
   {
     id: 'core',
-    label: '核心',
+    labelKey: 'nav.sectionCore',
     items: [
       { path: 'worklog', labelKey: 'nav.worklog', icon: BrandWorklog, sectionId: 'core' },
       { path: 'kanban', labelKey: 'nav.kanban', icon: BrandKanban, sectionId: 'core' },
@@ -75,7 +75,7 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
   },
   {
     id: 'insights',
-    label: '洞察',
+    labelKey: 'nav.sectionInsights',
     items: [
       { path: 'report', labelKey: 'nav.report', icon: BrandReport, sectionId: 'insights' },
       { path: 'reports', labelKey: 'nav.weekly', icon: BrandReports, sectionId: 'insights' },
@@ -83,12 +83,12 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
   },
   {
     id: 'reading',
-    label: '阅读',
+    labelKey: 'nav.sectionReading',
     items: [{ path: 'rss', fallbackLabel: 'RSS', icon: BrandRss, sectionId: 'reading' }],
   },
   {
     id: 'tools',
-    label: '工具',
+    labelKey: 'nav.sectionTools',
     items: [
       { path: 'ocr', labelKey: 'nav.ocr', icon: BrandPaddle, sectionId: 'tools' },
       { path: 'pp', labelKey: 'nav.pp', icon: BrandPp, sectionId: 'tools' },
@@ -96,7 +96,7 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
       { path: 'onnx', labelKey: 'nav.onnx', icon: BrandOnnx, sectionId: 'tools' },
       {
         path: 'model-config',
-        fallbackLabel: 'AI 模型',
+        labelKey: 'nav.modelConfig',
         icon: BrandRobot,
         sectionId: 'tools',
       },

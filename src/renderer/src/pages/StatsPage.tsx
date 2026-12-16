@@ -154,9 +154,9 @@ function StatCard({
       style={{ backgroundImage: gradient }}
     >
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] font-medium text-text-tertiary mb-1">{label}</p>
+        <p className="text-caption font-medium text-text-tertiary mb-1">{label}</p>
         <p
-          className="text-[32px] font-extrabold tabular-nums leading-none tracking-tight"
+          className="text-display font-extrabold tabular-nums leading-none tracking-tight"
           style={{ color: valueColor }}
         >
           {displayValue}
@@ -167,7 +167,7 @@ function StatCard({
           )}
         </p>
         {delta && (
-          <p className="text-[11px] text-text-tertiary mt-1.5">
+          <p className="text-caption text-text-tertiary mt-1.5">
             {deltaLabel && <span className="mr-1">{deltaLabel}</span>}
             <span
               className={`font-medium ${delta.startsWith('+') ? 'text-emerald-500' : 'text-red-500'}`}
@@ -377,7 +377,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
             }`}
           >
             <p
-              className={`text-[11px] text-zinc-500 dark:text-text-tertiary ${idx === 3 ? '' : 'mb-1'}`}
+              className={`text-caption text-zinc-500 dark:text-text-tertiary ${idx === 3 ? '' : 'mb-1'}`}
             >
               {row.label}
             </p>

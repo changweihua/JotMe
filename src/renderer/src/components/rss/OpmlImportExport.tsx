@@ -3,8 +3,10 @@ import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { Download, Upload } from 'lucide-react';
 import { Button } from 'glisse';
+import { useI18n } from '@/stores/languageStore';
 
 export default function OpmlImportExport() {
+  const { t } = useI18n();
   const { exportOpml, importOpml } = useRssStore(
     useShallow((s) => ({ exportOpml: s.exportOpml, importOpml: s.importOpml })),
   );
@@ -31,25 +33,20 @@ export default function OpmlImportExport() {
 
   return (
     <div className="flex items-center gap-1.5">
-      <Button
-        icon={<Download />}
-        title="导出 OPML"
-        aria-label="导出 OPML"
-        onClick={handleExport}
-      >
-        导出
+      <Button icon={<Download />} aria-label={t('rss.exportOpml')} onClick={handleExport}>
+        {t('rss.export')}
       </Button>
       <Button
         icon={<Upload />}
-        title="导入 OPML"
-        aria-label="导入 OPML"
+        aria-label={t('rss.importOpml')}
         onClick={() => fileInputRef.current?.click()}
       >
-        导入
+        {t('rss.import')}
       </Button>
       <input
         ref={fileInputRef}
         type="file"
+        aria-label={t('rss.chooseOpml')}
         accept=".opml,.xml"
         onChange={handleImport}
         className="hidden"

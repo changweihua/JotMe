@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Plus, Trash2 } from 'lucide-react';
 import { Button, Slider, Spinner } from 'glisse';
 import WidgetIcon from '../components/WidgetIcon';
+import { Tooltip } from '../components/common/Tooltip';
 import { FLOATING_SCALE_RANGE } from '../../../shared/floating-scale';
 import type { TouchbarItem } from '../../../shared/touchbar';
 import { SettingsCard, SettingField, SettingRow, Segmented, TextAction, Toggle } from './ui';
@@ -281,7 +282,7 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
           {/* 刻度按 value 在 [min,max] 中的真实比例定位，容器左右各内缩半个拇指宽（8px）：
               range 拇指中心可达范围是 [left+8, right-8]，内缩后宽度正好等于该范围。 */}
           <div
-            className="relative h-4 mt-0.5 text-[10px] text-text-tertiary"
+            className="relative h-4 mt-0.5 text-caption text-text-tertiary"
             style={{ marginLeft: 8, marginRight: 8 }}
           >
             <span className="absolute left-0">{FLOATING_SCALE_RANGE.min}%</span>
@@ -350,14 +351,15 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Button
-                          variant="glass"
-                          destructive
-                          icon={<Trash2 />}
-                          onClick={() => c.removeProgram(item.key)}
-                          title={t('settings.removeProgram')}
-                          aria-label={t('settings.removeProgram')}
-                        />
+                        <Tooltip label={t('settings.removeProgram')}>
+                          <Button
+                            variant="glass"
+                            destructive
+                            icon={<Trash2 />}
+                            onClick={() => c.removeProgram(item.key)}
+                            aria-label={t('settings.removeProgram')}
+                          />
+                        </Tooltip>
                         {renderToggle(
                           item.enabled,
                           () =>
@@ -375,8 +377,9 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
               <Button
                 variant="glass"
                 className="mt-2 w-full"
-                icon={c.addingProgram ? <Spinner /> : <Plus />}
+                icon={<Plus />}
                 disabled={c.addingProgram}
+                loading={c.addingProgram}
                 onClick={() => void c.addProgram()}
               >
                 {c.addingProgram ? t('settings.addingProgram') : t('settings.addProgram')}

@@ -27,6 +27,7 @@ import {
   Wifi,
   Battery as BatteryIcon,
 } from 'lucide-react';
+import { useI18n } from '../stores/languageStore';
 import type { HwStats } from '../../../shared/hw-stats';
 import type { DeviceDetails } from '../../../shared/touchbar';
 import { useLiquidGlass } from '../hooks/useLiquidGlass';
@@ -143,10 +144,13 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
     leaving = false,
   } = props;
 
-  let title = '设备详情';
+  const { t, resolvedLanguage } = useI18n();
+  const localeCode = resolvedLanguage === 'zh' ? 'zh-CN' : 'en-US';
+
+  let title = t('tb.details');
   let badge = '';
   let badgeTone: 'ok' | 'warn' | 'off' = 'off';
-  let body: React.ReactNode = <div className="tb-empty">暂无可用信息</div>;
+  let body: React.ReactNode = <div className="tb-empty">{t('tb.empty')}</div>;
   let actions: React.ReactNode = null;
 
   switch (itemKey) {
@@ -154,19 +158,25 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
       const wifi = hwStats?.wifi ?? null;
       const eth = hwStats?.ethernet ?? null;
       const connected = wifi?.connected === true;
-      title = 'Wi-Fi 与网络';
-      badge = !wifi ? '无无线网卡' : connected ? '已连接' : wifi.available ? '未连接' : '不可用';
+      title = t('tb.wifi.title');
+      badge = !wifi
+        ? t('tb.wifi.noAdapter')
+        : connected
+          ? t('tb.connected')
+          : wifi.available
+            ? t('tb.disconnected')
+            : t('tb.unavailable');
       badgeTone = connected ? 'ok' : 'warn';
-      const signalText = ['无信号', '弱', '中', '强'];
+      const signalText = [t('tb.signal0'), t('tb.signal1'), t('tb.signal2'), t('tb.signal3')];
       body = (
         <>
           <Row
-            label="网络名称"
-            value={wifi?.ssid ?? (connected ? '隐藏网络' : '--')}
+            label={t('tb.wifi.ssid')}
+            value={wifi?.ssid ?? (connected ? t('tb.hiddenNetwork') : '--')}
             title={wifi?.ssid ?? undefined}
           />
           <Row
-            label="信号强度"
+            label={t('tb.signalStrength')}
             value={
               wifi?.signal !== null && wifi?.signal !== undefined
                 ? `${wifi.signal}% · ${signalText[wifi.bars]}`
@@ -174,30 +184,33 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
             }
           />
           <Row
-            label="互联网"
+            label={t('tb.internet')}
             value={
               wifi === null || wifi.hasInternet === null || wifi.hasInternet === undefined
-                ? '检测中'
+                ? t('tb.checking')
                 : wifi.hasInternet
-                  ? '可访问'
-                  : '无网络'
+                  ? t('tb.reachable')
+                  : t('tb.noInternet')
             }
           />
-          <Row label="本机 IPv4" value={details?.ipv4 ?? '读取中'} />
-          <Row label="有线网络" value={eth?.connected ? (eth.name ?? '已连接') : '未连接'} />
+          <Row label={t('tb.ipv4')} value={details?.ipv4 ?? t('tb.reading')} />
+          <Row
+            label={t('tb.wired')}
+            value={eth?.connected ? (eth.name ?? t('tb.connected')) : t('tb.disconnected')}
+          />
         </>
       );
       actions = (
         <>
           <Action
             icon={<Power size={12} />}
-            label="开关 Wi-Fi"
+            label={t('tb.wifi.toggle')}
             onClick={onToggleWifi}
             busy={busyWifi}
           />
           <Action
             icon={<Settings2 size={12} />}
-            label="网络设置"
+            label={t('tb.wifi.settings')}
             onClick={() => onOpenSettings(SETTINGS_URI.wifi)}
           />
         </>
@@ -207,14 +220,14 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
     case 'bluetooth': {
       const bt = hwStats?.bluetooth ?? null;
       const devices = bt?.devices ?? [];
-      title = '蓝牙';
+      title = t('tb.bt.title');
       badge = !bt
-        ? '状态未知'
+        ? t('tb.bt.unknown')
         : bt.available
           ? devices.length > 0
-            ? `${devices.length} 台设备`
-            : '无已连接设备'
-          : '适配器不可用';
+            ? t('tb.bt.devices', { n: devices.length })
+            : t('tb.bt.none')
+          : t('tb.bt.noAdapter');
       badgeTone = devices.length > 0 ? 'ok' : 'off';
       body = (
         <div className="tb-device-list">
@@ -226,22 +239,29 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
                   {d.name}
                 </span>
                 <span className="tb-device-battery">
-                  {d.battery === null ? '电量未知' : `${d.battery}%`}
+                  {d.battery === null ? t('tb.bt.batteryUnknown') : `${d.battery}%`}
                 </span>
               </div>
             ))
           ) : (
-            <div className="tb-empty">当前没有已连接的蓝牙外设</div>
+            <div className="tb-empty">{t('tb.bt.empty')}</div>
           )}
-          {devices.length > 4 && <div className="tb-empty">另有 {devices.length - 4} 台设备…</div>}
+          {devices.length > 4 && (
+              <div className="tb-empty">{t('tb.bt.more', { n: devices.length - 4 })}</div>
+            )}
         </div>
       );
       actions = (
         <>
-          <Action icon={<Power size={12} />} label="开关蓝牙" onClick={onToggleBt} busy={busyBt} />
+          <Action
+            icon={<Power size={12} />}
+            label={t('tb.bt.toggle')}
+            onClick={onToggleBt}
+            busy={busyBt}
+          />
           <Action
             icon={<Settings2 size={12} />}
-            label="蓝牙设置"
+            label={t('tb.bt.settings')}
             onClick={() => onOpenSettings(SETTINGS_URI.bluetooth)}
           />
         </>
@@ -249,8 +269,8 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
       break;
     }
     case 'volume': {
-      title = '声音';
-      badge = volume === null ? '读取失败' : `${volume}%`;
+      title = t('tb.volume.title');
+      badge = volume === null ? t('tb.volume.readFailed') : `${volume}%`;
       badgeTone = volume !== null ? 'ok' : 'warn';
       body = (
         <>
@@ -260,25 +280,29 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
             min={0}
             max={100}
             value={volume ?? 0}
-            aria-label="系统音量"
+            aria-label={t('tb.volume.aria')}
             onChange={(e) => onVolumeSet(Number(e.target.value))}
           />
           <Row
-            label="默认输出"
-            value={details?.audioDevice ?? '读取中'}
+            label={t('tb.output')}
+            value={details?.audioDevice ?? t('tb.reading')}
             title={details?.audioDevice ?? undefined}
           />
-          <Row label="快捷调节" value="滚轮 / 下方按钮" />
+          <Row label={t('tb.volume.hint')} value={t('tb.volume.hintValue')} />
         </>
       );
       actions = (
         <>
           <Action icon={<Minus size={12} />} label="−10" onClick={() => onVolumeStep(-10)} />
           <Action icon={<Plus size={12} />} label="+10" onClick={() => onVolumeStep(10)} />
-          <Action icon={<Volume2 size={12} />} label="切换静音" onClick={onVolumeMute} />
+          <Action
+            icon={<Volume2 size={12} />}
+            label={t('tb.mute')}
+            onClick={onVolumeMute}
+          />
           <Action
             icon={<Settings2 size={12} />}
-            label="声音设置"
+            label={t('tb.volume.settings')}
             onClick={() => onOpenSettings(SETTINGS_URI.volume)}
           />
         </>
@@ -288,27 +312,30 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
     case 'battery': {
       const charging = hwStats?.charging ?? null;
       const powerSaving = hwStats?.powerSaving ?? null;
-      title = '电池与电源';
-      badge = batteryLevel === null ? '未知' : `${batteryLevel}%`;
+      title = t('tb.battery.title');
+      badge = batteryLevel === null ? t('tb.unknown') : `${batteryLevel}%`;
       badgeTone = batteryLevel !== null && batteryLevel <= 20 ? 'warn' : 'ok';
       body = (
         <>
           <Meter value={batteryLevel ?? 0} />
-          <Row label="供电方式" value={hwStats?.onBattery ? '电池' : '交流电源'} />
           <Row
-            label="充电状态"
-            value={charging === null ? '未知' : charging ? '充电中' : '未充电'}
+            label={t('tb.powerSource')}
+            value={hwStats?.onBattery ? t('tb.onBattery') : t('tb.acPower')}
           />
           <Row
-            label="节能模式"
-            value={powerSaving === null ? '未知' : powerSaving ? '已开启' : '未开启'}
+            label={t('tb.charging')}
+            value={charging === null ? t('tb.unknown') : charging ? t('tb.chargingOn') : t('tb.chargingOff')}
+          />
+          <Row
+            label={t('tb.powerSaving')}
+            value={powerSaving === null ? t('tb.unknown') : powerSaving ? t('tb.on') : t('tb.off')}
           />
         </>
       );
       actions = (
         <Action
           icon={<BatteryIcon size={12} />}
-          label="电源与电池设置"
+          label={t('tb.battery.settings')}
           onClick={() => onOpenSettings(SETTINGS_URI.battery)}
         />
       );
@@ -316,55 +343,60 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
     }
     case 'cpu': {
       const cpu = hwStats?.cpu ?? null;
-      title = '处理器';
-      badge = cpu === null ? '采样中' : `${Math.round(cpu)}%`;
+      title = t('tb.cpu.title');
+      badge = cpu === null ? t('tb.sampling') : `${Math.round(cpu)}%`;
       badgeTone = cpu !== null && cpu >= 80 ? 'warn' : 'ok';
       body = (
         <>
           <Meter value={cpu ?? 0} />
           <Row
-            label="型号"
-            value={details?.cpuModel ?? '读取中'}
+            label={t('tb.model')}
+            value={details?.cpuModel ?? t('tb.reading')}
             title={details?.cpuModel ?? undefined}
           />
-          <Row label="逻辑核心" value={details?.cpuCores ? `${details.cpuCores} 核` : '--'} />
+          <Row
+            label={t('tb.cores')}
+            value={details?.cpuCores ? t('tb.coresValue', { n: details.cpuCores }) : '--'}
+          />
         </>
       );
-      actions = <Action icon={<Cpu size={12} />} label="任务管理器" onClick={onOpenTaskManager} />;
+      actions = <Action icon={<Cpu size={12} />} label={t('tb.taskManager')} onClick={onOpenTaskManager} />;
       break;
     }
     case 'memory': {
       const pct = hwStats?.memUsedPct ?? 0;
-      title = '内存';
-      badge = hwStats ? `${Math.round(pct)}%` : '采样中';
+      title = t('tb.mem.title');
+      badge = hwStats ? `${Math.round(pct)}%` : t('tb.sampling');
       badgeTone = pct >= 85 ? 'warn' : 'ok';
       body = (
         <>
           <Meter value={pct} />
           <Row
-            label="已用 / 总量"
+            label={t('tb.mem.usage')}
             value={hwStats ? `${hwStats.memUsedGB} / ${hwStats.memTotalGB} GB` : '--'}
           />
         </>
       );
       actions = (
-        <Action icon={<MemoryStick size={12} />} label="任务管理器" onClick={onOpenTaskManager} />
+        <Action icon={<MemoryStick size={12} />} label={t('tb.taskManager')} onClick={onOpenTaskManager} />
       );
       break;
     }
     case 'brightness': {
       const level = details?.brightness ?? null;
-      title = '显示亮度';
-      badge = level === null ? '读取中' : `${level}%`;
+      title = t('tb.brightness.title');
+      badge = level === null ? t('tb.reading') : `${level}%`;
       badgeTone = 'ok';
       body = (
         <>
           <Meter value={level ?? 0} />
-          <Row label="当前亮度" value={level === null ? '--' : `${level}%`} />
+          <Row label={t('tb.brightness.current')} value={level === null ? '--' : `${level}%`} />
           <Row
-            label="软件调节"
+            label={t('tb.brightness.software')}
             value={
-              details?.brightnessSupported === false ? '当前显示器不支持' : '可用（滚轮 / 按钮）'
+              details?.brightnessSupported === false
+                ? t('tb.brightness.unsupported')
+                : t('tb.brightness.available')
             }
           />
         </>
@@ -385,7 +417,7 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
           />
           <Action
             icon={<Monitor size={12} />}
-            label="显示设置"
+            label={t('tb.display.settings')}
             onClick={() => onOpenSettings(SETTINGS_URI.brightness)}
           />
         </>
@@ -393,36 +425,36 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
       break;
     }
     case 'clock': {
-      title = '日期与时间';
-      badge = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      title = t('tb.clock.title');
+      badge = now.toLocaleTimeString(localeCode, { hour: '2-digit', minute: '2-digit' });
       badgeTone = 'ok';
       body = (
         <>
           <Row
-            label="日期"
-            value={now.toLocaleDateString('zh-CN', {
+            label={t('tb.date')}
+            value={now.toLocaleDateString(localeCode, {
               year: 'numeric',
               month: 'long',
               day: 'numeric',
               weekday: 'long',
             })}
           />
-          <Row label="时间" value={now.toLocaleTimeString('zh-CN')} />
+          <Row label={t('tb.time')} value={now.toLocaleTimeString(localeCode)} />
         </>
       );
       actions = (
         <Action
           icon={<Clock size={12} />}
-          label="日期和时间设置"
+          label={t('tb.clock.settings')}
           onClick={() => onOpenSettings(SETTINGS_URI.clock)}
         />
       );
       break;
     }
     default:
-      title = '设备详情';
-      badge = '无数据';
-      body = <div className="tb-empty">该项目暂无详情</div>;
+      title = t('tb.details');
+      badge = t('tb.noData');
+      body = <div className="tb-empty">{t('tb.noDetail')}</div>;
       break;
   }
 

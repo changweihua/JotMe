@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from 'glisse';
+import { Tooltip } from './Tooltip';
+import { usePopover } from '../../lib/usePopover';
 import { useI18n } from '../../stores/languageStore';
 
 interface DatePickerProps {
@@ -51,9 +53,18 @@ export function DatePicker({
     const initial = parseISO(value) ?? new Date();
     return { year: initial.getFullYear(), month: initial.getMonth() };
   });
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
+  const { triggerRef, panelRef, placement, close } = usePopover({
+    open,
+    onClose: () => setOpen(false),
+    align: 'start',
+    gap: 6,
+    margin: 8,
+    width: POPOVER_WIDTH,
+    height: POPOVER_HEIGHT,
+    onScroll: 'reposition',
+    // 日历常嵌在日志编辑器里：Esc 只关日历，不能连带取消编辑
+    stopEscape: true,
+  });
 
   // 打开或外部改值（例如切换编辑的日志）时跳到对应月份。
   // 渲染期派生同步：在 effect 里 setView 会多一次渲染，且与打开弹层的同一帧错位
@@ -67,51 +78,6 @@ export function DatePicker({
       setView({ year: date.getFullYear(), month: date.getMonth() });
     }
   }
-
-  const updatePosition = useCallback(() => {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - POPOVER_WIDTH - 8));
-    const below = rect.bottom + 6;
-    const top =
-      below + POPOVER_HEIGHT <= window.innerHeight - 8
-        ? below
-        : Math.max(8, rect.top - POPOVER_HEIGHT - 6);
-    setPosition({ top, left });
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    // 捕获阶段监听滚动，日志列表滚动时弹层跟随触发按钮
-    window.addEventListener('scroll', updatePosition, true);
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
-    };
-  }, [open, updatePosition]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleMouseDown = (e: MouseEvent): void => {
-      const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return;
-      // 抢在编辑框的 Esc 取消逻辑之前关闭弹层
-      e.stopPropagation();
-      setOpen(false);
-    };
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('keydown', handleKeyDown, true);
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('keydown', handleKeyDown, true);
-    };
-  }, [open]);
 
   const selected = parseISO(value);
   const displayDate = selected
@@ -148,7 +114,8 @@ export function DatePicker({
 
   const selectDate = (day: number): void => {
     onChange(formatISO(new Date(view.year, view.month, day)));
-    setOpen(false);
+    // 选完回焦触发钮，键盘用户不会丢失位置
+    close(true);
   };
 
   return (
@@ -166,44 +133,46 @@ export function DatePicker({
       </button>
 
       {open &&
+        placement &&
         createPortal(
           <div
-            ref={popoverRef}
+            ref={panelRef}
             role="dialog"
             aria-label={t('datePicker.chooseDate')}
             style={{
-              top: position?.top ?? 0,
-              left: position?.left ?? 0,
+              top: placement.top,
+              left: placement.left,
               width: POPOVER_WIDTH,
-              opacity: position ? 1 : 0,
             }}
             className="fixed z-100 p-2 rounded-xl surface-elevated border border-[var(--color-border)] shadow-xl transition-opacity select-none"
           >
             <div className="flex items-center justify-between px-1 pb-2 border-b border-[var(--color-border)]">
-              <Button
-                variant="glass"
-                aria-label={t('datePicker.prevMonth')}
-                title={t('datePicker.prevMonth')}
-                onClick={() => shiftMonth(-1)}
-                icon={<ChevronLeft />}
-              />
+              <Tooltip label={t('datePicker.prevMonth')}>
+                <Button
+                  variant="glass"
+                  aria-label={t('datePicker.prevMonth')}
+                  onClick={() => shiftMonth(-1)}
+                  icon={<ChevronLeft />}
+                />
+              </Tooltip>
               <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                 {monthTitle}
               </span>
-              <Button
-                variant="glass"
-                aria-label={t('datePicker.nextMonth')}
-                title={t('datePicker.nextMonth')}
-                onClick={() => shiftMonth(1)}
-                icon={<ChevronRight />}
-              />
+              <Tooltip label={t('datePicker.nextMonth')}>
+                <Button
+                  variant="glass"
+                  aria-label={t('datePicker.nextMonth')}
+                  onClick={() => shiftMonth(1)}
+                  icon={<ChevronRight />}
+                />
+              </Tooltip>
             </div>
 
             <div className="grid grid-cols-7 gap-0.5 mt-2">
               {weekdays.map((weekday, i) => (
                 <div
                   key={weekday + i}
-                  className={`h-[var(--lg-control-size)] flex items-center justify-center text-[10px] font-medium ${
+                  className={`h-[var(--lg-control-size)] flex items-center justify-center text-caption font-medium ${
                     i === 0 || i === 6
                       ? 'text-text-tertiary'
                       : 'text-zinc-500 dark:text-text-tertiary'
@@ -248,12 +217,12 @@ export function DatePicker({
             </div>
 
             <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--color-border)]">
-              <span className="text-[10px] text-text-tertiary truncate">{displayDate}</span>
+              <span className="text-caption text-text-tertiary truncate">{displayDate}</span>
               <button
                 type="button"
                 onClick={() => {
                   onChange(formatISO(today));
-                  setOpen(false);
+                  close(true);
                 }}
                 className="px-2 py-1 min-h-[var(--lg-control-size)] text-xs text-[var(--color-blue-500)] hover:text-[var(--color-blue-600)] rounded-md hover:bg-[var(--color-blue-50)]/60 dark:hover:bg-[var(--color-blue-500)]/10 transition-colors"
               >

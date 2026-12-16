@@ -4,6 +4,7 @@ import { usePPOCR, MODEL_VARIANTS } from '../hooks/usePPOCR';
 import type { ModelVariant } from '../hooks/usePPOCR';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AlertTriangle } from 'lucide-react';
+import { pressable } from '../lib/pressable';
 import { Button, SegmentedControl, Progress } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
@@ -220,7 +221,7 @@ function OcrPageContent() {
         <div className="flex-1 min-w-0 flex flex-col min-h-0 surface-card p-4">
           <div
             className="border-2 border-dashed border-[var(--color-border)]/70 rounded-lg p-8 text-center cursor-pointer hover:border-[var(--color-blue-400)] hover:bg-[var(--color-blue-50)] transition shrink-0"
-            onClick={() => fileInputRef.current?.click()}
+            {...pressable(() => fileInputRef.current?.click(), { label: '选择图片' })}
             onDragOver={handleDragOver}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
@@ -232,6 +233,7 @@ function OcrPageContent() {
             <input
               ref={fileInputRef}
               type="file"
+              aria-label="选择图片"
               accept="image/*"
               className="hidden"
               onChange={handleFileChange}
@@ -268,7 +270,7 @@ function OcrPageContent() {
                   label: (
                     <span className="flex flex-col leading-tight">
                       {v.id}
-                      <span className="text-[10px] opacity-60">{v.size}</span>
+                      <span className="text-caption opacity-60">{v.size}</span>
                     </span>
                   ),
                 }))}
@@ -309,7 +311,7 @@ function OcrPageContent() {
               <p className="text-xs font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                 <AlertTriangle size={12} /> 未检测到 WebGPU
               </p>
-              <p className="text-[11px] text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
+              <p className="text-caption text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
                 将回退到 WASM 模式，速度较慢。建议使用 Chrome/Edge 113+。
               </p>
             </div>

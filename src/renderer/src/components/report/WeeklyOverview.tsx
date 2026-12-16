@@ -59,7 +59,7 @@ function SummaryCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-zinc-500 dark:text-text-tertiary">{label}</p>
+        <p className="text-caption font-medium text-zinc-500 dark:text-text-tertiary">{label}</p>
         <p className="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100 leading-none mt-0.5">
           {value}
         </p>
@@ -272,7 +272,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
                   {day.topCategories.map((c) => (
                     <span
                       key={c.category}
-                      className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300"
+                      className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-caption text-zinc-600 dark:text-zinc-300"
                     >
                       {c.category} · {c.count}
                     </span>

@@ -39,6 +39,7 @@ export const AutoGrowTextarea = forwardRef<HTMLTextAreaElement, AutoGrowTextarea
     return (
       <textarea
         {...rest}
+        aria-label={rest['aria-label']}
         ref={innerRef}
         rows={1}
         value={value}

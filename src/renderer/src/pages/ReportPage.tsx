@@ -389,7 +389,7 @@ function ReportPage(): ReactNode {
                 {t('report.generatedAt', { time: formatReportDate(viewingReport.generated_at) })}
               </span>
               {viewingReport.model_name && (
-                <span className="text-[11px] text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded-full">
+                <span className="text-caption text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded-full">
                   {t('report.modelUsed', { model: viewingReport.model_name })}
                 </span>
               )}
@@ -466,7 +466,7 @@ function ReportPage(): ReactNode {
                 />
                 <span className="flex-1" />
                 <span
-                  className={`text-[11px] tabular-nums ${
+                  className={`text-caption tabular-nums ${
                     availability === 'invalid'
                       ? 'text-red-500'
                       : availability !== 'checking' &&
@@ -547,7 +547,7 @@ function ReportPage(): ReactNode {
                 items={[
                   <span
                     key="range"
-                    className="flex items-center gap-1.5 text-[11px] text-text-tertiary px-1 whitespace-nowrap"
+                    className="flex items-center gap-1.5 text-caption text-text-tertiary px-1 whitespace-nowrap"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     {`${dateFrom} ${t('common.to')} ${dateTo}`}
@@ -555,7 +555,9 @@ function ReportPage(): ReactNode {
                   isStreaming ? (
                     <span
                       key="streaming"
-                      className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400"
+                      role="status"
+                      aria-live="polite"
+                      className="flex items-center gap-1.5 text-caption text-emerald-600 dark:text-emerald-400"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
                       {t('report.streaming')}
@@ -627,6 +629,7 @@ function ReportPage(): ReactNode {
                       variant="glass"
                       icon={<RefreshCw />}
                       disabled={!canGenerate || status === 'generating' || status === 'streaming'}
+                      loading={status === 'generating' || status === 'streaming'}
                       onClick={handleGenerate}
                     >
                       {t('report.regenerate')}
@@ -755,12 +758,12 @@ function ReportPage(): ReactNode {
                         ...
                       </p>
                       <div className="flex items-center justify-between gap-2 mt-1.5">
-                        <span className="text-[11px] text-zinc-500 dark:text-text-tertiary truncate">
+                        <span className="text-caption text-zinc-500 dark:text-text-tertiary truncate">
                           {report.model_name
                             ? t('report.modelUsed', { model: report.model_name })
                             : ''}
                         </span>
-                        <span className="text-[11px] text-text-tertiary shrink-0">
+                        <span className="text-caption text-text-tertiary shrink-0">
                           {formatReportDate(report.generated_at)}
                         </span>
                       </div>

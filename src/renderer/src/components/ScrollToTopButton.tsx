@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
 import { SPRING_FAB } from './Motion';
+import { useI18n } from '../stores/languageStore';
 
 const SCROLL_THRESHOLD = 300;
 
@@ -10,6 +11,7 @@ export function ScrollToTopButton({
 }: {
   scrollRef: React.RefObject<HTMLDivElement | null>;
 }): ReactNode {
+  const { t } = useI18n();
   const [show, setShow] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -43,7 +45,8 @@ export function ScrollToTopButton({
                                flex items-center justify-center cursor-pointer
                                bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600
                                text-white shadow-lg hover:shadow-xl transition-shadow"
-          aria-label="返回顶部"
+          aria-label={t('common.backToTop')}
+          data-scroll-top
         >
           <ArrowUp className="w-6 h-6" />
 
@@ -64,7 +67,7 @@ export function ScrollToTopButton({
                                            border border-[var(--color-border)]
                                            shadow-lg"
               >
-                返回顶部
+                {t('common.backToTop')}
               </motion.div>
             )}
           </AnimatePresence>

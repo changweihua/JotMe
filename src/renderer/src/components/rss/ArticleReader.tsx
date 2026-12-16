@@ -8,6 +8,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import 'highlight.js/styles/github.css';
+import { useI18n, translate, useLanguageStore } from '@/stores/languageStore';
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return '';
@@ -34,6 +35,7 @@ function uniqueSlug(text: string): string {
 let mermaidInitialized = false;
 
 function MermaidDiagram({ code }: { code: string }) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,13 +58,13 @@ function MermaidDiagram({ code }: { code: string }) {
         }
       } catch {
         if (containerRef.current) {
-          containerRef.current.innerHTML = `<pre style="color: var(--color-error); padding: 12px; background: var(--color-error-subtle); border-radius: 6px;">Mermaid 图表渲染失败</pre>`;
+          containerRef.current.innerHTML = `<pre style="color: var(--color-error); padding: 12px; background: var(--color-error-subtle); border-radius: 6px;">${t('rss.mermaidError')}</pre>`;
         }
       }
     };
 
     renderDiagram();
-  }, [code]);
+  }, [code, t]);
 
   return <div ref={containerRef} className="github-mermaid" />;
 }
@@ -77,6 +79,7 @@ function CodeBlock({
   children?: ReactNode;
   className?: string;
 }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const match = /language-(\w+)/.exec(className || '');
@@ -117,8 +120,8 @@ function CodeBlock({
           <button
             onClick={handleCopy}
             className="github-code-copy"
-            title={copied ? '已复制' : '复制代码'}
-            aria-label={copied ? '已复制' : '复制代码'}
+            title={copied ? t('rss.copied') : t('rss.copyCode')}
+            aria-label={copied ? t('rss.copied') : t('rss.copyCode')}
           >
             {copied ? (
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -272,6 +275,7 @@ const components = {
       return (
         <input
           type="checkbox"
+          aria-label={translate(useLanguageStore.getState().resolvedLanguage, 'rss.taskCheckbox')}
           checked={checked}
           className="github-task-checkbox"
           readOnly
@@ -279,7 +283,7 @@ const components = {
         />
       );
     }
-    return <input {...props} />;
+    return <input aria-label={props['aria-label']} {...props} />;
   },
 
   // Lists with proper spacing
@@ -301,6 +305,7 @@ const components = {
 };
 
 export default function ArticleReader() {
+  const { t } = useI18n();
   const { articles, selectedArticleId, toggleStar } = useRssStore(
     useShallow((s) => ({
       articles: s.articles,
@@ -345,8 +350,10 @@ export default function ArticleReader() {
         <div className="w-14 h-14 rounded-full bg-[var(--color-surface-inset)] flex items-center justify-center mb-4">
           <Clock className="w-7 h-7 text-[var(--color-text-tertiary)]" />
         </div>
-        <p className="text-sm text-[var(--color-text-secondary)] font-medium">选择一篇文章</p>
-        <p className="text-xs text-[var(--color-text-tertiary)] mt-1">使用 J/K 导航，Enter 打开</p>
+        <p className="text-sm text-[var(--color-text-secondary)] font-medium">
+          {t('rss.selectArticle')}
+        </p>
+        <p className="text-xs text-[var(--color-text-tertiary)] mt-1">{t('rss.navHint')}</p>
       </div>
     );
   }
@@ -369,7 +376,7 @@ export default function ArticleReader() {
       const result = await window.api.feed.exportPdf(renderedHtml, article.title, metadata);
       if (result?.success) {
         window.api.notification?.show?.({
-          title: 'PDF 已保存',
+          title: t('rss.pdfSaved'),
           body: result.filePath || '',
           urgency: 'normal',
         });
@@ -423,7 +430,7 @@ export default function ArticleReader() {
             }
             onClick={() => toggleStar(article.id)}
           >
-            {article.is_starred ? '已收藏' : '收藏'}
+            {article.is_starred ? t('rss.starred') : t('rss.star')}
           </Button>
           {article.url && (
             <Button
@@ -433,7 +440,7 @@ export default function ArticleReader() {
                 if (article.url) window.open(article.url, '_blank');
               }}
             >
-              在浏览器中打开
+              {t('rss.openInBrowser')}
             </Button>
           )}
           <Button
@@ -442,7 +449,7 @@ export default function ArticleReader() {
             disabled={exporting}
             onClick={handleExportPdf}
           >
-            {exporting ? '导出中...' : '导出 PDF'}
+            {exporting ? t('rss.exporting') : t('rss.exportPdf')}
           </Button>
         </div>
       </div>
@@ -460,7 +467,7 @@ export default function ArticleReader() {
             </ReactMarkdown>
           </div>
         ) : (
-          <p className="text-sm text-[var(--color-text-tertiary)] italic">暂无内容</p>
+          <p className="text-sm text-[var(--color-text-tertiary)] italic">{t('rss.noContent')}</p>
         )}
       </div>
 
@@ -525,18 +532,18 @@ export default function ArticleReader() {
 
             {/* 状态文字 */}
             <p className="text-sm font-medium mb-3" style={{ color: 'var(--color-text)' }}>
-              {exportProgress.stage === 'preparing' && '准备文档...'}
-              {exportProgress.stage === 'rendering' && '渲染页面...'}
-              {exportProgress.stage === 'generating' && '生成 PDF...'}
-              {exportProgress.stage === 'saving' && '保存文件...'}
-              {exportProgress.stage === 'done' && '导出完成 ✓'}
+              {exportProgress.stage === 'preparing' && t('rss.exportPreparing')}
+              {exportProgress.stage === 'rendering' && t('rss.exportRendering')}
+              {exportProgress.stage === 'generating' && t('rss.exportGenerating')}
+              {exportProgress.stage === 'saving' && t('rss.exportSaving')}
+              {exportProgress.stage === 'done' && t('rss.exportDone')}
             </p>
 
             {/* 进度条 */}
             <Progress
               value={exportProgress.percent}
               className="export-progress-bar w-full"
-              aria-label="导出进度"
+              aria-label={t('rss.exportProgress')}
               style={
                 {
                   height: 6,

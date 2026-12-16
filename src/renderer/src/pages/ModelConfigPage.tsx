@@ -8,12 +8,16 @@
  */
 import React, { useState, useEffect, useMemo, ReactNode } from 'react';
 import { Plus, Trash2, Settings, Zap, Coins, Hash, SlidersHorizontal } from 'lucide-react';
+import { pressable } from '../lib/pressable';
+import { Tooltip } from '../components/common/Tooltip';
 import { Button, Input, Modal, RadioGroup, SegmentedControl, Switch } from 'glisse';
 import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
 import { useToast } from '../components/Toast';
+import { useConfirmDialog } from '../components/common/ConfirmDialog';
 import { useThemeStore } from '../stores/themeStore';
+import { useI18n } from '../stores/languageStore';
 import { recoverConfigs } from '../lib/chat-storage';
 
 // ── 类型 ──
@@ -76,14 +80,14 @@ const CHAT_PROVIDERS = [
   },
   {
     key: 'zhipu',
-    name: '智谱AI',
+    name: 'Zhipu AI',
     baseURL: 'https://open.bigmodel.cn/api/paas/v4',
     model: 'glm-4-flash',
     icon: 'thesvg-color:zhipu',
   },
   {
     key: 'qwen',
-    name: '通义千问',
+    name: 'Qwen',
     baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
     model: 'qwen-plus',
     icon: 'thesvg-color:qwen-light',
@@ -102,7 +106,7 @@ const CHAT_PROVIDERS = [
     model: '',
     icon: 'thesvg-color:ollama-light',
   },
-  { key: 'custom', name: '自定义', baseURL: '', model: '', icon: 'mdi:pencil' },
+  { key: 'custom', name: 'Custom', baseURL: '', model: '', icon: 'mdi:pencil' },
 ];
 const EMBED_PROVIDERS = [
   {
@@ -131,7 +135,7 @@ const EMBED_PROVIDERS = [
   },
   {
     key: 'zhipu',
-    name: '智谱AI',
+    name: 'Zhipu AI',
     baseURL: 'https://open.bigmodel.cn/api/paas/v4',
     model: 'embedding-3',
     dimension: 2048,
@@ -139,7 +143,7 @@ const EMBED_PROVIDERS = [
   },
   {
     key: 'qwen',
-    name: '通义千问',
+    name: 'Qwen',
     baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
     model: 'text-embedding-v3',
     dimension: 1024,
@@ -161,7 +165,7 @@ const EMBED_PROVIDERS = [
     dimension: 768,
     icon: 'thesvg-color:ollama-light',
   },
-  { key: 'custom', name: '自定义', baseURL: '', model: '', dimension: 1536, icon: 'mdi:pencil' },
+  { key: 'custom', name: 'Custom', baseURL: '', model: '', dimension: 1536, icon: 'mdi:pencil' },
 ];
 
 const EMPTY_CHAT: ChatModel = {
@@ -198,10 +202,10 @@ const EMPTY_EMBED: EmbeddingModel = {
   quotaGroup: '',
 };
 
-const BILLING_LABELS: Record<string, string> = {
-  calls: '按次数',
-  tokens: '按 Token',
-  none: '无限制',
+const BILLING_KEYS: Record<string, string> = {
+  calls: 'model.billingCalls',
+  tokens: 'model.billingTokens',
+  none: 'model.billingNone',
 };
 const BILLING_ICONS: Record<string, typeof Hash> = { calls: Hash, tokens: Coins, none: Zap };
 
@@ -218,17 +222,18 @@ function BillingTypeSelector({
   value: string;
   onChange: (v: 'calls' | 'tokens' | 'none') => void;
 }) {
+  const { t } = useI18n();
   return (
     <SegmentedControl
-      aria-label="计费方式"
-      items={(['calls', 'tokens', 'none'] as const).map((t) => {
-        const IconComp = BILLING_ICONS[t];
+      aria-label={t('model.billingAria')}
+      items={(['calls', 'tokens', 'none'] as const).map((key) => {
+        const IconComp = BILLING_ICONS[key];
         return {
-          value: t,
+          value: key,
           label: (
             <span className="flex items-center gap-1">
               <IconComp className="w-3 h-3" />
-              {BILLING_LABELS[t]}
+              {t(BILLING_KEYS[key] as Parameters<typeof t>[0])}
             </span>
           ),
         };
@@ -249,6 +254,7 @@ function ChatEditForm({
   onChange: (v: ChatModel) => void;
   onSave: () => void;
 }) {
+  const { t } = useI18n();
   const handleProviderSelect = (p: (typeof CHAT_PROVIDERS)[number]) => {
     onChange({ ...editing, provider: p.key, baseURL: p.baseURL });
   };
@@ -259,10 +265,10 @@ function ChatEditForm({
         {
           <div className="mb-4">
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-2">
-              选择 Provider 类型
+              {t('model.providerType')}
             </label>
             <RadioGroup
-              aria-label="选择 Provider 类型"
+              aria-label={t('model.providerType')}
               // glisse 组是 flex + gap10px，用 important 拉回原 grid-cols-4 布局；
               // 原生单选点（20px 蓝点）隐藏，键盘聚焦环改画在卡片上
               className="grid! grid-cols-4 gap-2! [&_input]:sr-only [&_.lg-radio:has(input:focus-visible)_.prov-option]:ring-2 [&_.lg-radio:has(input:focus-visible)_.prov-option]:ring-[var(--color-blue-400)]"
@@ -289,17 +295,17 @@ function ChatEditForm({
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              名称
+              {t('model.name')}
             </label>
             <Input
               value={editing.name}
               onValueChange={(next) => onChange({ ...editing, name: next })}
-              placeholder="如 DeepSeek"
+              placeholder={t('model.namePlaceholder')}
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              模型名称
+              {t('model.modelName')}
             </label>
             <Input
               value={editing.model}
@@ -311,7 +317,7 @@ function ChatEditForm({
         </div>
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            API 地址
+            {t('model.apiUrl')}
           </label>
           <Input
             value={editing.baseURL}
@@ -333,10 +339,14 @@ function ChatEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            自定义 Headers (JSON)
+          <label
+            htmlFor="chat-headers"
+            className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1"
+          >
+            {t('model.customHeaders')}
           </label>
           <textarea
+            id="chat-headers"
             value={editing.headers}
             onChange={(e) => onChange({ ...editing, headers: e.target.value })}
             placeholder='{"X-Custom": "value"}'
@@ -403,31 +413,37 @@ function ChatEditForm({
           </div>
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            系统提示词 (System Prompt)
+          <label
+            htmlFor="chat-system-prompt"
+            className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1"
+          >
+            {t('model.systemPrompt')}
           </label>
           <textarea
+            id="chat-system-prompt"
             value={editing.prompt}
             onChange={(e) => onChange({ ...editing, prompt: e.target.value })}
-            placeholder="留空使用默认提示词"
+            placeholder={t('model.systemPromptPlaceholder')}
             rows={3}
             className={`${monoCls} resize-none`}
           />
         </div>
         <div className="flex items-center gap-3 mb-3">
-          <label className="text-xs font-medium text-zinc-600 dark:text-text-tertiary">流式输出</label>
+          <label className="text-xs font-medium text-zinc-600 dark:text-text-tertiary">
+            {t('model.stream')}
+          </label>
           <Switch
             checked={editing.stream}
             onCheckedChange={(next) => onChange({ ...editing, stream: next })}
-            aria-label="流式输出"
+            aria-label={t('model.stream')}
           />
-          <span className="text-xs text-text-tertiary">{editing.stream ? '开启' : '关闭'}</span>
+          <span className="text-xs text-text-tertiary">{t(editing.stream ? 'model.on' : 'model.off')}</span>
         </div>
 
         {/* 计费类型 */}
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1.5">
-            计费方式
+            {t('model.billing')}
           </label>
           <BillingTypeSelector
             value={editing.billingType}
@@ -439,7 +455,7 @@ function ChatEditForm({
         {editing.billingType === 'calls' && (
           <div className="mb-3">
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              每日调用限额（0=不限）
+              {t('model.dailyLimit')}
             </label>
             <Input
               type="number"
@@ -447,7 +463,7 @@ function ChatEditForm({
               min={0}
               value={String(editing.dailyLimit)}
               onValueChange={(next) => onChange({ ...editing, dailyLimit: parseInt(next) || 0 })}
-              placeholder="0 = 不限制"
+              placeholder={t('model.zeroUnlimited')}
               className="font-mono"
             />
           </div>
@@ -455,7 +471,7 @@ function ChatEditForm({
         {editing.billingType === 'tokens' && (
           <div className="mb-3">
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              每月 Token 限额（0=不限）
+              {t('model.monthlyTokens')}
             </label>
             <Input
               type="number"
@@ -463,19 +479,19 @@ function ChatEditForm({
               min={0}
               value={String(editing.tokenQuota)}
               onValueChange={(next) => onChange({ ...editing, tokenQuota: parseInt(next) || 0 })}
-              placeholder="0 = 不限制"
+              placeholder={t('model.zeroUnlimited')}
               className="font-mono"
             />
           </div>
         )}
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            额度共享组（同组共享计数）
+            {t('model.quotaGroup')}
           </label>
           <Input
             value={editing.quotaGroup}
             onValueChange={(next) => onChange({ ...editing, quotaGroup: next })}
-            placeholder="留空=独立计数"
+            placeholder={t('model.quotaGroupPlaceholder')}
             className="font-mono"
           />
         </div>
@@ -494,6 +510,7 @@ function EmbedEditForm({
   onChange: (v: EmbeddingModel) => void;
   onSave: () => void;
 }) {
+  const { t } = useI18n();
   const handleProviderSelect = (p: (typeof EMBED_PROVIDERS)[number]) => {
     onChange({ ...editing, provider: p.key, baseURL: p.baseURL });
   };
@@ -504,7 +521,7 @@ function EmbedEditForm({
         {
           <div className="mb-4">
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-2">
-              选择 Provider 类型
+              {t('model.providerType')}
             </label>
             <div className="grid grid-cols-4 gap-2">
               {EMBED_PROVIDERS.map((p, i) => (
@@ -524,17 +541,17 @@ function EmbedEditForm({
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              名称
+              {t('model.name')}
             </label>
             <Input
               value={editing.name}
               onValueChange={(next) => onChange({ ...editing, name: next })}
-              placeholder="如 OpenAI Embedding"
+              placeholder={t('model.embedNamePlaceholder')}
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              模型名称
+              {t('model.modelName')}
             </label>
             <Input
               value={editing.model}
@@ -546,7 +563,7 @@ function EmbedEditForm({
         </div>
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            向量维度
+            {t('model.dimension')}
           </label>
           <Input
             type="number"
@@ -558,7 +575,7 @@ function EmbedEditForm({
         </div>
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            API 地址
+            {t('model.apiUrl')}
           </label>
           <Input
             value={editing.baseURL}
@@ -568,10 +585,14 @@ function EmbedEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            自定义 Headers (JSON)
+          <label
+            htmlFor="embed-headers"
+            className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1"
+          >
+            {t('model.customHeaders')}
           </label>
           <textarea
+            id="embed-headers"
             value={editing.headers}
             onChange={(e) => onChange({ ...editing, headers: e.target.value })}
             placeholder='{"X-Custom": "value"}'
@@ -595,7 +616,7 @@ function EmbedEditForm({
         {/* 计费类型 */}
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1.5">
-            计费方式
+            {t('model.billing')}
           </label>
           <BillingTypeSelector
             value={editing.billingType}
@@ -606,7 +627,7 @@ function EmbedEditForm({
         {editing.billingType === 'calls' && (
           <div className="mb-3">
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              每日调用限额（0=不限）
+              {t('model.dailyLimit')}
             </label>
             <Input
               type="number"
@@ -614,7 +635,7 @@ function EmbedEditForm({
               min={0}
               value={String(editing.dailyLimit)}
               onValueChange={(next) => onChange({ ...editing, dailyLimit: parseInt(next) || 0 })}
-              placeholder="0 = 不限制"
+              placeholder={t('model.zeroUnlimited')}
               className="font-mono"
             />
           </div>
@@ -622,7 +643,7 @@ function EmbedEditForm({
         {editing.billingType === 'tokens' && (
           <div className="mb-3">
             <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-              每月 Token 限额（0=不限）
+              {t('model.monthlyTokens')}
             </label>
             <Input
               type="number"
@@ -630,19 +651,19 @@ function EmbedEditForm({
               min={0}
               value={String(editing.tokenQuota)}
               onValueChange={(next) => onChange({ ...editing, tokenQuota: parseInt(next) || 0 })}
-              placeholder="0 = 不限制"
+              placeholder={t('model.zeroUnlimited')}
               className="font-mono"
             />
           </div>
         )}
         <div className="mb-3">
           <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
-            额度共享组（同组共享计数）
+            {t('model.quotaGroup')}
           </label>
           <Input
             value={editing.quotaGroup}
             onValueChange={(next) => onChange({ ...editing, quotaGroup: next })}
-            placeholder="留空=独立计数"
+            placeholder={t('model.quotaGroupPlaceholder')}
             className="font-mono"
           />
         </div>
@@ -655,7 +676,9 @@ function EmbedEditForm({
 // 主页面
 // ══════════════════════════════════════════
 export default function ModelConfigPage(): ReactNode {
+  const { t } = useI18n();
   const toast = useToast();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const isDark = useThemeStore(
     (s) =>
       s.theme === 'dark' ||
@@ -743,7 +766,7 @@ export default function ModelConfigPage(): ReactNode {
         if (oldEmbProvider || oldEmbUrl || oldEmbModel) {
           embList.push({
             id: crypto.randomUUID(),
-            name: 'Embedding（旧配置）',
+            name: t('model.legacyEmbedding'),
             provider: oldEmbProvider || 'openai',
             baseURL: oldEmbUrl || 'https://api.openai.com/v1',
             model: oldEmbModel || 'text-embedding-3-small',
@@ -815,9 +838,16 @@ export default function ModelConfigPage(): ReactNode {
     setChatIsNew(false);
     await saveGlobal(next, active, embedConfigs, activeEmbedId);
     await (window as any).api?.models?.setActiveChat?.(active);
-    toast.success(chatIsNew ? 'Chat 模型已添加' : 'Chat 模型已保存');
+    toast.success(t(chatIsNew ? 'model.chatAdded' : 'model.chatSaved'));
   };
   const deleteChat = async (id: string) => {
+    const name = chatConfigs.find((c) => c.id === id)?.name ?? '';
+    const ok = await confirm({
+      title: t('model.deleteTitle', { name }),
+      description: t('model.deleteChatDesc'),
+      tone: 'destructive',
+    });
+    if (!ok) return;
     const next = chatConfigs.filter((c) => c.id !== id);
     const active = activeChatId === id ? next[0]?.id || '' : activeChatId;
     setChatConfigs(next);
@@ -826,7 +856,7 @@ export default function ModelConfigPage(): ReactNode {
     // 合并式保存不会删除未传入的行，删除必须显式调用
     await (window as any).api?.models?.deleteConfigs?.([id]);
     await (window as any).api?.models?.setActiveChat?.(active);
-    toast.success('已删除');
+    toast.success(t('model.deleted'));
   };
 
   // ── Embedding CRUD ──
@@ -849,16 +879,23 @@ export default function ModelConfigPage(): ReactNode {
     // 同 saveChat：保存后复位新增标记，避免空 editing 触发崩溃
     setEmbedIsNew(false);
     await saveGlobal(chatConfigs, activeChatId, next, active);
-    toast.success(embedIsNew ? 'Embedding 模型已添加' : 'Embedding 模型已保存');
+    toast.success(t(embedIsNew ? 'model.embedAdded' : 'model.embedSaved'));
   };
   const deleteEmbed = async (id: string) => {
+    const name = embedConfigs.find((e) => e.id === id)?.name ?? '';
+    const ok = await confirm({
+      title: t('model.deleteTitle', { name }),
+      description: t('model.deleteEmbedDesc'),
+      tone: 'destructive',
+    });
+    if (!ok) return;
     const next = embedConfigs.filter((e) => e.id !== id);
     const active = activeEmbedId === id ? next[0]?.id || '' : activeEmbedId;
     setEmbedConfigs(next);
     setActiveEmbedId(active);
     await saveGlobal(chatConfigs, activeChatId, next, active);
     await (window as any).api?.models?.deleteConfigs?.([id]);
-    toast.success('已删除');
+    toast.success(t('model.deleted'));
   };
 
   // ── 筛选后的列表 ──
@@ -903,23 +940,24 @@ export default function ModelConfigPage(): ReactNode {
 
   return (
     <div className="flex flex-col h-full px-8 py-4">
+      {confirmDialog}
       <main className="flex-1">
         <div className="surface-card h-full p-6">
           {/* 标题和 Tab */}
           <div className="mb-4">
             <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-1">
-              AI 模型配置
+              {t('model.title')}
             </h1>
             <p className="text-xs text-text-tertiary mb-3">
-              统一管理 Chat 和 Embedding 模型。支持按 Provider 筛选、计费方式标记和 Token 限额管理。
+              {t('model.subtitle')}
             </p>
 
             {/* Tab */}
             <SegmentedControlFill
-              aria-label="模型类型"
+              aria-label={t('model.tabAria')}
               items={[
-                { value: 'chat', label: 'Chat 模型' },
-                { value: 'embedding', label: 'Embedding 模型' },
+                { value: 'chat', label: t('model.tabChat') },
+                { value: 'embedding', label: t('model.tabEmbedding') },
               ]}
               value={tab}
               onValueChange={(next) => setTab(next as 'chat' | 'embedding')}
@@ -939,21 +977,21 @@ export default function ModelConfigPage(): ReactNode {
                       onClick={() => setChatFilterCollapsed(!chatFilterCollapsed)}
                       icon={<SlidersHorizontal />}
                     >
-                      {chatFilterCollapsed ? '展开筛选' : '收起筛选'}
+                      {t(chatFilterCollapsed ? 'model.expandFilter' : 'model.collapseFilter')}
                     </Button>
                     {chatProviderFilter && (
-                      <span className="text-[10px] text-[var(--color-blue-500)]">已筛选</span>
+                      <span className="text-caption text-[var(--color-blue-500)]">{t('model.filtered')}</span>
                     )}
                   </div>
                   <div
                     className={`flex items-center gap-2 flex-wrap ${chatFilterCollapsed ? 'hidden sm:flex' : 'flex'}`}
                   >
-                    <span className="text-xs text-text-tertiary mr-1">筛选：</span>
+                    <span className="text-xs text-text-tertiary mr-1">{t('model.filter')}</span>
                     <SegmentedControlFill
                       className="flex-1"
-                      aria-label="按 Provider 筛选"
+                      aria-label={t('model.filterAria')}
                       items={[
-                        { value: '', label: '全部' },
+                        { value: '', label: t('model.all') },
                         ...chatProviders.map((p) => ({ value: p, label: getProviderName(p) })),
                       ]}
                       value={chatProviderFilter}
@@ -967,10 +1005,10 @@ export default function ModelConfigPage(): ReactNode {
 
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    模型列表（点击设为默认）
+                    {t('model.listTitle')}
                     {chatProviderFilter && (
                       <span className="text-xs text-text-tertiary ml-2">
-                        共 {filteredChat.length} 个
+                        {t('model.count', { n: filteredChat.length })}
                       </span>
                     )}
                   </span>
@@ -983,15 +1021,15 @@ export default function ModelConfigPage(): ReactNode {
                       setChatIsNew(true);
                     }}
                   >
-                    添加模型
+                    {t('model.add')}
                   </Button>
                 </div>
 
                 {filteredChat.length === 0 && !chatIsNew && (
                   <p className="text-xs text-text-tertiary text-center py-4">
                     {chatProviderFilter
-                      ? `没有 ${getProviderName(chatProviderFilter)} 的模型`
-                      : '暂无配置'}
+                      ? t('model.emptyFiltered', { name: getProviderName(chatProviderFilter) })
+                      : t('model.empty')}
                   </p>
                 )}
 
@@ -1001,73 +1039,76 @@ export default function ModelConfigPage(): ReactNode {
                     return (
                       <React.Fragment key={c.id}>
                         <div
-                          onClick={
-                            isAnyChatEditing
-                              ? undefined
-                              : () => {
+                          {...(isAnyChatEditing
+                            ? {}
+                            : pressable(
+                                () => {
                                   setActiveChatId(c.id);
                                   (window as any).api?.models?.setActiveChat?.(c.id);
-                                }
-                          }
+                                },
+                                { pressed: activeChatId === c.id, label: t('model.setDefault', { name: c.name }) },
+                              ))}
                           className={`relative flex items-center gap-3 px-3 py-2.5 min-h-[100px] rounded-lg border transition cursor-pointer ${activeChatId === c.id ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20' : 'border-zinc-200/50 dark:border-zinc-700/50 hover:bg-[var(--color-surface-inset)]'} ${isEditing ? 'ring-2 ring-[var(--color-blue-400)]/50' : ''}`}
                         >
                           {activeChatId === c.id && (
                             <img
                               src={defaultModelSvg}
-                              alt="默认"
+                              alt={t('model.defaultBadge')}
                               className="absolute top-2 right-2 w-[var(--app-ctl-h)] h-[var(--app-ctl-h)]"
                             />
                           )}
                           <div className="flex-1 min-w-0 space-y-1.5">
                             <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all leading-tight">
-                              {c.name || '未命名'}
+                              {c.name || t('model.unnamed')}
                             </span>
-                            <div className="text-[11px] text-text-tertiary truncate">
+                            <div className="text-caption text-text-tertiary truncate">
                               {c.model} · {c.baseURL?.replace(/https?:\/\//, '').slice(0, 40)}
                             </div>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-1.5 py-0.5 bg-[var(--color-blue-500)] text-white text-[10px] font-medium rounded-full">
-                                默认
+                              <span className="px-1.5 py-0.5 bg-[var(--color-blue-500)] text-white text-caption font-medium rounded-full">
+                                {t('model.defaultBadge')}
                               </span>
                               {c.provider && (
-                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-[10px] font-medium rounded">
+                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-caption font-medium rounded">
                                   {getProviderName(c.provider)}
                                 </span>
                               )}
                               {c.billingType && c.billingType !== 'none' && (
                                 <span
-                                  className={`px-1.5 py-0.5 text-[10px] font-medium rounded ${c.billingType === 'tokens' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400' : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'}`}
+                                  className={`px-1.5 py-0.5 text-caption font-medium rounded ${c.billingType === 'tokens' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400' : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'}`}
                                 >
-                                  {BILLING_LABELS[c.billingType]}
+                                  {t(BILLING_KEYS[c.billingType] as Parameters<typeof t>[0])}
                                 </span>
                               )}
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <Button
-                              variant="glass"
-                              aria-label="编辑"
-                              title="编辑"
-                              disabled={isAnyChatEditing && !isEditing}
-                              onClick={(e2) => {
-                                e2.stopPropagation();
-                                setEditingChat({ ...c });
-                                setChatIsNew(false);
-                              }}
-                              icon={<Settings />}
-                            />
-                            {chatConfigs.length > 1 && (
+                            <Tooltip label={t("model.edit")}>
                               <Button
-                                destructive
-                                aria-label="删除"
-                                title="删除"
-                                disabled={isAnyChatEditing}
+                                variant="glass"
+                                aria-label={t('model.edit')}
+                                disabled={isAnyChatEditing && !isEditing}
                                 onClick={(e2) => {
                                   e2.stopPropagation();
-                                  if (confirm(`确定删除「${c.name}」？`)) void deleteChat(c.id);
+                                  setEditingChat({ ...c });
+                                  setChatIsNew(false);
                                 }}
-                                icon={<Trash2 />}
+                                icon={<Settings />}
                               />
+                            </Tooltip>
+                            {chatConfigs.length > 1 && (
+                              <Tooltip label={t("model.delete")}>
+                                <Button
+                                  destructive
+                                  aria-label={t('model.delete')}
+                                  disabled={isAnyChatEditing}
+                                  onClick={(e2) => {
+                                    e2.stopPropagation();
+                                    void deleteChat(c.id);
+                                  }}
+                                  icon={<Trash2 />}
+                                />
+                              </Tooltip>
                             )}
                           </div>
                         </div>
@@ -1091,21 +1132,21 @@ export default function ModelConfigPage(): ReactNode {
                       onClick={() => setEmbedFilterCollapsed(!embedFilterCollapsed)}
                       icon={<SlidersHorizontal />}
                     >
-                      {embedFilterCollapsed ? '展开筛选' : '收起筛选'}
+                      {t(embedFilterCollapsed ? 'model.expandFilter' : 'model.collapseFilter')}
                     </Button>
                     {embedProviderFilter && (
-                      <span className="text-[10px] text-[var(--color-blue-500)]">已筛选</span>
+                      <span className="text-caption text-[var(--color-blue-500)]">{t('model.filtered')}</span>
                     )}
                   </div>
                   <div
                     className={`flex items-center gap-2 flex-wrap ${embedFilterCollapsed ? 'hidden sm:flex' : 'flex'}`}
                   >
-                    <span className="text-xs text-text-tertiary mr-1">筛选：</span>
+                    <span className="text-xs text-text-tertiary mr-1">{t('model.filter')}</span>
                     <SegmentedControlFill
                       className="flex-1"
-                      aria-label="按 Provider 筛选"
+                      aria-label={t('model.filterAria')}
                       items={[
-                        { value: '', label: '全部' },
+                        { value: '', label: t('model.all') },
                         ...embedProviders.map((p) => ({ value: p, label: getProviderName(p) })),
                       ]}
                       value={embedProviderFilter}
@@ -1119,10 +1160,10 @@ export default function ModelConfigPage(): ReactNode {
 
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    模型列表（点击设为默认）
+                    {t('model.listTitle')}
                     {embedProviderFilter && (
                       <span className="text-xs text-text-tertiary ml-2">
-                        共 {filteredEmbed.length} 个
+                        {t('model.count', { n: filteredEmbed.length })}
                       </span>
                     )}
                   </span>
@@ -1135,15 +1176,15 @@ export default function ModelConfigPage(): ReactNode {
                       setEmbedIsNew(true);
                     }}
                   >
-                    添加模型
+                    {t('model.add')}
                   </Button>
                 </div>
 
                 {filteredEmbed.length === 0 && !embedIsNew && (
                   <p className="text-xs text-text-tertiary text-center py-4">
                     {embedProviderFilter
-                      ? `没有 ${getProviderName(embedProviderFilter)} 的模型`
-                      : '暂无配置'}
+                      ? t('model.emptyFiltered', { name: getProviderName(embedProviderFilter) })
+                      : t('model.empty')}
                   </p>
                 )}
 
@@ -1153,68 +1194,75 @@ export default function ModelConfigPage(): ReactNode {
                     return (
                       <React.Fragment key={e.id}>
                         <div
-                          onClick={isAnyEmbedEditing ? undefined : () => setActiveEmbedId(e.id)}
+                          {...(isAnyEmbedEditing
+                            ? {}
+                            : pressable(() => setActiveEmbedId(e.id), {
+                                pressed: activeEmbedId === e.id,
+                                label: t('model.setDefault', { name: e.name }),
+                              }))}
                           className={`relative flex items-center gap-3 px-3 py-2.5 min-h-[100px] rounded-lg border transition cursor-pointer ${activeEmbedId === e.id ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20' : 'border-zinc-200/50 dark:border-zinc-700/50 hover:bg-[var(--color-surface-inset)]'} ${isEditing ? 'ring-2 ring-[var(--color-blue-400)]/50' : ''}`}
                         >
                           {activeEmbedId === e.id && (
                             <img
                               src={defaultModelSvg}
-                              alt="默认"
+                              alt={t('model.defaultBadge')}
                               className="absolute top-2 right-2 w-[var(--app-ctl-h)] h-[var(--app-ctl-h)]"
                             />
                           )}
                           <div className="flex-1 min-w-0 space-y-1.5">
                             <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all leading-tight">
-                              {e.name || '未命名'}
+                              {e.name || t('model.unnamed')}
                             </span>
-                            <div className="text-[11px] text-text-tertiary truncate">
+                            <div className="text-caption text-text-tertiary truncate">
                               {e.model} · {e.baseURL?.replace(/https?:\/\//, '').slice(0, 40)} ·
                               dim=
                               {e.dimension}
                             </div>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-1.5 py-0.5 bg-[var(--color-blue-500)] text-white text-[10px] font-medium rounded-full">
-                                默认
+                              <span className="px-1.5 py-0.5 bg-[var(--color-blue-500)] text-white text-caption font-medium rounded-full">
+                                {t('model.defaultBadge')}
                               </span>
                               {e.provider && (
-                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-[10px] font-medium rounded">
+                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-caption font-medium rounded">
                                   {getProviderName(e.provider)}
                                 </span>
                               )}
                               {e.billingType && e.billingType !== 'none' && (
                                 <span
-                                  className={`px-1.5 py-0.5 text-[10px] font-medium rounded ${e.billingType === 'tokens' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400' : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'}`}
+                                  className={`px-1.5 py-0.5 text-caption font-medium rounded ${e.billingType === 'tokens' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400' : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'}`}
                                 >
-                                  {BILLING_LABELS[e.billingType]}
+                                  {t(BILLING_KEYS[e.billingType] as Parameters<typeof t>[0])}
                                 </span>
                               )}
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <Button
-                              variant="glass"
-                              aria-label="编辑"
-                              title="编辑"
-                              disabled={isAnyEmbedEditing && !isEditing}
-                              onClick={(e2) => {
-                                e2.stopPropagation();
-                                setEditingEmbed({ ...e });
-                                setEmbedIsNew(false);
-                              }}
-                              icon={<Settings />}
-                            />
-                            {embedConfigs.length > 1 && (
+                            <Tooltip label={t("model.edit")}>
                               <Button
-                                destructive
-                                aria-label="删除"
-                                title="删除"
-                                disabled={isAnyEmbedEditing}
+                                variant="glass"
+                                aria-label={t('model.edit')}
+                                disabled={isAnyEmbedEditing && !isEditing}
                                 onClick={(e2) => {
                                   e2.stopPropagation();
-                                  if (confirm(`确定删除「${e.name}」？`)) void deleteEmbed(e.id);
+                                  setEditingEmbed({ ...e });
+                                  setEmbedIsNew(false);
                                 }}
-                                icon={<Trash2 />}
+                                icon={<Settings />}
                               />
+                            </Tooltip>
+                            {embedConfigs.length > 1 && (
+                              <Tooltip label={t("model.delete")}>
+                                <Button
+                                  destructive
+                                  aria-label={t('model.delete')}
+                                  disabled={isAnyEmbedEditing}
+                                  onClick={(e2) => {
+                                    e2.stopPropagation();
+                                    void deleteEmbed(e.id);
+                                  }}
+                                  icon={<Trash2 />}
+                                />
+                              </Tooltip>
                             )}
                           </div>
                         </div>
@@ -1237,10 +1285,10 @@ export default function ModelConfigPage(): ReactNode {
             setChatIsNew(false);
           }
         }}
-        title={chatIsNew ? '添加 Chat 模型' : '编辑 Chat 模型'}
+        title={t(chatIsNew ? 'model.addChatTitle' : 'model.editChatTitle')}
         footer={
           <>
-            <Modal.Close>取消</Modal.Close>
+            <Modal.Close>{t('model.cancel')}</Modal.Close>
             <Button
               variant="filled"
               disabled={
@@ -1252,7 +1300,7 @@ export default function ModelConfigPage(): ReactNode {
               }
               onClick={saveChat}
             >
-              {chatIsNew ? '添加' : '保存'}
+              {t(chatIsNew ? 'model.addBtn' : 'model.save')}
             </Button>
           </>
         }
@@ -1271,10 +1319,10 @@ export default function ModelConfigPage(): ReactNode {
             setEmbedIsNew(false);
           }
         }}
-        title={embedIsNew ? '添加 Embedding 模型' : '编辑 Embedding 模型'}
+        title={t(embedIsNew ? 'model.addEmbedTitle' : 'model.editEmbedTitle')}
         footer={
           <>
-            <Modal.Close>取消</Modal.Close>
+            <Modal.Close>{t('model.cancel')}</Modal.Close>
             <Button
               variant="filled"
               disabled={
@@ -1286,7 +1334,7 @@ export default function ModelConfigPage(): ReactNode {
               }
               onClick={saveEmbed}
             >
-              {embedIsNew ? '添加' : '保存'}
+              {t(embedIsNew ? 'model.addBtn' : 'model.save')}
             </Button>
           </>
         }

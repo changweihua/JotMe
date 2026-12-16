@@ -17,6 +17,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { pressable } from '../lib/pressable';
 import init, { apply_light_advanced, apply_dark_advanced } from '../pkg/xray_processor.js';
 
 const wasmPromise = init();
@@ -334,7 +335,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           <div
             key={mat.id}
             className={`relative border-2 p-1 cursor-pointer ${selectedId === mat.id ? 'border-[var(--color-blue-500)]' : 'border-[var(--color-border)]'}`}
-            onClick={() => setSelectedId(mat.id)}
+            {...pressable(() => setSelectedId(mat.id), { pressed: selectedId === mat.id, label: '选择素材' })}
           >
             <img src={mat.image.src} alt="素材" className="w-16 h-16 object-contain" />
             <Button
@@ -422,6 +423,16 @@ function ProcessorCore() {
   useEffect(() => {
     drawPreview();
   }, [drawPreview]);
+
+  // 全屏预览的键盘出口：遮罩点击只是指针快捷方式，Esc 必须有等价路径
+  useEffect(() => {
+    if (!fullscreenPreview) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setFullscreenPreview(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fullscreenPreview]);
 
   // ---- 清空预览 ----
   const clearPreviews = useCallback(() => {
@@ -695,10 +706,13 @@ function ProcessorCore() {
             </h4>
             <div
               className="w-full max-w-md border border-[var(--color-border)] rounded-lg overflow-hidden bg-black cursor-pointer relative"
-              onClick={() => {
-                const canvas = brightPreviewRef.current;
-                if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
-              }}
+              {...pressable(
+                () => {
+                  const canvas = brightPreviewRef.current;
+                  if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
+                },
+                { label: '全屏查看加亮预览' },
+              )}
             >
               <canvas ref={brightPreviewRef} className="w-full h-auto block max-h-[300px]" />
               <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
@@ -729,10 +743,13 @@ function ProcessorCore() {
             </h4>
             <div
               className="w-full max-w-md border border-[var(--color-border)] rounded-lg overflow-hidden bg-black cursor-pointer relative"
-              onClick={() => {
-                const canvas = darkPreviewRef.current;
-                if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
-              }}
+              {...pressable(
+                () => {
+                  const canvas = darkPreviewRef.current;
+                  if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
+                },
+                { label: '全屏查看加暗预览' },
+              )}
             >
               <canvas ref={darkPreviewRef} className="w-full h-auto block max-h-[300px]" />
               <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
@@ -776,6 +793,7 @@ function ProcessorCore() {
         <div
           className="fixed inset-0 z-50 bg-black bg-opacity-90 flex items-center justify-center"
           onClick={() => setFullscreenPreview(null)}
+          data-pointer-only="true"
         >
           <img
             src={fullscreenPreview}

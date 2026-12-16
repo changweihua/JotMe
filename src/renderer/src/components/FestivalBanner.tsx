@@ -51,19 +51,19 @@ export function FestivalBanner({ info, seed }: FestivalBannerProps) {
       {/* 背景装饰：大号节日符号作水印，充当轻量宣传图 */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -right-1 -bottom-5 select-none text-[86px] leading-none opacity-20"
+        className="pointer-events-none absolute -right-1 -bottom-5 select-none text-display-lg leading-none opacity-20"
       >
         {info.emoji}
       </span>
 
       <div className="relative z-[1] flex items-center gap-2.5 px-3.5 pt-3">
-        <span className="text-[26px] leading-none drop-shadow-sm">{info.emoji}</span>
+        <span className="text-display-sm leading-none drop-shadow-sm">{info.emoji}</span>
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold text-white">{info.name}</p>
-          <p className="truncate text-[11px] text-white/85">{info.tagline}</p>
+          <p className="truncate text-lead font-semibold text-white">{info.name}</p>
+          <p className="truncate text-caption text-white/85">{info.tagline}</p>
         </div>
       </div>
-      <p className="relative z-[1] px-3.5 pt-1.5 pb-3 text-[11px] leading-relaxed text-white/85">
+      <p className="relative z-[1] px-3.5 pt-1.5 pb-3 text-caption leading-relaxed text-white/85">
         {info.desc}
       </p>
 

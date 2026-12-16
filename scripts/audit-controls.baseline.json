@@ -1,17 +1,26 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "note": "控件规范基线：strict 规则恒为 0；budget 规则只许下降。收敛后运行 --update 刷新。",
   "counts": {
     "hoverOnlyNoFocus": 0,
     "filledDestructive": 0,
     "iconOnlyNoName": 0,
     "ariaInvalidNoDescribedby": 0,
-    "windowConfirm": 1,
+    "windowConfirm": 0,
     "nativeSelect": 0,
     "textZinc400": 0,
-    "tinyText": 95,
-    "formControlNoName": 19,
-    "divClickable": 12,
-    "disabledNoLoading": 27
+    "arbitraryFontSize": 0,
+    "formControlNoName": 0,
+    "divClickable": 0,
+    "disabledNoLoading": 0,
+    "dragNoKeyboard": 0,
+    "ariaKeyshortcuts": 1,
+    "ariaBusy": 3,
+    "forcedColorsBranch": 1,
+    "contrastMoreBranch": 1,
+    "focusScrollMargin": 1,
+    "nativeTooltip": 0,
+    "compactTarget": 0,
+    "textInFixedBox": 0
   }
 }

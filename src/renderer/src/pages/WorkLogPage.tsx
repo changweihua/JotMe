@@ -32,6 +32,7 @@ import {
 } from '../components/common/AutoGrowTextarea';
 import { DatePicker } from '../components/common/DatePicker';
 import { EmojiPicker } from '../components/common/EmojiPicker';
+import { Tooltip } from '../components/common/Tooltip';
 import { formatDate, formatDateShort, formatTime, groupLogsByDate } from '../lib/dateUtils';
 import { useI18n } from '../stores/languageStore';
 import type { TranslationKey } from '../lib/i18n';
@@ -81,7 +82,6 @@ function AttachmentItem({
         destructive
         className="absolute top-1 right-1 opacity-0 group-hover/att:opacity-100 focus-visible:opacity-100 transition-opacity z-10"
         onClick={onDelete}
-        title={t('worklog.deleteAttachment')}
         aria-label={t('worklog.deleteAttachment')}
         icon={<X />}
       />
@@ -93,7 +93,7 @@ function AttachmentItem({
           className="flex flex-col items-center gap-1 w-full"
         >
           <LinkIcon className="w-6 h-6 text-[var(--color-blue-500)]" />
-          <span className="text-[10px] text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
+          <span className="text-caption text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
             {att.original_name}
           </span>
         </a>
@@ -107,7 +107,7 @@ function AttachmentItem({
       ) : (
         <div className="flex flex-col items-center gap-1">
           <FileText className="w-6 h-6 text-zinc-500" />
-          <span className="text-[10px] text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
+          <span className="text-caption text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
             {att.original_name}
           </span>
         </div>
@@ -381,22 +381,23 @@ const LogEntry = memo(function LogEntry({
               )}
             </span>
             {log.category && (
-              <span className="text-[10px] leading-4 px-1.5 py-0.5 rounded-full bg-[var(--color-blue-100)] dark:bg-[var(--color-blue-900)]/40 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] whitespace-nowrap shrink-0 self-center">
+              <span className="text-caption leading-4 px-1.5 py-0.5 rounded-full bg-[var(--color-blue-100)] dark:bg-[var(--color-blue-900)]/40 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] whitespace-nowrap shrink-0 self-center">
                 {log.category}
               </span>
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {attCount > 0 && (
-              <Button
-                variant="glass"
-                aria-label={t('worklog.viewAttachments')}
-                title={t('worklog.viewAttachments')}
-                onClick={() => onToggleExpand(log.id)}
-                icon={<Paperclip />}
-              >
-                <span>{attCount}</span>
-              </Button>
+              <Tooltip label={t('worklog.viewAttachments')}>
+                <Button
+                  variant="glass"
+                  aria-label={t('worklog.viewAttachments')}
+                  onClick={() => onToggleExpand(log.id)}
+                  icon={<Paperclip />}
+                >
+                  <span>{attCount}</span>
+                </Button>
+              </Tooltip>
             )}
             <span className="text-xs text-text-tertiary">{formatTime(log.created_at)}</span>
             {deleting ? (
@@ -485,7 +486,7 @@ const LogEntry = memo(function LogEntry({
                 onChange={setEditDate}
                 ariaLabel={t('worklog.editDateAria')}
               />
-              <span className="text-[10px] text-text-tertiary hidden sm:inline">
+              <span className="text-caption text-text-tertiary hidden sm:inline">
                 {t('worklog.editHint')}
               </span>
             </div>
@@ -1062,17 +1063,18 @@ function WorkLogPage(): ReactNode {
               ariaLabel={t('worklog.addEmoji')}
               onSelect={(emoji) => insertTextAtCursor(inputRef.current, input, setInput, emoji)}
             />
-            <Button
-              variant="glass"
-              type="button"
-              onClick={handlePickFile}
-              title={t('worklog.addAttachment')}
-              aria-label={t('worklog.addAttachment')}
-              icon={<Paperclip />}
-            />
+            <Tooltip label={t('worklog.addAttachment')}>
+              <Button
+                variant="glass"
+                type="button"
+                onClick={handlePickFile}
+                aria-label={t('worklog.addAttachment')}
+                icon={<Paperclip />}
+              />
+            </Tooltip>
           </div>
           {input.length > 0 && (
-            <span className="pointer-events-none absolute bottom-1.5 right-[66px] text-[10px] tabular-nums text-text-tertiary">
+            <span className="pointer-events-none absolute bottom-1.5 right-[66px] text-caption tabular-nums text-text-tertiary">
               {t('worklog.inputStats', {
                 lines: input.split('\n').length,
                 chars: Array.from(input).length,
@@ -1098,7 +1100,6 @@ function WorkLogPage(): ReactNode {
                 type="button"
                 onClick={() => setPendingAttachments((prev) => prev.filter((_, idx) => idx !== i))}
                 className="absolute top-0.5 right-0.5 z-10"
-                title={t('worklog.deleteAttachment')}
                 aria-label={t('worklog.deleteAttachment')}
                 icon={<X />}
               />
@@ -1111,7 +1112,7 @@ function WorkLogPage(): ReactNode {
               ) : (
                 <FileText className="w-5 h-5 text-zinc-500 shrink-0" />
               )}
-              <span className="text-[10px] text-zinc-500 dark:text-text-tertiary truncate flex-1">
+              <span className="text-caption text-zinc-500 dark:text-text-tertiary truncate flex-1">
                 {a.originalName}
               </span>
             </div>
@@ -1247,14 +1248,15 @@ function WorkLogPage(): ReactNode {
           <Button variant="glass" onClick={handleUndo} icon={<Undo2 />}>
             {t('worklog.undo')}
           </Button>
-          <Button
-            variant="glass"
-            aria-label={t('common.cancel')}
-            title={t('common.cancel')}
-            onClick={dismissUndo}
-            className="ml-1"
-            icon={<X />}
-          />
+          <Tooltip label={t('common.cancel')}>
+            <Button
+              variant="glass"
+              aria-label={t('common.cancel')}
+              onClick={dismissUndo}
+              className="ml-1"
+              icon={<X />}
+            />
+          </Tooltip>
         </div>
       )}
 

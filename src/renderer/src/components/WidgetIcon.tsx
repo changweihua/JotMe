@@ -13,6 +13,7 @@
  * - 系统状态（clock/wifi/battery…）：lucide 单色线性图标，依赖 currentColor
  *   表达动态状态（WifiOff/充电/静音/加载中），Touch Bar 底栏直接取用 icon。
  */
+import type { TranslationKey } from '../lib/i18n';
 import { memo, type ComponentType, type SVGProps } from 'react';
 import {
   AppWindow,
@@ -51,7 +52,7 @@ export interface WidgetIconMeta {
   /** 主题色：浅底用深色 tint；深色壁纸 / 深色主题下由 CSS 向白提亮 */
   tint: string;
   /** Touch Bar 展开面板用的短标签（设置页仍显示完整 label） */
-  shortLabel: string;
+  shortLabelKey: TranslationKey;
 }
 
 /** 应用快捷入口统一底座色：主图标色的冷蓝灰结构色（品牌图标本体多色，底座不再各用杂色） */
@@ -63,40 +64,40 @@ const BRAND_TILE_TINT = '#8C96B8';
  */
 export const WIDGET_ICON_META: Record<string, WidgetIconMeta> = {
   // ── 系统状态（Touch Bar 底栏常驻 / 设置页列表）：单色 lucide，保留动态状态表达 ──
-  clock: { icon: Clock, tint: '#8C96B8', shortLabel: '时钟' },
-  wifi: { icon: Wifi, tint: '#0891B2', shortLabel: 'Wi-Fi' },
-  bluetooth: { icon: Bluetooth, tint: '#5B63D8', shortLabel: '蓝牙' },
-  battery: { icon: Battery, tint: '#0F766E', shortLabel: '电池' },
-  cpu: { icon: Cpu, tint: '#3E49B5', shortLabel: 'CPU' },
-  memory: { icon: MemoryStick, tint: '#5B63D8', shortLabel: '内存' },
-  volume: { icon: Volume2, tint: '#0891B2', shortLabel: '音量' },
-  brightness: { icon: Sun, tint: '#b45309', shortLabel: '亮度' },
+  clock: { icon: Clock, tint: '#8C96B8', shortLabelKey: 'tb.shortClock' },
+  wifi: { icon: Wifi, tint: '#0891B2', shortLabelKey: 'tb.shortWifi' },
+  bluetooth: { icon: Bluetooth, tint: '#5B63D8', shortLabelKey: 'tb.shortBluetooth' },
+  battery: { icon: Battery, tint: '#0F766E', shortLabelKey: 'tb.shortBattery' },
+  cpu: { icon: Cpu, tint: '#3E49B5', shortLabelKey: 'tb.shortCpu' },
+  memory: { icon: MemoryStick, tint: '#5B63D8', shortLabelKey: 'tb.shortMemory' },
+  volume: { icon: Volume2, tint: '#0891B2', shortLabelKey: 'tb.shortVolume' },
+  brightness: { icon: Sun, tint: '#b45309', shortLabelKey: 'tb.shortBrightness' },
   // ── 应用快捷入口（Touch Bar 展开面板 / 径向菜单）：品牌多色图标 ──
   log: {
     icon: NotebookPen,
     brandIcon: BrandWorklog,
     tint: BRAND_TILE_TINT,
-    shortLabel: '日志',
+    shortLabelKey: 'tb.shortWorklog',
   },
-  task: { icon: ListTodo, brandIcon: BrandKanban, tint: BRAND_TILE_TINT, shortLabel: '任务' },
+  task: { icon: ListTodo, brandIcon: BrandKanban, tint: BRAND_TILE_TINT, shortLabelKey: 'tb.shortTask' },
   meeting: {
     icon: CalendarDays,
     brandIcon: BrandCalendar,
     tint: BRAND_TILE_TINT,
-    shortLabel: '会议',
+    shortLabelKey: 'tb.shortMeeting',
   },
-  ai: { icon: Sparkles, brandIcon: BrandChat, tint: BRAND_TILE_TINT, shortLabel: 'AI' },
+  ai: { icon: Sparkles, brandIcon: BrandChat, tint: BRAND_TILE_TINT, shortLabelKey: 'tb.shortAi' },
   screenshot: {
     icon: ScanLine,
     brandIcon: BrandScreenshot,
     tint: BRAND_TILE_TINT,
-    shortLabel: '截图',
+    shortLabelKey: 'tb.shortScreenshot',
   },
   settings: {
     icon: Settings2,
     brandIcon: BrandSettings,
     tint: BRAND_TILE_TINT,
-    shortLabel: '设置',
+    shortLabelKey: 'tb.shortSettings',
   },
 };
 
@@ -104,7 +105,7 @@ export const WIDGET_ICON_META: Record<string, WidgetIconMeta> = {
 export const PROGRAM_ICON_META: WidgetIconMeta = {
   icon: AppWindow,
   tint: '#5B63D8',
-  shortLabel: '程序',
+  shortLabelKey: 'tb.shortPrograms',
 };
 
 export function getWidgetIcon(key: string): WidgetIconMeta {

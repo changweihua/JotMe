@@ -48,6 +48,10 @@ import {
   FileJson,
   ChevronDown,
 } from 'lucide-react';
+import { pressable } from '../lib/pressable';
+import { Tooltip } from '../components/common/Tooltip';
+import { useI18n } from '../stores/languageStore';
+import { formatRelativeTime } from '../lib/conversationTime';
 import { Button, Combobox, ScrollArea } from 'glisse';
 
 // ---------- 类型定义 ----------
@@ -95,15 +99,7 @@ interface TokenStats {
 import { estimateTokens } from '../lib/tokenizer';
 
 // ---------- 日期格式化 ----------
-function formatTime(ts: number): string {
-  const d = new Date(ts);
-  const now = new Date();
-  const diff = now.getTime() - d.getTime();
-  if (diff < 60000) return '刚刚';
-  if (diff < 3600000) return `${Math.floor(diff / 60000)} 分钟前`;
-  if (diff < 86400000) return `${Math.floor(diff / 3600000)} 小时前`;
-  return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
-}
+// 相对时间与月份分组的文案在各处复用，统一走 lib/conversationTime
 
 // ---------- 默认配置（从全局配置加载，此处为 fallback）----------
 const DEFAULT_CONFIGS: ModelConfig[] = [];
@@ -148,9 +144,7 @@ const StreamingMessage = memo(function StreamingMessage({
         </div>
         {revealed && (
           <>
-            <div className="text-[10px] text-text-tertiary">
-              {estimateTokens(content)} tokens
-            </div>
+            <div className="text-caption text-text-tertiary">{estimateTokens(content)} tokens</div>
             <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150">
               <ChatMessageActions content={content} />
             </div>
@@ -163,6 +157,7 @@ const StreamingMessage = memo(function StreamingMessage({
 
 // ---------- 思考面板 ----------
 function ThinkingPanel({ reasoning }: { reasoning: string }) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   if (!reasoning) return null;
 
@@ -175,8 +170,10 @@ function ThinkingPanel({ reasoning }: { reasoning: string }) {
         onClick={() => setExpanded(!expanded)}
       >
         <span className="text-sm">🧠</span>
-        <span>思考过程</span>
-        <span className="text-text-tertiary">({reasoning.length} 字符)</span>
+        <span>{t('chat.thinking')}</span>
+        <span className="text-text-tertiary">
+          {t('chat.thinkingChars', { n: reasoning.length })}
+        </span>
         <span className="ml-auto text-xs">{expanded ? '▼' : '▶'}</span>
       </Button>
       {expanded && (
@@ -202,24 +199,25 @@ function ConversationSidebar({
   onNew: () => void;
   onDelete: (id: string) => void;
 }) {
+  const { t, resolvedLanguage } = useI18n();
   return (
     <div className="flex flex-col h-full">
       <div className="shrink-0 px-3 py-3 border-b border-[var(--color-border)]">
         <Button variant="filled" icon={<Plus />} className="w-full" onClick={onNew}>
-          新建会话
+          {t('chat.newConversation')}
         </Button>
       </div>
       <ScrollArea className="flex-1 py-2 [&_.lg-scroll-view]:space-y-1.5 [&_.lg-scroll-view]:scrollbar-thin">
         {conversations.length === 0 && (
           <div className="px-4 py-8 text-center text-text-tertiary text-sm">
             <MessageSquare size={32} className="mx-auto mb-2 opacity-40" />
-            暂无会话
+            {t('chat.emptyConversations')}
           </div>
         )}
         {conversations.map((conv) => (
           <div
             key={conv.id}
-            onClick={() => onSelect(conv.id)}
+            {...pressable(() => onSelect(conv.id))}
             className={`group flex items-center gap-2 px-3 py-2.5 min-h-[var(--lg-control-size)] mx-2 rounded-[var(--radius-md)] cursor-pointer transition-all ${
               currentId === conv.id
                 ? 'bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
@@ -229,14 +227,15 @@ function ConversationSidebar({
             <MessageSquare size={15} className="shrink-0 opacity-50" />
             <div className="flex-1 min-w-0">
               <div className="text-sm truncate">{conv.title}</div>
-              <div className="text-[11px] text-text-tertiary mt-0.5">
-                {conv.messages.length} 条消息 · {formatTime(conv.updatedAt)}
+              <div className="text-caption text-text-tertiary mt-0.5">
+                {t('chat.messageCount', { n: conv.messages.length })} ·{' '}
+                {formatRelativeTime(conv.updatedAt, t, resolvedLanguage)}
               </div>
             </div>
             <Button
               destructive
               icon={<Trash2 />}
-              aria-label="删除会话"
+              aria-label={t('chat.deleteConversation')}
               className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               onClick={(e) => {
                 e.stopPropagation();
@@ -252,6 +251,7 @@ function ConversationSidebar({
 
 // ---------- 侧栏：Token 统计 ----------
 function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: ChatMessage[] }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const costEstimate = useMemo(() => {
@@ -261,18 +261,21 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
   }, [stats]);
 
   const copyStats = useCallback(() => {
-    const text = `Token 统计
-输入: ${stats.totalInput.toLocaleString()}
-输出: ${stats.totalOutput.toLocaleString()}
-总计: ${stats.totalTokens.toLocaleString()}
-消息: ${stats.messageCount}
-平均/消息: ${stats.avgTokensPerMessage}
-费用: $${costEstimate.totalCost.toFixed(4)}`;
+    // 复制到剪贴板的纯文本，同样走 i18n 标签，避免中英混排
+    const text = [
+      t('chat.tokenStats'),
+      `${t('chat.costInput')}: ${stats.totalInput.toLocaleString()}`,
+      `${t('chat.costOutput')}: ${stats.totalOutput.toLocaleString()}`,
+      `${t('chat.totalTokens')}: ${stats.totalTokens.toLocaleString()}`,
+      `${t('chat.messageNumber')}: ${stats.messageCount}`,
+      `${t('chat.avgPerMessage')}: ${stats.avgTokensPerMessage}`,
+      `${t('chat.costEstimate')}: $${costEstimate.totalCost.toFixed(4)}`,
+    ].join('\n');
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
-  }, [stats, costEstimate]);
+  }, [stats, costEstimate, t]);
 
   return (
     <div className="flex flex-col h-full">
@@ -280,15 +283,16 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
             <BarChart3 size={15} className="text-[var(--color-blue-500)]" />
-            Token 统计
+            {t('chat.tokenStats')}
           </h3>
-          <Button
-            variant="glass"
-            icon={copied ? <Check className="text-green-500" /> : <Copy />}
-            aria-label="复制统计"
-            title="复制统计"
-            onClick={copyStats}
-          />
+          <Tooltip label={t('chat.copyStats')}>
+            <Button
+              variant="glass"
+              icon={copied ? <Check className="text-green-500" /> : <Copy />}
+              aria-label={t('chat.copyStats')}
+              onClick={copyStats}
+            />
+          </Tooltip>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
@@ -296,19 +300,19 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
         <div className="space-y-2">
           <StatCard
             icon={<Coins size={14} className="text-[var(--color-blue-500)]" />}
-            label="输入 Tokens"
+            label={t('chat.inputTokens')}
             value={stats.totalInput.toLocaleString()}
             color="blue"
           />
           <StatCard
             icon={<Zap size={14} className="text-amber-500" />}
-            label="输出 Tokens"
+            label={t('chat.outputTokens')}
             value={stats.totalOutput.toLocaleString()}
             color="amber"
           />
           <StatCard
             icon={<Sparkles size={14} className="text-purple-500" />}
-            label="总计 Tokens"
+            label={t('chat.totalTokens')}
             value={stats.totalTokens.toLocaleString()}
             color="purple"
             highlight
@@ -318,61 +322,59 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
         {/* 会话信息 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
           <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
-            会话信息
+            {t('chat.sessionInfo')}
           </h4>
           <div className="space-y-1.5">
-            <InfoRow label="消息数" value={String(stats.messageCount)} />
-            <InfoRow label="平均/消息" value={String(stats.avgTokensPerMessage)} />
+            <InfoRow label={t('chat.messageNumber')} value={String(stats.messageCount)} />
+            <InfoRow label={t('chat.avgPerMessage')} value={String(stats.avgTokensPerMessage)} />
           </div>
         </div>
 
         {/* 费用估算 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
           <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
-            费用估算
+            {t('chat.costEstimate')}
           </h4>
           <div className="surface-card p-3 space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-500 dark:text-text-tertiary">输入</span>
+              <span className="text-zinc-500 dark:text-text-tertiary">{t('chat.costInput')}</span>
               <span className="font-mono text-zinc-700 dark:text-zinc-300">
                 ${costEstimate.inputCost.toFixed(4)}
               </span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-500 dark:text-text-tertiary">输出</span>
+              <span className="text-zinc-500 dark:text-text-tertiary">{t('chat.costOutput')}</span>
               <span className="font-mono text-zinc-700 dark:text-zinc-300">
                 ${costEstimate.outputCost.toFixed(4)}
               </span>
             </div>
             <div className="flex justify-between text-xs font-medium pt-1 border-t border-[var(--color-border)]">
-              <span className="text-zinc-700 dark:text-zinc-200">合计</span>
+              <span className="text-zinc-700 dark:text-zinc-200">{t('chat.costTotal')}</span>
               <span className="font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                 ${costEstimate.totalCost.toFixed(4)}
               </span>
             </div>
           </div>
-          <p className="text-[10px] text-text-tertiary leading-tight">
-            基于 DeepSeek 定价估算（输入 $0.50/M，输出 $2.00/M）
-          </p>
+          <p className="text-caption text-text-tertiary leading-tight">{t('chat.costNote')}</p>
         </div>
 
         {/* 每条消息的 Token 使用 */}
         {messages.filter((m) => m.tokenUsage).length > 0 && (
           <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
             <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
-              逐条明细
+              {t('chat.perMessage')}
             </h4>
             <div className="space-y-1 max-h-48 overflow-y-auto">
               {messages
                 .filter((m) => m.tokenUsage)
                 .slice(-20)
                 .map((m, i) => (
-                  <div key={m.id} className="flex items-center gap-2 text-[11px]">
+                  <div key={m.id} className="flex items-center gap-2 text-caption">
                     <span
                       className={`shrink-0 w-1 h-1 rounded-full ${m.role === 'user' ? 'bg-[var(--color-blue-400)]' : 'bg-emerald-400'}`}
                     />
                     <span className="text-text-tertiary shrink-0">
-                      {m.role === 'user' ? '用户' : 'AI'}
+                      {m.role === 'user' ? t('chat.roleUser') : 'AI'}
                     </span>
                     <span className="flex-1 truncate text-zinc-500 dark:text-text-tertiary">
                       {m.content.slice(0, 30)}...
@@ -433,6 +435,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 // ========== 主组件 ==========
 export default function ChatPage() {
+  const { t } = useI18n();
   // 配置
   const [configs, setConfigs] = useState<ModelConfig[]>(DEFAULT_CONFIGS);
   const [currentConfigId, setCurrentConfigId] = useState('');
@@ -704,7 +707,7 @@ export default function ChatPage() {
               {
                 id: crypto.randomUUID(),
                 role: 'assistant',
-                content: `❌ 错误: ${error}`,
+                content: t('chat.error', { message: error }),
                 timestamp: Date.now(),
                 isError: true,
               },
@@ -735,7 +738,7 @@ export default function ChatPage() {
       // 依次取消本 effect 注册的监听，与其他组件的同通道监听互不影响
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
-  }, [currentConvId]);
+  }, [currentConvId, t]);
 
   // 新建会话
   const newConversation = useCallback(() => {
@@ -906,13 +909,14 @@ export default function ChatPage() {
             <div className="flex-1 min-w-0 min-h-0 h-full flex flex-col surface-card overflow-hidden">
               {/* 顶部栏 */}
               <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 border-b border-[var(--color-border)]">
-                <Button
-                  variant="glass"
-                  aria-label="切换侧栏"
-                  title="切换侧栏"
-                  onClick={() => setShowSidebar(!showSidebar)}
-                  icon={showSidebar ? <ChevronLeft /> : <ChevronRight />}
-                />
+                <Tooltip label={t('chat.toggleSidebar')}>
+                  <Button
+                    variant="glass"
+                    aria-label={t('chat.toggleSidebar')}
+                    onClick={() => setShowSidebar(!showSidebar)}
+                    icon={showSidebar ? <ChevronLeft /> : <ChevronRight />}
+                  />
+                </Tooltip>
 
                 <Combobox
                   className="flex-1 max-w-[320px]"
@@ -926,102 +930,104 @@ export default function ChatPage() {
 
                 <div className="w-px h-5 bg-zinc-200 dark:bg-zinc-700" />
 
-                <Button
-                  variant="glass"
-                  aria-label="Token 统计"
-                  aria-pressed={showStats}
-                  title="Token 统计"
-                  onClick={() => setShowStats(!showStats)}
-                  icon={showStats ? <PanelRightClose /> : <PanelRightOpen />}
-                />
+                <Tooltip label={t('chat.tokenStats')}>
+                  <Button
+                    variant="glass"
+                    aria-label={t('chat.tokenStats')}
+                    aria-pressed={showStats}
+                    onClick={() => setShowStats(!showStats)}
+                    icon={showStats ? <PanelRightClose /> : <PanelRightOpen />}
+                  />
+                </Tooltip>
               </div>
 
               {/* 消息列表 */}
-              <div
-                ref={scrollContainerRef}
-                className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4"
-              >
-                {messages.length === 0 && (
-                  <div className="flex flex-col items-center justify-center h-full text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600 flex items-center justify-center mb-4 shadow-lg">
-                      <Bot size={28} className="text-white" />
+              <ScrollArea ref={scrollContainerRef} className="flex-1 min-h-0">
+                <div className="px-4 py-4 space-y-4">
+                  {messages.length === 0 && (
+                    <div className="flex flex-col items-center justify-center h-full text-center">
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600 flex items-center justify-center mb-4 shadow-lg">
+                        <Bot size={28} className="text-white" />
+                      </div>
+                      <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">
+                        {t('chat.assistantTitle')}
+                      </h2>
+                      <p className="text-sm text-zinc-500 dark:text-text-tertiary max-w-md">
+                        {t('chat.emptyHint')}
+                      </p>
                     </div>
-                    <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">
-                      AI 对话助手
-                    </h2>
-                    <p className="text-sm text-zinc-500 dark:text-text-tertiary max-w-md">
-                      选择模型配置，输入消息开始对话。支持流式输出、思考过程展示和 Token 用量统计。
-                    </p>
-                  </div>
-                )}
+                  )}
 
-                {messages
-                  .filter((msg) => msg.id !== 'streaming')
-                  .map((msg) => {
-                    const isUser = msg.role === 'user';
-                    const msgTokens = estimateTokens(msg.content);
-                    return (
-                      <div
-                        key={msg.id}
-                        className={`flex items-start gap-3 group ${isUser ? 'flex-row-reverse' : ''}`}
-                      >
+                  {messages
+                    .filter((msg) => msg.id !== 'streaming')
+                    .map((msg) => {
+                      const isUser = msg.role === 'user';
+                      const msgTokens = estimateTokens(msg.content);
+                      return (
                         <div
-                          className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-sm ${
-                            isUser
-                              ? 'bg-[var(--color-blue-500)] text-white'
-                              : 'bg-gradient-to-br from-zinc-600 to-zinc-700 dark:from-zinc-500 dark:to-zinc-600 text-white'
-                          }`}
+                          key={msg.id}
+                          className={`flex items-start gap-3 group ${isUser ? 'flex-row-reverse' : ''}`}
                         >
-                          {isUser ? <User size={15} /> : <Bot size={15} />}
-                        </div>
-
-                        <div
-                          className={`max-w-[75%] min-w-0 space-y-2 ${isUser ? 'items-end' : 'items-start'}`}
-                        >
-                          {!isUser && msg.reasoning && <ThinkingPanel reasoning={msg.reasoning} />}
                           <div
-                            className={`rounded-[var(--radius-lg)] px-4 py-2.5 text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
+                            className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-sm ${
                               isUser
-                                ? 'bg-[var(--color-blue-500)] text-white rounded-br-[var(--radius-sm)]'
-                                : msg.isError
-                                  ? 'border border-red-300/70 dark:border-red-500/40 bg-red-50/90 dark:bg-red-950/30 text-red-700 dark:text-red-300 rounded-bl-md'
-                                  : 'surface-card text-zinc-800 dark:text-zinc-200 rounded-bl-md'
+                                ? 'bg-[var(--color-blue-500)] text-white'
+                                : 'bg-gradient-to-br from-zinc-600 to-zinc-700 dark:from-zinc-500 dark:to-zinc-600 text-white'
                             }`}
                           >
-                            {msg.isError ? (
-                              <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
-                                {msg.content}
-                              </span>
-                            ) : (
-                              <Message role={msg.role} content={msg.content} />
+                            {isUser ? <User size={15} /> : <Bot size={15} />}
+                          </div>
+
+                          <div
+                            className={`max-w-[75%] min-w-0 space-y-2 ${isUser ? 'items-end' : 'items-start'}`}
+                          >
+                            {!isUser && msg.reasoning && (
+                              <ThinkingPanel reasoning={msg.reasoning} />
                             )}
-                          </div>
-                          <div
-                            className={`text-[10px] text-text-tertiary ${isUser ? 'text-right' : ''}`}
-                          >
-                            {msgTokens} tokens
-                          </div>
-                          {/* 操作栏：hover 时显示 */}
-                          <div
-                            className={`opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 ${isUser ? 'flex justify-end' : ''}`}
-                          >
-                            <ChatMessageActions content={msg.content} isUser={isUser} />
+                            <div
+                              className={`rounded-[var(--radius-lg)] px-4 py-2.5 text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
+                                isUser
+                                  ? 'bg-[var(--color-blue-500)] text-white rounded-br-[var(--radius-sm)]'
+                                  : msg.isError
+                                    ? 'border border-red-300/70 dark:border-red-500/40 bg-red-50/90 dark:bg-red-950/30 text-red-700 dark:text-red-300 rounded-bl-md'
+                                    : 'surface-card text-zinc-800 dark:text-zinc-200 rounded-bl-md'
+                              }`}
+                            >
+                              {msg.isError ? (
+                                <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                                  {msg.content}
+                                </span>
+                              ) : (
+                                <Message role={msg.role} content={msg.content} />
+                              )}
+                            </div>
+                            <div
+                              className={`text-caption text-text-tertiary ${isUser ? 'text-right' : ''}`}
+                            >
+                              {msgTokens} tokens
+                            </div>
+                            {/* 操作栏：hover 时显示 */}
+                            <div
+                              className={`opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 ${isUser ? 'flex justify-end' : ''}`}
+                            >
+                              <ChatMessageActions content={msg.content} isUser={isUser} />
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
 
-                {/* Streaming indicator — 独立组件，避免 IIFE diff 抖动 */}
-                {isStreaming && messages[messages.length - 1]?.id === 'streaming' && (
-                  <StreamingMessage
-                    content={messages[messages.length - 1].content}
-                    reasoning={messages[messages.length - 1].reasoning}
-                  />
-                )}
+                  {/* Streaming indicator — 独立组件，避免 IIFE diff 抖动 */}
+                  {isStreaming && messages[messages.length - 1]?.id === 'streaming' && (
+                    <StreamingMessage
+                      content={messages[messages.length - 1].content}
+                      reasoning={messages[messages.length - 1].reasoning}
+                    />
+                  )}
 
-                <div ref={messagesEndRef} />
-              </div>
+                  <div ref={messagesEndRef} />
+                </div>
+              </ScrollArea>
 
               {/* 输入区：与 AI 面板同一套输入卡（圆角、内边距、发送钮位置一致） */}
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">
@@ -1035,7 +1041,8 @@ export default function ChatPage() {
                         handleSend();
                       }
                     }}
-                    placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"
+                    aria-label={t('chat.inputLabel')}
+                    placeholder={t('chat.placeholder')}
                     disabled={isStreaming}
                     rows={1}
                     className="flex-1 min-w-0 bg-transparent text-sm text-zinc-800 dark:text-zinc-100 resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-zinc-500 disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
@@ -1045,33 +1052,38 @@ export default function ChatPage() {
                       target.style.height = Math.min(target.scrollHeight, 140) + 'px';
                     }}
                   />
-                  <Button
-                    variant="filled"
-                    aria-label={isStreaming ? '取消' : '发送'}
-                    title={isStreaming ? '取消' : '发送'}
-                    className="shrink-0"
-                    onClick={() => {
-                      if (isStreaming && currentRequestIdRef.current) {
-                        (window.ai as any).cancel?.(currentRequestIdRef.current);
-                      } else {
-                        handleSend();
-                      }
-                    }}
-                    disabled={!isStreaming && !input.trim()}
-                    icon={isStreaming ? <X /> : <Send />}
-                  />
+                  <Tooltip label={isStreaming ? t('chat.stop') : t('chat.send')}>
+                    <Button
+                      variant="filled"
+                      aria-label={isStreaming ? t('chat.stop') : t('chat.send')}
+                      className="shrink-0"
+                      onClick={() => {
+                        if (isStreaming && currentRequestIdRef.current) {
+                          (window.ai as any).cancel?.(currentRequestIdRef.current);
+                        } else {
+                          handleSend();
+                        }
+                      }}
+                      disabled={!isStreaming && !input.trim()}
+                      aria-busy={isStreaming}
+                      icon={isStreaming ? <X /> : <Send />}
+                    />
+                  </Tooltip>
                 </div>
-                <div className="max-w-4xl mx-auto mt-1.5 px-1 flex items-center justify-between text-[11px] text-text-tertiary">
+                <div className="max-w-4xl mx-auto mt-1.5 px-1 flex items-center justify-between text-caption text-text-tertiary">
                   {retryInfo && (
                     <span className="text-amber-500 dark:text-amber-400">
-                      连接中断，第 {retryInfo.attempt}/{retryInfo.maxRetries} 次重连中...
+                      {t('chat.retry', {
+                        attempt: retryInfo.attempt,
+                        max: retryInfo.maxRetries,
+                      })}
                     </span>
                   )}
                   {!retryInfo && (
                     <span>
                       {currentConfig
                         ? `${currentConfig.name} · ${currentConfig.model}`
-                        : '未选择模型'}
+                        : t('chat.noModel')}
                     </span>
                   )}
                   <span>

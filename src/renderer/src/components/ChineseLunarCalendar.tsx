@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { format } from 'date-fns';
+import { enUS } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { pressable } from '../lib/pressable';
 import { Lunar } from 'lunar-typescript';
 import { Button } from 'glisse';
 import { useLiquidGlass } from '../hooks/useLiquidGlass';
@@ -8,9 +11,10 @@ import {
   isHolidayDate,
   isWorkdaySwap,
   getHolidayName,
-  getHolidaySourceLabel,
+  getHolidaySourceKey,
   type HolidayMap,
 } from '../lib/holiday';
+import { useI18n } from '../stores/languageStore';
 
 interface DayInfo {
   date: Date;
@@ -93,11 +97,17 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
 }) => {
   // “今天”只在挂载时计算一次：渲染期间直接调用 new Date() 属于不纯调用
   const [today] = useState(() => new Date());
+  const { t, resolvedLanguage } = useI18n();
   // iOS 27 Liquid Glass：鼠标跟随镜面高光。ref 直写 CSS 变量，零 setState / 零额外 filter
   const { ref: glassRef, onMouseMove, onMouseLeave } = useLiquidGlass<HTMLDivElement>();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(today.getMonth() + 1);
   const holidays = useHolidays(currentYear);
+  // 月份标题：中文用「2026年3月」，英文交给 Intl（March 2026）
+  const monthTitle =
+    resolvedLanguage === 'zh'
+      ? t('cal.monthTitle', { year: currentYear, month: currentMonth })
+      : format(new Date(currentYear, currentMonth - 1, 1), 'MMMM yyyy', { locale: enUS });
 
   const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
   const firstDayOfMonth = new Date(currentYear, currentMonth - 1, 1).getDay();
@@ -217,7 +227,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           dots.push({
             key: `${tag}-${i}`,
             color: getLogTagColor(tag),
-            label: `${tag}：${count} 条日志`,
+            label: t('cal.dayCellLogTag', { tag, n: count }),
           });
         }
         if (dots.length >= IOS_STANDARD_MAX) break;
@@ -226,7 +236,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       dots.push({
         key: 'log',
         color: 'bg-teal-400 dark:bg-teal-500',
-        label: `日志 ${marks.logCount} 条`,
+        label: t('cal.dayCellLogTotal', { n: marks.logCount ?? 0 }),
       });
     }
 
@@ -235,14 +245,14 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         key: 'todo',
         color:
           pendingTodo > 0 ? 'bg-amber-400 dark:bg-amber-500' : 'bg-emerald-400 dark:bg-emerald-500',
-        label: `待办 ${marks.done}/${marks.todo} 已完成`,
+        label: t('cal.dayCellTodo', { done: marks.done, total: marks.todo }),
       });
     }
     if (dots.length < IOS_STANDARD_MAX && marks.meeting > 0) {
       dots.push({
         key: 'meeting',
         color: 'bg-violet-400 dark:bg-violet-500',
-        label: `会议 ${marks.meeting} 个`,
+        label: t('cal.dayCellMeeting', { n: marks.meeting }),
       });
     }
 
@@ -254,7 +264,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           <span key={d.key} className={`h-1 w-1 rounded-full ${d.color}`} title={d.label} />
         ))}
         {overflow > 0 && (
-          <span className="text-[8px] leading-none text-text-tertiary">
+          <span className="text-micro leading-none text-text-tertiary">
             +{overflow}
           </span>
         )}
@@ -269,9 +279,10 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     const holidayName = dateStr ? getHolidayName(holidays, dateStr) : '';
     const isHolidayDay = dateStr ? isHolidayDate(holidays, dateStr) : false;
     const isWorkdayDay = dateStr ? isWorkdaySwap(holidays, dateStr) : false;
-    // 节假日数据来源标签（多源合并后每条记录带 source），仅假日/调休日有值
-    const sourceLabel =
-      dateStr && (isHolidayDay || isWorkdayDay) ? getHolidaySourceLabel(holidays, dateStr) : '';
+    // 节假日数据来源（多源合并后每条记录带 source），仅假日/调休日有值
+    const sourceKey =
+      dateStr && (isHolidayDay || isWorkdayDay) ? getHolidaySourceKey(holidays, dateStr) : null;
+    const sourceLabel = sourceKey ? t(sourceKey) : '';
     const isWeekend = (dow === 0 || dow === 6) && isCurrent;
     const marks = dateStr ? eventMarks?.[dateStr] : undefined;
     const pendingTodo = marks ? marks.todo - marks.done : 0;
@@ -290,7 +301,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     return (
       <div
         key={idx}
-        onClick={() => handleClick(day)}
+        {...pressable(() => handleClick(day))}
         className={[
           // 参考 Calendr：不用表格线、不给每格加玻璃底，只用留白和整块高亮
           'calendar-day relative min-w-0 min-h-[68px] flex flex-col items-center justify-center pt-1 pb-0.5 cursor-pointer',
@@ -306,20 +317,27 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         <div className="absolute top-0.5 right-0.5 flex gap-0.5">
           {isHolidayDay && (
             <span
-              className="text-[9px] font-bold px-1 py-0.5 rounded bg-red-500/90 text-white shadow-sm"
+              className="text-micro font-bold px-1 py-0.5 rounded bg-red-500/90 text-white shadow-sm"
               title={
-                sourceLabel ? `${holidayName || '法定假日'} · 来源：${sourceLabel}` : undefined
+                sourceLabel
+                  ? t('cal.holidayWithSource', {
+                      name: holidayName || t('cal.statutoryHoliday'),
+                      source: sourceLabel,
+                    })
+                  : undefined
               }
             >
-              休
+              {t('cal.badgeRest')}
             </span>
           )}
           {isWorkdayDay && (
             <span
-              className="text-[9px] font-bold px-1 py-0.5 rounded bg-emerald-500 text-white shadow-sm"
-              title={sourceLabel ? `调休上班 · 来源：${sourceLabel}` : undefined}
+              className="text-micro font-bold px-1 py-0.5 rounded bg-emerald-500 text-white shadow-sm"
+              title={
+                sourceLabel ? t('cal.workdayWithSource', { source: sourceLabel }) : undefined
+              }
             >
-              班
+              {t('cal.badgeWork')}
             </span>
           )}
         </div>
@@ -328,7 +346,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         <div className="calendar-day__body flex w-auto min-w-[48px] max-w-full flex-col items-center gap-[4px] px-2 py-1 leading-none">
           <span
             className={[
-              'calendar-day__num flex items-center justify-center text-[17px] md:text-[18px] font-medium leading-none text-center',
+              'calendar-day__num flex items-center justify-center text-title md:text-title-lg font-medium leading-none text-center',
               isSelected
                 ? 'text-white'
                 : isToday
@@ -349,7 +367,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           {/* 非本月也保留两行占位，保证同一行内数字基线对齐 */}
           <div
             style={isCurrent ? undefined : { visibility: 'hidden' }}
-            className="calendar-day__sub flex max-w-full flex-col items-center gap-[1px] text-[10px] leading-[11px]"
+            className="calendar-day__sub flex max-w-full flex-col items-center gap-[1px] text-caption leading-[11px]"
             title={isCurrent ? [specialText, lunarText].filter(Boolean).join(' · ') : undefined}
           >
             <span
@@ -371,7 +389,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
                 .filter(Boolean)
                 .join(' ')}
             >
-              {specialText || '节'}
+              {specialText || t('cal.specialFallback')}
             </span>
             <span
               className={[
@@ -413,25 +431,43 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       {/* 头部：左「年 月」标题 + 右侧今天与翻页（参考 Calendr 的紧凑单行标题） */}
       <div className="relative z-[1] px-4 pt-3.5 pb-1.5 shrink-0">
         <div className="flex h-[var(--app-ctl-h)] items-center justify-between gap-3">
-          <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-50">
-            {currentYear}年{currentMonth}月
+          <span className="text-lead font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-50">
+            {monthTitle}
           </span>
           <div className="flex items-center gap-1">
             <Button variant="glass" onClick={goToday}>
-              今天
+              {t('cal.today')}
             </Button>
-            <Button variant="glass" icon={<ChevronLeft />} aria-label="上一月" onClick={goPrev} />
-            <Button variant="glass" icon={<ChevronRight />} aria-label="下一月" onClick={goNext} />
+            <Button
+              variant="glass"
+              icon={<ChevronLeft />}
+              aria-label={t('cal.prevMonth')}
+              onClick={goPrev}
+            />
+            <Button
+              variant="glass"
+              icon={<ChevronRight />}
+              aria-label={t('cal.nextMonth')}
+              onClick={goNext}
+            />
           </div>
         </div>
       </div>
 
       {/* 周几栏：单字、低对比，不画横线切表 */}
       <div className="relative z-[1] grid grid-cols-7 gap-1.5 px-2.5 pb-1 text-center shrink-0">
-        {['日', '一', '二', '三', '四', '五', '六'].map((w, i) => (
+        {[
+          t('cal.weekSun'),
+          t('cal.weekMon'),
+          t('cal.weekTue'),
+          t('cal.weekWed'),
+          t('cal.weekThu'),
+          t('cal.weekFri'),
+          t('cal.weekSat'),
+        ].map((w, i) => (
           <div
-            key={w}
-            className={`text-[10px] font-medium tracking-[0.08em] ${i === 0 || i === 6 ? 'text-zinc-300 dark:text-zinc-600' : 'text-text-tertiary'}`}
+            key={i}
+            className={`text-caption font-medium tracking-[0.08em] ${i === 0 || i === 6 ? 'text-zinc-300 dark:text-zinc-600' : 'text-text-tertiary'}`}
           >
             {w}
           </div>

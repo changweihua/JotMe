@@ -1,5 +1,11 @@
 import { Component, ReactNode } from 'react';
 import { Button } from 'glisse';
+import { translate, useLanguageStore } from '../stores/languageStore';
+import type { TranslationKey } from '../lib/i18n';
+
+/** class 组件没有 hooks：按当前语言同步取文案（语言切换时整页重挂载） */
+const tr = (key: TranslationKey): string =>
+  translate(useLanguageStore.getState().resolvedLanguage, key);
 
 interface Props {
   children: ReactNode;
@@ -50,17 +56,17 @@ export class ErrorBoundary extends Component<Props, State> {
                   </svg>
                 </div>
                 <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
-                  页面出现错误
+                  {tr('error.title')}
                 </h2>
                 <p className="text-sm text-zinc-500 dark:text-text-tertiary mb-1 leading-relaxed">
-                  {this.state.error?.message || '未知错误'}
+                  {this.state.error?.message || tr('error.unknown')}
                 </p>
                 {this.state.errorInfo && (
                   <details className="mt-3 text-left">
                     <summary className="text-xs text-text-tertiary cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
-                      查看错误详情
+                      {tr('error.details')}
                     </summary>
-                    <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-[11px] text-zinc-600 dark:text-text-tertiary overflow-x-auto leading-relaxed border border-[var(--color-border)]">
+                    <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-caption text-zinc-600 dark:text-text-tertiary overflow-x-auto leading-relaxed border border-[var(--color-border)]">
                       {this.state.errorInfo}
                     </pre>
                   </details>
@@ -70,10 +76,10 @@ export class ErrorBoundary extends Component<Props, State> {
                     variant="glass"
                     onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
                   >
-                    重试
+                    {tr('error.retry')}
                   </Button>
                   <Button variant="filled" onClick={() => window.location.reload()}>
-                    刷新页面
+                    {tr('error.reload')}
                   </Button>
                 </div>
               </div>

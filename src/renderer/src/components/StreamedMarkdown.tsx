@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { Streamdown } from 'streamdown';
 import { Brain } from 'lucide-react';
 import { Button } from 'glisse';
+import { useI18n } from '../stores/languageStore';
 
 interface StreamedMarkdownProps {
   content: string;
@@ -21,6 +22,7 @@ export function StreamedMarkdown({
   isStreaming = false,
   className,
 }: StreamedMarkdownProps) {
+  const { t } = useI18n();
   const [thinkOpen, setThinkOpen] = useState(false);
   const { think, rest } = useMemo(() => parseThinkTags(content), [content]);
 
@@ -84,7 +86,7 @@ export function StreamedMarkdown({
       ) : isStreaming && !think ? (
         <div className="flex items-center gap-2 text-text-tertiary text-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          正在生成...
+          {t('common.generating')}
         </div>
       ) : null}
     </div>

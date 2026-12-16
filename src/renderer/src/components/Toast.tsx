@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState, ReactNode } from 'react';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { Button } from 'glisse';
+import { useI18n } from '../stores/languageStore';
 
 interface Toast {
   id: number;
@@ -19,6 +20,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 let nextId = 0;
 
 export function ToastProvider({ children }: { children: React.ReactNode }): ReactNode {
+  const { t } = useI18n();
   const [toasts, setToasts] = useState<Toast[]>([]);
   /** 自动移除与手动关闭各自去重，避免同一条 Toast 排两次定时器 */
   const autoTimersRef = useRef(new Map<number, number>());
@@ -85,7 +87,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
             <span>{toast.message}</span>
             <Button
               variant="glass"
-              aria-label="关闭提示"
+              aria-label={t('common.dismiss')}
               className="ml-2 shrink-0"
               icon={<X />}
               onClick={() => remove(toast.id)}

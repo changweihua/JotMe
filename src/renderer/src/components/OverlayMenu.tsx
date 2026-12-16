@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, type MenuEntry } from 'glisse';
 import { MoreHorizontal } from 'lucide-react';
+import { Tooltip } from './common/Tooltip';
+import { usePopover } from '../lib/usePopover';
 
-/** 菜单卡片宽度，与 glisse `.lg-menu-card` 的 200px 保持一致 */
-const CARD_WIDTH = 200;
 /** 卡片与触发钮之间的间距 */
 const GAP = 6;
 /** 卡片与视口边缘的最小距离 */
@@ -23,18 +23,13 @@ interface OverlayMenuProps {
   className?: string;
 }
 
-interface Placement {
-  top: number;
-  left: number;
-}
-
 /**
  * 与 glisse `Menu` 外观一致的弹出菜单，但通过 Portal 渲染到 `document.body`，
  * 并用 fixed 定位跟随触发钮。
  *
  * glisse 自带的 Menu 是触发钮旁的绝对定位卡片，会被祖先的 overflow 裁剪、
  * 或被后绘制的兄弟节点盖住（日志列表就是这种结构）。挂到 body 后菜单不再
- * 受页面布局影响，永远绘制在内容之上。
+ * 受页面布局影响，永远绘制在内容之上。定位与关闭行为由 `usePopover` 统一。
  */
 export function OverlayMenu({
   items,
@@ -45,66 +40,25 @@ export function OverlayMenu({
   ...rest
 }: OverlayMenuProps) {
   const label = rest['aria-label'];
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [placement, setPlacement] = useState<Placement | null>(null);
+  const { triggerRef, panelRef, placement, close } = usePopover({
+    open,
+    onClose: () => setOpen(false),
+    align,
+    gap: GAP,
+    margin: MARGIN,
+    onScroll: 'dismiss',
+    focusFirst: '.lg-menu-item:not(:disabled)',
+  });
 
-  const close = useCallback((restoreFocus: boolean) => {
-    setOpen(false);
-    setPlacement(null);
-    if (restoreFocus) triggerRef.current?.focus();
-  }, []);
-
-  // 打开后按触发钮位置计算 fixed 坐标：下方空间不足时翻到上方，并夹在视口内
-  useLayoutEffect(() => {
-    if (!open) return;
-    const trigger = triggerRef.current;
-    const card = cardRef.current;
-    if (!trigger || !card) return;
-    const rect = trigger.getBoundingClientRect();
-    const height = card.offsetHeight;
-    const below = rect.bottom + GAP;
-    const above = rect.top - GAP - height;
-    const flip = below + height > window.innerHeight - MARGIN && above > MARGIN;
-    const rawLeft = align === 'end' ? rect.right - CARD_WIDTH : rect.left;
-    const left = Math.min(Math.max(rawLeft, MARGIN), window.innerWidth - CARD_WIDTH - MARGIN);
-    setPlacement({ top: flip ? above : below, left });
-  }, [open, align]);
-
-  // 菜单打开时：点击外部、滚动、窗口尺寸变化都关闭菜单
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (cardRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
-      close(false);
-    };
-    const onDismiss = () => close(false);
-    document.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('scroll', onDismiss, true);
-    window.addEventListener('resize', onDismiss);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('scroll', onDismiss, true);
-      window.removeEventListener('resize', onDismiss);
-    };
-  }, [open, close]);
-
-  // 键盘操作：Esc 关闭并回到触发钮，方向键 / Home / End 在选项间移动
+  // 键盘操作：方向键 / Home / End 在选项间移动，Tab 交出焦点时收起
   useEffect(() => {
     if (!open) return;
     const rows = () => [
-      ...(cardRef.current?.querySelectorAll<HTMLButtonElement>('.lg-menu-item:not(:disabled)') ??
+      ...(panelRef.current?.querySelectorAll<HTMLButtonElement>('.lg-menu-item:not(:disabled)') ??
         []),
     ];
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        close(true);
-        return;
-      }
+    const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Tab') {
         close(false);
         return;
@@ -127,14 +81,7 @@ export function OverlayMenu({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, close]);
-
-  // 定位完成后把焦点交给第一个选项
-  useEffect(() => {
-    if (!open || !placement) return;
-    const first = cardRef.current?.querySelector<HTMLButtonElement>('.lg-menu-item:not(:disabled)');
-    first?.focus({ preventScroll: true });
-  }, [open, placement]);
+  }, [open, close, panelRef]);
 
   const hasIcons = items.some(
     (item) => item !== 'separator' && item.icon !== null && item.icon !== undefined,
@@ -143,23 +90,29 @@ export function OverlayMenu({
   // 再给 children 会让文字溢出圆形按钮外（日程页「新增」就踩了这个坑）。
   const hasText = text !== undefined && text !== null && text !== false;
 
+  const trigger = (
+    <Button
+      ref={triggerRef}
+      // 带文字时：显式给了图标就渲染「图标 + 文字」，没给就保持纯文字胶囊；
+      // 不能补默认省略号，否则文字按钮会多出一个无关图标。
+      icon={hasText ? icon : (icon ?? <MoreHorizontal />)}
+      aria-label={label}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      onClick={() => (open ? close(false) : setOpen(true))}
+    >
+      {text}
+    </Button>
+  );
+
   return (
     <div className={`lg-menu ${className ?? ''}`.trim()} data-trigger={hasText ? 'label' : 'icon'}>
-      <Button
-        ref={triggerRef}
-        icon={hasText ? undefined : (icon ?? <MoreHorizontal />)}
-        aria-label={label}
-        title={hasText ? undefined : label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => (open ? close(false) : setOpen(true))}
-      >
-        {text}
-      </Button>
+      {/* 纯图标触发钮需要一条可见提示；带文字时再提示就是重复 */}
+      {hasText ? trigger : <Tooltip label={label}>{trigger}</Tooltip>}
       {open &&
         createPortal(
           <div
-            ref={cardRef}
+            ref={panelRef}
             role="menu"
             aria-label={label}
             className="lg-menu-card overlay-menu-card"

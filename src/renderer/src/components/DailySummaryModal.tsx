@@ -9,8 +9,9 @@ import { motion } from 'motion/react';
 import { FadeIn, MOTION_EASE } from './Motion';
 import { Flame, NotebookPen, CheckCircle2, ListTodo, Sprout } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
-import { zhCN } from 'date-fns/locale';
+import { enUS, zhCN } from 'date-fns/locale';
 import { formatDateShort } from '../lib/dateUtils';
+import { useI18n } from '../stores/languageStore';
 
 // ── 类型 ──
 
@@ -107,8 +108,8 @@ function StatBlock({
           {icon}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-medium text-text-tertiary mb-0.5">{label}</p>
-          <p className="text-[32px] font-extrabold leading-none tabular-nums text-zinc-900 dark:text-zinc-100">
+          <p className="text-caption font-medium text-text-tertiary mb-0.5">{label}</p>
+          <p className="text-display font-extrabold leading-none tabular-nums text-zinc-900 dark:text-zinc-100">
             {display}
           </p>
         </div>
@@ -118,20 +119,22 @@ function StatBlock({
 }
 
 function MiniBarChart({ data, today }: { data: DailyEntry[]; today: string }): ReactNode {
+  const { t, resolvedLanguage } = useI18n();
   if (!data || data.length === 0) return null;
   const maxVal = Math.max(...data.map((d) => d.log_count + d.task_completed), 1);
-  const weekDayNames = ['日', '一', '二', '三', '四', '五', '六'];
+  const weekDayLocale = resolvedLanguage === 'zh' ? zhCN : enUS;
 
   return (
     <FadeIn delay={0.5}>
       <div className="surface-card p-5">
-        <p className="text-xs font-medium text-text-tertiary mb-3">最近 7 天</p>
+        <p className="text-caption font-medium text-text-tertiary mb-3">
+          {t('summary.weekActivity')}
+        </p>
         <div className="flex items-end gap-1.5 h-[60px]">
           {data.map((day, i) => {
             const total = day.log_count + day.task_completed;
             const height = total > 0 ? Math.max((total / maxVal) * 52, 4) : 2;
             const isToday = day.date === today;
-            const dayOfWeek = new Date(day.date + 'T00:00:00').getDay();
             return (
               <div key={day.date} className="flex-1 flex flex-col items-center gap-1">
                 <motion.div
@@ -150,9 +153,9 @@ function MiniBarChart({ data, today }: { data: DailyEntry[]; today: string }): R
                   }}
                 />
                 <span
-                  className={`text-[10px] ${isToday ? 'font-semibold text-[var(--color-blue-500)] dark:text-[var(--color-blue-400)]' : 'text-text-tertiary'}`}
+                  className={`text-caption ${isToday ? 'font-semibold text-[var(--color-blue-500)] dark:text-[var(--color-blue-400)]' : 'text-text-tertiary'}`}
                 >
-                  {weekDayNames[dayOfWeek]}
+                  {format(new Date(`${day.date}T00:00:00`), 'EEEEE', { locale: weekDayLocale })}
                 </span>
               </div>
             );
@@ -163,24 +166,29 @@ function MiniBarChart({ data, today }: { data: DailyEntry[]; today: string }): R
   );
 }
 
-function getEncouragement(streak: number, logs: number, tasks: number, isToday: boolean): string {
+function getEncouragement(
+  t: ReturnType<typeof useI18n>['t'],
+  streak: number,
+  logs: number,
+  tasks: number,
+  isToday: boolean,
+): string {
   const total = logs + tasks;
-  if (streak >= 30) return '🏆 连续记录超过一个月，你是真正的坚持者！';
-  if (streak >= 7) return '🔥 连续打卡一周以上，习惯正在养成！';
+  if (streak >= 30) return t('summary.encourageStreak30');
+  if (streak >= 7) return t('summary.encourageStreak7');
   if (total >= 5) {
-    return isToday ? '💪 今天效率很高，继续保持！' : '💪 上次的记录很充实，今天继续保持！';
+    return isToday ? t('summary.encourageHighToday') : t('summary.encourageHighPast');
   }
   if (total >= 1) {
-    return isToday
-      ? '✨ 今天有记录就是进步，继续加油！'
-      : '✨ 每一次记录都算数，今天继续往前就好！';
+    return isToday ? t('summary.encourageSomeToday') : t('summary.encourageSomePast');
   }
-  return '🌱 新的一天，从一件小事开始。';
+  return t('summary.encourageFresh');
 }
 
 // ── 主组件 ──
 
 export function DailySummaryModal({ onClose }: Props): ReactNode {
+  const { t, resolvedLanguage } = useI18n();
   const [stats, setStats] = useState<DailyStats | null>(null);
   // 日期在挂载时取一次，使用本地时区（不能用 toISOString，东八区凌晨会落到前一天）
   const [dates] = useState(() => {
@@ -217,27 +225,38 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
   const focusTasks = focusEntry?.task_completed ?? 0;
 
   const heading = !focusEntry
-    ? '从今天开始记录'
+    ? t('summary.headingStart')
     : focusIsToday
-      ? '今天的进展'
+      ? t('summary.headingToday')
       : focusIsYesterday
-        ? '昨天的节奏'
-        : '上一次记录的节奏';
-  const focusDateDisplay = format(parseISO(focusEntry?.date ?? dates.today), 'M月d日 EEEE', {
-    locale: zhCN,
-  });
+        ? t('summary.headingYesterday')
+        : t('summary.headingLast');
+  const focusDateDisplay = format(
+    parseISO(focusEntry?.date ?? dates.today),
+    resolvedLanguage === 'zh' ? 'M月d日 EEEE' : 'MMM d, EEEE',
+    { locale: resolvedLanguage === 'zh' ? zhCN : enUS },
+  );
   const dateSuffix = !focusEntry
-    ? '今天'
+    ? t('summary.dateToday')
     : focusIsToday
-      ? '今天'
+      ? t('summary.dateToday')
       : focusIsYesterday
-        ? '昨天'
-        : '最近一次记录';
-  const logLabel = focusIsToday ? '今日日志' : focusIsYesterday ? '昨日日志' : '当日日志';
-  const taskLabel = focusIsToday ? '今日完成' : focusIsYesterday ? '昨日完成' : '当日完成';
+        ? t('summary.dateYesterday')
+        : t('summary.dateLast');
+  const logLabel = focusIsToday
+    ? t('summary.logToday')
+    : focusIsYesterday
+      ? t('summary.logYesterday')
+      : t('summary.logDay');
+  const taskLabel = focusIsToday
+    ? t('summary.taskToday')
+    : focusIsYesterday
+      ? t('summary.taskYesterday')
+      : t('summary.taskDay');
   const weekSeries = buildWeekSeries(stats.daily, dates.today);
   const hasWeekActivity = weekSeries.some((d) => d.log_count + d.task_completed > 0);
   const encouragement = getEncouragement(
+    t,
     stats.streak,
     focusLogs,
     focusTasks,
@@ -258,7 +277,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
             {heading}
           </span>
         </Modal.Title>
-        <Modal.Close aria-label="关闭" />
+        <Modal.Close aria-label={t('common.close')} />
       </Modal.Header>
 
       {focusEntry ? (
@@ -267,7 +286,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
           <div className="flex flex-col gap-2.5">
             <StatBlock
               icon={<Flame className="w-6 h-6" aria-hidden="true" />}
-              label="连续打卡"
+              label={t('summary.streak')}
               value={stats.streak}
               accentClass="bg-orange-100 dark:bg-orange-900/30"
               iconColor="text-orange-500 dark:text-orange-400"
@@ -297,7 +316,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
             </div>
             <StatBlock
               icon={<ListTodo className="w-6 h-6" aria-hidden="true" />}
-              label="待处理任务"
+              label={t('summary.pending')}
               value={stats.totalTasksActive}
               accentClass="bg-violet-100 dark:bg-violet-900/30"
               iconColor="text-violet-500 dark:text-violet-400"
@@ -315,7 +334,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
           {/* 鼓励语 */}
           <FadeIn delay={0.6}>
             <div className="text-center mt-4 px-4 py-3 rounded-xl bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20 border border-[var(--color-blue-100)] dark:border-[var(--color-blue-800)]/30">
-              <p className="text-[13px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+              <p className="text-body text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 {encouragement}
               </p>
             </div>
@@ -328,15 +347,15 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
               <Sprout className="w-6 h-6" aria-hidden="true" />
             </div>
             <p className="mt-3 text-base font-bold text-zinc-900 dark:text-zinc-100">
-              从今天的第一件事开始
+              {t('summary.emptyTitle')}
             </p>
-            <p className="mt-2 text-[13px] text-zinc-500 dark:text-text-tertiary leading-relaxed">
-              完成一件事或写一条日志，明天打开时这里会有一份回顾。
+            <p className="mt-2 text-body text-zinc-500 dark:text-text-tertiary leading-relaxed">
+              {t('summary.emptyHint')}
             </p>
             {stats.totalTasksActive > 0 && (
               <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet-50 dark:bg-violet-900/20 px-3 py-1 text-xs font-medium text-violet-600 dark:text-violet-300">
                 <ListTodo className="w-3.5 h-3.5" aria-hidden="true" />
-                当前还有 {stats.totalTasksActive} 项待处理任务，可以先从一件开始
+                {t('summary.emptyPending', { n: stats.totalTasksActive })}
               </div>
             )}
           </div>
@@ -347,12 +366,14 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
       <FadeIn delay={0.7}>
         <div className="mt-4 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
           <p className="text-center text-xs text-zinc-500 dark:text-text-tertiary">
-            <span className="font-medium text-zinc-600 dark:text-zinc-300">每日工作摘要</span>
+            <span className="font-medium text-zinc-600 dark:text-zinc-300">
+              {t('summary.title')}
+            </span>
             <span className="mx-1.5 text-zinc-300 dark:text-zinc-600">·</span>
             {focusDateDisplay} · {dateSuffix}
           </p>
-          <p className="mt-1 text-center text-[11px] text-text-tertiary">
-            点击任意处或按 ESC 关闭
+          <p className="mt-1 text-center text-caption text-text-tertiary">
+            {t('summary.dismissHint')}
           </p>
         </div>
       </FadeIn>

@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { FadeIn } from '../components/Motion';
 import { Activity, Coins, Clock, Zap, Download } from 'lucide-react';
+import { Tooltip } from '../components/common/Tooltip';
 import { Button, SegmentedControl, Toolbar } from 'glisse';
 import {
   SkeletonLine,
@@ -148,12 +149,12 @@ interface LogRow {
   created_at: string;
 }
 
-const USAGE_TYPE_LABELS: Record<string, string> = {
-  chat: 'AI 对话',
-  report: 'AI 周报',
-  ocr: 'OCR 识别',
-  onnx: 'ONNX 推理',
-  embedding: 'Embedding 向量化',
+const USAGE_TYPE_KEYS: Record<string, string> = {
+  chat: 'stats.typeChat',
+  report: 'stats.typeReport',
+  ocr: 'stats.typeOcr',
+  onnx: 'stats.typeOnnx',
+  embedding: 'stats.typeEmbedding',
 };
 
 export default function AiStatsPage() {
@@ -317,7 +318,7 @@ export default function AiStatsPage() {
       });
       // 预测虚线
       series.push({
-        name: `${displayName}（预测）`,
+        name: t('stats.forecast', { name: displayName }),
         type: 'line',
         smooth: true,
         symbol: 'diamond',
@@ -341,7 +342,7 @@ export default function AiStatsPage() {
             const date = params[0].axisValue;
             const isForecast = forecastDates.includes(date);
             let lines = [
-              `<b>${date}</b>${isForecast ? ' <span style="color:#f59e0b">预测</span>' : ''}`,
+              `<b>${date}</b>${isForecast ? ` <span style="color:#f59e0b">${t('stats.forecastTag')}</span>` : ''}`,
             ];
             for (const p of params) {
               if (p.value === null || p.value === undefined) continue;
@@ -442,7 +443,10 @@ export default function AiStatsPage() {
       });
     }
     const chart = typeBarInstance.current;
-    const cats = typeStats.map((s) => USAGE_TYPE_LABELS[s.usage_type] || s.usage_type);
+    const cats = typeStats.map((s) => {
+      const key = USAGE_TYPE_KEYS[s.usage_type];
+      return key ? t(key as Parameters<typeof t>[0]) : s.usage_type;
+    });
     const vals = typeStats.map((s) => s.call_count);
     const palette = categoryColors();
 
@@ -578,8 +582,8 @@ export default function AiStatsPage() {
             <div key="controls" className="flex items-center gap-2">
               <div className="flg-seg-fill--plain">
                 <SegmentedControl
-                  aria-label="统计时间范围"
-                  items={daysOptions.map((d) => ({ value: String(d), label: `${d}天` }))}
+                  aria-label={t('stats.rangeAria')}
+                  items={daysOptions.map((d) => ({ value: String(d), label: t('stats.daysSuffix', { n: d }) }))}
                   value={String(days)}
                   onValueChange={(next) => {
                     setDays(Number(next));
@@ -590,11 +594,10 @@ export default function AiStatsPage() {
               <Button
                 variant="glass"
                 icon={<Download />}
-                aria-label="导出 CSV"
-                title="导出 CSV"
+                aria-label={t('stats.export')}
                 onClick={handleExport}
               >
-                导出 CSV
+                {t('stats.export')}
               </Button>
             </div>,
           ]}
@@ -608,7 +611,7 @@ export default function AiStatsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
         >
-          <StatCard icon={<Activity className="w-5 h-5" />} label="总调用" value={totalCalls} />
+          <StatCard icon={<Activity className="w-5 h-5" />} label={t('stats.totalCalls')} value={totalCalls} />
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -617,7 +620,7 @@ export default function AiStatsPage() {
         >
           <StatCard
             icon={<Zap className="w-5 h-5" />}
-            label="总 Token"
+            label={t('stats.totalTokens')}
             value={totalTokens.toLocaleString()}
           />
         </motion.div>
@@ -628,7 +631,7 @@ export default function AiStatsPage() {
         >
           <StatCard
             icon={<Coins className="w-5 h-5" />}
-            label="总费用"
+            label={t('stats.totalCost')}
             value={`$${totalCost.toFixed(4)}`}
           />
         </motion.div>
@@ -639,7 +642,7 @@ export default function AiStatsPage() {
         >
           <StatCard
             icon={<Clock className="w-5 h-5" />}
-            label="平均延迟"
+            label={t('stats.avgLatency')}
             value={`${avgLatency}ms`}
           />
         </motion.div>
@@ -649,7 +652,7 @@ export default function AiStatsPage() {
       <FadeIn delay={0.1}>
         <div className="surface-card p-5">
           <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">
-            Token 用量趋势
+            {t('stats.tokenTrend')}
           </h3>
           <div ref={trendRef} className="w-full h-[280px]" />
         </div>
@@ -660,14 +663,14 @@ export default function AiStatsPage() {
         <FadeIn delay={0.15}>
           <div className="surface-card p-5">
             <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">
-              模型调用分布
+              {t('stats.modelDist')}
             </h3>
             <div ref={modelPieRef} className="w-full h-[240px]" />
           </div>
         </FadeIn>
         <FadeIn delay={0.2}>
           <div className="surface-card p-5">
-            <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">用途分布</h3>
+            <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">{t('stats.typeDist')}</h3>
             <div ref={typeBarRef} className="w-full h-[240px]" />
           </div>
         </FadeIn>
@@ -676,22 +679,22 @@ export default function AiStatsPage() {
       {/* 费用明细表 */}
       <FadeIn delay={0.25}>
         <div className="surface-card p-5">
-          <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">费用明细</h3>
+          <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">{t('stats.costDetail')}</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border)]">
                   <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    模型
+                    {t('stats.model')}
                   </th>
                   <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    调用次数
+                    {t('stats.calls')}
                   </th>
                   <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    总 Token
+                    {t('stats.totalTokens')}
                   </th>
                   <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    费用 (USD)
+                    {t('stats.costUsd')}
                   </th>
                 </tr>
               </thead>
@@ -721,7 +724,7 @@ export default function AiStatsPage() {
                       colSpan={4}
                       className="py-8 text-center text-text-tertiary text-xs"
                     >
-                      暂无数据
+                      {t('stats.empty')}
                     </td>
                   </tr>
                 )}
@@ -735,10 +738,10 @@ export default function AiStatsPage() {
       <FadeIn delay={0.3}>
         <div className="surface-card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary">最近调用</h3>
+            <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary">{t('stats.recent')}</h3>
             {recentLogs.length > 0 && (
               <span className="text-xs text-text-tertiary">
-                {recentLogs.length} 条记录
+                {t('stats.records', { n: recentLogs.length })}
               </span>
             )}
           </div>
@@ -747,25 +750,25 @@ export default function AiStatsPage() {
               <thead className="sticky top-0 bg-[var(--color-surface-elevated)] backdrop-blur-sm z-10">
                 <tr className="border-b border-[var(--color-border)]">
                   <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    时间
+                    {t('stats.time')}
                   </th>
                   <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    模型
+                    {t('stats.model')}
                   </th>
                   <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    用途
+                    {t('stats.purpose')}
                   </th>
                   <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
                     Tokens
                   </th>
                   <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    费用
+                    {t('stats.cost')}
                   </th>
                   <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    延迟
+                    {t('stats.latency')}
                   </th>
                   <th className="text-center py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
-                    状态
+                    {t('stats.status')}
                   </th>
                 </tr>
               </thead>
@@ -782,8 +785,10 @@ export default function AiStatsPage() {
                       {log.model_name}
                     </td>
                     <td className="py-2 text-xs">
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
-                        {USAGE_TYPE_LABELS[log.usage_type] || log.usage_type}
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-caption font-medium bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
+                        {USAGE_TYPE_KEYS[log.usage_type]
+                          ? t(USAGE_TYPE_KEYS[log.usage_type] as Parameters<typeof t>[0])
+                          : log.usage_type}
                       </span>
                     </td>
                     <td className="py-2 text-right font-mono text-zinc-600 dark:text-zinc-300 text-xs">
@@ -801,7 +806,7 @@ export default function AiStatsPage() {
                       ) : (
                         <span
                           className="inline-flex w-1.5 h-1.5 rounded-full bg-red-500"
-                          title={log.error_msg || '失败'}
+                          title={log.error_msg || t('stats.failed')}
                         />
                       )}
                     </td>
@@ -813,7 +818,7 @@ export default function AiStatsPage() {
                       colSpan={7}
                       className="py-8 text-center text-text-tertiary text-xs"
                     >
-                      暂无调用记录
+                      {t('stats.noCalls')}
                     </td>
                   </tr>
                 )}

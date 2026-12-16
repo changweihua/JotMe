@@ -11,7 +11,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { SPRING_PANEL } from './Motion';
 import { useInfiniteScroll } from '@reactuses/core';
 import { Bot, User, X, Plus, Trash2, Send } from 'lucide-react';
+import { pressable } from '../lib/pressable';
 import { Message } from '@fauzitech/ai-ui';
+import { Tooltip } from './common/Tooltip';
 import { Button, SegmentedControl, Spinner, ScrollArea } from 'glisse';
 import { ChatMessageActions } from './ChatMessageActions';
 import { useAIPanelStore } from '../stores/aiPanelStore';
@@ -24,57 +26,15 @@ import {
   deleteConversation as deleteConversationFromDB,
 } from '../lib/chat-storage';
 import { useStreamingReveal } from '../hooks/useStreamingReveal';
+import { formatRelativeTime, groupConversationsByMonth } from '../lib/conversationTime';
+import { useI18n } from '../stores/languageStore';
 import { estimateTokens } from '../lib/tokenizer';
 import { Combobox } from 'glisse';
 
 // ─── Constants ────────────────────────────────────────────────────────────
 const INITIAL_MESSAGE_COUNT = 50;
 
-// ─── 会话时间分组工具 ──────────────────────────────────────────────────────
-function formatConvTime(timestamp: number): string {
-  const now = new Date();
-  const d = new Date(timestamp);
-  const diffMs = now.getTime() - d.getTime();
-  const diffMin = Math.floor(diffMs / 60000);
-  const diffHour = Math.floor(diffMs / 3600000);
-  const diffDay = Math.floor(diffMs / 86400000);
-
-  if (diffMin < 1) return '刚刚';
-  if (diffMin < 60) return `${diffMin} 分钟前`;
-  if (diffHour < 24) return `${diffHour} 小时前`;
-  if (diffDay === 1) return '昨天';
-  if (diffDay < 7) return `${diffDay} 天前`;
-  return `${d.getMonth() + 1}月${d.getDate()}日`;
-}
-
-function groupConversationsByMonth(
-  conversations: Conversation[],
-): { label: string; items: Conversation[] }[] {
-  const groups = new Map<string, Conversation[]>();
-  for (const conv of conversations) {
-    const d = new Date(conv.updatedAt);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(conv);
-  }
-  const result: { label: string; items: Conversation[] }[] = [];
-  const now = new Date();
-  for (const [key, items] of groups) {
-    const [y, m] = key.split('-').map(Number);
-    let label: string;
-    if (y === now.getFullYear() && m === now.getMonth() + 1) {
-      label = '本月';
-    } else if (y === now.getFullYear() && m === now.getMonth()) {
-      label = '上月';
-    } else if (y === now.getFullYear()) {
-      label = `${m}月`;
-    } else {
-      label = `${y}年${m}月`;
-    }
-    result.push({ label, items });
-  }
-  return result;
-}
+// ─── 会话时间分组走 lib/conversationTime（与 ChatPage 共用一份实现） ──────────
 interface ModelConfig {
   id: string;
   name: string;
@@ -140,6 +100,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
   isDark,
 }: PanelStreamingMessageProps) {
   const revealed = useStreamingReveal(content, true);
+  const { t } = useI18n();
   return (
     <div className="group w-full" style={{ contain: 'layout style' } as React.CSSProperties}>
       {/* 全宽AI消息 — 左侧微灰背景条 */}
@@ -150,25 +111,27 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
             <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/20">
               <Bot size={11} className="text-white" />
             </div>
-            <span className="text-[11px] font-medium text-zinc-500 dark:text-text-tertiary">
-              AI 助手
+            <span className="text-caption font-medium text-zinc-500 dark:text-text-tertiary">
+              {t('chat.assistantName')}
             </span>
           </div>
           {/* 思考过程 — 可折叠 */}
           {reasoning && (
             <details className="mb-2 group/reasoning">
-              <summary className="text-[11px] text-text-tertiary cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 select-none flex items-center gap-1">
+              <summary className="text-caption text-text-tertiary cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 select-none flex items-center gap-1">
                 <span className="text-sm">🧠</span>
-                思考过程
-                <span className="text-zinc-300 dark:text-zinc-600">({reasoning.length} 字符)</span>
+                {t('chat.thinking')}
+                <span className="text-zinc-300 dark:text-zinc-600">
+                  {t('chat.thinkingChars', { n: reasoning.length })}
+                </span>
               </summary>
-              <div className="mt-1 pl-4 text-[12px] text-zinc-500 dark:text-text-tertiary leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
+              <div className="mt-1 pl-4 text-xs text-zinc-500 dark:text-text-tertiary leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
                 {reasoning}
               </div>
             </details>
           )}
           {/* 消息内容 */}
-          <div className="text-[13px] leading-relaxed text-zinc-800 dark:text-zinc-200">
+          <div className="text-body leading-relaxed text-zinc-800 dark:text-zinc-200">
             {revealed ? <Message role="assistant" content={revealed} /> : <LoadingDots />}
           </div>
           {/* 流式光标 — 多色渐变闪烁竖线 */}
@@ -194,6 +157,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
 // ─── Main Component ───────────────────────────────────────────────────────
 
 export default function AIChatPanel() {
+  const { t, resolvedLanguage } = useI18n();
   const { open, closePanel } = useAIPanelStore(
     useShallow((s) => ({ open: s.open, closePanel: s.closePanel })),
   );
@@ -499,7 +463,7 @@ export default function AIChatPanel() {
               {
                 id: crypto.randomUUID(),
                 role: 'assistant',
-                content: `❌ 错误: ${error}`,
+                content: t('chat.error', { message: error }),
                 timestamp: Date.now(),
                 isError: true,
               },
@@ -531,7 +495,7 @@ export default function AIChatPanel() {
       // 依次取消本 effect 注册的监听，与其他组件的同通道监听互不影响
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
-  }, [currentConvId, open]);
+  }, [currentConvId, open, t]);
 
   // ── Actions ──
   const newConversation = useCallback(() => {
@@ -669,24 +633,25 @@ export default function AIChatPanel() {
             <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)] bg-transparent">
               <div className="flg-seg-fill--plain">
                 <SegmentedControl
-                  aria-label="视图切换"
+                  aria-label={t('chat.viewSwitch')}
                   value={panelTab}
                   onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
                   items={[
-                    { value: 'chat', label: '对话' },
-                    { value: 'conversations', label: '会话' },
+                    { value: 'chat', label: t('chat.viewChat') },
+                    { value: 'conversations', label: t('chat.viewConversations') },
                   ]}
                 />
               </div>
               <div className="flex-1" />
-              <Button
-                variant="glass"
-                className="shrink-0"
-                onClick={closePanel}
-                title="关闭面板"
-                aria-label="关闭面板"
-                icon={<X />}
-              />
+              <Tooltip label={t('chat.closePanel')}>
+                <Button
+                  variant="glass"
+                  className="shrink-0"
+                  onClick={closePanel}
+                  aria-label={t('chat.closePanel')}
+                  icon={<X />}
+                />
+              </Tooltip>
             </div>
 
             {/* ── Left Sidebar: 会话导航（会话视图全宽显示） ── */}
@@ -706,7 +671,7 @@ export default function AIChatPanel() {
                   }}
                   icon={<Plus />}
                 >
-                  新建会话
+                  {t('chat.newConversation')}
                 </Button>
               </div>
 
@@ -717,27 +682,27 @@ export default function AIChatPanel() {
                     <div className="w-10 h-10 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
                       <Bot size={18} className="text-text-tertiary" />
                     </div>
-                    <p className="text-[11px] text-zinc-500 dark:text-text-tertiary leading-relaxed">
-                      暂无会话记录
+                    <p className="text-caption text-zinc-500 dark:text-text-tertiary leading-relaxed">
+                      {t('chat.emptyConversations')}
                     </p>
-                    <p className="text-[10px] text-text-tertiary dark:text-zinc-600 mt-1">
-                      点击上方按钮开始对话
+                    <p className="text-caption text-text-tertiary dark:text-zinc-600 mt-1">
+                      {t('chat.startHint')}
                     </p>
                   </div>
                 )}
-                {groupConversationsByMonth(conversations).map((group) => (
+                {groupConversationsByMonth(conversations, t, resolvedLanguage).map((group) => (
                   <div key={group.label} className="mb-2">
-                    <div className="px-2 py-1.5 text-[10px] font-medium text-text-tertiary uppercase tracking-wider">
+                    <div className="px-2 py-1.5 text-caption font-medium text-text-tertiary uppercase tracking-wider">
                       {group.label}
                     </div>
                     <div className="space-y-0.5">
                       {group.items.map((conv) => (
                         <div
                           key={conv.id}
-                          onClick={() => {
+                          {...pressable(() => {
                             setCurrentConvId(conv.id);
                             setPanelTab('chat');
-                          }}
+                          })}
                           className={`group flex items-center justify-between px-3 py-2 min-h-[var(--lg-control-size)] rounded-[var(--radius-md)] text-xs cursor-pointer transition-all duration-200 ${
                             conv.id === currentConvId
                               ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-[var(--color-blue-900)]/30 dark:text-[var(--color-blue-300)] border border-[var(--color-blue-200)] dark:border-[var(--color-blue-800)]/50'
@@ -746,17 +711,19 @@ export default function AIChatPanel() {
                         >
                           <div className="min-w-0 flex-1">
                             <div className="truncate leading-relaxed">{conv.title}</div>
-                            <div className="text-[10px] text-text-tertiary mt-0.5">
-                              {formatConvTime(conv.updatedAt)}
+                            <div className="text-caption text-text-tertiary mt-0.5">
+                              {formatRelativeTime(conv.updatedAt, t, resolvedLanguage)}
                               {conv.messages.length > 0 && (
-                                <span className="ml-1.5">· {conv.messages.length} 条消息</span>
+                                <span className="ml-1.5">
+                                  · {t('chat.messageCount', { n: conv.messages.length })}
+                                </span>
                               )}
                             </div>
                           </div>
                           <Button
                             variant="glass"
                             destructive
-                            aria-label="删除会话"
+                            aria-label={t('chat.deleteConversation')}
                             className="shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ml-1"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -796,141 +763,140 @@ export default function AIChatPanel() {
               </div>
 
               {/* Messages area */}
-              <div
-                ref={scrollContainerRef}
-                className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4"
-              >
-                {/* Load more indicator — 向上滚动自动加载，也可手动点击 */}
-                {hasMoreMessages && (
-                  <div className="flex justify-center py-2">
-                    <Button
-                      variant="glass"
-                      onClick={() =>
-                        setVisibleCount((prev) =>
-                          Math.min(prev + INITIAL_MESSAGE_COUNT, allMessages.length),
-                        )
-                      }
-                      icon={<Spinner />}
-                    >
-                      加载更多 ({allMessages.length - visibleCount} 条)
-                    </Button>
-                  </div>
-                )}
-                {visibleMessages.length === 0 && (
-                  <div className="flex flex-col items-center justify-center h-full text-center px-6">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center mb-4 shadow-xl shadow-violet-500/25">
-                      <Bot size={28} className="text-white" />
+              <ScrollArea ref={scrollContainerRef} className="flex-1 min-h-0">
+                <div className="px-5 py-4 space-y-4">
+                  {/* Load more indicator — 向上滚动自动加载，也可手动点击 */}
+                  {hasMoreMessages && (
+                    <div className="flex justify-center py-2">
+                      <Button
+                        variant="glass"
+                        onClick={() =>
+                          setVisibleCount((prev) =>
+                            Math.min(prev + INITIAL_MESSAGE_COUNT, allMessages.length),
+                          )
+                        }
+                        icon={<Spinner />}
+                      >
+                        {t('chat.loadMore', { n: allMessages.length - visibleCount })}
+                      </Button>
                     </div>
-                    <p className="text-base font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
-                      AI 助手
-                    </p>
-                    <p className="text-[12px] text-zinc-500 max-w-[320px] mb-6 leading-relaxed">
-                      输入消息开始对话，支持流式输出和代码渲染
-                    </p>
-                    <div className="flex flex-col gap-2.5 w-full max-w-[340px]">
-                      {[
-                        { icon: '💻', text: '帮我写一段代码' },
-                        { icon: '📖', text: '解释这个概念' },
-                        { icon: '🌐', text: '翻译成英文' },
-                      ].map((item) => (
-                        <Button
-                          key={item.text}
-                          variant="glass"
-                          onClick={() => setInput(item.text)}
-                          className="w-full"
-                          style={{
-                            height: 'auto',
-                            padding: '10px 14px',
-                            gap: 10,
-                            borderRadius: 'var(--radius-md)',
-                            border: '1px solid var(--color-border)',
-                            justifyContent: 'flex-start',
-                            textAlign: 'left',
-                            fontSize: '12px',
-                            color: 'var(--color-text-secondary)',
-                          }}
-                        >
-                          <span className="text-base">{item.icon}</span>
-                          <span>{item.text}</span>
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {visibleMessages
-                  .filter((msg) => msg.id !== 'streaming')
-                  .map((msg) => {
-                    const isUser = msg.role === 'user';
-                    const msgTokens = estimateTokens(msg.content);
-                    return (
-                      <div key={msg.id} className="group w-full">
-                        {/* 用户消息 — 右对齐气泡 + 下方操作栏 */}
-                        {isUser ? (
-                          <div className="flex flex-col items-end w-full min-w-0">
-                            <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-zinc-800 dark:text-zinc-100 rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-[13px] leading-relaxed border border-[var(--color-border)] shadow-sm">
-                              <Message role={msg.role} content={msg.content} />
-                            </div>
-                            <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1 mr-1 flex justify-end">
-                              <ChatMessageActions content={msg.content} isUser />
-                            </div>
-                          </div>
-                        ) : (
-                          /* AI消息 — 全宽，微渐变背景 */
-                          <div
-                            className={`w-full px-4 py-3 rounded-[var(--radius-lg)] border ${
-                              msg.isError
-                                ? 'bg-red-50/90 dark:bg-red-950/30 border-red-300/70 dark:border-red-500/40'
-                                : 'bg-zinc-500/[0.03] dark:bg-zinc-100/[0.04] border-[var(--color-border)]'
-                            }`}
-                          >
-                            <div className="max-w-[768px] mx-auto min-w-0">
-                              <div className="flex items-center gap-2 mb-1.5">
-                                <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/15">
-                                  <Bot size={11} className="text-white" />
-                                </div>
-                                <span className="text-[11px] font-medium text-zinc-500">
-                                  {currentConfig?.name || 'AI 助手'}
-                                </span>
-                              </div>
-                              <div
-                                className={`text-[13px] leading-relaxed break-words [overflow-wrap:anywhere] ${
-                                  msg.isError
-                                    ? 'text-red-700 dark:text-red-300'
-                                    : 'text-zinc-800 dark:text-zinc-200'
-                                }`}
-                              >
-                                {msg.isError ? (
-                                  <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
-                                    {msg.content}
-                                  </span>
-                                ) : (
-                                  <Message role={msg.role} content={msg.content} />
-                                )}
-                              </div>
-                            </div>
-                            <div className="max-w-[768px] mx-auto px-0">
-                              <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1">
-                                <ChatMessageActions content={msg.content} />
-                              </div>
-                            </div>
-                          </div>
-                        )}
+                  )}
+                  {visibleMessages.length === 0 && (
+                    <div className="flex flex-col items-center justify-center h-full text-center px-6">
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center mb-4 shadow-xl shadow-violet-500/25">
+                        <Bot size={28} className="text-white" />
                       </div>
-                    );
-                  })}
+                      <p className="text-base font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
+                        {t('chat.assistantName')}
+                      </p>
+                      <p className="text-xs text-zinc-500 max-w-[320px] mb-6 leading-relaxed">
+                        {t('chat.panelHint')}
+                      </p>
+                      <div className="flex flex-col gap-2.5 w-full max-w-[340px]">
+                        {[
+                          { icon: '💻', text: t('chat.suggestionCode') },
+                          { icon: '📖', text: t('chat.suggestionExplain') },
+                          { icon: '🌐', text: t('chat.suggestionTranslate') },
+                        ].map((item) => (
+                          <Button
+                            key={item.text}
+                            variant="glass"
+                            onClick={() => setInput(item.text)}
+                            className="w-full"
+                            style={{
+                              height: 'auto',
+                              padding: '10px 14px',
+                              gap: 10,
+                              borderRadius: 'var(--radius-md)',
+                              border: '1px solid var(--color-border)',
+                              justifyContent: 'flex-start',
+                              textAlign: 'left',
+                              fontSize: '12px',
+                              color: 'var(--color-text-secondary)',
+                            }}
+                          >
+                            <span className="text-base">{item.icon}</span>
+                            <span>{item.text}</span>
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                {/* Streaming indicator — 独立组件，避免 IIFE diff 抖动 */}
-                {isStreaming && allMessages[allMessages.length - 1]?.id === 'streaming' && (
-                  <PanelStreamingMessage
-                    content={allMessages[allMessages.length - 1].content}
-                    reasoning={allMessages[allMessages.length - 1].reasoning}
-                    isDark={isDark}
-                  />
-                )}
+                  {visibleMessages
+                    .filter((msg) => msg.id !== 'streaming')
+                    .map((msg) => {
+                      const isUser = msg.role === 'user';
+                      const msgTokens = estimateTokens(msg.content);
+                      return (
+                        <div key={msg.id} className="group w-full">
+                          {/* 用户消息 — 右对齐气泡 + 下方操作栏 */}
+                          {isUser ? (
+                            <div className="flex flex-col items-end w-full min-w-0">
+                              <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-zinc-800 dark:text-zinc-100 rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-body leading-relaxed border border-[var(--color-border)] shadow-sm">
+                                <Message role={msg.role} content={msg.content} />
+                              </div>
+                              <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1 mr-1 flex justify-end">
+                                <ChatMessageActions content={msg.content} isUser />
+                              </div>
+                            </div>
+                          ) : (
+                            /* AI消息 — 全宽，微渐变背景 */
+                            <div
+                              className={`w-full px-4 py-3 rounded-[var(--radius-lg)] border ${
+                                msg.isError
+                                  ? 'bg-red-50/90 dark:bg-red-950/30 border-red-300/70 dark:border-red-500/40'
+                                  : 'bg-zinc-500/[0.03] dark:bg-zinc-100/[0.04] border-[var(--color-border)]'
+                              }`}
+                            >
+                              <div className="max-w-[768px] mx-auto min-w-0">
+                                <div className="flex items-center gap-2 mb-1.5">
+                                  <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/15">
+                                    <Bot size={11} className="text-white" />
+                                  </div>
+                                  <span className="text-caption font-medium text-zinc-500">
+                                    {currentConfig?.name || t('chat.assistantName')}
+                                  </span>
+                                </div>
+                                <div
+                                  className={`text-body leading-relaxed break-words [overflow-wrap:anywhere] ${
+                                    msg.isError
+                                      ? 'text-red-700 dark:text-red-300'
+                                      : 'text-zinc-800 dark:text-zinc-200'
+                                  }`}
+                                >
+                                  {msg.isError ? (
+                                    <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                                      {msg.content}
+                                    </span>
+                                  ) : (
+                                    <Message role={msg.role} content={msg.content} />
+                                  )}
+                                </div>
+                              </div>
+                              <div className="max-w-[768px] mx-auto px-0">
+                                <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1">
+                                  <ChatMessageActions content={msg.content} />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
 
-                <div ref={messagesEndRef} />
-              </div>
+                  {/* Streaming indicator — 独立组件，避免 IIFE diff 抖动 */}
+                  {isStreaming && allMessages[allMessages.length - 1]?.id === 'streaming' && (
+                    <PanelStreamingMessage
+                      content={allMessages[allMessages.length - 1].content}
+                      reasoning={allMessages[allMessages.length - 1].reasoning}
+                      isDark={isDark}
+                    />
+                  )}
+
+                  <div ref={messagesEndRef} />
+                </div>
+              </ScrollArea>
 
               {/* 输入区 — 亮/暗自适应 */}
               <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent">
@@ -940,16 +906,17 @@ export default function AIChatPanel() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="输入消息..."
+                    aria-label={t('chat.inputLabel')}
+                    placeholder={t('chat.placeholderShort')}
                     disabled={isStreaming}
                     rows={1}
-                    className="flex-1 bg-transparent text-[13px] text-zinc-800 dark:text-zinc-200
+                    className="flex-1 bg-transparent text-body text-zinc-800 dark:text-zinc-200
                                                  resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-zinc-600
                                                  disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[100px] leading-relaxed"
                     onInput={(e) => {
-                      const t = e.target as HTMLTextAreaElement;
-                      t.style.height = 'auto';
-                      t.style.height = Math.min(t.scrollHeight, 100) + 'px';
+                      const el = e.target as HTMLTextAreaElement;
+                      el.style.height = 'auto';
+                      el.style.height = Math.min(el.scrollHeight, 100) + 'px';
                     }}
                   />
                   <Button
@@ -963,21 +930,25 @@ export default function AIChatPanel() {
                       }
                     }}
                     disabled={!isStreaming && !input.trim()}
+                    aria-busy={isStreaming}
                     icon={isStreaming ? <X /> : <Send />}
-                    aria-label={isStreaming ? '停止' : '发送'}
+                    aria-label={isStreaming ? t('chat.stop') : t('chat.send')}
                   />
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[10px] text-zinc-600 px-1">
+                <div className="mt-1.5 flex items-center justify-between text-caption text-zinc-600 px-1">
                   {retryInfo ? (
                     <span className="text-amber-500 truncate">
-                      连接中断，第 {retryInfo.attempt}/{retryInfo.maxRetries} 次重连中...
+                      {t('chat.retry', {
+                        attempt: retryInfo.attempt,
+                        max: retryInfo.maxRetries,
+                      })}
                     </span>
                   ) : (
                     <>
                       <span className="truncate">
-                        {currentConfig ? currentConfig.name : '未选择模型'}
+                        {currentConfig ? currentConfig.name : t('chat.noModel')}
                       </span>
-                      <span className="shrink-0 ml-2 opacity-60">Enter 发送</span>
+                      <span className="shrink-0 ml-2 opacity-60">{t('chat.enterToSend')}</span>
                     </>
                   )}
                 </div>

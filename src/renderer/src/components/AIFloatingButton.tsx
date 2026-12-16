@@ -16,6 +16,7 @@ import { Bot } from 'lucide-react';
 import { useAIPanelStore } from '../stores/aiPanelStore';
 import { useShallow } from 'zustand/react/shallow';
 import { SPRING_FAB } from './Motion';
+import { useI18n } from '../stores/languageStore';
 
 const PANEL_WIDTH = 420;
 const FAB_SIZE = 56;
@@ -28,7 +29,7 @@ const AVOID_GAP = 8;
 /** 避让重算的跟随窗口时长（ms）— 覆盖对方按钮入场/退场的弹簧动画 */
 const SETTLE_MS = 800;
 /** 用无障碍标签定位"返回顶部"按钮：跨布局树零侵入，无需修改对方组件 */
-const SCROLL_TOP_SELECTOR = '[aria-label="返回顶部"]';
+const SCROLL_TOP_SELECTOR = '[data-scroll-top]';
 /** 设置键：是否显示 AI 悬浮入口（'1' 显示 / '0' 隐藏，未设置默认显示） */
 const FAB_ENABLED_KEY = 'ai_fab_enabled';
 /** 设置页切换后广播的即时生效事件 */
@@ -146,6 +147,7 @@ export default function AIFloatingButton() {
   const { open, togglePanel } = useAIPanelStore(
     useShallow((s) => ({ open: s.open, togglePanel: s.togglePanel })),
   );
+  const { t } = useI18n();
   const [hovered, setHovered] = useState(false);
   // 设置项：AI 悬浮入口是否显示（未设置时默认显示）
   const [enabled, setEnabled] = useState(true);
@@ -411,7 +413,7 @@ export default function AIFloatingButton() {
           transition:
             'background 0.4s ease, box-shadow 0.4s ease, border-color 0.3s ease, bottom 0.3s cubic-bezier(0.22,1,0.36,1), right 0.3s cubic-bezier(0.22,1,0.36,1)',
         }}
-        aria-label="AI 助手"
+        aria-label={t('ai.floatingAria')}
       >
         {/* 径向图标光晕 — 多色 */}
         <div
@@ -585,7 +587,7 @@ export default function AIFloatingButton() {
                   : '0 4px 24px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.5)',
               }}
             >
-              AI 助手
+              {t('ai.floatingAria')}
               <span
                 className="absolute top-full right-[18px] w-0 h-0
                                            border-l-[5px] border-l-transparent

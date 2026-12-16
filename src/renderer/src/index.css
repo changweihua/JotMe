@@ -22,6 +22,20 @@ body {
   --default-font-family: var(--font-sans);
   --default-mono-font-family: var(--font-mono);
 
+  /* 字号阶梯（S3）：只允许用语义档位，禁止再来 text-[Npx] 任意值。
+     11px 是桌面端最小正文尺寸（Apple HIG 的 mini 控件下限），
+     10px 只留给日历角标、kbd 这类无法放大的微标记。
+     13px 是 macOS 正文基准，17/18px 用于日历日号，26px 以上是装饰性数字。 */
+  --text-micro: 0.625rem;
+  --text-caption: 0.6875rem;
+  --text-body: 0.8125rem;
+  --text-lead: 0.9375rem;
+  --text-title: 1.0625rem;
+  --text-title-lg: 1.125rem;
+  --text-display-sm: 1.625rem;
+  --text-display: 2rem;
+  --text-display-lg: 5.375rem;
+
   /* Fluent Design shadows */
   --shadow-fluent: 0 2px 4px rgb(0 0 0 / 4%), 0 8px 16px rgb(0 0 0 / 6%);
   --shadow-fluent-lg: 0 8px 16px rgb(0 0 0 / 8%), 0 20px 40px rgb(0 0 0 / 10%);
@@ -159,6 +173,11 @@ select:not(.lg-select):focus-visible,
 [role='combobox']:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue-400) 70%, transparent);
+}
+
+/* SC 2.4.11：焦点滚动进视口时为吸顶标题栏/工具栏留净空，避免控件被盖住 */
+:is(button, a, [role='button'], [tabindex], input, textarea, select):focus-visible {
+  scroll-margin-block: 88px 24px;
 }
 
 /* ===== Accent themes（用户可选主题色）===== */
@@ -1216,6 +1235,14 @@ body,
   display: none;
 }
 
+/* ===== 应用级滚动条 =====
+   与 glisse 的 .lg-scroll-area 同一套参数（细轨、30% 前景色滑块、透明底），
+   避免 Electron/Chromium 在 Windows 上回落到经典粗滚动条。 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+}
+
 /* ===== Component Tokens ===== */
 
 /* Card: liquid glass surface. Built-in radius keeps legacy
@@ -1381,6 +1408,48 @@ body,
   }
 }
 
+/* ===== 系统高对比与强制颜色（S2a）===== */
+/* 「更高对比」：玻璃的 0.5px 边线不再够看，抬升边框与三级文本，
+   保证卡片/输入/协作文本在 macOS「增强对比度」下仍有形状与层次。 */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: rgb(0 0 0 / 0.3);
+    --color-border-control: rgb(0 0 0 / 0.5);
+    --color-text-tertiary: var(--color-text-secondary);
+  }
+  .dark {
+    --color-border: rgb(255 255 255 / 0.3);
+    --color-border-control: rgb(255 255 255 / 0.5);
+  }
+  .surface-card,
+  .surface-input,
+  .surface-elevated {
+    border-color: var(--color-border-control);
+  }
+}
+
+/* 「强制颜色」（Windows 高对比主题）：系统会丢弃背景与 box-shadow，
+   只靠底色区分的面板/输入会“消失”。这里把形状换成系统 CanvasText 边框，
+   焦点从 box-shadow 换成系统 Highlight 轮廓；渐变饰面一并关闭。 */
+@media (forced-colors: active) {
+  .surface-card,
+  .surface-input,
+  .surface-elevated,
+  .lg-input,
+  .lg-select,
+  .lg-button,
+  .lg-toolbar-group {
+    border: 1px solid CanvasText;
+  }
+  .surface-input::before {
+    display: none;
+  }
+  :is(button, a, [role='button'], [tabindex], input, textarea, select):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 /* Elevated: modals, dropdowns — higher opacity + stronger shadow（无 backdrop-filter，不计入玻璃预算） */
 .surface-elevated {
   background: var(--color-surface-elevated);
@@ -1392,6 +1461,47 @@ body,
     inset 0 -1px 0 rgba(255, 255, 255, 0.06),
     0 4px 12px rgb(0 0 0 / 8%),
     0 12px 24px rgb(0 0 0 / 6%);
+}
+
+/* Popover material: 弹层专用，比 surface-elevated 更不透明，避免下层内容透出干扰阅读 */
+.popover-material {
+  background: rgb(255 255 255 / 0.86);
+  border: 1px solid var(--color-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgb(0 0 0 / 12%),
+    0 20px 48px rgb(0 0 0 / 10%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+.dark .popover-material {
+  background: rgb(30 30 35 / 0.88);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .popover-material {
+    background: #fff;
+    backdrop-filter: none;
+  }
+  .dark .popover-material {
+    background: #1e1e23;
+  }
+}
+
+@media (forced-colors: active) {
+  .popover-material {
+    background: Canvas;
+    backdrop-filter: none;
+  }
+}
+
+/* 表情面板分类行：6 个标签挤在 ~316px 内，禁止折行（glisse 默认允许中文折成两行） */
+.popover-material .lg-segmented .lg-tab {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Input: liquid glass field */
@@ -2372,4 +2482,48 @@ html {
    描边统一 1.8，避免同屏出现粗细不一。 */
 .rss-page svg.lucide {
   stroke-width: 1.8;
+}
+
+/* ===== 提示气泡（Tooltip 原语，S3）=====
+   `components/common/Tooltip.tsx` 给控件套一层 `.tooltip-host`，气泡由这里的伪元素绘制：
+   悬停或键盘聚焦 350ms 后出现，避免鼠标划过工具栏时闪一片。
+   气泡 aria-hidden，可访问名称仍由控件的 aria-label 提供。 */
+.tooltip-host {
+  position: relative;
+}
+
+.tooltip-host::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 0;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgb(24 24 27 / 92%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+  color: #fafafa;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease 350ms;
+  z-index: 70;
+}
+
+.tooltip-host[data-tooltip-side='bottom']::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+.tooltip-host:hover::after,
+.tooltip-host:focus-within::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip-host::after {
+    transition: none;
+  }
 }

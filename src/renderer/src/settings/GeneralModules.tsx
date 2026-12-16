@@ -169,12 +169,12 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                     <Icon className="w-4 h-4" />
                     {label}
                     {isPreviewing && (
-                      <span className="absolute -top-2 -right-1.5 px-1 py-0.5 text-[10px] leading-none rounded bg-amber-500 text-white dark:bg-amber-500">
+                      <span className="absolute -top-2 -right-1.5 px-1 py-0.5 text-caption leading-none rounded bg-amber-500 text-white dark:bg-amber-500">
                         {t('settings.materialPreviewing')}
                       </span>
                     )}
                     {isSavedInPreview && (
-                      <span className="absolute -top-2 -right-1.5 px-1 py-0.5 text-[10px] leading-none rounded bg-zinc-500 text-white dark:bg-zinc-400 dark:text-zinc-900">
+                      <span className="absolute -top-2 -right-1.5 px-1 py-0.5 text-caption leading-none rounded bg-zinc-500 text-white dark:bg-zinc-400 dark:text-zinc-900">
                         {t('settings.materialSavedBadge')}
                       </span>
                     )}

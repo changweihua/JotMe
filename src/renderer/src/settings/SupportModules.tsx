@@ -38,8 +38,9 @@ export function UpdatesModule({ c }: { c: SettingsController }): ReactNode {
           <Button
             variant="glass"
             disabled={c.isCheckingUpdate}
+            loading={c.isCheckingUpdate}
             onClick={() => void c.checkUpdates()}
-            icon={c.isCheckingUpdate ? <Spinner /> : <RefreshCw />}
+            icon={<RefreshCw />}
           >
             {c.isCheckingUpdate ? t('settings.checkingUpdates') : t('settings.checkUpdates')}
           </Button>

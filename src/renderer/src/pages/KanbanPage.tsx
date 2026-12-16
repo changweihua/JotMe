@@ -7,6 +7,7 @@ import {
   DragOverlay,
   closestCorners,
   PointerSensor,
+  KeyboardSensor,
   useSensor,
   useSensors,
   useDroppable,
@@ -19,6 +20,7 @@ import {
   verticalListSortingStrategy,
   useSortable,
   arrayMove,
+  sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { restrictToWindowEdges } from '@dnd-kit/modifiers';
@@ -33,8 +35,9 @@ import {
   Calendar,
   Pencil,
   Check,
+  ArrowRightLeft,
 } from 'lucide-react';
-import { Button, Input, Modal, Toolbar } from 'glisse';
+import { Button, Input, Menu, Modal, Toolbar } from 'glisse';
 import { useTaskStore } from '../stores/taskStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useToast } from '../components/Toast';
@@ -186,11 +189,13 @@ function SortableTaskCard({
   onDelete,
   onSetDue,
   onUpdate,
+  onMove,
 }: {
   task: Task;
   onDelete: (id: number) => void;
   onSetDue?: (id: number, date: string | null) => void;
   onUpdate?: (id: number, updates: { title?: string; description?: string }) => void;
+  onMove?: (id: number, target: ColumnId) => void;
 }): ReactNode {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
@@ -282,6 +287,7 @@ function SortableTaskCard({
         <button
           {...attributes}
           {...listeners}
+          aria-label={t('kanban.dragTask')}
           className="mt-0.5 p-0.5 text-text-tertiary hover:text-zinc-600 dark:text-zinc-400 dark:hover:text-zinc-300 cursor-grab active:cursor-grabbing shrink-0"
         >
           <GripVertical className="w-4 h-4" />
@@ -333,6 +339,18 @@ function SortableTaskCard({
         </div>
         {!editing && (
           <div className="flex items-center gap-0.5 shrink-0">
+            {onMove && (
+              <Menu
+                aria-label={t('kanban.moveTask')}
+                icon={<ArrowRightLeft />}
+                align="end"
+                className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-all"
+                items={COLUMNS.filter((c) => c.id !== task.status).map((c) => ({
+                  label: t('kanban.moveTo', { column: t(c.labelKey) }),
+                  onSelect: () => onMove(task.id, c.id),
+                }))}
+              />
+            )}
             {canEdit && (
               <Button
                 variant="glass"
@@ -384,6 +402,7 @@ function SortableTaskCard({
             placeholder={t('kanban.taskTitle')}
           />
           <textarea
+            aria-label={t('kanban.descriptionPlaceholder')}
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
             className="w-full px-2 py-1 min-h-[var(--lg-control-size)] text-xs border border-[var(--color-border)] rounded outline-none focus:border-[var(--color-blue-400)] surface-input dark:text-zinc-100 resize-none"
@@ -392,7 +411,7 @@ function SortableTaskCard({
           />
           {editDesc && (
             <div className="p-2 border border-[var(--color-border)] rounded surface-inset">
-              <p className="text-[10px] text-zinc-500 dark:text-text-tertiary mb-0.5">预览：</p>
+              <p className="text-caption text-zinc-500 dark:text-text-tertiary mb-0.5">预览：</p>
               <div className="text-xs prose prose-sm max-w-none">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
               </div>
@@ -469,6 +488,7 @@ function CompleteDialog({
       <p className="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{t('kanban.completePrompt')}</p>
       <textarea
         ref={inputRef}
+        aria-label={t('kanban.completePrompt')}
         value={logContent}
         onChange={(e) => setLogContent(e.target.value)}
         onKeyDown={handleKeyDown}
@@ -542,7 +562,10 @@ function KanbanPage(): ReactNode {
     setLocalTasks(tasks);
   }
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   const getColumnTasks = (columnId: DroppableId): Task[] =>
     localTasks.filter((t) => t.status === columnId).sort((a, b) => a.position - b.position);
@@ -701,6 +724,18 @@ function KanbanPage(): ReactNode {
 
   const handleDelete = async (id: number): Promise<void> => {
     await deleteTask(id);
+  };
+
+  // 键盘/菜单换列：拖拽的单指针替代路径（WCAG 2.5.7）。
+  // 目标为 done 时复用拖拽的同一个完成对话框，保证两条路径行为一致。
+  const handleMove = async (id: number, target: ColumnId): Promise<void> => {
+    const task = localTasks.find((t) => t.id === id) ?? tasks.find((t) => t.id === id);
+    if (!task || task.status === target) return;
+    if (target === 'done') {
+      setPendingComplete({ ...task, status: 'done' });
+      return;
+    }
+    await updateTask(id, { status: target });
   };
 
   const draftTasks = getColumnTasks('draft');
@@ -863,6 +898,7 @@ function KanbanPage(): ReactNode {
                               onDelete={handleDelete}
                               onSetDue={handleSetDue}
                               onUpdate={handleUpdate}
+                              onMove={handleMove}
                             />
                           ))}
                           {columnTasks.length === 0 && (
@@ -900,6 +936,7 @@ function KanbanPage(): ReactNode {
                                       onDelete={handleDelete}
                                       onSetDue={handleSetDue}
                                       onUpdate={handleUpdate}
+                                      onMove={handleMove}
                                     />
                                   </motion.div>
                                 ))}
@@ -1008,6 +1045,7 @@ function KanbanPage(): ReactNode {
                           task={task}
                           onDelete={handleDelete}
                           onUpdate={handleUpdate}
+                          onMove={handleMove}
                         />
                       ))}
                       {draftTasks.length === 0 && (

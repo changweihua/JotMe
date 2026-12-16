@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Smile } from 'lucide-react';
 import { Button } from 'glisse';
+import { Tooltip } from './Tooltip';
+import { usePopover } from '../../lib/usePopover';
 import { SegmentedControlFill } from '../SegmentedControlFill';
 import { useI18n } from '../../stores/languageStore';
 import type { TranslationKey } from '../../lib/i18n';
@@ -200,8 +202,9 @@ const EMOJIS: Record<Exclude<CategoryId, 'recent'>, string[]> = {
 
 const RECENT_STORAGE_KEY = 'workpulse.emoji.recent';
 const RECENT_LIMIT = 16;
-const POPOVER_WIDTH = 320;
-const POPOVER_HEIGHT = 330;
+const POPOVER_WIDTH = 336;
+// 面板高度 = 标签行 + 7 整行表情，避免滚动容器把最后一行切成半截
+const POPOVER_HEIGHT = 348;
 
 function loadRecent(): string[] {
   try {
@@ -229,54 +232,18 @@ export function EmojiPicker({
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<CategoryId>('frequent');
   const [recent, setRecent] = useState<string[]>(loadRecent);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-
-  const updatePosition = useCallback(() => {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const left = Math.max(8, Math.min(rect.left - 120, window.innerWidth - POPOVER_WIDTH - 8));
-    const below = rect.bottom + 6;
-    const top =
-      below + POPOVER_HEIGHT <= window.innerHeight - 8
-        ? below
-        : Math.max(8, rect.top - POPOVER_HEIGHT - 6);
-    setPosition({ top, left });
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    updatePosition();
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
-    return () => {
-      window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
-    };
-  }, [open, updatePosition]);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleMouseDown = (e: MouseEvent): void => {
-      const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      e.preventDefault();
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('keydown', handleKeyDown, true);
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('keydown', handleKeyDown, true);
-    };
-  }, [open]);
+  const { triggerRef, panelRef, placement, close } = usePopover({
+    open,
+    onClose: () => setOpen(false),
+    align: 'center',
+    gap: 6,
+    margin: 8,
+    width: POPOVER_WIDTH,
+    height: POPOVER_HEIGHT,
+    onScroll: 'reposition',
+    // 表情面板常嵌在弹窗里，Esc 只关面板，不能连带关掉外层
+    stopEscape: true,
+  });
 
   const handleSelect = useCallback(
     (emoji: string): void => {
@@ -288,51 +255,50 @@ export function EmojiPicker({
         // 隐私模式下 localStorage 可能不可用，忽略即可
       }
       onSelect(emoji);
-      setOpen(false);
+      close(false);
     },
-    [onSelect, recent],
+    [onSelect, recent, close],
   );
 
   const list: string[] = category === 'recent' ? recent : EMOJIS[category];
 
   return (
     <>
-      <Button
-        ref={triggerRef}
-        variant="glass"
-        onClick={() => setOpen((value) => !value)}
-        disabled={disabled}
-        title={ariaLabel}
-        aria-label={ariaLabel}
-        aria-expanded={open}
-        icon={<Smile />}
-      />
+      <Tooltip label={ariaLabel}>
+        <Button
+          ref={triggerRef}
+          variant="glass"
+          onClick={() => setOpen((value) => !value)}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          aria-expanded={open}
+          icon={<Smile />}
+        />
+      </Tooltip>
       {open &&
-        position &&
+        placement &&
         createPortal(
           <div
-            ref={popoverRef}
+            ref={panelRef}
             role="dialog"
             aria-label={ariaLabel}
-            className="fixed z-[70] surface-elevated border border-[var(--color-border)] rounded-xl shadow-xl p-2"
-            style={{ top: position.top, left: position.left, width: POPOVER_WIDTH }}
+            className="fixed z-[70] popover-material border border-[var(--color-border)] rounded-2xl shadow-xl p-2.5 flex flex-col overflow-hidden"
+            style={{ top: placement.top, left: placement.left, width: POPOVER_WIDTH }}
           >
-            <div className="pb-2 mb-2 border-b border-[var(--color-border)]">
+            <div className="shrink-0 pb-2 mb-2 border-b border-[var(--color-border)]">
               <SegmentedControlFill
                 aria-label={ariaLabel}
                 value={category}
                 onValueChange={(next) => setCategory(next as CategoryId)}
                 items={[
-                  ...(recent.length > 0
-                    ? [{ value: 'recent', label: t('emoji.recent') }]
-                    : []),
+                  ...(recent.length > 0 ? [{ value: 'recent', label: t('emoji.recent') }] : []),
                   ...CATEGORIES.map((item) => ({ value: item.id, label: t(item.label) })),
                 ]}
               />
             </div>
             <div
-              className="grid grid-cols-8 gap-0.5 overflow-y-auto overscroll-contain"
-              style={{ maxHeight: 250 }}
+              className="grid grid-cols-8 gap-1 flex-1 min-h-0 overflow-y-auto overscroll-contain"
+              style={{ maxHeight: 276 }}
             >
               {list.length === 0 ? (
                 <p className="col-span-8 py-8 text-center text-xs text-text-tertiary">
@@ -344,7 +310,7 @@ export function EmojiPicker({
                     key={`${emoji}-${index}`}
                     type="button"
                     onClick={() => handleSelect(emoji)}
-                    className="flex items-center justify-center h-[var(--app-ctl-h)] rounded-md text-xl hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] transition-colors"
+                    className="flex items-center justify-center aspect-square min-w-0 rounded-lg text-xl hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] active:scale-95 transition-[background-color,transform]"
                   >
                     {emoji}
                   </button>

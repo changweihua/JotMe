@@ -59,10 +59,10 @@ const RULES = {
     title: '浅色主题使用 text-zinc-400 作为文字色',
     hint: '#a1a1aa 在白底仅 2.56:1，文字请用 text-text-tertiary（浅色 #71717a，4.83:1）',
   },
-  tinyText: {
-    strict: false,
-    title: '低于 11px 的字号（text-[10px] / text-[11px]）',
-    hint: '10px 低于 macOS 11pt 下限；只允许 kbd 角标保留',
+  arbitraryFontSize: {
+    strict: true,
+    title: '硬编码字号（text-[Npx]）',
+    hint: '改用字号档位：text-caption(11) / text-body(13) / text-lead(15) / text-title(17)；text-micro(10) 只给 kbd 与日历角标',
   },
   formControlNoName: {
     strict: false,
@@ -78,6 +78,56 @@ const RULES = {
     strict: false,
     title: '异步按钮只有 disabled、没有 loading',
     hint: 'glisse Button 支持 loading，忙态期间保持焦点并拒绝重复点击',
+  },
+  dragNoKeyboard: {
+    strict: true,
+    title: '可排序/拖拽区域没有键盘传感器',
+    hint: 'useSortable + PointerSensor 必须同时注册 KeyboardSensor（WCAG 2.5.7 / 2.1.1）',
+  },
+  ariaKeyshortcuts: {
+    strict: true,
+    min: 1,
+    title: '没有任何 aria-keyshortcuts 声明',
+    hint: '全局快捷键的入口按钮要用 aria-keyshortcuts 暴露（如命令面板 ⌘K）',
+  },
+  ariaBusy: {
+    strict: true,
+    min: 1,
+    title: '没有任何 aria-busy 声明',
+    hint: '异步区域/按钮要用 aria-busy 让读屏器知道正在忙',
+  },
+  forcedColorsBranch: {
+    strict: true,
+    min: 1,
+    title: 'index.css 缺少 forced-colors 分支',
+    hint: 'Windows 高对比主题下背景/阴影被丢弃，必须补 CanvasText 边框与 Highlight 焦点',
+  },
+  contrastMoreBranch: {
+    strict: true,
+    min: 1,
+    title: 'index.css 缺少 prefers-contrast: more 分支',
+    hint: 'macOS「增强对比度」下需抬升 --color-border / --color-border-control',
+  },
+  focusScrollMargin: {
+    strict: true,
+    min: 1,
+    title: '焦点滚动没有净空规则',
+    hint: 'SC 2.4.11：给 :focus-visible 加 scroll-margin-block，避免被吸顶栏遮挡',
+  },
+  nativeTooltip: {
+    strict: true,
+    title: '控件同时用了 title 与 aria-label（原生提示与自定义提示重叠）',
+    hint: '去掉 title，改用 components/common/Tooltip（悬停 350ms / 键盘聚焦显示）',
+  },
+  compactTarget: {
+    strict: false,
+    title: '按钮高度低于 24px（WCAG 2.5.8 目标尺寸下限）',
+    hint: '图标按钮至少 24×24：className 加 min-h-6，或改用 glisse size="sm"（28px）',
+  },
+  textInFixedBox: {
+    strict: true,
+    title: '文字放在固定矮盒子（h-6 / h-7 / h-8）里',
+    hint: '固定高度只留给图标与骨架；含文字的容器改 min-h-*，否则英文文案变长会被截断',
   },
 };
 
@@ -152,7 +202,7 @@ function audit() {
     for (const { start, value } of extractStrings(src)) {
       if (!/\bopacity-0\b/.test(value)) continue;
       if (!/group-hover/.test(value)) continue;
-      if (/focus-visible|group-focus-within/.test(value)) continue;
+      if (/focus-visible|focus-within|group-focus-within/.test(value)) continue;
       hits.hoverOnlyNoFocus.push(`${rel}:${lineOf(src, start)}`);
     }
 
@@ -186,7 +236,9 @@ function audit() {
     }
 
     // 5. 原生确认框 / 原生 select（confirm( 前面不能是字母或点，排除 onConfirm( / api.confirm(）
-    const confirmRe = /(^|[^.\w])confirm\s*\(/m;
+    // 只认原生确认框：window.confirm(...) 或裸 confirm("...")；
+    // 排除 useConfirmDialog 的 `await confirm({ ... })`（组件化确认框）。
+    const confirmRe = /window\.confirm\s*\(|(?<!await\s)(?<![.\w])confirm\s*\(\s*['"`]/m;
     if (confirmRe.test(src)) {
       const idx = src.search(confirmRe);
       hits.windowConfirm.push(`${rel}:${lineOf(src, idx)}`);
@@ -202,11 +254,11 @@ function audit() {
       }
     }
 
-    // 7. 排版下限
-    const tinyRe = /text-\[(?:10|11)px\]/g;
+    // 7. 排版下限：任意 px 字号一律改用语义档位
+    const tinyRe = /text-\[\d+px\]/g;
     let tinyMatch;
     while ((tinyMatch = tinyRe.exec(src))) {
-      hits.tinyText.push(`${rel}:${lineOf(src, tinyMatch.index)}`);
+      hits.arbitraryFontSize.push(`${rel}:${lineOf(src, tinyMatch.index)}`);
     }
 
     // 8. 表单控件没有名称
@@ -220,17 +272,85 @@ function audit() {
     // 9. div 可点击
     for (const { start, tag } of scanTags(src, 'div')) {
       if (!/\bonClick=/.test(tag)) continue;
-      if (/role=|tabIndex/.test(tag)) continue;
+      if (/role=|tabIndex|pressable\(/.test(tag)) continue;
+      // 遮罩层：指针快捷关闭，键盘有 Esc / 关闭按钮，显式标注后豁免
+      if (/data-pointer-only/.test(tag)) continue;
       hits.divClickable.push(`${rel}:${lineOf(src, start)}`);
     }
 
     // 10. 只有 disabled 没有 loading 的按钮
+    // 只盯「忙态」：disabled 表达式里出现 submitting/saving/loading/… 才算异步任务，
+    // 单纯「没填内容所以禁用」的按钮不需要转圈。
+    const busyStateRe =
+      /submitting|saving|loading|busy|running|sending|generating|streaming|uploading|importing|exporting|adding|checking|processing|installing|downloading|recognizing/i;
     for (const { start, tag } of scanTags(src, 'Button')) {
       if (!/\bdisabled[=}]/.test(tag)) continue;
       if (!/\bonClick[=}]/.test(tag)) continue;
-      if (/\bloading[=}]/.test(tag)) continue;
+      if (/\bloading[=}]|aria-busy[=}]/.test(tag)) continue;
+      if (!busyStateRe.test(tag)) continue;
       hits.disabledNoLoading.push(`${rel}:${lineOf(src, start)}`);
     }
+
+    // 11. 可排序列表只有指针传感器
+    if (
+      /useSortable\(/.test(src) &&
+      /\bPointerSensor\b/.test(src) &&
+      !/\bKeyboardSensor\b/.test(src)
+    ) {
+      hits.dragNoKeyboard.push(`${rel}:${lineOf(src, src.indexOf('PointerSensor'))}`);
+    }
+
+    // 15. 原生 title 与 aria-label 并存：提示走 Tooltip 原语，避免两套气泡打架
+    for (const { start, tag } of scanTags(src, 'Button')) {
+      if (/[\s{]title=(?:"|'|\{)/.test(tag) && /aria-label/.test(tag)) {
+        hits.nativeTooltip.push(`${rel}:${lineOf(src, start)}`);
+      }
+    }
+
+    // 16. 目标尺寸下限：按钮显式高度低于 24px 且没有 min-h- 兜底
+    for (const { start, tag } of scanTags(src, 'Button')) {
+      const cls = tag.match(/className=(?:"([^"]*)"|'([^']*)')/);
+      if (!cls) continue;
+      const value = cls[1] ?? cls[2] ?? '';
+      if (/min-h-/.test(value)) continue;
+      let tooSmall = false;
+      for (const m of value.matchAll(/(?:^|\s)!?h-(\d+(?:\.\d+)?)/g)) {
+        if (Number(m[1]) * 4 < 24) tooSmall = true;
+      }
+      if (/size="(?:xs|mini)"/.test(tag)) tooSmall = true;
+      if (tooSmall) hits.compactTarget.push(`${rel}:${lineOf(src, start)}`);
+    }
+
+    // 17. 文字落在固定矮盒子里：i18n 文案变长时会被截断
+    src.split('\n').forEach((line, idx) => {
+      if (/min-h-/.test(line)) return;
+      if (!/text-(?:xs|caption|\[10px\])/.test(line)) return;
+      if (!/(?:^|[\s"'`])h-(?:6|7|8)\b/.test(line)) return;
+      if (/^\s*(\{?\/\*|\/\/)/.test(line)) return;
+      hits.textInFixedBox.push(`${rel}:${idx + 1}`);
+    });
+
+    // 12/13. 快捷键与忙态语义声明
+    const ksRe = /aria-keyshortcuts=/g;
+    let ksMatch;
+    while ((ksMatch = ksRe.exec(src))) {
+      hits.ariaKeyshortcuts.push(`${rel}:${lineOf(src, ksMatch.index)}`);
+    }
+    const busyRe = /aria-busy=/g;
+    let busyMatch;
+    while ((busyMatch = busyRe.exec(src))) {
+      hits.ariaBusy.push(`${rel}:${lineOf(src, busyMatch.index)}`);
+    }
+  }
+
+  // 14~16. 全局降级分支：只看主样式表
+  const cssFile = join(SCAN_ROOT, 'src', 'index.css');
+  if (existsSync(cssFile)) {
+    const css = readFileSync(cssFile, 'utf8');
+    const cssRel = relative(ROOT, cssFile).replaceAll('\\', '/');
+    if (/forced-colors:\s*active/.test(css)) hits.forcedColorsBranch.push(`${cssRel}:1`);
+    if (/prefers-contrast:\s*more/.test(css)) hits.contrastMoreBranch.push(`${cssRel}:1`);
+    if (/scroll-margin-block/.test(css)) hits.focusScrollMargin.push(`${cssRel}:1`);
   }
 
   return hits;
@@ -269,10 +389,10 @@ let failed = false;
 
 for (const [key, rule] of Object.entries(RULES)) {
   const actual = counts[key] ?? 0;
-  const budget = rule.strict ? 0 : (baseline?.counts?.[key] ?? actual);
-  const ok = actual <= budget;
+  const budget = rule.strict ? (rule.min ?? 0) : (baseline?.counts?.[key] ?? actual);
+  const ok = rule.min ? actual >= rule.min : actual <= budget;
   if (!ok) failed = true;
-  rows.push({ key, strict: rule.strict, actual, budget, ok, hint: rule.hint });
+  rows.push({ key, strict: rule.strict, min: rule.min, actual, budget, ok, hint: rule.hint });
 }
 
 const pad = (s, n) => String(s).padEnd(n);
@@ -281,9 +401,10 @@ console.log(`${pad('规则', 30)}${pad('当前', 6)}${pad('预算', 6)}结果`);
 console.log('-'.repeat(56));
 for (const row of rows) {
   console.log(
-    `${pad(row.key, 30)}${pad(row.actual, 6)}${pad(row.strict ? '0' : row.budget, 6)}${
-      row.ok ? '通过' : '超限'
-    }`,
+    `${pad(row.key, 30)}${pad(row.actual, 6)}${pad(
+      row.min ? `≥${row.min}` : row.strict ? '0' : row.budget,
+      6,
+    )}${row.ok ? '通过' : '超限'}`,
   );
 }
 

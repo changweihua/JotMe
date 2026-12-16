@@ -6,6 +6,12 @@
 
 ### 新增
 
+- ✨ feat: 弹层入口统一到 usePopover — 新增 `usePopover` 原语，统一负责翻转/夹取定位、滚动跟随、点击外部与 Esc 关闭、关闭后回焦触发钮；菜单弹层、表情面板、日历弹层三处样板代码合并，选中后焦点不再丢失
+- ✨ feat: 滚动条与应用视觉统一 — 全局 `scrollbar-width: thin` + 30% 前景色滑块（与 glisse 同一套参数），消除 Windows 经典粗滚动条；聊天页与会话面板的消息流、RSS 文章列表改用 glisse `ScrollArea`，滚动时顶部内容渐隐
+- ✨ feat: 新增提示气泡原语 — `Tooltip` 用 span 包裹控件、气泡由 CSS 伪元素绘制（悬停或键盘聚焦 350ms 后出现，`prefers-reduced-motion` 下关闭过渡），不覆盖 glisse 玻璃高光；日历、聊天、OCR、ONNX、模型配置与 AI 面板的纯图标按钮去掉重复的原生 `title`，统一挂 `Tooltip`
+- ✨ feat: 字号阶梯统一为语义档位 — `index.css` 新增 `text-micro/caption/body/lead/title/title-lg/display-sm/display/display-lg` 九档 token，25 个文件 99 处 `text-[Npx]` 任意值全部替换；正文下限 11px（`text-caption`），10px 仅留给日历角标
+- ✨ feat: 删除确认改用组件化弹窗 — 新增 `useConfirmDialog` 与 `ConfirmDialog`（glisse Modal，Promise 化、危险操作走 `glass + destructive` 确认键），模型配置页删除模型不再弹浏览器原生确认框
+- ✨ feat: 整块可点区域支持键盘操作 — 新增 `pressable()` 工具（`role="button" + tabIndex + Enter/Space`），会话列表、日历格子、模型卡片（`aria-pressed` 标出当前默认）、OCR 上传区、X 光素材缩略图与预览全屏均可键盘触发；遮罩层标注为指针快捷方式，X 光全屏预览补 Esc 退出
 - ✨ feat: 新增控件规范审计脚本 — `npm run audit:controls` 检查焦点揭示、破坏性实心按钮、图标按钮命名、表单语义、原生控件等 11 条规则，strict 规则零容忍，budget 规则只降不升，基线存于 `scripts/audit-controls.baseline.json`
 - 📃 docs: 新增 `docs/CONTROL-AUDIT.md` 控件盘点报告 — 基于 Glisse 与 Apple Design 规范核对全站控件，含 10 条结论、P0/P1/P2 清单、L0/L1/L2 三层方案与 S0–S4 路线图
 - ✨ feat: 日程页新增节气物候与数九三伏 — 选中日期后展示当前节气、三候名称与候应解释、距下一节气天数，并标注数九/三伏进度与「九九歌」；日历格在每个九、每一伏首日显示「一九」「初伏」等标记
@@ -34,9 +40,15 @@
 - ✨ feat: 全站卡片、弹层与输入控件圆角对齐设计 token — 表面卡片统一继承 `--radius-lg`（16px），快速创建面板与浮层改用 `--radius-popover`（20px），嵌套小卡、附件瓦片与聊天气泡归到 12px 档，输入框统一 `--radius-md`；Toast、骨架屏与看板拖影同步
 - ✨ feat: AI 悬浮入口恢复圆形按钮并支持开关 — 恢复右下角可拖拽 AI 悬浮按钮（玻璃渐变、位置记忆、与「返回顶部」避让、呼吸动画），外观设置新增「AI 悬浮入口」开关，切换即时显示/隐藏并持久化到 `ai_fab_enabled`
 - ✨ feat: 工具栏动作按钮统一为「图标 + 文字」— 日志页「导入/导出」改为同尺寸玻璃按钮对（导出菜单支持文字标签），日程页「新增」菜单显式展示文字，AI 用量页导出补文字；`OverlayMenu` 新增 `label` 属性，纯图标与带文字两种形态可复用
+- ✨ feat: 看板支持纯键盘换列 —— 卡片新增「移动到」菜单（glisse Menu），拖拽注册 KeyboardSensor：聚焦手柄用方向键换列、空格拾起放下；移动到「已完成」复用原有完成对话框，不再只有鼠标可用
+- ✨ feat: 高对比与强制颜色适配 —— prefers-contrast: more 下加深边框、tertiary 文字回退 secondary；forced-colors: active 下表单与按钮改用 CanvasText 边框、焦点改 Highlight outline，Windows 高对比模式不再丢边界
+- ✨ feat: 命令面板标注快捷键与焦点净空 —— 入口按钮补 aria-keyshortcuts（Mac ⌘K / Windows Ctrl+K）；全局 :focus-visible 加 scroll-margin，键盘跳转后控件不被吸顶/悬浮层遮住（SC 2.4.11）
 
 ### 变更
 
+- 🌈 style: 全站界面文案接入中英双语 — 日历页（含农历/节气/休班标记）、本地 AI 页（OCR、ONNX）、Touch Bar 卡片、AI 统计页、模型配置页，以及错误边界、流式 Markdown、返回顶部、Toast 等通用件共约 340 处硬编码中文改走 `i18n` 键，新增 `cal.*`/`stats.*`/`model.*`/`tb.*`/`ocr.*`/`onnx.*`/`localai.*`/`error.*` 等 261 条文案；节气、农历、节日等文化专名保留中文，Provider 品牌名改为语言中立写法（Zhipu AI / Qwen / Custom）
+- 🌈 style: Touch Bar 与侧栏导航文案接入双语 — Touch Bar 的置顶/Wi-Fi/蓝牙/亮度反馈、面板空态与按钮读屏标签，入口短标签改为词条键；侧栏四个分区标题与「工作台」走 `nav.*`
+- 🐳 chore: 审计脚本新增固定高度规则 — `textInFixedBox` 严格检查「12px 文字 + `h-6/h-7/h-8` 固定盒子」的组合（文字容器须用 `min-h-*`），规则数由 18 增至 19；盘点确认现存 34 处 `h-6/h-7/h-8` 全部是图标、骨架与装饰圆环，不含文字
 - 🌈 style: 全站次级文本统一到语义色令牌 — 251 处 `text-zinc-400` 迁移为 `text-text-tertiary`，tertiary 由 #a1a1aa 压深到 #71717a（白底 4.83:1），secondary 压到 #52525b（7.3:1）；新增 `--color-border-control`（浅色 24% 黑 / 深色 22% 白）用于输入框边框
 - 🌈 style: 破坏性操作统一为红玻璃 — 7 处 `variant="filled" destructive` 去掉实心填充，删除/清空类按钮保留红色文字但不再充当页面主按钮；「重试加载」不再标记 destructive，「重置」改中性玻璃
 - 🌈 style: 工具栏控件高度收口 36px — `.lg-toolbar` 内 `.lg-button` / `.lg-select` 与搜索框同高同圆角，`--app-ctl-h` 删除重复块并拆出 `--app-ctl-h-toolbar`
@@ -47,9 +59,20 @@
 - 🌈 style: 主图标与品牌视觉换新配色 — 底由深蓝紫改亮蓝紫 `#5B8DF7 → #6B63F0`，字形改纯白，脉搏改青 `#22D3EE` / 玫红 `#FF4D6D` 双色硬切；同步启动屏、方形与横版 Logo，并重新生成 PNG / ICO / ICNS
 - 🌈 style: 全站图标系统换新配色 — 21 个品牌图标主体改亮蓝紫 `#3E49B5 / #5B63D8`、结构改冷蓝灰 `#8C96B8 / #D5DBEE`、点缀改青 `#22D3EE` / 玫红 `#FF4D6D`；同步悬浮窗底座与系统状态 tint、托盘三色柱、右键菜单图标，深色主题提亮滤镜由 1.35 降到 1.12 防止洗白
 - 📦 deps: 全量依赖升级 — `electron` 45.7.0、`vite` 8.4.2、`openai` 7.72、`lucide-react` 1.89、`oxlint` 1.97、`@iconify` 系列、`koffi` 3.5、`jsdom` 31.1、`playwright-core` 1.66、`lint-staged` 17.7、`javascript-obfuscator` 5.12、`streamdown` 2.8.2、`lunar-typescript` 1.8.8、`@types/node` 26.6.12 等（含 `npm-check-updates` 检出的 16 项 minor/patch）
+- 🦄 refactor: 控件审计扩至 16 条规则 —— 新增「拖拽必须可键盘操作」strict 规则，以及 aria-keyshortcuts / aria-busy / forced-colors / prefers-contrast / scroll-margin 下限规则；CONTROL-AUDIT.md 补 §11 执行记录
 
 ### 修复
 
+- 🐞 fix: 日志摘要与 RSS 模块切到英文后仍显示中文 — 每日摘要弹窗的标题、统计标签、鼓励语、空态与页脚，以及订阅源栏、过滤标签、右键菜单、增/改订阅弹窗、文章列表相对时间、阅读器工具栏与 PDF 进度全部接入 i18n（`summary.*` 28 条、`rss.*` 56 条）；星期缩写与日期列跟随当前语言，`timeAgo` 不再输出「3 小时前」
+- 🐞 fix: 表情面板布局拥挤 — 分类「最近使用」在 320px 弹层里折成两行，第 8 列表情贴住边框、底部一行被滚动区切掉半截；面板加宽到 336px、标签禁止折行、网格改为等宽方格并让高度恰好容纳 7 整行
+- 🐞 fix: 弹层背景过透、下层文字透出 — 新增 `.popover-material`（浅色 86% / 深色 88% 不透明度 + 24px blur），表情面板等浮层不再与底层内容糊在一起；`prefers-reduced-transparency` 与 `forced-colors` 均降级为实色
+- 🐞 fix: 聊天页与 AI 面板切到英文后仍混排中文 — 会话列表时间、Token 统计、消息操作菜单、朗读语言等 60 余条文案接入 i18n；`ChatPage` 与 `AIChatPanel` 各自的时间函数合并到 `lib/conversationTime`
+- 🐞 fix: 弹层收起后键盘焦点丢失 — 菜单、表情、日历三处弹层关闭时统一回焦触发钮；`title` 与 `aria-label` 并存导致的叠加提示一并清理，审计 `nativeTooltip` 由 11 处降到 0
+- 🐞 fix: 字号只写像素值导致各页正文大小不一致 — 一律改用语义档位，避免后续继续出现 `10px`/`13px` 混排；`text-xs` 与 `h-7/h-8` 容器的联动留待下一轮统一
+- 🐞 fix: 图标按钮提示依赖系统原生气泡 — 悬停延迟长、颜色不可控、与玻璃风格不符；改为自绘提示并保留 `aria-label` 作为可访问名称，Windows 高对比度下也随系统色走
+- 🐞 fix: 日志页「导出」按钮丢图标 — 带文字的 `OverlayMenu` 触发钮此前会把传入图标丢掉，导致「导入」有上传图标而「导出」只有文字；现按 glisse 图标+文字形态渲染，两钮成对
+- 🐞 fix: 忙态按钮缺反馈、读屏器听不到生成进度 — 速记提交、OCR/ONNX 重试、报告重新生成、助手添加程序与检查更新改用 `loading`；发消息/停止共用的按钮用 `aria-busy` 避免流式时丢掉「停止」图标；报告流式状态补 `role="status" aria-live="polite"`
+- 🐞 fix: 控件审计误报 — 「未填写所以禁用」不再算缺加载态，组件化确认框不再算原生确认框，遮罩层点击豁免；预算同步归零
 - 🐞 fix: 每日工作摘要本地运行每次进入都弹出 — dev / preview / 本地 electron 启动均忽略按天去重，便于反复查看每日回顾；安装包仍保持每天一次
 - 🐞 fix: 每日工作摘要不再提示「今天没有日志」 — 打开日志页时优先回顾最近一天有记录的数据，完全没有历史时才显示正向引导卡片；顶部只保留放大的主标题，日期与「每日工作摘要」标签移到底部页脚，日期改用本地时区，柱状图补齐最近 7 天
 - 🐞 fix: 日程列表面板悬停错位 — 编辑/删除按钮改为 24px 紧凑圆钮，待办行固定 40px 高，复选框、文字与操作按钮统一垂直居中，悬停时列表不再被撑高跳动

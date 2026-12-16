@@ -24,18 +24,24 @@ const SOURCE_PRIORITY: Record<HolidaySource, number> = {
   builtin: 3,
 };
 
-/** 来源中文标签，供 UI 展示 */
-export const HOLIDAY_SOURCE_LABEL: Record<HolidaySource, string> = {
-  timor: 'Timor',
-  'holiday-cn': 'Holiday-CN',
-  newlife: 'NewLife 离线库',
-  builtin: '内置数据',
+/** 数据来源对应的 i18n 键，由 UI 翻译后展示 */
+export type HolidaySourceKey =
+  | 'cal.sourceTimor'
+  | 'cal.sourceHolidayCn'
+  | 'cal.sourceNewlife'
+  | 'cal.sourceBuiltin';
+
+const HOLIDAY_SOURCE_KEY: Record<HolidaySource, HolidaySourceKey> = {
+  timor: 'cal.sourceTimor',
+  'holiday-cn': 'cal.sourceHolidayCn',
+  newlife: 'cal.sourceNewlife',
+  builtin: 'cal.sourceBuiltin',
 };
 
-/** 取某条日期的来源标签；无数据返回空串 */
-export function getHolidaySourceLabel(map: HolidayMap, dateStr: string): string {
+/** 取某条日期的来源 i18n 键；无数据返回 null */
+export function getHolidaySourceKey(map: HolidayMap, dateStr: string): HolidaySourceKey | null {
   const info = map[dateStr];
-  return info ? HOLIDAY_SOURCE_LABEL[info.source] || info.source : '';
+  return info ? HOLIDAY_SOURCE_KEY[info.source] : null;
 }
 
 // ---------- 内置兜底数据（2026） ----------

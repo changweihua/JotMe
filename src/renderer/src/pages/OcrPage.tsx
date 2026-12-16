@@ -7,6 +7,7 @@ import {
   OCRModelGroupId,
 } from '../hooks/useOCRModel';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { useI18n } from '../stores/languageStore';
 import {
   ScanText,
   Download,
@@ -20,6 +21,8 @@ import {
   Upload,
   RotateCcw,
 } from 'lucide-react';
+import { pressable } from '../lib/pressable';
+import { Tooltip } from '../components/common/Tooltip';
 import { Button, Combobox, Progress, Spinner } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
@@ -54,20 +57,29 @@ function ModelPanel({
   isError: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useI18n();
   const modelsInGroup = useMemo(() => getOCRModelsByGroup(selectedGroup), [selectedGroup]);
   const displayModel = pendingModel || currentModel;
 
   const statusMeta = isLoading
-    ? { label: '下载中', color: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400' }
+    ? {
+        label: t('localai.statusDownloading'),
+        color: 'bg-amber-500',
+        text: 'text-amber-600 dark:text-amber-400',
+      }
     : isGenerating
       ? {
-          label: '识别中',
+          label: t('ocr.statusRunning'),
           color: 'bg-[var(--color-blue-500)] animate-pulse',
           text: 'text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]',
         }
       : status === 'ready'
-        ? { label: '就绪', color: 'bg-green-500', text: 'text-green-600 dark:text-green-400' }
-        : { label: '待加载', color: 'bg-zinc-400', text: 'text-zinc-500' };
+        ? {
+            label: t('localai.statusReady'),
+            color: 'bg-green-500',
+            text: 'text-green-600 dark:text-green-400',
+          }
+        : { label: t('localai.statusIdle'), color: 'bg-zinc-400', text: 'text-zinc-500' };
 
   return (
     <div className="shrink-0 w-[280px] h-full border-r border-[var(--color-border)] surface-card flex flex-col overflow-hidden">
@@ -79,9 +91,9 @@ function ModelPanel({
           </div>
           <div>
             <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
-              本地 OCR 识别
+              {t('ocr.title')}
             </h2>
-            <p className="text-[11px] text-text-tertiary">ONNX + WebGPU</p>
+            <p className="text-caption text-text-tertiary">ONNX + WebGPU</p>
           </div>
         </div>
       </div>
@@ -90,7 +102,7 @@ function ModelPanel({
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
           <span className="text-xs text-zinc-500 dark:text-text-tertiary flex items-center gap-1.5">
-            <Zap size={12} /> 运行状态
+            <Zap size={12} /> {t('localai.runStatus')}
           </span>
           <span className={`text-xs font-medium flex items-center gap-1.5 ${statusMeta.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.color}`} />
@@ -101,10 +113,10 @@ function ModelPanel({
         {!IS_WEBGPU_AVAILABLE && (
           <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/50">
             <p className="text-xs font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-              <AlertTriangle size={12} /> 未检测到 WebGPU
+              <AlertTriangle size={12} /> {t('localai.webgpuMissing')}
             </p>
-            <p className="text-[11px] text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
-              将回退到 WASM 模式，速度较慢。建议使用 Chrome/Edge 113+。
+            <p className="text-caption text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
+              {t('localai.webgpuFallback')}
             </p>
           </div>
         )}
@@ -112,7 +124,7 @@ function ModelPanel({
         {/* 识别类型 */}
         <div>
           <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
-            识别类型
+            {t('ocr.typeLabel')}
           </label>
           <Combobox
             value={selectedGroup}
@@ -125,7 +137,7 @@ function ModelPanel({
         {/* 具体模型 */}
         <div>
           <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
-            具体模型
+            {t('localai.modelLabel')}
           </label>
           <Combobox
             value={displayModel}
@@ -134,7 +146,7 @@ function ModelPanel({
             items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
           />
           <p
-            className="mt-1.5 text-[10px] text-text-tertiary truncate"
+            className="mt-1.5 text-caption text-text-tertiary truncate"
             title={currentModel}
           >
             {currentModel}
@@ -147,11 +159,11 @@ function ModelPanel({
             <div className="flex items-center gap-1.5 mb-2">
               <Download size={12} className="text-emerald-500" />
               <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                加载模型中... {Math.round(overallProgress)}%
+                {t('localai.loadingModel', { n: Math.round(overallProgress) })}
               </span>
             </div>
             <Progress
-              aria-label="加载进度"
+              aria-label={t('localai.progress')}
               value={Math.min(overallProgress, 100)}
               max={100}
               className="w-full max-w-none! h-1.5! rounded-full! bg-emerald-100! dark:bg-emerald-900/40! [&_.lg-progress-fill]:bg-emerald-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
@@ -161,7 +173,7 @@ function ModelPanel({
                 {progressItems.map((item) => (
                   <div
                     key={item.file}
-                    className="flex justify-between text-[10px] text-emerald-500/80 dark:text-emerald-400/70"
+                    className="flex justify-between text-caption text-emerald-500/80 dark:text-emerald-400/70"
                   >
                     <span className="truncate max-w-[160px]">{item.file.split('/').pop()}</span>
                     <span>{Math.round(item.progress)}%</span>
@@ -174,27 +186,28 @@ function ModelPanel({
 
         {isError && error && (
           <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200/70 dark:border-red-800/50">
-            <p className="text-xs font-medium text-red-600 dark:text-red-400">加载失败</p>
-            <p className="text-[11px] text-red-500/90 dark:text-red-400/80 mt-1 break-all">
+            <p className="text-xs font-medium text-red-600 dark:text-red-400">{t('localai.loadFailed')}</p>
+            <p className="text-caption text-red-500/90 dark:text-red-400/80 mt-1 break-all">
               {error}
             </p>
-            <p className="text-[10px] text-red-400/70 mt-1.5">可尝试切换镜像或更换模型</p>
+            <p className="text-caption text-red-400/70 mt-1.5">{t('localai.loadFailedHint')}</p>
             <Button
               variant="filled"
               className="mt-2 w-full"
               icon={<RotateCcw />}
               disabled={isLoading}
+              loading={isLoading}
               onClick={onRetry}
             >
-              重试加载
+              {t('localai.retry')}
             </Button>
           </div>
         )}
       </div>
 
       <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)]">
-        <p className="text-[10px] text-text-tertiary text-center">
-          WebGPU {IS_WEBGPU_AVAILABLE ? '已启用' : '未支持'} · {status}
+        <p className="text-caption text-text-tertiary text-center">
+          WebGPU {IS_WEBGPU_AVAILABLE ? t('localai.webgpuOn') : t('localai.webgpuOff')} · {status}
         </p>
       </div>
     </div>
@@ -219,6 +232,8 @@ function OcrPageContent() {
     isError,
     retry,
   } = useOCRModel();
+
+  const { t } = useI18n();
 
   const [selectedGroup, setSelectedGroup] = useState<OCRModelGroupId>(OCR_MODEL_GROUPS[0].id);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -294,7 +309,7 @@ function OcrPageContent() {
   const handleRecognize = useCallback(async () => {
     if (!imageFile || !imgRef.current) return;
     if (!imgRef.current.complete) {
-      setOcrResult('⏳ 图片加载中，请稍候...');
+      setOcrResult(t('ocr.imageLoading'));
       return;
     }
     setOcrResult('');
@@ -319,7 +334,7 @@ function OcrPageContent() {
         /* usage 记录失败不影响主流程 */
       }
     } catch (err) {
-      setOcrResult(`❌ 识别失败：${(err as Error).message}`);
+      setOcrResult(t('ocr.failed', { msg: (err as Error).message }));
       try {
         window.api.aiUsage.log({
           model_id: currentModel || 'ocr-local',
@@ -334,7 +349,7 @@ function OcrPageContent() {
         /* ignore */
       }
     }
-  }, [imageFile, recognize, currentModel]);
+  }, [imageFile, recognize, currentModel, t]);
 
   const copyResult = async () => {
     if (!ocrResult) return;
@@ -384,19 +399,20 @@ function OcrPageContent() {
               {modelName}
             </span>
             {isReady && (
-              <span className="shrink-0 px-1.5 py-0.5 bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-[10px] font-medium rounded-full">
-                已就绪
+              <span className="shrink-0 px-1.5 py-0.5 bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-caption font-medium rounded-full">
+                {t('ocr.ready')}
               </span>
             )}
           </div>
           {imageUrl && (
-            <Button
-              icon={<Trash2 />}
-              aria-label="清除图片"
-              title="清除图片"
-              className="shrink-0"
-              onClick={clearImage}
-            />
+            <Tooltip label={t('ocr.clear')}>
+              <Button
+                icon={<Trash2 />}
+                aria-label={t('ocr.clear')}
+                className="shrink-0"
+                onClick={clearImage}
+              />
+            </Tooltip>
           )}
         </div>
 
@@ -405,7 +421,7 @@ function OcrPageContent() {
             {/* 图片上传区 */}
             {!imageUrl ? (
               <div
-                onClick={() => inputRef.current?.click()}
+                {...pressable(() => inputRef.current?.click(), { label: t('ocr.choose') })}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragOver(true);
@@ -430,14 +446,15 @@ function OcrPageContent() {
                   )}
                 </div>
                 <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
-                  点击选择、拖拽或粘贴图片
+                  {t('ocr.dropHint')}
                 </p>
                 <p className="text-xs text-text-tertiary mt-1">
-                  支持 PNG / JPG / WebP，可直接 Ctrl+V 粘贴截图
+                  {t('ocr.dropHintSub')}
                 </p>
                 <input
                   ref={inputRef}
                   type="file"
+                  aria-label={t('ocr.choose')}
                   accept="image/*"
                   className="hidden"
                   onChange={(e) => {
@@ -450,17 +467,18 @@ function OcrPageContent() {
             ) : (
               /* 图片预览 */
               <div className="relative surface-card p-3 group">
-                <Button
-                  icon={<X />}
-                  aria-label="移除图片"
-                  title="移除图片"
-                  className="absolute top-5 right-5 z-10 bg-black/40 hover:bg-black/60 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                  onClick={clearImage}
-                />
+                <Tooltip label={t('ocr.remove')} className="absolute top-5 right-5 z-10">
+                  <Button
+                    icon={<X />}
+                    aria-label={t('ocr.remove')}
+                    className="bg-black/40 hover:bg-black/60 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                    onClick={clearImage}
+                  />
+                </Tooltip>
                 <img
                   ref={imgRef}
                   src={imageUrl}
-                  alt="待识别"
+                  alt={t('ocr.previewAlt')}
                   className="max-h-[320px] mx-auto rounded-lg object-contain"
                 />
                 <div className="flex items-center justify-between mt-2.5 px-1">
@@ -471,12 +489,13 @@ function OcrPageContent() {
                     {imageFile?.name}
                   </span>
                   <Button className="shrink-0" onClick={() => inputRef.current?.click()}>
-                    更换图片
+                    {t('ocr.change')}
                   </Button>
                 </div>
                 <input
                   ref={inputRef}
                   type="file"
+                  aria-label={t('ocr.choose')}
                   accept="image/*"
                   className="hidden"
                   onChange={(e) => {
@@ -497,7 +516,7 @@ function OcrPageContent() {
               disabled={!isReady || isGenerating || !imageFile}
               onClick={handleRecognize}
             >
-              {isGenerating ? loadingMessage || '识别中...' : '开始识别'}
+              {isGenerating ? loadingMessage || t('ocr.recognizing') : t('ocr.start')}
             </Button>
 
             {/* 识别结果 */}
@@ -505,24 +524,25 @@ function OcrPageContent() {
               <div className="surface-card p-4 relative group">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-semibold text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
-                    识别结果
+                    {t('ocr.resultTitle')}
                   </h3>
                   {ocrResult && !isGenerating && (
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-text-tertiary">{charCount} 字符</span>
-                      <Button
-                        icon={copied ? <Check className="text-green-500" /> : <Copy />}
-                        aria-label="复制结果"
-                        title="复制结果"
-                        onClick={copyResult}
-                      />
+                      <span className="text-caption text-text-tertiary">{t('ocr.charCount', { n: charCount })}</span>
+                      <Tooltip label={t('ocr.copy')}>
+                        <Button
+                          icon={copied ? <Check className="text-green-500" /> : <Copy />}
+                          aria-label={t('ocr.copy')}
+                          onClick={copyResult}
+                        />
+                      </Tooltip>
                     </div>
                   )}
                 </div>
                 {isGenerating && !ocrResult ? (
                   <div className="flex items-center gap-2 py-2">
                     <Spinner size="sm" className="text-emerald-500" />
-                    <span className="text-xs text-text-tertiary">正在识别文字...</span>
+                    <span className="text-xs text-text-tertiary">{t('ocr.recognizingHint')}</span>
                   </div>
                 ) : (
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800 dark:text-zinc-100 select-text">

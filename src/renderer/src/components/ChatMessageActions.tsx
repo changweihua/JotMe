@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Toolbar } from 'glisse';
 import { MoreHorizontal, ThumbsDown, ThumbsUp, Volume2, Square, Copy, Type } from 'lucide-react';
 import { OverlayMenu } from './OverlayMenu';
+import { useI18n } from '../stores/languageStore';
 
 interface ChatMessageActionsProps {
   /** 消息原文（Markdown） */
@@ -62,6 +63,7 @@ export function ChatMessageActions({
   isUser = false,
   className,
 }: ChatMessageActionsProps) {
+  const { t, resolvedLanguage } = useI18n();
   const [copied, setCopied] = useState(false);
   const [liked, setLiked] = useState<'up' | 'down' | null>(null);
   const [speaking, setSpeaking] = useState(false);
@@ -98,7 +100,7 @@ export function ChatMessageActions({
     const text = toPlainText(content);
     if (!text) return;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'zh-CN';
+    utterance.lang = resolvedLanguage === 'zh' ? 'zh-CN' : 'en-US';
     utterance.onend = () => {
       speakingRef.current = false;
       setSpeaking(false);
@@ -111,7 +113,7 @@ export function ChatMessageActions({
     window.speechSynthesis.speak(utterance);
     speakingRef.current = true;
     setSpeaking(true);
-  }, [content, stopSpeaking, supportsSpeech]);
+  }, [content, stopSpeaking, supportsSpeech, resolvedLanguage]);
 
   // 卸载或消息被回收时停止朗读，避免悬浮组件继续发声
   useEffect(
@@ -123,18 +125,18 @@ export function ChatMessageActions({
   );
 
   const primaryItems = [
-    { label: copied ? '已复制' : '复制', onSelect: () => void handleCopy(content) },
+    { label: copied ? t('chat.copied') : t('chat.copy'), onSelect: () => void handleCopy(content) },
     ...(isUser
       ? []
       : [
           {
-            label: '有帮助',
+            label: t('chat.helpful'),
             icon: <ThumbsUp />,
             pressed: liked === 'up',
             onSelect: () => setLiked(liked === 'up' ? null : 'up'),
           },
           {
-            label: '没帮助',
+            label: t('chat.notHelpful'),
             icon: <ThumbsDown />,
             pressed: liked === 'down',
             onSelect: () => setLiked(liked === 'down' ? null : 'down'),
@@ -144,25 +146,29 @@ export function ChatMessageActions({
 
   return (
     <Toolbar
-      aria-label={isUser ? '我的消息操作' : 'AI 回复操作'}
+      aria-label={isUser ? t('chat.myMessageActions') : t('chat.aiMessageActions')}
       className={className}
       items={[
         primaryItems,
         <OverlayMenu
           key="more"
-          aria-label="更多操作"
+          aria-label={t('chat.moreActions')}
           icon={<MoreHorizontal />}
           align={isUser ? 'end' : 'start'}
           items={[
-            { label: '复制 Markdown', icon: <Copy />, onSelect: () => void handleCopy(content) },
             {
-              label: '复制纯文本',
+              label: t('chat.copyMarkdown'),
+              icon: <Copy />,
+              onSelect: () => void handleCopy(content),
+            },
+            {
+              label: t('chat.copyPlain'),
               icon: <Type />,
               onSelect: () => void handleCopy(toPlainText(content)),
             },
             'separator',
             {
-              label: speaking ? '停止朗读' : '朗读这条回复',
+              label: speaking ? t('chat.stopReading') : t('chat.readAloud'),
               icon: speaking ? <Square /> : <Volume2 />,
               disabled: !supportsSpeech,
               onSelect: toggleSpeak,

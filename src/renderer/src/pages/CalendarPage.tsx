@@ -1,19 +1,23 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { format } from 'date-fns';
+import { enUS, zhCN } from 'date-fns/locale';
 import ChineseLunarCalendar, { type EventMark } from '../components/ChineseLunarCalendar';
 import {
   useHolidays,
   isHolidayDate,
   isWorkdaySwap,
   getHolidayName,
-  getHolidaySourceLabel,
+  getHolidaySourceKey,
 } from '../lib/holiday';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
+import { Tooltip } from '../components/common/Tooltip';
 import { SegmentedControlFill } from '../components/SegmentedControlFill';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { FestivalBanner } from '../components/FestivalBanner';
 import { SolarTermPanel } from '../components/SolarTermPanel';
 import { getFestivalInfo } from '../lib/festival';
 import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
+import { useI18n } from '../stores/languageStore';
 import {
   Plus,
   Trash2,
@@ -46,6 +50,10 @@ interface CalEvent {
 type TabType = 'todo' | 'meeting';
 
 const CalendarPage: React.FC = () => {
+  const { t, resolvedLanguage } = useI18n();
+  const locale = resolvedLanguage === 'zh' ? zhCN : enUS;
+  const localeCode = resolvedLanguage === 'zh' ? 'zh-CN' : 'en-US';
+
   const [selectedDate, setSelectedDate] = useState<{
     date: Date;
     dateStr: string;
@@ -89,10 +97,8 @@ const CalendarPage: React.FC = () => {
   const [currentYear] = useState(() => new Date().getFullYear());
   const selectedYear = selectedDate ? Number(selectedDate.dateStr.slice(0, 4)) : currentYear;
   const holidays = useHolidays(selectedYear);
-  // 节假日数据来源标签（多源合并后每条记录带 source）
-  const holidaySourceLabel = selectedDate
-    ? getHolidaySourceLabel(holidays, selectedDate.dateStr)
-    : '';
+  // 节假日数据来源（多源合并后每条记录带 source），由 UI 翻译成标签
+  const holidaySourceKey = selectedDate ? getHolidaySourceKey(holidays, selectedDate.dateStr) : null;
 
   // ---------- 左侧日历联动：当月事件标记 ----------
   const [monthMarks, setMonthMarks] = useState<Record<string, EventMark>>({});
@@ -102,72 +108,75 @@ const CalendarPage: React.FC = () => {
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
   });
 
-  const loadMonthEvents = useCallback(async (year: number, month: number) => {
-    if (!window.api?.event?.byRange) return;
-    try {
-      const mm = String(month).padStart(2, '0');
-      const start = `${year}-${mm}-01`;
-      const lastDay = new Date(year, month, 0).getDate();
-      const end = `${year}-${mm}-${String(lastDay).padStart(2, '0')}`;
-      // 事件与日志并行加载：任一路失败都不影响另一路的标记
-      const [list, logs] = await Promise.all([
-        window.api.event.byRange(start, end).catch(() => []),
-        window.api?.worklog?.byDateRange(start, end).catch(() => []) ?? Promise.resolve([]),
-      ]);
-      const marks: Record<string, EventMark> = {};
-      for (const ev of list || []) {
-        if (!marks[ev.event_date])
-          marks[ev.event_date] = { todo: 0, done: 0, meeting: 0, events: [] };
-        const m = marks[ev.event_date];
-        if (ev.type === 'todo') {
-          m.todo += 1;
-          if (ev.completed) m.done += 1;
-        } else {
-          m.meeting += 1;
-        }
-        (m.events ??= []).push({
-          id: ev.id,
-          type: ev.type,
-          title: ev.title,
-          start_time: ev.start_time,
-          end_time: ev.end_time,
-          completed: ev.completed,
-        });
-      }
-      // 每日事件排序：按开始时间（无时间排最后），相同时会议在前
-      for (const m of Object.values(marks)) {
-        m.events?.sort((a, b) => {
-          if (a.start_time !== b.start_time) {
-            if (!a.start_time) return 1;
-            if (!b.start_time) return -1;
-            return a.start_time.localeCompare(b.start_time);
+  const loadMonthEvents = useCallback(
+    async (year: number, month: number) => {
+      if (!window.api?.event?.byRange) return;
+      try {
+        const mm = String(month).padStart(2, '0');
+        const start = `${year}-${mm}-01`;
+        const lastDay = new Date(year, month, 0).getDate();
+        const end = `${year}-${mm}-${String(lastDay).padStart(2, '0')}`;
+        // 事件与日志并行加载：任一路失败都不影响另一路的标记
+        const [list, logs] = await Promise.all([
+          window.api.event.byRange(start, end).catch(() => []),
+          window.api?.worklog?.byDateRange(start, end).catch(() => []) ?? Promise.resolve([]),
+        ]);
+        const marks: Record<string, EventMark> = {};
+        for (const ev of list || []) {
+          if (!marks[ev.event_date])
+            marks[ev.event_date] = { todo: 0, done: 0, meeting: 0, events: [] };
+          const m = marks[ev.event_date];
+          if (ev.type === 'todo') {
+            m.todo += 1;
+            if (ev.completed) m.done += 1;
+          } else {
+            m.meeting += 1;
           }
-          if (a.type === b.type) return 0;
-          return a.type === 'meeting' ? -1 : 1;
-        });
+          (m.events ??= []).push({
+            id: ev.id,
+            type: ev.type,
+            title: ev.title,
+            start_time: ev.start_time,
+            end_time: ev.end_time,
+            completed: ev.completed,
+          });
+        }
+        // 每日事件排序：按开始时间（无时间排最后），相同时会议在前
+        for (const m of Object.values(marks)) {
+          m.events?.sort((a, b) => {
+            if (a.start_time !== b.start_time) {
+              if (!a.start_time) return 1;
+              if (!b.start_time) return -1;
+              return a.start_time.localeCompare(b.start_time);
+            }
+            if (a.type === b.type) return 0;
+            return a.type === 'meeting' ? -1 : 1;
+          });
+        }
+        // 当月日志按自然日聚合：合并总数与按 #标签 分组同时备好，切换口径无需重载
+        for (const log of logs || []) {
+          const dateStr = String(log.created_at).slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
+          if (!marks[dateStr]) marks[dateStr] = { todo: 0, done: 0, meeting: 0, events: [] };
+          const mark = marks[dateStr];
+          mark.logCount = (mark.logCount ?? 0) + 1;
+          const tag = String(log.category || '').trim() || t('cal.uncategorized');
+          const tags = (mark.logTags ??= []);
+          const existing = tags.find((tagItem) => tagItem.tag === tag);
+          if (existing) existing.count += 1;
+          else tags.push({ tag, count: 1 });
+        }
+        // 标签按数量降序、同数量按名称排序，保证胶囊顺序稳定
+        for (const mark of Object.values(marks)) {
+          mark.logTags?.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, localeCode));
+        }
+        setMonthMarks(marks);
+      } catch {
+        setMonthMarks({});
       }
-      // 当月日志按自然日聚合：合并总数与按 #标签 分组同时备好，切换口径无需重载
-      for (const log of logs || []) {
-        const dateStr = String(log.created_at).slice(0, 10);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
-        if (!marks[dateStr]) marks[dateStr] = { todo: 0, done: 0, meeting: 0, events: [] };
-        const mark = marks[dateStr];
-        mark.logCount = (mark.logCount ?? 0) + 1;
-        const tag = String(log.category || '').trim() || '未分类';
-        const tags = (mark.logTags ??= []);
-        const existing = tags.find((t) => t.tag === tag);
-        if (existing) existing.count += 1;
-        else tags.push({ tag, count: 1 });
-      }
-      // 标签按数量降序、同数量按名称排序，保证胶囊顺序稳定
-      for (const mark of Object.values(marks)) {
-        mark.logTags?.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
-      }
-      setMonthMarks(marks);
-    } catch {
-      setMonthMarks({});
-    }
-  }, []);
+    },
+    [t, localeCode],
+  );
 
   useEffect(() => {
     // async IIFE：保持与原来同一 tick 内同步发起加载，仅避免 effect 内同步 setState
@@ -304,9 +313,7 @@ const CalendarPage: React.FC = () => {
   }, [meetings, query]);
   const selectedLogCount = selectedDate ? (monthMarks[selectedDate.dateStr]?.logCount ?? 0) : 0;
 
-  const weekDay = selectedDate
-    ? ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][selectedDate.date.getDay()]
-    : '';
+  const weekDay = selectedDate ? format(selectedDate.date, 'EEE', { locale }) : '';
 
   // 选中日期的节日 / 节气介绍（含宣传图与庆祝粒子）
   const festivalInfo = useMemo(
@@ -322,26 +329,26 @@ const CalendarPage: React.FC = () => {
           {/* 顶部工具行：列表/网格 + 新增 + 搜索（合并进 Toolbar） */}
           <div className="shrink-0">
             <Toolbar
-              aria-label="日程工具"
+              aria-label={t('cal.toolsAria')}
               items={[
                 [
                   {
-                    label: '列表',
+                    label: t('cal.list'),
                     icon: (
                       <span className="flex items-center gap-1.5">
                         <List size={15} />
-                        列表
+                        {t('cal.list')}
                       </span>
                     ),
                     pressed: viewMode === 'list',
                     onSelect: () => setViewMode('list'),
                   },
                   {
-                    label: '网格',
+                    label: t('cal.grid'),
                     icon: (
                       <span className="flex items-center gap-1.5">
                         <LayoutGrid size={15} />
-                        网格
+                        {t('cal.grid')}
                       </span>
                     ),
                     pressed: viewMode === 'grid',
@@ -351,29 +358,29 @@ const CalendarPage: React.FC = () => {
                 'spacer',
                 <OverlayMenu
                   key="new"
-                  aria-label="新增"
+                  aria-label={t('cal.new')}
                   label={
                     <span className="flex items-center gap-1.5">
                       <Plus size={15} />
-                      新增
+                      {t('cal.new')}
                     </span>
                   }
                   align="end"
                   items={[
                     {
-                      label: '新增待办',
+                      label: t('cal.newTodo'),
                       onSelect: () => openNewForm('todo'),
                     },
                     {
-                      label: '新增会议',
+                      label: t('cal.newMeeting'),
                       onSelect: () => openNewForm('meeting'),
                     },
                   ]}
                 />,
                 <SearchField
                   key="search"
-                  aria-label="搜索"
-                  placeholder="搜索待办 / 会议"
+                  aria-label={t('cal.searchAria')}
+                  placeholder={t('cal.searchPlaceholder')}
                   value={query}
                   onValueChange={setQuery}
                   style={{ width: 168 }}
@@ -399,7 +406,7 @@ const CalendarPage: React.FC = () => {
                 <div>
                   <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-blue-500)] tracking-wide mb-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue-500)]" />
-                    当前选中
+                    {t('cal.current')}
                   </h3>
                   <p className="text-lg font-medium text-zinc-800 dark:text-zinc-100">
                     {selectedDate ? `${selectedDate.dateStr} ${weekDay}` : '\u00A0'}
@@ -410,11 +417,14 @@ const CalendarPage: React.FC = () => {
                     {selectedDate ? (
                       isHolidayDate(holidays, selectedDate.dateStr) ? (
                         <span className="text-red-500 dark:text-red-400">
-                          🏖️ {getHolidayName(holidays, selectedDate.dateStr) || '法定假日'}
+                          🏖️ {getHolidayName(holidays, selectedDate.dateStr) || t('cal.statutoryHoliday')}
                         </span>
                       ) : isWorkdaySwap(holidays, selectedDate.dateStr) ? (
                         <span className="text-emerald-600 dark:text-emerald-400">
-                          💼 调休上班（{holidays[selectedDate.dateStr]?.name}）
+                          💼{' '}
+                          {t('cal.makeupWorkday', {
+                            name: holidays[selectedDate.dateStr]?.name ?? '',
+                          })}
                         </span>
                       ) : festivalInfo ? (
                         <span
@@ -424,19 +434,20 @@ const CalendarPage: React.FC = () => {
                               : 'text-red-500 dark:text-red-400'
                           }
                         >
-                          {festivalInfo.kind === 'jieqi' ? '🍃 节气' : '🎉 节日'} ·{' '}
+                          {festivalInfo.kind === 'jieqi' ? '🍃 ' : '🎉 '}
+                          {festivalInfo.kind === 'jieqi' ? t('cal.solarTerm') : t('cal.festival')} ·{' '}
                           {festivalInfo.name}
                         </span>
                       ) : (
-                        '📅 普通日'
+                        <>{`📅 ${t('cal.ordinaryDay')}`}</>
                       )
                     ) : (
                       ''
                     )}
                   </p>
-                  {holidaySourceLabel && (
-                    <p className="text-[10px] text-text-tertiary mt-0.5">
-                      数据来源：{holidaySourceLabel}
+                  {holidaySourceKey && (
+                    <p className="text-caption text-text-tertiary mt-0.5">
+                      {t('cal.dataSource', { source: t(holidaySourceKey) })}
                     </p>
                   )}
                 </div>
@@ -445,15 +456,15 @@ const CalendarPage: React.FC = () => {
               <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-zinc-500 dark:text-text-tertiary">
                 <span className="flex items-center gap-1">
                   <ListTodo size={13} />
-                  待办 {todos.length - doneCount}/{todos.length}
+                  {t('cal.todoProgress', { done: todos.length - doneCount, total: todos.length })}
                 </span>
                 <span className="flex items-center gap-1">
                   <Users size={13} />
-                  会议 {meetings.length}
+                  {t('cal.meetings', { n: meetings.length })}
                 </span>
                 <span className="flex items-center gap-1">
                   <NotebookPen size={13} />
-                  日志 {selectedLogCount}
+                  {t('cal.logsCount', { n: selectedLogCount })}
                 </span>
               </div>
 
@@ -475,14 +486,14 @@ const CalendarPage: React.FC = () => {
               {/* 类型选择回到右面板原位：glisse SegmentedControl（非第二个 Toolbar） */}
               <div className="shrink-0 px-3 pt-3 pb-2.5 border-b border-[var(--color-border)]">
                 <SegmentedControlFill
-                  aria-label="待办与会议"
+                  aria-label={t('cal.tabTodo') + ' / ' + t('cal.tabMeeting')}
                   items={[
                     {
                       value: 'todo',
                       label: (
                         <span className="flex items-center justify-center gap-1.5">
                           <ListTodo size={14} />
-                          待办事项
+                          {t('cal.tabTodo')}
                         </span>
                       ),
                     },
@@ -491,7 +502,7 @@ const CalendarPage: React.FC = () => {
                       label: (
                         <span className="flex items-center justify-center gap-1.5">
                           <Users size={14} />
-                          会议预约
+                          {t('cal.tabMeeting')}
                         </span>
                       ),
                     },
@@ -516,43 +527,43 @@ const CalendarPage: React.FC = () => {
                   visibleTodos.length === 0 && !showForm ? (
                     <EmptyState
                       icon={<ListTodo size={24} />}
-                      text={query.trim() ? '无匹配的待办' : '当天暂无待办，点击上方「新增」添加'}
+                      text={query.trim() ? t('cal.noMatchTodos') : t('cal.emptyTodos')}
                     />
                   ) : viewMode === 'grid' ? (
                     <div className="grid grid-cols-2 gap-2 pt-1">
-                      {visibleTodos.map((t) => (
+                      {visibleTodos.map((todo) => (
                         <Glass
-                          key={t.id}
+                          key={todo.id}
                           interactive
                           className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
                         >
                           <div className="flex items-start gap-2">
                             <Checkbox
                               className="shrink-0 mt-0.5"
-                              checked={Boolean(t.completed)}
-                              onCheckedChange={() => handleToggleTodo(t)}
-                              aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
+                              checked={Boolean(todo.completed)}
+                              onCheckedChange={() => handleToggleTodo(todo)}
+                              aria-label={todo.completed ? t('cal.markUndone') : t('cal.markDone')}
                             />
                             <p
                               className={`text-sm leading-snug break-words ${
-                                t.completed
+                                todo.completed
                                   ? 'text-text-tertiary line-through'
                                   : 'text-zinc-800 dark:text-zinc-100'
                               }`}
                             >
-                              {t.title}
+                              {todo.title}
                             </p>
                           </div>
-                          {t.description && (
+                          {todo.description && (
                             <p className="text-xs text-text-tertiary break-words line-clamp-2">
-                              {t.description}
+                              {todo.description}
                             </p>
                           )}
                           <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition -mt-0.5">
-                            <IconBtn onClick={() => openEditForm(t)} title="编辑">
+                            <IconBtn onClick={() => openEditForm(todo)} title={t('cal.edit')}>
                               <Pencil size={12} />
                             </IconBtn>
-                            <IconBtn onClick={() => handleDelete(t.id)} title="删除" danger>
+                            <IconBtn onClick={() => handleDelete(todo.id)} title={t('cal.delete')} danger>
                               <Trash2 size={12} />
                             </IconBtn>
                           </div>
@@ -561,38 +572,38 @@ const CalendarPage: React.FC = () => {
                     </div>
                   ) : (
                     <ul className="space-y-1">
-                      {visibleTodos.map((t) => (
+                      {visibleTodos.map((todo) => (
                         <li
-                          key={t.id}
+                          key={todo.id}
                           className="group flex min-h-10 items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--color-surface-inset)] transition"
                         >
                           <Checkbox
                             className="shrink-0"
-                            checked={Boolean(t.completed)}
-                            onCheckedChange={() => handleToggleTodo(t)}
-                            aria-label={t.completed ? '标记为未完成' : '标记为已完成'}
+                            checked={Boolean(todo.completed)}
+                            onCheckedChange={() => handleToggleTodo(todo)}
+                            aria-label={todo.completed ? t('cal.markUndone') : t('cal.markDone')}
                           />
                           <div className="flex-1 min-w-0">
                             <p
                               className={`text-sm leading-snug break-words ${
-                                t.completed
+                                todo.completed
                                   ? 'text-text-tertiary line-through'
                                   : 'text-zinc-800 dark:text-zinc-100'
                               }`}
                             >
-                              {t.title}
+                              {todo.title}
                             </p>
-                            {t.description && (
+                            {todo.description && (
                               <p className="text-xs text-text-tertiary mt-0.5 break-words">
-                                {t.description}
+                                {todo.description}
                               </p>
                             )}
                           </div>
                           <div className="shrink-0 hidden group-hover:flex items-center gap-0.5">
-                            <IconBtn onClick={() => openEditForm(t)} title="编辑">
+                            <IconBtn onClick={() => openEditForm(todo)} title={t('cal.edit')}>
                               <Pencil size={12} />
                             </IconBtn>
-                            <IconBtn onClick={() => handleDelete(t.id)} title="删除" danger>
+                            <IconBtn onClick={() => handleDelete(todo.id)} title={t('cal.delete')} danger>
                               <Trash2 size={12} />
                             </IconBtn>
                           </div>
@@ -603,7 +614,7 @@ const CalendarPage: React.FC = () => {
                 ) : visibleMeetings.length === 0 && !showForm ? (
                   <EmptyState
                     icon={<Users size={24} />}
-                    text={query.trim() ? '无匹配的会议' : '当天暂无会议，点击上方「新增」预约'}
+                    text={query.trim() ? t('cal.noMatchMeetings') : t('cal.emptyMeetings')}
                   />
                 ) : viewMode === 'grid' ? (
                   <div className="grid grid-cols-2 gap-2 pt-1">
@@ -637,10 +648,10 @@ const CalendarPage: React.FC = () => {
                           </p>
                         )}
                         <div className="flex justify-end gap-0.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition -mt-0.5">
-                          <IconBtn onClick={() => openEditForm(m)} title="编辑">
+                          <IconBtn onClick={() => openEditForm(m)} title={t('cal.edit')}>
                             <Pencil size={12} />
                           </IconBtn>
-                          <IconBtn onClick={() => handleDelete(m.id)} title="删除" danger>
+                          <IconBtn onClick={() => handleDelete(m.id)} title={t('cal.delete')} danger>
                             <Trash2 size={12} />
                           </IconBtn>
                         </div>
@@ -681,10 +692,10 @@ const CalendarPage: React.FC = () => {
                             )}
                           </div>
                           <div className="shrink-0 hidden group-hover:flex items-center gap-0.5">
-                            <IconBtn onClick={() => openEditForm(m)} title="编辑">
+                            <IconBtn onClick={() => openEditForm(m)} title={t('cal.edit')}>
                               <Pencil size={12} />
                             </IconBtn>
-                            <IconBtn onClick={() => handleDelete(m.id)} title="删除" danger>
+                            <IconBtn onClick={() => handleDelete(m.id)} title={t('cal.delete')} danger>
                               <Trash2 size={12} />
                             </IconBtn>
                           </div>
@@ -698,10 +709,10 @@ const CalendarPage: React.FC = () => {
               {/* 底部统计 */}
               {activeTab === 'todo' && todos.length > 0 && (
                 <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)] text-xs text-text-tertiary flex items-center justify-between">
-                  <span>共 {todos.length} 项</span>
+                  <span>{t('cal.totalItems', { n: todos.length })}</span>
                   <span className="flex items-center gap-1">
                     <CheckCircle2 size={12} className="text-green-500" />
-                    已完成 {doneCount} ·{' '}
+                    {t('cal.completedCount', { n: doneCount })} ·{' '}
                     {todos.length > 0 ? Math.round((doneCount / todos.length) * 100) : 0}%
                   </span>
                 </div>
@@ -720,12 +731,18 @@ const CalendarPage: React.FC = () => {
             resetForm();
           }
         }}
-        title={`${editingEvent ? '编辑' : '新增'}${formType === 'todo' ? '待办' : '会议'}`}
+        title={
+          editingEvent
+            ? t(formType === 'todo' ? 'cal.editTodoTitle' : 'cal.editMeetingTitle')
+            : t(formType === 'todo' ? 'cal.newTodoTitle' : 'cal.newMeetingTitle')
+        }
         footer={
           <>
-            <Modal.Close>取消</Modal.Close>
+            <Modal.Close>{t('cal.cancel')}</Modal.Close>
             <Button variant="filled" icon={<Check />} disabled={!title.trim()} onClick={handleSave}>
-              {editingEvent ? '保存修改' : `添加${formType === 'todo' ? '待办' : '会议'}`}
+              {editingEvent
+                ? t('cal.saveChanges')
+                : t(formType === 'todo' ? 'cal.addTodo' : 'cal.addMeeting')}
             </Button>
           </>
         }
@@ -735,9 +752,9 @@ const CalendarPage: React.FC = () => {
             value={title}
             onValueChange={(next) => setTitle(next)}
             onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-            placeholder={
-              formType === 'todo' ? '待办内容，如：完成周报' : '会议主题，如：项目评审会'
-            }
+            placeholder={t(
+              formType === 'todo' ? 'cal.todoPlaceholder' : 'cal.meetingPlaceholder',
+            )}
             autoFocus
           />
           {formType === 'meeting' && (
@@ -759,15 +776,16 @@ const CalendarPage: React.FC = () => {
               <Input
                 value={location}
                 onValueChange={(next) => setLocation(next)}
-                placeholder="会议地点 / 链接（可选）"
+                placeholder={t('cal.locationPlaceholder')}
                 icon={<MapPin />}
               />
             </>
           )}
           <textarea
+            aria-label={t('cal.notesOptional')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="备注（可选）"
+            placeholder={t('cal.notesOptional')}
             rows={2}
             className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-[var(--color-blue-400)]"
           />
@@ -780,11 +798,11 @@ const CalendarPage: React.FC = () => {
         onOpenChange={(next) => {
           if (!next) setSaveError(null);
         }}
-        title="保存失败"
-        description={saveError || '请稍后重试'}
+        title={t('cal.saveFailed')}
+        description={saveError || t('cal.retryLater')}
         actions={
           <Button variant="filled" onClick={() => setSaveError(null)}>
-            好
+            {t('cal.ok')}
           </Button>
         }
       />
@@ -804,14 +822,15 @@ function IconBtn({
   danger?: boolean;
 }) {
   return (
-    <Button
-      className="calendar-row-action"
-      icon={children}
-      aria-label={title}
-      title={title}
-      destructive={danger}
-      onClick={onClick}
-    />
+    <Tooltip label={title}>
+      <Button
+        className="calendar-row-action"
+        icon={children}
+        aria-label={title}
+        destructive={danger}
+        onClick={onClick}
+      />
+    </Tooltip>
   );
 }
 

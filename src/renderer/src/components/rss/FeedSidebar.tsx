@@ -29,8 +29,10 @@ import {
   ToolbarTitle,
 } from 'glisse';
 import { OverlayMenu } from '@/components/OverlayMenu';
+import { useI18n } from '@/stores/languageStore';
 
 export default function FeedSidebar() {
+  const { t } = useI18n();
   const {
     feeds,
     categories,
@@ -147,36 +149,40 @@ export default function FeedSidebar() {
         <div className="p-3 pb-2 border-b border-[var(--color-border-subtle)]">
           <Toolbar
             className="w-full"
-            aria-label="订阅源操作"
+            aria-label={t('rss.feedsAria')}
             items={[
-              <ToolbarTitle key="title" title="订阅源" subtitle={`${feeds.length} 个订阅`} />,
+              <ToolbarTitle
+                key="title"
+                title={t('rss.feeds')}
+                subtitle={t('rss.feedCount', { n: feeds.length })}
+              />,
               'spacer',
               [
                 {
-                  label: '刷新全部订阅源',
+                  label: t('rss.refreshAll'),
                   icon: isRefreshing ? <Spinner /> : <RefreshCw />,
                   disabled: isRefreshing,
                   onSelect: () => refreshAll(),
                 },
                 {
-                  label: '添加订阅',
+                  label: t('rss.addFeed'),
                   icon: <Plus />,
                   onSelect: () => setShowAddFeedDialog(true),
                 },
               ],
               <OverlayMenu
                 key="opml"
-                aria-label="更多操作"
+                aria-label={t('rss.moreActions')}
                 icon={<MoreHorizontal />}
                 align="end"
                 items={[
                   {
-                    label: '导入 OPML',
+                    label: t('rss.importOpml'),
                     icon: <Upload />,
                     onSelect: () => fileInputRef.current?.click(),
                   },
                   {
-                    label: '导出 OPML',
+                    label: t('rss.exportOpml'),
                     icon: <Download />,
                     onSelect: () => void handleExportOpml(),
                   },
@@ -187,6 +193,7 @@ export default function FeedSidebar() {
           <input
             ref={fileInputRef}
             type="file"
+            aria-label={t('rss.importOpmlFile')}
             accept=".opml,.xml"
             onChange={handleImportOpml}
             className="hidden"
@@ -196,7 +203,7 @@ export default function FeedSidebar() {
         <div className="px-3 pb-3">
           {/* Search */}
           <SearchField
-            placeholder="搜索订阅源..."
+            placeholder={t('rss.searchFeeds')}
             value={searchQuery}
             onValueChange={(next) => setSearchQuery(next)}
           />
@@ -213,9 +220,9 @@ export default function FeedSidebar() {
             }`}
           >
             <Rss className="w-3.5 h-3.5" />
-            <span className="flex-1 text-left">全部文章</span>
+            <span className="flex-1 text-left">{t('rss.allArticles')}</span>
             {totalUnread > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-[var(--color-blue-500)]/15 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
+              <span className="px-1.5 py-0.5 text-caption font-medium rounded-full bg-[var(--color-blue-500)]/15 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                 {totalUnread}
               </span>
             )}
@@ -233,12 +240,12 @@ export default function FeedSidebar() {
               }`}
             >
               {f === 'all' && (
-                <span className="w-3.5 h-3.5 flex items-center justify-center text-[10px]">●</span>
+                <span className="w-3.5 h-3.5 flex items-center justify-center text-caption">●</span>
               )}
               {f === 'unread' && <Eye className="w-3.5 h-3.5" />}
               {f === 'starred' && <Star className="w-3.5 h-3.5" />}
               <span className="flex-1 text-left">
-                {f === 'all' ? '全部' : f === 'unread' ? '未读' : '已收藏'}
+                {f === 'all' ? t('rss.all') : f === 'unread' ? t('rss.unread') : t('rss.starred')}
               </span>
             </button>
           ))}
@@ -254,11 +261,19 @@ export default function FeedSidebar() {
               key={feed.id}
               aria-label={feed.title ?? feed.url}
               items={[
-                { label: '编辑订阅', icon: <Pencil />, onSelect: () => openEditDialog(feed.id) },
-                { label: '全部已读', icon: <CheckCheck />, onSelect: () => markAllRead(feed.id) },
+                {
+                  label: t('rss.editFeed'),
+                  icon: <Pencil />,
+                  onSelect: () => openEditDialog(feed.id),
+                },
+                {
+                  label: t('rss.markAllRead'),
+                  icon: <CheckCheck />,
+                  onSelect: () => markAllRead(feed.id),
+                },
                 'separator',
                 {
-                  label: '删除订阅',
+                  label: t('rss.deleteFeed'),
                   icon: <Trash2 />,
                   destructive: true,
                   onSelect: () => deleteFeed(feed.id),
@@ -283,7 +298,7 @@ export default function FeedSidebar() {
               <div key={cat.id}>
                 <button
                   onClick={() => toggleCategory(cat.id)}
-                  className="w-full flex items-center gap-1.5 px-2 py-1.5 min-h-[var(--lg-control-size)] rounded-md text-[11px] font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
+                  className="w-full flex items-center gap-1.5 px-2 py-1.5 min-h-[var(--lg-control-size)] rounded-md text-caption font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)] transition-colors"
                 >
                   {expanded ? (
                     <ChevronDown className="w-3.5 h-3.5" />
@@ -292,7 +307,7 @@ export default function FeedSidebar() {
                   )}
                   <span className="flex-1 text-left truncate">{cat.name}</span>
                   {catUnread > 0 && (
-                    <span className="text-[10px] text-[var(--color-text-tertiary)]">
+                    <span className="text-caption text-[var(--color-text-tertiary)]">
                       {catUnread}
                     </span>
                   )}
@@ -304,18 +319,18 @@ export default function FeedSidebar() {
                       aria-label={feed.title ?? feed.url}
                       items={[
                         {
-                          label: '编辑订阅',
+                          label: t('rss.editFeed'),
                           icon: <Pencil />,
                           onSelect: () => openEditDialog(feed.id),
                         },
                         {
-                          label: '全部已读',
+                          label: t('rss.markAllRead'),
                           icon: <CheckCheck />,
                           onSelect: () => markAllRead(feed.id),
                         },
                         'separator',
                         {
-                          label: '删除订阅',
+                          label: t('rss.deleteFeed'),
                           icon: <Trash2 />,
                           destructive: true,
                           onSelect: () => deleteFeed(feed.id),
@@ -342,26 +357,28 @@ export default function FeedSidebar() {
         onOpenChange={(next) => {
           if (!next) setEditingFeed(null);
         }}
-        title="编辑订阅"
+        title={t('rss.editFeed')}
         footer={
           <>
             <Button variant="glass" onClick={() => setEditingFeed(null)}>
-              取消
+              {t('common.cancel')}
             </Button>
             <Button variant="filled" onClick={handleSaveEdit}>
-              保存
+              {t('rss.save')}
             </Button>
           </>
         }
       >
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <label className="text-xs text-[var(--color-text-secondary)]">标题</label>
+            <label className="text-xs text-[var(--color-text-secondary)]">
+              {t('rss.titleLabel')}
+            </label>
             <Input
               type="text"
               value={editTitle}
               onValueChange={setEditTitle}
-              placeholder="订阅源标题"
+              placeholder={t('rss.feedTitlePlaceholder')}
             />
           </div>
           <div className="space-y-1.5">
@@ -374,10 +391,12 @@ export default function FeedSidebar() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-[var(--color-text-secondary)]">分类</label>
+            <label className="text-xs text-[var(--color-text-secondary)]">
+              {t('rss.category')}
+            </label>
             <Combobox
               items={[
-                { value: '', label: '未分类' },
+                { value: '', label: t('rss.uncategorized') },
                 ...categories.map((cat) => ({ value: String(cat.id), label: cat.name })),
               ]}
               value={String(editCategoryId ?? '')}
@@ -430,7 +449,7 @@ function FeedItem({
       />
       <span className="flex-1 text-left truncate">{feed.title ?? hostname}</span>
       {(feed.unread_count ?? 0) > 0 && (
-        <span className="px-1.5 py-0.5 text-[10px] font-medium rounded-full bg-[var(--color-blue-500)]/15 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] shrink-0">
+        <span className="px-1.5 py-0.5 text-caption font-medium rounded-full bg-[var(--color-blue-500)]/15 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] shrink-0">
           {feed.unread_count}
         </span>
       )}

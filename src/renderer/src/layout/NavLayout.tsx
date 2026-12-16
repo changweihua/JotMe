@@ -170,7 +170,7 @@ export default function NavLayout() {
           {/* -- Top: brand + trigger -- */}
           <SidebarHeader>
             <div className="flex items-center justify-between gap-2">
-              {!collapsed && <span className="text-sm font-semibold truncate">工作台</span>}
+              {!collapsed && <span className="text-sm font-semibold truncate">{t('nav.workbench')}</span>}
               <SidebarTrigger />
             </div>
 
@@ -181,7 +181,7 @@ export default function NavLayout() {
               onClick={palette.open}
               className={`shrink-0 ${collapsed ? 'justify-center px-0' : 'w-full justify-start'}`}
               aria-label={t('commandPalette.openButton')}
-              title={`${t('commandPalette.openButton')} (${MOD_KEY_HINT})`}
+              aria-keyshortcuts={navigator.userAgent.includes('Mac') ? 'Meta+K' : 'Control+K'}
               icon={<Search aria-hidden="true" />}
             >
               {!collapsed && (
@@ -200,7 +200,7 @@ export default function NavLayout() {
             <SidebarContent>
               {sections.map((section) => (
                 <SidebarGroup key={section.id}>
-                  <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
+                  <SidebarGroupLabel>{t(section.labelKey)}</SidebarGroupLabel>
                   <SidebarGroupContent>
                     <SidebarMenu>
                       {section.items.map((item) => (

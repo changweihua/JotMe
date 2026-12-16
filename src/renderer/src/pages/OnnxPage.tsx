@@ -2,6 +2,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useONNXModel, getModelsByGroup, MODEL_GROUPS, ModelGroupId } from '../hooks/useONNXModel';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { useI18n } from '../stores/languageStore';
 import {
   Cpu,
   Download,
@@ -15,6 +16,7 @@ import {
   Zap,
   RotateCcw,
 } from 'lucide-react';
+import { Tooltip } from '../components/common/Tooltip';
 import { Button, Combobox, Progress, Spinner } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
@@ -55,20 +57,29 @@ function ModelPanel({
   isError: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useI18n();
   const modelsInGroup = useMemo(() => getModelsByGroup(selectedGroup), [selectedGroup]);
   const displayModel = pendingModel || currentModel;
 
   const statusMeta = isLoading
-    ? { label: '下载中', color: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400' }
+    ? {
+        label: t('localai.statusDownloading'),
+        color: 'bg-amber-500',
+        text: 'text-amber-600 dark:text-amber-400',
+      }
     : isGenerating
       ? {
-          label: '推理中',
+          label: t('onnx.statusRunning'),
           color: 'bg-[var(--color-blue-500)] animate-pulse',
           text: 'text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]',
         }
       : status === 'ready'
-        ? { label: '就绪', color: 'bg-green-500', text: 'text-green-600 dark:text-green-400' }
-        : { label: '待加载', color: 'bg-zinc-400', text: 'text-zinc-500' };
+        ? {
+            label: t('localai.statusReady'),
+            color: 'bg-green-500',
+            text: 'text-green-600 dark:text-green-400',
+          }
+        : { label: t('localai.statusIdle'), color: 'bg-zinc-400', text: 'text-zinc-500' };
 
   return (
     <div className="shrink-0 w-[280px] h-full border-r border-[var(--color-border)] surface-card flex flex-col overflow-hidden">
@@ -79,8 +90,10 @@ function ModelPanel({
             <Cpu size={16} className="text-white" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">本地 AI 推理</h2>
-            <p className="text-[11px] text-text-tertiary">ONNX + WebGPU</p>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
+              {t('onnx.title')}
+            </h2>
+            <p className="text-caption text-text-tertiary">ONNX + WebGPU</p>
           </div>
         </div>
       </div>
@@ -89,7 +102,7 @@ function ModelPanel({
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
           <span className="text-xs text-zinc-500 dark:text-text-tertiary flex items-center gap-1.5">
-            <Zap size={12} /> 运行状态
+            <Zap size={12} /> {t('localai.runStatus')}
           </span>
           <span className={`text-xs font-medium flex items-center gap-1.5 ${statusMeta.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.color}`} />
@@ -101,10 +114,10 @@ function ModelPanel({
         {!IS_WEBGPU_AVAILABLE && (
           <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/50">
             <p className="text-xs font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-              <AlertTriangle size={12} /> 未检测到 WebGPU
+              <AlertTriangle size={12} /> {t('localai.webgpuMissing')}
             </p>
-            <p className="text-[11px] text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
-              将回退到 WASM 模式，速度较慢。建议使用 Chrome/Edge 113+。
+            <p className="text-caption text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
+              {t('localai.webgpuFallback')}
             </p>
           </div>
         )}
@@ -112,7 +125,7 @@ function ModelPanel({
         {/* 量级分组 */}
         <div>
           <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
-            量级分组
+            {t('onnx.groupLabel')}
           </label>
           <Combobox
             value={selectedGroup}
@@ -125,7 +138,7 @@ function ModelPanel({
         {/* 具体模型 */}
         <div>
           <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
-            具体模型
+            {t('localai.modelLabel')}
           </label>
           <Combobox
             value={displayModel}
@@ -134,7 +147,7 @@ function ModelPanel({
             items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
           />
           <p
-            className="mt-1.5 text-[10px] text-text-tertiary truncate"
+            className="mt-1.5 text-caption text-text-tertiary truncate"
             title={currentModel}
           >
             {currentModel}
@@ -147,11 +160,11 @@ function ModelPanel({
             <div className="flex items-center gap-1.5 mb-2">
               <Download size={12} className="text-violet-500" />
               <span className="text-xs font-medium text-violet-600 dark:text-violet-400">
-                加载模型中... {Math.round(overallProgress)}%
+                {t('localai.loadingModel', { n: Math.round(overallProgress) })}
               </span>
             </div>
             <Progress
-              aria-label="加载进度"
+              aria-label={t('localai.progress')}
               value={Math.min(overallProgress, 100)}
               max={100}
               className="w-full max-w-none! h-1.5! rounded-full! bg-violet-100! dark:bg-violet-900/40! [&_.lg-progress-fill]:bg-violet-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
@@ -161,7 +174,7 @@ function ModelPanel({
                 {progressItems.map((item) => (
                   <div
                     key={item.file}
-                    className="flex justify-between text-[10px] text-violet-500/80 dark:text-violet-400/70"
+                    className="flex justify-between text-caption text-violet-500/80 dark:text-violet-400/70"
                   >
                     <span className="truncate max-w-[160px]">{item.file.split('/').pop()}</span>
                     <span>{Math.round(item.progress)}%</span>
@@ -175,19 +188,20 @@ function ModelPanel({
         {/* 错误 */}
         {isError && error && (
           <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200/70 dark:border-red-800/50">
-            <p className="text-xs font-medium text-red-600 dark:text-red-400">加载失败</p>
-            <p className="text-[11px] text-red-500/90 dark:text-red-400/80 mt-1 break-all">
+            <p className="text-xs font-medium text-red-600 dark:text-red-400">{t('localai.loadFailed')}</p>
+            <p className="text-caption text-red-500/90 dark:text-red-400/80 mt-1 break-all">
               {error}
             </p>
-            <p className="text-[10px] text-red-400/70 mt-1.5">可尝试切换镜像或更换模型</p>
+            <p className="text-caption text-red-400/70 mt-1.5">{t('localai.loadFailedHint')}</p>
             <Button
               variant="filled"
               className="mt-2 w-full"
               icon={<RotateCcw />}
               disabled={isLoading}
+              loading={isLoading}
               onClick={onRetry}
             >
-              重试加载
+              {t('localai.retry')}
             </Button>
           </div>
         )}
@@ -195,8 +209,8 @@ function ModelPanel({
 
       {/* 底部状态栏 */}
       <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)]">
-        <p className="text-[10px] text-text-tertiary text-center">
-          WebGPU {IS_WEBGPU_AVAILABLE ? '已启用' : '未支持'} · {status}
+        <p className="text-caption text-text-tertiary text-center">
+          WebGPU {IS_WEBGPU_AVAILABLE ? t('localai.webgpuOn') : t('localai.webgpuOff')} · {status}
         </p>
       </div>
     </div>
@@ -205,6 +219,7 @@ function ModelPanel({
 
 // ---------- 右侧：对话区 ----------
 function ResultBlock({ content, cursor }: { content: string; cursor?: boolean }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(content);
@@ -213,13 +228,14 @@ function ResultBlock({ content, cursor }: { content: string; cursor?: boolean })
   };
   return (
     <div className="group relative surface-card p-3.5">
-      <Button
-        icon={copied ? <Check className="text-green-500" /> : <Copy />}
-        aria-label="复制"
-        title="复制"
-        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-        onClick={copy}
-      />
+      <Tooltip label={t('onnx.copy')} className="absolute top-2 right-2">
+        <Button
+          icon={copied ? <Check className="text-green-500" /> : <Copy />}
+          aria-label={t('onnx.copy')}
+          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          onClick={copy}
+        />
+      </Tooltip>
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800 dark:text-zinc-100 pr-6">
         {content}
         {cursor && (
@@ -247,6 +263,8 @@ function OnnxPageContent() {
     isError,
     retry,
   } = useONNXModel();
+
+  const { t } = useI18n();
 
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -304,7 +322,7 @@ function OnnxPageContent() {
           if (text.startsWith(userMsg.content)) {
             text = text.slice(userMsg.content.length).trimStart();
           }
-          return { ...m, content: text || '（模型未返回内容）' };
+          return { ...m, content: text || t('onnx.emptyReply') };
         }),
       );
       // 记录 ONNX 推理用量
@@ -328,7 +346,7 @@ function OnnxPageContent() {
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === assistantId ? { ...m, content: `❌ 推理失败：${(err as Error).message}` } : m,
+          m.id === assistantId ? { ...m, content: t('onnx.failed', { msg: (err as Error).message }) } : m,
         ),
       );
       try {
@@ -351,7 +369,7 @@ function OnnxPageContent() {
     } finally {
       setStreamingId(null);
     }
-  }, [input, isReady, isGenerating, generateStream, currentModel]);
+  }, [input, isReady, isGenerating, generateStream, currentModel, t]);
 
   const modelName = useMemo(
     () =>
@@ -390,19 +408,20 @@ function OnnxPageContent() {
               {modelName}
             </span>
             {isReady && (
-              <span className="shrink-0 px-1.5 py-0.5 bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-[10px] font-medium rounded-full">
-                已就绪
+              <span className="shrink-0 px-1.5 py-0.5 bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-caption font-medium rounded-full">
+                {t('ocr.ready')}
               </span>
             )}
           </div>
           {messages.length > 0 && (
-            <Button
-              icon={<Trash2 />}
-              aria-label="清空对话"
-              title="清空对话"
-              className="shrink-0"
-              onClick={() => setMessages([])}
-            />
+            <Tooltip label={t('onnx.clearChat')}>
+              <Button
+                icon={<Trash2 />}
+                aria-label={t('onnx.clearChat')}
+                className="shrink-0"
+                onClick={() => setMessages([])}
+              />
+            </Tooltip>
           )}
         </div>
 
@@ -414,11 +433,11 @@ function OnnxPageContent() {
                 <Cpu size={28} className="text-white" />
               </div>
               <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-1.5">
-                本地 AI 推理
+                {t('onnx.title')}
               </h2>
               <p className="text-sm text-zinc-500 dark:text-text-tertiary max-w-sm leading-relaxed">
-                模型完全运行在本地浏览器内（WebGPU 加速），数据不出设备。
-                在左侧选择模型，首次使用需下载权重文件。
+                {t('onnx.introDesc')}
+                {t('onnx.introHint')}
               </p>
             </div>
           ) : (
@@ -452,7 +471,7 @@ function OnnxPageContent() {
                       <div className="inline-flex items-center gap-2 surface-card px-3.5 py-2.5">
                         <Spinner size="sm" className="text-violet-500" />
                         <span className="text-xs text-text-tertiary">
-                          {loadingMessage || '推理中...'}
+                          {loadingMessage || t('onnx.generating')}
                         </span>
                       </div>
                     )}
@@ -469,6 +488,7 @@ function OnnxPageContent() {
           <div className="flex items-end gap-2 max-w-3xl mx-auto">
             <textarea
               ref={textareaRef}
+              aria-label={t('onnx.inputAria')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
@@ -479,10 +499,10 @@ function OnnxPageContent() {
               }}
               placeholder={
                 isReady
-                  ? '输入问题... (Enter 发送)'
+                  ? t('onnx.placeholder')
                   : isLoading
-                    ? '模型加载中...'
-                    : '请先等待模型加载完成'
+                    ? t('onnx.placeholderLoading')
+                    : t('onnx.placeholderWait')
               }
               disabled={!isReady || isGenerating}
               rows={1}
@@ -497,7 +517,7 @@ function OnnxPageContent() {
             <Button
               variant="filled"
               icon={<Send />}
-              aria-label="发送"
+              aria-label={t('onnx.send')}
               className="shrink-0"
               disabled={!isReady || isGenerating || !input.trim()}
               loading={isGenerating}

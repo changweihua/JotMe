@@ -847,7 +847,7 @@ function SettingsPage(): ReactNode {
           <div className="flex h-full min-h-0 flex-col gap-4 lg:flex-row lg:gap-5">
             <aside className="shrink-0 lg:w-52">
               <div className="surface-card flex h-full min-h-0 flex-col p-2">
-                <p className="hidden px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-text-tertiary lg:block">
+                <p className="hidden px-2 py-2 text-caption font-semibold uppercase tracking-wider text-text-tertiary lg:block">
                   {t('settings.title')}
                 </p>
                 <nav
@@ -856,7 +856,7 @@ function SettingsPage(): ReactNode {
                 >
                   {SETTINGS_NAV.map((group) => (
                     <div key={group.id} className="lg:mb-2">
-                      <p className="hidden px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-tertiary lg:block">
+                      <p className="hidden px-2 py-1 text-caption font-semibold uppercase tracking-wider text-text-tertiary lg:block">
                         {t(group.labelKey)}
                       </p>
                       <SidebarMenu className="flex gap-0.5 lg:flex-col">

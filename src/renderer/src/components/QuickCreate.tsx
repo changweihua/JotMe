@@ -42,6 +42,12 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
     (mode === 'log' ? logInputRef : taskInputRef).current?.focus();
   }, [mode]);
 
+  // 关闭后把焦点还给打开前的元素（弹层焦点契约）
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    return () => previous?.focus?.({ preventScroll: true });
+  }, []);
+
   const handleSubmit = async (): Promise<void> => {
     const trimmed = value.trim();
     if (!trimmed) return;
@@ -87,7 +93,11 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-32" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-32"
+      onClick={onClose}
+      data-pointer-only="true"
+    >
       {/* Backdrop */}
       <Fade className="absolute inset-0 bg-black/20 dark:bg-black/55 backdrop-blur-[2px]" />
 
@@ -101,7 +111,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
       >
         {/* Mode toggle */}
         <SegmentedControlFill
-          aria-label="快速创建类型"
+          aria-label={t('quickCreate.typeAria')}
           items={[
             {
               value: 'log',
@@ -173,6 +183,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
               className="btn-bounce"
               onClick={handleSubmit}
               disabled={!value.trim() || submitting}
+              loading={submitting}
             >
               {mode === 'log' ? t('quick.submitLog') : t('common.add')}
             </Button>

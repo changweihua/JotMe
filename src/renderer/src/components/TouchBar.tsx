@@ -16,6 +16,7 @@
  * 背景按设置页的窗口材质（data-material）切换同一套预设。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../stores/languageStore';
 import { useLiquidGlass } from '../hooks/useLiquidGlass';
 import {
   BatteryCharging,
@@ -115,6 +116,7 @@ const sysIcon = (key: string, size = 15, className?: string): React.JSX.Element 
 };
 
 export default function TouchBar(): React.JSX.Element {
+  const { t } = useI18n();
   // 液态玻璃镜面高光跟随：ref 直写 CSS 变量 + rAF 节流，零重渲染
   const {
     ref: panelGlassRef,
@@ -401,12 +403,12 @@ export default function TouchBar(): React.JSX.Element {
     try {
       const next = await window.touchbarApi.setPinned(!pinned);
       setPinned(next);
-      showFeedback(next ? '已置顶' : '已取消置顶');
+      showFeedback(next ? t('tb.pinned') : t('tb.unpinned'));
     } catch (e: unknown) {
       console.warn('[TouchBar] 切换置顶失败', e);
-      showFeedback('切换置顶失败', 'warn');
+      showFeedback(t('tb.pinFailed'), 'warn');
     }
-  }, [pinned, showFeedback]);
+  }, [pinned, showFeedback, t]);
 
   // ── 系统项点击 ──
   const handleToggleWifi = async (): Promise<void> => {
@@ -415,9 +417,9 @@ export default function TouchBar(): React.JSX.Element {
     const r = await window.touchbarApi.toggleWifi();
     setTogglingWifi(false);
     if (r.needsSettings) {
-      showFeedback(r.message || '切换 Wi-Fi 需要权限', 'warn');
+      showFeedback(r.message || t('tb.wifiPermission'), 'warn');
     } else {
-      showFeedback(r.enabled ? 'Wi-Fi 已开启' : 'Wi-Fi 已关闭');
+      showFeedback(r.enabled ? t('tb.wifiOn') : t('tb.wifiOff'));
     }
   };
 
@@ -427,9 +429,9 @@ export default function TouchBar(): React.JSX.Element {
     const r = await window.touchbarApi.toggleBluetooth();
     setTogglingBt(false);
     if (r.needsSettings) {
-      showFeedback(r.message || '切换蓝牙需要权限', 'warn');
+      showFeedback(r.message || t('tb.bluetoothPermission'), 'warn');
     } else {
-      showFeedback(r.enabled ? '蓝牙已开启' : '蓝牙已关闭');
+      showFeedback(r.enabled ? t('tb.bluetoothOn') : t('tb.bluetoothOff'));
     }
   };
 
@@ -446,10 +448,10 @@ export default function TouchBar(): React.JSX.Element {
       const r = await window.touchbarApi.brightnessStep(delta);
       setBrightnessBusy(false);
       if (!r.supported) {
-        showFeedback('当前显示器不支持亮度调节', 'warn');
+        showFeedback(t('tb.brightnessUnsupported'), 'warn');
       }
     },
-    [brightnessBusy, showFeedback],
+    [brightnessBusy, showFeedback, t],
   );
 
   // ── 拖拽：底栏空白处 mousedown → 全局 mousemove/mouseup ──
@@ -602,7 +604,9 @@ export default function TouchBar(): React.JSX.Element {
     const key = item.key;
     const isProgram = item.type === 'program';
     // 内置入口用共享元数据里的短标签；自定义程序保留用户填写的名称
-    const label = isProgram ? item.label : (WIDGET_ICON_META[key]?.shortLabel ?? item.label);
+    const meta = WIDGET_ICON_META[key];
+    // 内置入口用共享元数据里的短标签（词条），自定义程序保留用户填写的名称
+    const label = isProgram ? item.label : meta ? t(meta.shortLabelKey) : item.label;
     return (
       <button
         className="touchbar-app-btn"
@@ -653,7 +657,7 @@ export default function TouchBar(): React.JSX.Element {
             {shownAppItems.length > 0 ? (
               shownAppItems.map(renderAppItem)
             ) : (
-              <span className="touchbar-panel-empty">展开面板暂无入口，请在设置中开启</span>
+              <span className="touchbar-panel-empty">{t('tb.panelEmpty')}</span>
             )}
           </div>
         )}
@@ -676,7 +680,7 @@ export default function TouchBar(): React.JSX.Element {
           <div className="touchbar-flex-spacer" />
           <button
             className={`touchbar-expand-btn touchbar-pin-btn${pinned ? ' is-pinned' : ''}`}
-            aria-label={pinned ? '取消置顶' : '置顶'}
+            aria-label={pinned ? t('tb.unpinAria') : t('tb.pinAria')}
             aria-pressed={pinned}
             onClick={() => void handleTogglePin()}
           >
@@ -684,7 +688,7 @@ export default function TouchBar(): React.JSX.Element {
           </button>
           <button
             className="touchbar-expand-btn"
-            aria-label={expanded ? '收起' : '展开'}
+            aria-label={expanded ? t('tb.collapseAria') : t('tb.expandAria')}
             onClick={() => window.touchbarApi.toggleExpand()}
           >
             {expanded ? <ChevronDown size={15} /> : <ChevronUp size={15} />}

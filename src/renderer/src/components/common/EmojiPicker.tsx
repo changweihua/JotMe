@@ -272,7 +272,6 @@ export function EmojiPicker({
           ref={triggerRef}
           variant="glass"
           size={size}
-          className={size === 'sm' ? '[--lg-control-size:24px]' : undefined}
           onClick={() => setOpen((value) => !value)}
           disabled={disabled}
           aria-label={ariaLabel}

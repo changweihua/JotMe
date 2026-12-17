@@ -1092,7 +1092,7 @@ function WorkLogPage(): ReactNode {
             }`}
           />
           {/* 表情与附件按钮始终相对输入框垂直居中 */}
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+          <div className="worklog-input-actions absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
             <EmojiPicker
               ariaLabel={t('worklog.addEmoji')}
               size="sm"
@@ -1102,7 +1102,6 @@ function WorkLogPage(): ReactNode {
               <Button
                 variant="glass"
                 size="sm"
-                className="[--lg-control-size:24px]"
                 type="button"
                 onClick={handlePickFile}
                 aria-label={t('worklog.addAttachment')}
@@ -1111,7 +1110,7 @@ function WorkLogPage(): ReactNode {
             </Tooltip>
           </div>
           {input.length > 0 && (
-            <span className="pointer-events-none absolute bottom-1.5 right-[62px] text-caption tabular-nums text-text-tertiary">
+            <span className="pointer-events-none absolute bottom-1.5 right-[68px] text-caption tabular-nums text-text-tertiary">
               {t('worklog.inputStats', {
                 lines: input.split('\n').length,
                 chars: Array.from(input).length,

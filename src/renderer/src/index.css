@@ -1591,7 +1591,13 @@ body,
 .surface-input.worklog-input {
   min-height: var(--app-ctl-h);
   border-radius: calc(var(--app-ctl-h) / 2);
-  padding: 7px 72px 7px 14px;
+  padding: 7px 78px 7px 14px;
+}
+
+/* 日志输入框内嵌图标按钮：24px（glisse sm 是 28px），选择器特异性需高于
+   .lg-button[data-size='sm'] 才能覆盖其 --lg-control-size */
+.worklog-input-actions .lg-button {
+  --lg-control-size: 24px;
 }
 
 /* Portal 菜单（OverlayMenu）：挂到 body 后从触发钮方向轻微放大浮现 */

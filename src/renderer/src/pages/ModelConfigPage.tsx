@@ -16,6 +16,7 @@ import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
 import { useToast } from '../components/Toast';
 import { useConfirmDialog } from '../components/common/ConfirmDialog';
+import { EmptyState } from '../components/common/EmptyState';
 import { useThemeStore } from '../stores/themeStore';
 import { useI18n } from '../stores/languageStore';
 import { recoverConfigs } from '../lib/chat-storage';
@@ -211,7 +212,7 @@ const BILLING_ICONS: Record<string, typeof Hash> = { calls: Hash, tokens: Coins,
 
 // ── 通用样式 ──
 const inputCls =
-  'w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-[var(--color-blue-400)] surface-input dark:text-zinc-100';
+  'w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-[var(--color-blue-400)] surface-input ';
 const monoCls = `${inputCls} font-mono`;
 
 // ── 计费类型选择器 ──
@@ -264,7 +265,7 @@ function ChatEditForm({
         {/* Provider 类型选择器 — 新增和编辑均显示，点击可切换 */}
         {
           <div className="mb-4">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-2">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-2">
               {t('model.providerType')}
             </label>
             <RadioGroup
@@ -276,7 +277,7 @@ function ChatEditForm({
                 value: p.key,
                 label: (
                   <span
-                    className={`prov-option flex items-center gap-2 px-3 py-2 min-h-[var(--lg-control-size)] text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
+                    className={`prov-option flex items-center gap-2 px-3 py-2 min-h-[var(--lg-control-size)] text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-text  hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
                   >
                     <Icon icon={p.icon} className="w-5 h-5 shrink-0" />
                     <span className="truncate">{p.name}</span>
@@ -294,7 +295,7 @@ function ChatEditForm({
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.name')}
             </label>
             <Input
@@ -304,7 +305,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.modelName')}
             </label>
             <Input
@@ -316,7 +317,7 @@ function ChatEditForm({
           </div>
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
             {t('model.apiUrl')}
           </label>
           <Input
@@ -327,7 +328,7 @@ function ChatEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
             API Key
           </label>
           <Input
@@ -341,7 +342,7 @@ function ChatEditForm({
         <div className="mb-3">
           <label
             htmlFor="chat-headers"
-            className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1"
+            className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1"
           >
             {t('model.customHeaders')}
           </label>
@@ -356,7 +357,7 @@ function ChatEditForm({
         </div>
         <div className="grid grid-cols-4 gap-3 mb-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               Temperature
             </label>
             <Input
@@ -372,7 +373,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               Max Tokens
             </label>
             <Input
@@ -385,7 +386,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               Top P
             </label>
             <Input
@@ -399,7 +400,7 @@ function ChatEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               Top K
             </label>
             <Input
@@ -415,7 +416,7 @@ function ChatEditForm({
         <div className="mb-3">
           <label
             htmlFor="chat-system-prompt"
-            className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1"
+            className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1"
           >
             {t('model.systemPrompt')}
           </label>
@@ -429,7 +430,7 @@ function ChatEditForm({
           />
         </div>
         <div className="flex items-center gap-3 mb-3">
-          <label className="text-xs font-medium text-zinc-600 dark:text-text-tertiary">
+          <label className="text-xs font-medium text-text-secondary dark:text-text-tertiary">
             {t('model.stream')}
           </label>
           <Switch
@@ -437,12 +438,14 @@ function ChatEditForm({
             onCheckedChange={(next) => onChange({ ...editing, stream: next })}
             aria-label={t('model.stream')}
           />
-          <span className="text-xs text-text-tertiary">{t(editing.stream ? 'model.on' : 'model.off')}</span>
+          <span className="text-xs text-text-tertiary">
+            {t(editing.stream ? 'model.on' : 'model.off')}
+          </span>
         </div>
 
         {/* 计费类型 */}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1.5">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1.5">
             {t('model.billing')}
           </label>
           <BillingTypeSelector
@@ -454,7 +457,7 @@ function ChatEditForm({
         {/* 配额限制 */}
         {editing.billingType === 'calls' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.dailyLimit')}
             </label>
             <Input
@@ -470,7 +473,7 @@ function ChatEditForm({
         )}
         {editing.billingType === 'tokens' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.monthlyTokens')}
             </label>
             <Input
@@ -485,7 +488,7 @@ function ChatEditForm({
           </div>
         )}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
             {t('model.quotaGroup')}
           </label>
           <Input
@@ -520,7 +523,7 @@ function EmbedEditForm({
         {/* Provider 类型选择器 — 新增和编辑均显示，点击可切换 */}
         {
           <div className="mb-4">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-2">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-2">
               {t('model.providerType')}
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -528,7 +531,7 @@ function EmbedEditForm({
                 <button
                   key={`${p.key}-${i}`}
                   onClick={() => handleProviderSelect(p)}
-                  className={`flex items-center gap-2 px-3 py-2 min-h-[var(--lg-control-size)] text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-zinc-700 dark:text-zinc-300 hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
+                  className={`flex items-center gap-2 px-3 py-2 min-h-[var(--lg-control-size)] text-xs rounded-lg border transition ${editing.provider === p.key ? 'border-[var(--color-blue-400)] dark:border-[var(--color-blue-600)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]' : 'border-[var(--color-border)] text-text  hover:border-[var(--color-blue-300)] dark:hover:border-[var(--color-blue-700)] hover:bg-[var(--color-blue-50)] dark:hover:bg-[var(--color-blue-900)]/20'}`}
                 >
                   <Icon icon={p.icon} className="w-5 h-5 shrink-0" />
                   <span className="truncate">{p.name}</span>
@@ -540,7 +543,7 @@ function EmbedEditForm({
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.name')}
             </label>
             <Input
@@ -550,7 +553,7 @@ function EmbedEditForm({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.modelName')}
             </label>
             <Input
@@ -562,7 +565,7 @@ function EmbedEditForm({
           </div>
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
             {t('model.dimension')}
           </label>
           <Input
@@ -574,7 +577,7 @@ function EmbedEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
             {t('model.apiUrl')}
           </label>
           <Input
@@ -587,7 +590,7 @@ function EmbedEditForm({
         <div className="mb-3">
           <label
             htmlFor="embed-headers"
-            className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1"
+            className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1"
           >
             {t('model.customHeaders')}
           </label>
@@ -601,7 +604,7 @@ function EmbedEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
             API Key
           </label>
           <Input
@@ -615,7 +618,7 @@ function EmbedEditForm({
 
         {/* 计费类型 */}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1.5">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1.5">
             {t('model.billing')}
           </label>
           <BillingTypeSelector
@@ -626,7 +629,7 @@ function EmbedEditForm({
 
         {editing.billingType === 'calls' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.dailyLimit')}
             </label>
             <Input
@@ -642,7 +645,7 @@ function EmbedEditForm({
         )}
         {editing.billingType === 'tokens' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+            <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
               {t('model.monthlyTokens')}
             </label>
             <Input
@@ -657,7 +660,7 @@ function EmbedEditForm({
           </div>
         )}
         <div className="mb-3">
-          <label className="block text-xs font-medium text-zinc-600 dark:text-text-tertiary mb-1">
+          <label className="block text-xs font-medium text-text-secondary dark:text-text-tertiary mb-1">
             {t('model.quotaGroup')}
           </label>
           <Input
@@ -711,8 +714,9 @@ export default function ModelConfigPage(): ReactNode {
         setEmbedConfigs(cfg.embeddingConfigs);
         setActiveEmbedId(cfg.activeEmbeddingConfigId || cfg.embeddingConfigs[0]?.id || '');
       }
-    } catch {
-      /* ignore */
+    } catch (err) {
+      // 不再静默：读取失败时页面会退回默认配置，必须留下可排查日志
+      console.error('[ModelConfigPage] 读取模型配置失败', err);
     }
 
     if (dbChatCount === 0) {
@@ -793,8 +797,8 @@ export default function ModelConfigPage(): ReactNode {
             activeEmbeddingConfigId: embList[0].id,
           });
         }
-      } catch {
-        /* ignore */
+      } catch (err) {
+        console.error('[ModelConfigPage] 旧版配置迁移失败', err);
       }
     }
   };
@@ -945,12 +949,8 @@ export default function ModelConfigPage(): ReactNode {
         <div className="surface-card h-full p-6">
           {/* 标题和 Tab */}
           <div className="mb-4">
-            <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-1">
-              {t('model.title')}
-            </h1>
-            <p className="text-xs text-text-tertiary mb-3">
-              {t('model.subtitle')}
-            </p>
+            <h1 className="text-lg font-semibold text-text mb-1">{t('model.title')}</h1>
+            <p className="text-xs text-text-tertiary mb-3">{t('model.subtitle')}</p>
 
             {/* Tab */}
             <SegmentedControlFill
@@ -980,7 +980,9 @@ export default function ModelConfigPage(): ReactNode {
                       {t(chatFilterCollapsed ? 'model.expandFilter' : 'model.collapseFilter')}
                     </Button>
                     {chatProviderFilter && (
-                      <span className="text-caption text-[var(--color-blue-500)]">{t('model.filtered')}</span>
+                      <span className="text-caption text-[var(--color-blue-500)]">
+                        {t('model.filtered')}
+                      </span>
                     )}
                   </div>
                   <div
@@ -1004,7 +1006,7 @@ export default function ModelConfigPage(): ReactNode {
                 </div>
 
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  <span className="text-sm font-medium text-text">
                     {t('model.listTitle')}
                     {chatProviderFilter && (
                       <span className="text-xs text-text-tertiary ml-2">
@@ -1026,11 +1028,14 @@ export default function ModelConfigPage(): ReactNode {
                 </div>
 
                 {filteredChat.length === 0 && !chatIsNew && (
-                  <p className="text-xs text-text-tertiary text-center py-4">
-                    {chatProviderFilter
-                      ? t('model.emptyFiltered', { name: getProviderName(chatProviderFilter) })
-                      : t('model.empty')}
-                  </p>
+                  <EmptyState
+                    size="compact"
+                    title={
+                      chatProviderFilter
+                        ? t('model.emptyFiltered', { name: getProviderName(chatProviderFilter) })
+                        : t('model.empty')
+                    }
+                  />
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2">
@@ -1046,7 +1051,10 @@ export default function ModelConfigPage(): ReactNode {
                                   setActiveChatId(c.id);
                                   (window as any).api?.models?.setActiveChat?.(c.id);
                                 },
-                                { pressed: activeChatId === c.id, label: t('model.setDefault', { name: c.name }) },
+                                {
+                                  pressed: activeChatId === c.id,
+                                  label: t('model.setDefault', { name: c.name }),
+                                },
                               ))}
                           className={`relative flex items-center gap-3 px-3 py-2.5 min-h-[100px] rounded-lg border transition cursor-pointer ${activeChatId === c.id ? 'border-[var(--color-blue-300)] dark:border-[var(--color-blue-700)] bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20' : 'border-zinc-200/50 dark:border-zinc-700/50 hover:bg-[var(--color-surface-inset)]'} ${isEditing ? 'ring-2 ring-[var(--color-blue-400)]/50' : ''}`}
                         >
@@ -1058,7 +1066,7 @@ export default function ModelConfigPage(): ReactNode {
                             />
                           )}
                           <div className="flex-1 min-w-0 space-y-1.5">
-                            <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all leading-tight">
+                            <span className="text-sm font-medium text-text break-all leading-tight">
                               {c.name || t('model.unnamed')}
                             </span>
                             <div className="text-caption text-text-tertiary truncate">
@@ -1069,7 +1077,7 @@ export default function ModelConfigPage(): ReactNode {
                                 {t('model.defaultBadge')}
                               </span>
                               {c.provider && (
-                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-caption font-medium rounded">
+                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-text-tertiary text-caption font-medium rounded">
                                   {getProviderName(c.provider)}
                                 </span>
                               )}
@@ -1083,7 +1091,7 @@ export default function ModelConfigPage(): ReactNode {
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <Tooltip label={t("model.edit")}>
+                            <Tooltip label={t('model.edit')}>
                               <Button
                                 variant="glass"
                                 aria-label={t('model.edit')}
@@ -1097,7 +1105,7 @@ export default function ModelConfigPage(): ReactNode {
                               />
                             </Tooltip>
                             {chatConfigs.length > 1 && (
-                              <Tooltip label={t("model.delete")}>
+                              <Tooltip label={t('model.delete')}>
                                 <Button
                                   destructive
                                   aria-label={t('model.delete')}
@@ -1135,7 +1143,9 @@ export default function ModelConfigPage(): ReactNode {
                       {t(embedFilterCollapsed ? 'model.expandFilter' : 'model.collapseFilter')}
                     </Button>
                     {embedProviderFilter && (
-                      <span className="text-caption text-[var(--color-blue-500)]">{t('model.filtered')}</span>
+                      <span className="text-caption text-[var(--color-blue-500)]">
+                        {t('model.filtered')}
+                      </span>
                     )}
                   </div>
                   <div
@@ -1159,7 +1169,7 @@ export default function ModelConfigPage(): ReactNode {
                 </div>
 
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                  <span className="text-sm font-medium text-text">
                     {t('model.listTitle')}
                     {embedProviderFilter && (
                       <span className="text-xs text-text-tertiary ml-2">
@@ -1181,11 +1191,14 @@ export default function ModelConfigPage(): ReactNode {
                 </div>
 
                 {filteredEmbed.length === 0 && !embedIsNew && (
-                  <p className="text-xs text-text-tertiary text-center py-4">
-                    {embedProviderFilter
-                      ? t('model.emptyFiltered', { name: getProviderName(embedProviderFilter) })
-                      : t('model.empty')}
-                  </p>
+                  <EmptyState
+                    size="compact"
+                    title={
+                      embedProviderFilter
+                        ? t('model.emptyFiltered', { name: getProviderName(embedProviderFilter) })
+                        : t('model.empty')
+                    }
+                  />
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2">
@@ -1210,7 +1223,7 @@ export default function ModelConfigPage(): ReactNode {
                             />
                           )}
                           <div className="flex-1 min-w-0 space-y-1.5">
-                            <span className="text-sm font-medium text-zinc-800 dark:text-zinc-200 break-all leading-tight">
+                            <span className="text-sm font-medium text-text break-all leading-tight">
                               {e.name || t('model.unnamed')}
                             </span>
                             <div className="text-caption text-text-tertiary truncate">
@@ -1223,7 +1236,7 @@ export default function ModelConfigPage(): ReactNode {
                                 {t('model.defaultBadge')}
                               </span>
                               {e.provider && (
-                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-text-tertiary text-caption font-medium rounded">
+                                <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-text-tertiary text-caption font-medium rounded">
                                   {getProviderName(e.provider)}
                                 </span>
                               )}
@@ -1237,7 +1250,7 @@ export default function ModelConfigPage(): ReactNode {
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <Tooltip label={t("model.edit")}>
+                            <Tooltip label={t('model.edit')}>
                               <Button
                                 variant="glass"
                                 aria-label={t('model.edit')}
@@ -1251,7 +1264,7 @@ export default function ModelConfigPage(): ReactNode {
                               />
                             </Tooltip>
                             {embedConfigs.length > 1 && (
-                              <Tooltip label={t("model.delete")}>
+                              <Tooltip label={t('model.delete')}>
                                 <Button
                                   destructive
                                   aria-label={t('model.delete')}

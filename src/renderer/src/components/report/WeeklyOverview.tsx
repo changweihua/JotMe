@@ -59,8 +59,10 @@ function SummaryCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-caption font-medium text-zinc-500 dark:text-text-tertiary">{label}</p>
-        <p className="text-2xl font-extrabold tabular-nums text-zinc-900 dark:text-zinc-100 leading-none mt-0.5">
+        <p className="text-caption font-medium text-text-tertiary">
+          {label}
+        </p>
+        <p className="text-2xl font-extrabold tabular-nums text-text leading-none mt-0.5">
           {value}
         </p>
       </div>
@@ -169,8 +171,8 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
   if (!report) {
     return (
       <FadeIn className="flex-1 min-h-0 surface-card p-10 text-center" delay={0.1}>
-        <CalendarRange className="w-10 h-10 mx-auto text-zinc-300 dark:text-zinc-600 mb-3" />
-        <p className="text-zinc-500 dark:text-text-tertiary text-sm">{t('reports.noData')}</p>
+        <CalendarRange className="w-10 h-10 mx-auto text-text-secondary mb-3" />
+        <p className="text-text-tertiary text-sm">{t('reports.noData')}</p>
       </FadeIn>
     );
   }
@@ -181,7 +183,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
       <FadeIn className="surface-card p-5" delay={0.1}>
         <div className="flex items-center gap-2 mb-4">
           <CalendarRange className="w-4 h-4 text-[var(--color-blue-500)]" />
-          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+          <h3 className="text-sm font-semibold text-text">
             {t('reports.period')}: {report.period.start} {t('common.to')} {report.period.end}
           </h3>
           <TTSButtons tts={tts} text={buildNarration(report)} className="ml-auto" />
@@ -223,7 +225,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
       {/* 高光时刻 */}
       {report.highlights.length > 0 && (
         <FadeIn className="surface-card p-5" delay={0.14}>
-          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-3 flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold text-text mb-3 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-amber-500" />
             {t('reports.highlights')}
           </h3>
@@ -242,7 +244,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
 
       {/* 每日明细 */}
       <FadeIn className="surface-card p-5" delay={0.18}>
-        <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
+        <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
           <Calendar className="w-4 h-4 text-violet-500" />
           {t('reports.dailyBreakdown')}
         </h3>
@@ -252,27 +254,24 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
               key={day.date}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5"
             >
-              <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums w-24 shrink-0">
+              <span className="text-sm font-semibold text-text tabular-nums w-24 shrink-0">
                 {day.date.slice(5)}
               </span>
-              <span className="text-xs text-zinc-500 dark:text-text-tertiary">
-                {t('stats.logLegend')}{' '}
-                <b className="text-zinc-700 dark:text-zinc-200">{day.logs}</b>
+              <span className="text-xs text-text-tertiary">
+                {t('stats.logLegend')} <b className="text-text">{day.logs}</b>
               </span>
-              <span className="text-xs text-zinc-500 dark:text-text-tertiary">
-                {t('stats.doneLegend')}{' '}
-                <b className="text-zinc-700 dark:text-zinc-200">{day.tasksDone}</b>
+              <span className="text-xs text-text-tertiary">
+                {t('stats.doneLegend')} <b className="text-text">{day.tasksDone}</b>
               </span>
-              <span className="text-xs text-zinc-500 dark:text-text-tertiary">
-                {t('reports.meetings')}{' '}
-                <b className="text-zinc-700 dark:text-zinc-200">{day.meetings}</b>
+              <span className="text-xs text-text-tertiary">
+                {t('reports.meetings')} <b className="text-text">{day.meetings}</b>
               </span>
               {day.topCategories.length > 0 && (
                 <span className="flex flex-wrap gap-1.5 ml-auto">
                   {day.topCategories.map((c) => (
                     <span
                       key={c.category}
-                      className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-caption text-zinc-600 dark:text-zinc-300"
+                      className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-caption text-text-secondary"
                     >
                       {c.category} · {c.count}
                     </span>

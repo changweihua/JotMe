@@ -62,7 +62,7 @@ export function StreamedMarkdown({
             </svg>
           </Button>
           {thinkOpen && (
-            <div className="px-3 pb-3 text-xs text-zinc-600 dark:text-text-tertiary leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
+            <div className="px-3 pb-3 text-xs text-text-secondary dark:text-text-tertiary leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto">
               {think}
             </div>
           )}

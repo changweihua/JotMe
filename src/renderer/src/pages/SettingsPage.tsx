@@ -872,7 +872,7 @@ function SettingsPage(): ReactNode {
                                 className={`flex items-center gap-2 px-2.5! py-2! min-h-[var(--lg-control-size)]! rounded-[var(--radius-md)]! text-sm! whitespace-nowrap transition-colors! ${
                                   active
                                     ? 'bg-[var(--color-blue-50)]! text-[var(--color-blue-700)]! dark:bg-[var(--color-blue-900)]/30! dark:text-[var(--color-blue-300)]! font-medium!'
-                                    : 'text-zinc-500! dark:text-text-tertiary! font-normal! hover:bg-zinc-500/[0.06]! dark:hover:bg-zinc-100/[0.04]!'
+                                    : 'text-text-tertiary! dark:text-text-tertiary! font-normal! hover:bg-zinc-500/[0.06]! dark:hover:bg-zinc-100/[0.04]!'
                                 }`}
                               >
                                 <Icon className="w-4! h-4! shrink-0 text-inherit!" />

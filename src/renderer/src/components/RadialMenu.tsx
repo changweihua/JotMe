@@ -639,7 +639,7 @@ export function RadialMenu(): ReactNode {
                   top: tipPos.y,
                   zIndex: 10,
                   transform: 'translate(-50%, -50%)',
-                  // 文字色改走 token：overlay 恒为浅玻璃，若留 dark:text-zinc-100，
+                  // 文字色改走 token：overlay 恒为浅玻璃，若留 ，
                   // 系统暗色（prefers-color-scheme）会让浅底配浅字 → 不可读
                   color: 'var(--color-radial-tooltip-text)',
                   background: 'var(--color-radial-tooltip-bg)',

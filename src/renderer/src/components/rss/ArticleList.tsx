@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { Star, Clock } from 'lucide-react';
 import { Button, ScrollArea, Spinner, Toolbar, ToolbarTitle } from 'glisse';
 import { useI18n } from '@/stores/languageStore';
+import { EmptyState } from '../common/EmptyState';
 
 function timeAgo(
   dateStr: string | null,
@@ -141,21 +142,18 @@ export default function ArticleList() {
             <Spinner className="text-[var(--color-text-tertiary)]" />
           </div>
         ) : articles.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-            <div className="w-10 h-10 rounded-full bg-[var(--color-surface-inset)] flex items-center justify-center mb-3">
-              <Clock className="w-5 h-5 text-[var(--color-text-tertiary)]" />
-            </div>
-            <p className="text-xs text-[var(--color-text-secondary)]">{t('rss.empty')}</p>
-            <p className="text-caption text-[var(--color-text-tertiary)] mt-1">
-              {t('rss.emptyHint')}
-            </p>
-          </div>
+          <EmptyState
+            icon={<Clock className="w-5 h-5" />}
+            title={t('rss.empty')}
+            description={t('rss.emptyHint')}
+            size="compact"
+          />
         ) : (
           articles.map((article) => (
             <Button
               key={article.id}
               onClick={() => setSelectedArticle(article.id)}
-              className="w-full text-left min-h-[var(--lg-control-size)] transition-colors cursor-pointer"
+              className="cv-auto w-full text-left min-h-[var(--lg-control-size)] transition-colors cursor-pointer"
               style={{
                 height: 'auto',
                 padding: '10px 12px',

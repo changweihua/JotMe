@@ -79,7 +79,12 @@ export const WIDGET_ICON_META: Record<string, WidgetIconMeta> = {
     tint: BRAND_TILE_TINT,
     shortLabelKey: 'tb.shortWorklog',
   },
-  task: { icon: ListTodo, brandIcon: BrandKanban, tint: BRAND_TILE_TINT, shortLabelKey: 'tb.shortTask' },
+  task: {
+    icon: ListTodo,
+    brandIcon: BrandKanban,
+    tint: BRAND_TILE_TINT,
+    shortLabelKey: 'tb.shortTask',
+  },
   meeting: {
     icon: CalendarDays,
     brandIcon: BrandCalendar,

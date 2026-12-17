@@ -129,6 +129,23 @@ const RULES = {
     title: '文字放在固定矮盒子（h-6 / h-7 / h-8）里',
     hint: '固定高度只留给图标与骨架；含文字的容器改 min-h-*，否则英文文案变长会被截断',
   },
+  rawPaletteColor: {
+    strict: true,
+    title: '普通背景上用调色板色值（text-zinc-*）而不是语义令牌',
+    hint: '浅色→text-text / text-text-secondary / text-text-tertiary，深色由令牌自动切换；仅同色实底（反色胶囊）可保留',
+  },
+  liveRegionMounted: {
+    strict: true,
+    min: 1,
+    title: '全局读屏播报区（LiveRegion）没有挂载',
+    hint: 'NavLayout 根部渲染一次 <LiveRegion />，异步流程节点通过 announce() 播报',
+  },
+  emptyStatePrimitive: {
+    strict: true,
+    min: 3,
+    title: '空态原语（EmptyState）使用不足',
+    hint: '「暂无数据 / 没有内容」统一用 components/common/EmptyState，至少 3 处页面接入',
+  },
 };
 
 // ===== 工具：提取字符串字面量 =====
@@ -254,6 +271,14 @@ function audit() {
       }
     }
 
+    // 6b. 调色板色值：普通背景上不允许出现 text-zinc-*（语义令牌已覆盖明暗）
+    //     同色实底（反色胶囊，如 bg-zinc-900 text-white）豁免。
+    src.split('\n').forEach((line, i) => {
+      if (!/\btext-zinc-\d+/.test(line)) return;
+      if (/\bbg-zinc-\d+/.test(line)) return;
+      hits.rawPaletteColor.push(`${rel}:${i + 1}`);
+    });
+
     // 7. 排版下限：任意 px 字号一律改用语义档位
     const tinyRe = /text-\[\d+px\]/g;
     let tinyMatch;
@@ -351,6 +376,19 @@ function audit() {
     if (/forced-colors:\s*active/.test(css)) hits.forcedColorsBranch.push(`${cssRel}:1`);
     if (/prefers-contrast:\s*more/.test(css)) hits.contrastMoreBranch.push(`${cssRel}:1`);
     if (/scroll-margin-block/.test(css)) hits.focusScrollMargin.push(`${cssRel}:1`);
+  }
+
+  // 18/19. 异步状态与空态原语：挂载点 + 页面接入数
+  const navFile = join(SCAN_ROOT, 'src', 'layout', 'NavLayout.tsx');
+  if (existsSync(navFile) && readFileSync(navFile, 'utf8').includes('<LiveRegion')) {
+    hits.liveRegionMounted.push('src/layout/NavLayout.tsx:1');
+  }
+  let emptyStateUses = 0;
+  for (const file of files) {
+    const src = readFileSync(file, 'utf8');
+    if (!/<EmptyState\b/.test(src)) continue;
+    emptyStateUses++;
+    hits.emptyStatePrimitive.push(relative(ROOT, file).replaceAll('\\', '/') + ':1');
   }
 
   return hits;

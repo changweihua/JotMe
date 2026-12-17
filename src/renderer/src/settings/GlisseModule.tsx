@@ -4,6 +4,7 @@ import { Button, SegmentedControl, Slider, Switch } from 'glisse';
 import { useGlisseStore, type GlisseSettings } from '../stores/glisseStore';
 import { SettingField, SettingsCard } from './ui';
 import type { SettingsController } from './types';
+import { formatDecimal } from '../lib/format';
 
 /**
  * Glisse 外观模块：玻璃质感、形状交互与侧栏尺寸。
@@ -29,7 +30,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
             />
           </SettingField>
           <SettingField
-            label={`${t('settings.glisseRimShine')}（${(settings.rimShine ?? 0.3).toFixed(2)}）`}
+            label={`${t('settings.glisseRimShine')}（${formatDecimal(settings.rimShine ?? 0.3, 2)}）`}
           >
             <Slider
               min={0}
@@ -40,7 +41,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
             />
           </SettingField>
           <SettingField
-            label={`${t('settings.glisseDispersion')}（${(settings.dispersion ?? 0.6).toFixed(2)}）`}
+            label={`${t('settings.glisseDispersion')}（${formatDecimal(settings.dispersion ?? 0.6, 2)}）`}
             help={t('settings.glisseDispersionHelp')}
           >
             <Slider

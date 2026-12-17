@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
-import mermaid from 'mermaid';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { ExternalLink, Star, Clock, User, FileDown, Hash } from 'lucide-react';
@@ -9,10 +8,12 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import 'highlight.js/styles/github.css';
 import { useI18n, translate, useLanguageStore } from '@/stores/languageStore';
+import { formatDateTime } from '@/lib/format';
+import type { ResolvedLanguage } from '@/lib/i18n';
 
-function formatDate(dateStr: string | null): string {
+function formatDate(dateStr: string | null, lang?: ResolvedLanguage): string {
   if (!dateStr) return '';
-  return new Date(dateStr).toLocaleString();
+  return formatDateTime(dateStr, lang);
 }
 
 function isExternalLink(href: string | undefined): boolean {
@@ -32,7 +33,22 @@ function uniqueSlug(text: string): string {
 }
 
 // ── Mermaid Diagram ──
-let mermaidInitialized = false;
+// 按需加载：mermaid 连同 elk 布局约 4.9MB，只有文章里真的出现图表时才拉取
+type MermaidModule = typeof import('mermaid').default;
+let mermaidInstance: MermaidModule | null = null;
+
+async function loadMermaid(isDark: boolean): Promise<MermaidModule> {
+  if (!mermaidInstance) {
+    const mod = await import('mermaid');
+    mermaidInstance = mod.default;
+  }
+  mermaidInstance.initialize({
+    startOnLoad: false,
+    theme: isDark ? 'dark' : 'default',
+    securityLevel: 'loose',
+  });
+  return mermaidInstance;
+}
 
 function MermaidDiagram({ code }: { code: string }) {
   const { t } = useI18n();
@@ -42,21 +58,18 @@ function MermaidDiagram({ code }: { code: string }) {
     if (!containerRef.current) return;
 
     const isDark = document.body.classList.contains('dark');
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: isDark ? 'dark' : 'default',
-      securityLevel: 'loose',
-    });
 
     const renderDiagram = async () => {
       if (!containerRef.current) return;
       try {
+        const mermaid = await loadMermaid(isDark);
         const id = `mermaid-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const { svg } = await mermaid.render(id, code.trim());
         if (containerRef.current) {
           containerRef.current.innerHTML = svg;
         }
-      } catch {
+      } catch (err) {
+        console.error('[ArticleReader] Mermaid 渲染失败', err);
         if (containerRef.current) {
           containerRef.current.innerHTML = `<pre style="color: var(--color-error); padding: 12px; background: var(--color-error-subtle); border-radius: 6px;">${t('rss.mermaidError')}</pre>`;
         }
@@ -305,7 +318,7 @@ const components = {
 };
 
 export default function ArticleReader() {
-  const { t } = useI18n();
+  const { t, resolvedLanguage } = useI18n();
   const { articles, selectedArticleId, toggleStar } = useRssStore(
     useShallow((s) => ({
       articles: s.articles,
@@ -413,7 +426,7 @@ export default function ArticleReader() {
           {article.published_at && (
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
-              {formatDate(article.published_at)}
+              {formatDate(article.published_at, resolvedLanguage)}
             </span>
           )}
         </div>

@@ -62,7 +62,7 @@ export function ScrollToTopButton({
                                            px-3 py-1.5 rounded-lg
                                            text-xs font-medium whitespace-nowrap
                                            pointer-events-none
-                                           text-zinc-700 dark:text-zinc-200
+                                           text-text 
                                            bg-white dark:bg-zinc-800
                                            border border-[var(--color-border)]
                                            shadow-lg"

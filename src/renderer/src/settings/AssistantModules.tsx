@@ -4,6 +4,7 @@ import { Button, Combobox, Slider } from 'glisse';
 import { TTS_PITCH_RANGE, TTS_RATE_RANGE, TTS_VOLUME_RANGE } from '../hooks/useTTS';
 import { SettingsCard, SettingField, SettingRow, TextAction, Toggle } from './ui';
 import type { SettingsController } from './types';
+import { formatDecimal } from '../lib/format';
 
 /** 报告偏好：报告语言、风格、系统提示词与输出模板 */
 export function ReportModule({ c }: { c: SettingsController }): ReactNode {
@@ -59,7 +60,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
             onChange={(e) => c.changeSystemPrompt(e.target.value)}
             onBlur={() => void c.blurSystemPrompt()}
             rows={8}
-            className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input dark:text-zinc-100 font-mono leading-relaxed resize-y"
+            className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input font-mono leading-relaxed resize-y"
           />
         </SettingField>
       </div>
@@ -83,7 +84,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
           onChange={(e) => c.changeReportTemplate(e.target.value)}
           onBlur={() => void c.blurReportTemplate()}
           rows={10}
-          className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input dark:text-zinc-100 font-mono leading-relaxed resize-y"
+          className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input font-mono leading-relaxed resize-y"
         />
       </SettingField>
     </SettingsCard>
@@ -117,7 +118,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsVolume')}</span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-text-tertiary">
+                <span className="text-xs tabular-nums text-text-tertiary">
                   {c.ttsVolume}%
                 </span>
               </span>
@@ -137,8 +138,8 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsRate')}</span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-text-tertiary">
-                  ×{(c.ttsRate / 100).toFixed(1)}
+                <span className="text-xs tabular-nums text-text-tertiary">
+                  ×{formatDecimal(c.ttsRate / 100, 1)}
                 </span>
               </span>
             }
@@ -157,8 +158,8 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsPitch')}</span>
-                <span className="text-xs tabular-nums text-zinc-500 dark:text-text-tertiary">
-                  ×{(c.ttsPitch / 100).toFixed(1)}
+                <span className="text-xs tabular-nums text-text-tertiary">
+                  ×{formatDecimal(c.ttsPitch / 100, 1)}
                 </span>
               </span>
             }

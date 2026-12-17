@@ -31,6 +31,7 @@ import {
 import { useI18n } from '../stores/languageStore';
 import WebGLFluid from '../components/WebGLFluid';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
+import { LiveRegion } from '../components/common/LiveRegion';
 import { useCommandPalette, MOD_KEY_HINT } from '../hooks/useCommandPalette';
 // 入口按钮样式与面板样式同源（面板本体由 lazy chunk 按需加载）
 import '../components/CommandPalette.css';
@@ -152,6 +153,8 @@ export default function NavLayout() {
 
   return (
     <div className="flex h-full">
+      {/* 全局读屏播报区：异步流程节点（识别/下载/生成完成）通过 announce() 写入 */}
+      <LiveRegion />
       {/* ===== Global Background Layers ===== */}
       <WebGLFluid opacity={0.04} speed={0.25} />
 
@@ -170,7 +173,9 @@ export default function NavLayout() {
           {/* -- Top: brand + trigger -- */}
           <SidebarHeader>
             <div className="flex items-center justify-between gap-2">
-              {!collapsed && <span className="text-sm font-semibold truncate">{t('nav.workbench')}</span>}
+              {!collapsed && (
+                <span className="text-sm font-semibold truncate">{t('nav.workbench')}</span>
+              )}
               <SidebarTrigger />
             </div>
 

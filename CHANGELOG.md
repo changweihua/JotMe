@@ -6,6 +6,9 @@
 
 ### 新增
 
+- ✨ feat: 新增空态原语 `EmptyState` — 统一图标、标题、说明与可选操作按钮，带 `role="status"` 供读屏器读出空态原因；日志页、历史报告、RSS 列表、日历待办/会议、模型配置过滤为空 5 处迁移接入
+- ✨ feat: 新增全局读屏播报区 `LiveRegion` — 提供 `announce(message, politeness)` 写入常驻 `sr-only` 区域，在 NavLayout 挂载一次；OCR 识别与 ONNX 生成完成/失败接入播报
+- ✨ feat: 日历弹层支持键盘导航 — 日期网格改用 roving tabindex，整月只占一个 Tab 停靠点；方向键按天移动、PageUp/PageDown 翻月、Home/End 跳周首末，跨月自动翻页，打开即聚焦已选日期
 - ✨ feat: 弹层入口统一到 usePopover — 新增 `usePopover` 原语，统一负责翻转/夹取定位、滚动跟随、点击外部与 Esc 关闭、关闭后回焦触发钮；菜单弹层、表情面板、日历弹层三处样板代码合并，选中后焦点不再丢失
 - ✨ feat: 滚动条与应用视觉统一 — 全局 `scrollbar-width: thin` + 30% 前景色滑块（与 glisse 同一套参数），消除 Windows 经典粗滚动条；聊天页与会话面板的消息流、RSS 文章列表改用 glisse `ScrollArea`，滚动时顶部内容渐隐
 - ✨ feat: 新增提示气泡原语 — `Tooltip` 用 span 包裹控件、气泡由 CSS 伪元素绘制（悬停或键盘聚焦 350ms 后出现，`prefers-reduced-motion` 下关闭过渡），不覆盖 glisse 玻璃高光；日历、聊天、OCR、ONNX、模型配置与 AI 面板的纯图标按钮去掉重复的原生 `title`，统一挂 `Tooltip`
@@ -46,6 +49,12 @@
 
 ### 变更
 
+- 🎈 perf: 长列表离屏渲染优化 — 新增 `.cv-auto`（`content-visibility: auto`）工具类，RSS 文章列表、聊天页与 AI 面板的消息行跳过视口外布局与绘制，打印时恢复可见
+- 🎈 perf: Mermaid 图表按需加载 — RSS 阅读器不再静态导入 `mermaid`，仅文章含图表时拉取（连带 2.68MB `elk` 布局 chunk 移出 RSS 首屏）
+- 🐳 chore: 模型配置页读取/迁移失败补日志 — 两处静默 `catch` 改为 `console.error`，Mermaid 渲染失败加入日志；其余 44 处空 catch 复核为有意兜底
+- 🐳 chore: 审计脚本新增异步状态与空态规则 — 增加 `liveRegionMounted` 与 `emptyStatePrimitive` 两条 strict 规则，规则数由 21 增至 23
+- 🌈 style: 次级文本色收口到语义令牌 — 596 处 `text-zinc-*` / `dark:text-zinc-*` 迁移为 `text-text` / `text-text-secondary` / `text-text-tertiary`，深色变体由令牌自动切换；审计新增 `rawPaletteColor` 规则（同色实底反色胶囊豁免），`text-zinc-*` 仅剩 1 处有意保留
+- 🦄 refactor: 数字与金额格式化统一 — 新增 `lib/format.ts`（千分位、固定小数、百分比、美元、日期时间、时分、体积），聊天页 Token 统计、AI 统计三表、统计页同比、OCR 置信度、设置页滑块数值、会话体积、RSS 时间、Touch Bar 时钟全部改走该入口，用户可见路径上 `toFixed()` 与无语言参数 `toLocaleString()` 清零
 - 🌈 style: 全站界面文案接入中英双语 — 日历页（含农历/节气/休班标记）、本地 AI 页（OCR、ONNX）、Touch Bar 卡片、AI 统计页、模型配置页，以及错误边界、流式 Markdown、返回顶部、Toast 等通用件共约 340 处硬编码中文改走 `i18n` 键，新增 `cal.*`/`stats.*`/`model.*`/`tb.*`/`ocr.*`/`onnx.*`/`localai.*`/`error.*` 等 261 条文案；节气、农历、节日等文化专名保留中文，Provider 品牌名改为语言中立写法（Zhipu AI / Qwen / Custom）
 - 🌈 style: Touch Bar 与侧栏导航文案接入双语 — Touch Bar 的置顶/Wi-Fi/蓝牙/亮度反馈、面板空态与按钮读屏标签，入口短标签改为词条键；侧栏四个分区标题与「工作台」走 `nav.*`
 - 🐳 chore: 审计脚本新增固定高度规则 — `textInFixedBox` 严格检查「12px 文字 + `h-6/h-7/h-8` 固定盒子」的组合（文字容器须用 `min-h-*`），规则数由 18 增至 19；盘点确认现存 34 处 `h-6/h-7/h-8` 全部是图标、骨架与装饰圆环，不含文字

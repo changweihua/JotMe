@@ -38,11 +38,11 @@ export default function FluidGlassPage() {
           <MouseReactiveTitle
             spotlightRadius={140}
             timeScale={0.8}
-            className="text-lg font-semibold text-zinc-900 dark:text-zinc-100"
+            className="text-lg font-semibold text-text"
           >
             {t('nav.fluidGlass') || '液态玻璃'}
           </MouseReactiveTitle>
-          <p className="text-sm text-zinc-500 dark:text-text-tertiary mt-1">
+          <p className="text-sm text-text-tertiary mt-1">
             Liquid Glass — Three.js + R3F + MeshTransmissionMaterial
           </p>
 

@@ -18,6 +18,7 @@ import { SolarTermPanel } from '../components/SolarTermPanel';
 import { getFestivalInfo } from '../lib/festival';
 import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import { useI18n } from '../stores/languageStore';
+import { EmptyState } from '../components/common/EmptyState';
 import {
   Plus,
   Trash2,
@@ -98,7 +99,9 @@ const CalendarPage: React.FC = () => {
   const selectedYear = selectedDate ? Number(selectedDate.dateStr.slice(0, 4)) : currentYear;
   const holidays = useHolidays(selectedYear);
   // 节假日数据来源（多源合并后每条记录带 source），由 UI 翻译成标签
-  const holidaySourceKey = selectedDate ? getHolidaySourceKey(holidays, selectedDate.dateStr) : null;
+  const holidaySourceKey = selectedDate
+    ? getHolidaySourceKey(holidays, selectedDate.dateStr)
+    : null;
 
   // ---------- 左侧日历联动：当月事件标记 ----------
   const [monthMarks, setMonthMarks] = useState<Record<string, EventMark>>({});
@@ -408,16 +411,18 @@ const CalendarPage: React.FC = () => {
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue-500)]" />
                     {t('cal.current')}
                   </h3>
-                  <p className="text-lg font-medium text-zinc-800 dark:text-zinc-100">
+                  <p className="text-lg font-medium text-text">
                     {selectedDate ? `${selectedDate.dateStr} ${weekDay}` : '\u00A0'}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-zinc-600 dark:text-text-tertiary">
+                  <p className="text-sm text-text-secondary dark:text-text-tertiary">
                     {selectedDate ? (
                       isHolidayDate(holidays, selectedDate.dateStr) ? (
                         <span className="text-red-500 dark:text-red-400">
-                          🏖️ {getHolidayName(holidays, selectedDate.dateStr) || t('cal.statutoryHoliday')}
+                          🏖️{' '}
+                          {getHolidayName(holidays, selectedDate.dateStr) ||
+                            t('cal.statutoryHoliday')}
                         </span>
                       ) : isWorkdaySwap(holidays, selectedDate.dateStr) ? (
                         <span className="text-emerald-600 dark:text-emerald-400">
@@ -435,7 +440,9 @@ const CalendarPage: React.FC = () => {
                           }
                         >
                           {festivalInfo.kind === 'jieqi' ? '🍃 ' : '🎉 '}
-                          {festivalInfo.kind === 'jieqi' ? t('cal.solarTerm') : t('cal.festival')} ·{' '}
+                          {festivalInfo.kind === 'jieqi'
+                            ? t('cal.solarTerm')
+                            : t('cal.festival')} ·{' '}
                           {festivalInfo.name}
                         </span>
                       ) : (
@@ -453,7 +460,7 @@ const CalendarPage: React.FC = () => {
                 </div>
               </div>
               {/* 当日概览 */}
-              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-zinc-500 dark:text-text-tertiary">
+              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-text-tertiary">
                 <span className="flex items-center gap-1">
                   <ListTodo size={13} />
                   {t('cal.todoProgress', { done: todos.length - doneCount, total: todos.length })}
@@ -527,7 +534,7 @@ const CalendarPage: React.FC = () => {
                   visibleTodos.length === 0 && !showForm ? (
                     <EmptyState
                       icon={<ListTodo size={24} />}
-                      text={query.trim() ? t('cal.noMatchTodos') : t('cal.emptyTodos')}
+                      title={query.trim() ? t('cal.noMatchTodos') : t('cal.emptyTodos')}
                     />
                   ) : viewMode === 'grid' ? (
                     <div className="grid grid-cols-2 gap-2 pt-1">
@@ -546,9 +553,7 @@ const CalendarPage: React.FC = () => {
                             />
                             <p
                               className={`text-sm leading-snug break-words ${
-                                todo.completed
-                                  ? 'text-text-tertiary line-through'
-                                  : 'text-zinc-800 dark:text-zinc-100'
+                                todo.completed ? 'text-text-tertiary line-through' : 'text-text'
                               }`}
                             >
                               {todo.title}
@@ -563,7 +568,11 @@ const CalendarPage: React.FC = () => {
                             <IconBtn onClick={() => openEditForm(todo)} title={t('cal.edit')}>
                               <Pencil size={12} />
                             </IconBtn>
-                            <IconBtn onClick={() => handleDelete(todo.id)} title={t('cal.delete')} danger>
+                            <IconBtn
+                              onClick={() => handleDelete(todo.id)}
+                              title={t('cal.delete')}
+                              danger
+                            >
                               <Trash2 size={12} />
                             </IconBtn>
                           </div>
@@ -586,9 +595,7 @@ const CalendarPage: React.FC = () => {
                           <div className="flex-1 min-w-0">
                             <p
                               className={`text-sm leading-snug break-words ${
-                                todo.completed
-                                  ? 'text-text-tertiary line-through'
-                                  : 'text-zinc-800 dark:text-zinc-100'
+                                todo.completed ? 'text-text-tertiary line-through' : 'text-text'
                               }`}
                             >
                               {todo.title}
@@ -603,7 +610,11 @@ const CalendarPage: React.FC = () => {
                             <IconBtn onClick={() => openEditForm(todo)} title={t('cal.edit')}>
                               <Pencil size={12} />
                             </IconBtn>
-                            <IconBtn onClick={() => handleDelete(todo.id)} title={t('cal.delete')} danger>
+                            <IconBtn
+                              onClick={() => handleDelete(todo.id)}
+                              title={t('cal.delete')}
+                              danger
+                            >
                               <Trash2 size={12} />
                             </IconBtn>
                           </div>
@@ -614,7 +625,7 @@ const CalendarPage: React.FC = () => {
                 ) : visibleMeetings.length === 0 && !showForm ? (
                   <EmptyState
                     icon={<Users size={24} />}
-                    text={query.trim() ? t('cal.noMatchMeetings') : t('cal.emptyMeetings')}
+                    title={query.trim() ? t('cal.noMatchMeetings') : t('cal.emptyMeetings')}
                   />
                 ) : viewMode === 'grid' ? (
                   <div className="grid grid-cols-2 gap-2 pt-1">
@@ -624,10 +635,10 @@ const CalendarPage: React.FC = () => {
                         interactive
                         className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
                       >
-                        <p className="text-sm font-medium leading-snug text-zinc-800 dark:text-zinc-100 break-words">
+                        <p className="text-sm font-medium leading-snug text-text break-words">
                           {m.title}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500 dark:text-text-tertiary">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-tertiary">
                           {m.start_time && (
                             <span className="flex items-center gap-1">
                               <Clock size={11} />
@@ -651,7 +662,11 @@ const CalendarPage: React.FC = () => {
                           <IconBtn onClick={() => openEditForm(m)} title={t('cal.edit')}>
                             <Pencil size={12} />
                           </IconBtn>
-                          <IconBtn onClick={() => handleDelete(m.id)} title={t('cal.delete')} danger>
+                          <IconBtn
+                            onClick={() => handleDelete(m.id)}
+                            title={t('cal.delete')}
+                            danger
+                          >
                             <Trash2 size={12} />
                           </IconBtn>
                         </div>
@@ -667,10 +682,8 @@ const CalendarPage: React.FC = () => {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100 truncate">
-                              {m.title}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-zinc-500 dark:text-text-tertiary">
+                            <p className="text-sm font-medium text-text truncate">{m.title}</p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-text-tertiary">
                               {m.start_time && (
                                 <span className="flex items-center gap-1">
                                   <Clock size={11} />
@@ -695,7 +708,11 @@ const CalendarPage: React.FC = () => {
                             <IconBtn onClick={() => openEditForm(m)} title={t('cal.edit')}>
                               <Pencil size={12} />
                             </IconBtn>
-                            <IconBtn onClick={() => handleDelete(m.id)} title={t('cal.delete')} danger>
+                            <IconBtn
+                              onClick={() => handleDelete(m.id)}
+                              title={t('cal.delete')}
+                              danger
+                            >
                               <Trash2 size={12} />
                             </IconBtn>
                           </div>
@@ -752,9 +769,7 @@ const CalendarPage: React.FC = () => {
             value={title}
             onValueChange={(next) => setTitle(next)}
             onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-            placeholder={t(
-              formType === 'todo' ? 'cal.todoPlaceholder' : 'cal.meetingPlaceholder',
-            )}
+            placeholder={t(formType === 'todo' ? 'cal.todoPlaceholder' : 'cal.meetingPlaceholder')}
             autoFocus
           />
           {formType === 'meeting' && (
@@ -787,7 +802,7 @@ const CalendarPage: React.FC = () => {
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('cal.notesOptional')}
             rows={2}
-            className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 resize-none outline-none focus:border-[var(--color-blue-400)]"
+            className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input resize-none outline-none focus:border-[var(--color-blue-400)]"
           />
         </div>
       </Modal>
@@ -831,15 +846,6 @@ function IconBtn({
         onClick={onClick}
       />
     </Tooltip>
-  );
-}
-
-function EmptyState({ icon, text }: { icon: React.ReactNode; text: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center h-full min-h-[120px] text-zinc-300 dark:text-zinc-600 gap-2">
-      {icon}
-      <p className="text-xs text-text-tertiary">{text}</p>
-    </div>
   );
 }
 

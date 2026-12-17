@@ -1,3 +1,5 @@
+import { formatBytes } from './format';
+
 /**
  * ChatStorage - IndexedDB persistence layer for chat conversations.
  * Replaces localStorage for chat data with structured storage.
@@ -509,7 +511,7 @@ export async function getStorageStats(): Promise<{
       } else {
         resolve({
           conversations: convCount.result,
-          estimatedSize: `${(totalSize / 1024).toFixed(1)} KB`,
+          estimatedSize: formatBytes(totalSize, 1),
         });
       }
     };

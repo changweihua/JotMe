@@ -1,4 +1,5 @@
 // src/renderer/src/pages/OcrPagePP.tsx
+import { formatPercent } from '../lib/format';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { usePPOCR, MODEL_VARIANTS } from '../hooks/usePPOCR';
 import type { ModelVariant } from '../hooks/usePPOCR';
@@ -60,7 +61,7 @@ function OcrPageContent() {
       ctx.font = 'bold 14px "Microsoft YaHei", sans-serif';
       ctx.fillStyle = color;
       ctx.strokeRect(r.box.x0, r.box.y0, r.box.x1 - r.box.x0, r.box.y1 - r.box.y0);
-      ctx.fillText(`${r.text} (${(conf * 100).toFixed(2)}%)`, r.box.x0, r.box.y0 - 6);
+      ctx.fillText(`${r.text} (${formatPercent(conf, { digits: 2 })})`, r.box.x0, r.box.y0 - 6);
     }
     ctx.shadowBlur = 0;
   }, []);
@@ -208,9 +209,9 @@ function OcrPageContent() {
   const hasImage = imageUrl !== null;
 
   return (
-    <div className="flex flex-col h-full px-8 py-4 gap-4 text-zinc-800 dark:text-zinc-100 overflow-hidden">
+    <div className="flex flex-col h-full px-8 py-4 gap-4 text-text overflow-hidden">
       <header className="flex items-center gap-4 px-6 py-3 border-b border-[var(--color-border)] surface-card shrink-0">
-        <h1 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">浏览器端 OCR</h1>
+        <h1 className="text-lg font-semibold text-text">浏览器端 OCR</h1>
         <span className="px-3 py-1 text-xs border border-[var(--color-blue-300)] bg-[var(--color-blue-50)] text-[var(--color-blue-600)] rounded-full">
           PP-OCRv6 {variant} + onnxruntime-web
         </span>
@@ -228,7 +229,9 @@ function OcrPageContent() {
             onDrop={handleDrop}
           >
             <div className="text-4xl mb-2 opacity-60">📷</div>
-            <div className="text-sm text-zinc-500 dark:text-text-tertiary">点击或拖拽图片到此处</div>
+            <div className="text-sm text-text-tertiary">
+              点击或拖拽图片到此处
+            </div>
             <div className="text-xs text-text-tertiary mt-1">支持 PNG / JPG</div>
             <input
               ref={fileInputRef}
@@ -254,13 +257,13 @@ function OcrPageContent() {
         <div className="w-full lg:w-96 flex-shrink-0 space-y-4 flex flex-col min-h-0 overflow-hidden">
           {/* 模型状态 */}
           <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
-            <div className="text-xs font-semibold text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
+            <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
               模型状态
             </div>
 
             {/* 模型变体选择：自研按钮组 → glisse SegmentedControl（加载/运行中不响应切换） */}
             <div className="mt-3">
-              <label className="text-xs text-zinc-500 dark:text-text-tertiary mb-1 block">
+              <label className="text-xs text-text-tertiary mb-1 block">
                 模型变体
               </label>
               <SegmentedControl
@@ -283,7 +286,7 @@ function OcrPageContent() {
             </div>
 
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-sm text-zinc-600 dark:text-zinc-300">状态</span>
+              <span className="text-sm text-text-secondary">状态</span>
               <span className="flex items-center gap-2 text-sm">
                 {statusDot()}
                 {statusLabel}
@@ -297,7 +300,7 @@ function OcrPageContent() {
                   max={100}
                   className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
                 />
-                <div className="flex justify-between text-xs text-zinc-500 dark:text-text-tertiary mt-1">
+                <div className="flex justify-between text-xs text-text-tertiary mt-1">
                   <span>{progress.step}</span>
                   <span>{progress.percent}%</span>
                 </div>
@@ -320,7 +323,7 @@ function OcrPageContent() {
           {/* OCR 进度（运行时） */}
           {isRunning && (
             <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
-              <div className="text-xs font-semibold text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
+              <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
                 OCR 进度
               </div>
               <div className="mt-2">
@@ -330,7 +333,7 @@ function OcrPageContent() {
                   max={100}
                   className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
                 />
-                <div className="flex justify-between text-xs text-zinc-500 dark:text-text-tertiary mt-1">
+                <div className="flex justify-between text-xs text-text-tertiary mt-1">
                   <span>{progress.step}</span>
                   <span>{progress.percent}%</span>
                 </div>
@@ -357,7 +360,7 @@ function OcrPageContent() {
           {/* 识别结果 */}
           <div className="surface-card border border-[var(--color-border)] rounded-lg flex-1 min-h-0 overflow-hidden flex flex-col">
             <div className="flex justify-between items-center px-4 py-2 border-b border-[var(--color-border)] shrink-0">
-              <span className="text-xs font-semibold text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
+              <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
                 识别结果
               </span>
               <span className="text-xs text-[var(--color-blue-500)]">
@@ -379,8 +382,8 @@ function OcrPageContent() {
                       className="pl-3 border-l-4 rounded-r bg-[var(--color-surface-inset)]"
                       style={{ borderLeftColor: color }}
                     >
-                      <div className="text-xs text-zinc-500 dark:text-text-tertiary">
-                        #{i + 1} conf {(conf * 100).toFixed(2)}% {r.charCount}字
+                      <div className="text-xs text-text-tertiary">
+                        #{i + 1} conf {formatPercent(conf, { digits: 2 })} {r.charCount}字
                       </div>
                       <div className="text-sm" style={{ color }}>
                         {r.text}
@@ -391,8 +394,10 @@ function OcrPageContent() {
               )}
               {results.length > 0 && (
                 <div className="border-t border-[var(--color-border)] mt-2 pt-2">
-                  <div className="text-xs text-zinc-500 dark:text-text-tertiary mb-1">全文：</div>
-                  <div className="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap">
+                  <div className="text-xs text-text-tertiary mb-1">
+                    全文：
+                  </div>
+                  <div className="text-sm text-text whitespace-pre-wrap">
                     {results.map((r) => r.text).join('\n')}
                   </div>
                 </div>

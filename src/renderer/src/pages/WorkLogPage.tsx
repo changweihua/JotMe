@@ -32,6 +32,7 @@ import {
 } from '../components/common/AutoGrowTextarea';
 import { DatePicker } from '../components/common/DatePicker';
 import { EmojiPicker } from '../components/common/EmojiPicker';
+import { EmptyState } from '../components/common/EmptyState';
 import { Tooltip } from '../components/common/Tooltip';
 import { formatDate, formatDateShort, formatTime, groupLogsByDate } from '../lib/dateUtils';
 import { useI18n } from '../stores/languageStore';
@@ -93,7 +94,7 @@ function AttachmentItem({
           className="flex flex-col items-center gap-1 w-full"
         >
           <LinkIcon className="w-6 h-6 text-[var(--color-blue-500)]" />
-          <span className="text-caption text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
+          <span className="text-caption text-text-tertiary text-center line-clamp-2 w-full break-all">
             {att.original_name}
           </span>
         </a>
@@ -106,8 +107,8 @@ function AttachmentItem({
         />
       ) : (
         <div className="flex flex-col items-center gap-1">
-          <FileText className="w-6 h-6 text-zinc-500" />
-          <span className="text-caption text-zinc-500 dark:text-text-tertiary text-center line-clamp-2 w-full break-all">
+          <FileText className="w-6 h-6 text-text-tertiary" />
+          <span className="text-caption text-text-tertiary text-center line-clamp-2 w-full break-all">
             {att.original_name}
           </span>
         </div>
@@ -373,7 +374,7 @@ const LogEntry = memo(function LogEntry({
       >
         <>
           <div className="flex-1 mr-4 flex items-center gap-2 min-w-0">
-            <span className="text-zinc-800 dark:text-zinc-200 break-all whitespace-pre-wrap leading-relaxed">
+            <span className="text-text break-all whitespace-pre-wrap leading-relaxed">
               {query ? (
                 <Highlight text={log.content} query={query} className="whitespace-pre-wrap" />
               ) : (
@@ -466,7 +467,7 @@ const LogEntry = memo(function LogEntry({
                 if (e.key === 'Escape') onCancelEdit();
               }}
               maxHeight={180}
-              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-sm leading-5 border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-zinc-400 surface-input dark:text-zinc-100"
+              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-sm leading-5 border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-zinc-400 surface-input "
               autoFocus
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -1051,7 +1052,7 @@ function WorkLogPage(): ReactNode {
             placeholder={t('worklog.inputPlaceholder')}
             aria-label={t('worklog.inputAria')}
             maxHeight={120}
-            className={`worklog-input w-full text-sm leading-5 border outline-none transition-all surface-input dark:text-zinc-100 ${
+            className={`worklog-input w-full text-sm leading-5 border outline-none transition-all surface-input  ${
               loading
                 ? 'animate-soake border-red-400 ring-2 ring-red-200'
                 : 'border-[var(--color-border)] focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700'
@@ -1110,9 +1111,9 @@ function WorkLogPage(): ReactNode {
                   className="w-9 h-9 object-cover rounded shrink-0"
                 />
               ) : (
-                <FileText className="w-5 h-5 text-zinc-500 shrink-0" />
+                <FileText className="w-5 h-5 text-text-tertiary shrink-0" />
               )}
-              <span className="text-caption text-zinc-500 dark:text-text-tertiary truncate flex-1">
+              <span className="text-caption text-text-tertiary truncate flex-1">
                 {a.originalName}
               </span>
             </div>
@@ -1122,7 +1123,7 @@ function WorkLogPage(): ReactNode {
 
       {/* Search info */}
       {searchKeyword && (
-        <div className="mb-3 mx-auto max-w-3xl text-sm text-zinc-500">
+        <div className="mb-3 mx-auto max-w-3xl text-sm text-text-tertiary">
           <Highlight
             text={t('worklog.searchInfo', { keyword: searchKeyword, count: logs.length })}
             query={searchKeyword}
@@ -1162,20 +1163,12 @@ function WorkLogPage(): ReactNode {
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <Fade className="text-center py-16">
-          <ClipboardEdit className="w-12 h-12 mx-auto text-zinc-300 mb-4 animate-float" />
-          {searchKeyword ? (
-            <>
-              <p className="text-zinc-500 text-lg mb-1">{t('worklog.noResults')}</p>
-              <p className="text-text-tertiary text-sm">{t('worklog.tryOtherKeywords')}</p>
-            </>
-          ) : (
-            <>
-              <p className="text-zinc-500 text-lg mb-1">{t('worklog.emptyTitle')}</p>
-              <p className="text-text-tertiary text-sm">{t('worklog.emptySubtitle')}</p>
-            </>
-          )}
-        </Fade>
+        <EmptyState
+          icon={<ClipboardEdit className="w-6 h-6" />}
+          title={searchKeyword ? t('worklog.noResults') : t('worklog.emptyTitle')}
+          description={searchKeyword ? t('worklog.tryOtherKeywords') : t('worklog.emptySubtitle')}
+          className="py-16"
+        />
       ) : (
         <>
           <div ref={listRef}>

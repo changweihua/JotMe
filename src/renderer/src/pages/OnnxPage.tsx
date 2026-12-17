@@ -17,6 +17,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { Tooltip } from '../components/common/Tooltip';
+import { announce } from '../components/common/LiveRegion';
 import { Button, Combobox, Progress, Spinner } from 'glisse';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
@@ -79,7 +80,7 @@ function ModelPanel({
             color: 'bg-green-500',
             text: 'text-green-600 dark:text-green-400',
           }
-        : { label: t('localai.statusIdle'), color: 'bg-zinc-400', text: 'text-zinc-500' };
+        : { label: t('localai.statusIdle'), color: 'bg-zinc-400', text: 'text-text-tertiary' };
 
   return (
     <div className="shrink-0 w-[280px] h-full border-r border-[var(--color-border)] surface-card flex flex-col overflow-hidden">
@@ -90,9 +91,7 @@ function ModelPanel({
             <Cpu size={16} className="text-white" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
-              {t('onnx.title')}
-            </h2>
+            <h2 className="text-sm font-semibold text-text">{t('onnx.title')}</h2>
             <p className="text-caption text-text-tertiary">ONNX + WebGPU</p>
           </div>
         </div>
@@ -101,7 +100,7 @@ function ModelPanel({
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
-          <span className="text-xs text-zinc-500 dark:text-text-tertiary flex items-center gap-1.5">
+          <span className="text-xs text-text-tertiary flex items-center gap-1.5">
             <Zap size={12} /> {t('localai.runStatus')}
           </span>
           <span className={`text-xs font-medium flex items-center gap-1.5 ${statusMeta.text}`}>
@@ -124,7 +123,7 @@ function ModelPanel({
 
         {/* 量级分组 */}
         <div>
-          <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
+          <label className="block text-xs font-medium text-text-tertiary mb-1.5">
             {t('onnx.groupLabel')}
           </label>
           <Combobox
@@ -137,7 +136,7 @@ function ModelPanel({
 
         {/* 具体模型 */}
         <div>
-          <label className="block text-xs font-medium text-zinc-500 dark:text-text-tertiary mb-1.5">
+          <label className="block text-xs font-medium text-text-tertiary mb-1.5">
             {t('localai.modelLabel')}
           </label>
           <Combobox
@@ -146,10 +145,7 @@ function ModelPanel({
             disabled={isLoading || isGenerating}
             items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
           />
-          <p
-            className="mt-1.5 text-caption text-text-tertiary truncate"
-            title={currentModel}
-          >
+          <p className="mt-1.5 text-caption text-text-tertiary truncate" title={currentModel}>
             {currentModel}
           </p>
         </div>
@@ -188,7 +184,9 @@ function ModelPanel({
         {/* 错误 */}
         {isError && error && (
           <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200/70 dark:border-red-800/50">
-            <p className="text-xs font-medium text-red-600 dark:text-red-400">{t('localai.loadFailed')}</p>
+            <p className="text-xs font-medium text-red-600 dark:text-red-400">
+              {t('localai.loadFailed')}
+            </p>
             <p className="text-caption text-red-500/90 dark:text-red-400/80 mt-1 break-all">
               {error}
             </p>
@@ -236,7 +234,7 @@ function ResultBlock({ content, cursor }: { content: string; cursor?: boolean })
           onClick={copy}
         />
       </Tooltip>
-      <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800 dark:text-zinc-100 pr-6">
+      <p className="whitespace-pre-wrap text-sm leading-relaxed text-text pr-6">
         {content}
         {cursor && (
           <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-violet-500 animate-pulse rounded-sm" />
@@ -325,6 +323,7 @@ function OnnxPageContent() {
           return { ...m, content: text || t('onnx.emptyReply') };
         }),
       );
+      announce(t('onnx.doneAnnounce', { n: outputLength }));
       // 记录 ONNX 推理用量
       try {
         window.api.aiUsage.log({
@@ -346,9 +345,12 @@ function OnnxPageContent() {
     } catch (err) {
       setMessages((prev) =>
         prev.map((m) =>
-          m.id === assistantId ? { ...m, content: t('onnx.failed', { msg: (err as Error).message }) } : m,
+          m.id === assistantId
+            ? { ...m, content: t('onnx.failed', { msg: (err as Error).message }) }
+            : m,
         ),
       );
+      announce(t('onnx.failed', { msg: (err as Error).message }), 'assertive');
       try {
         window.api.aiUsage.log({
           model_id: currentModel || 'onnx-local',
@@ -404,9 +406,7 @@ function OnnxPageContent() {
         <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-[var(--color-border)] surface-card">
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles size={15} className="text-violet-500 shrink-0" />
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200 truncate">
-              {modelName}
-            </span>
+            <span className="text-sm font-medium text-text truncate">{modelName}</span>
             {isReady && (
               <span className="shrink-0 px-1.5 py-0.5 bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-caption font-medium rounded-full">
                 {t('ocr.ready')}
@@ -426,16 +426,14 @@ function OnnxPageContent() {
         </div>
 
         {/* 消息列表 */}
-        <div className="flex-1 overflow-y-auto  py-4 flex flex-col gap-4">
+        <div className="flex-1 overflow-y-auto py-4 flex flex-col gap-4">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center flex-1 text-center surface-card p-8">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-4 shadow-lg shadow-violet-500/20">
                 <Cpu size={28} className="text-white" />
               </div>
-              <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-1.5">
-                {t('onnx.title')}
-              </h2>
-              <p className="text-sm text-zinc-500 dark:text-text-tertiary max-w-sm leading-relaxed">
+              <h2 className="text-lg font-semibold text-text mb-1.5">{t('onnx.title')}</h2>
+              <p className="text-sm text-text-tertiary max-w-sm leading-relaxed">
                 {t('onnx.introDesc')}
                 {t('onnx.introHint')}
               </p>
@@ -506,7 +504,7 @@ function OnnxPageContent() {
               }
               disabled={!isReady || isGenerating}
               rows={1}
-              className="flex-1 px-3.5 py-2.5 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input dark:text-zinc-100 outline-none focus:border-violet-400 resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
+              className="flex-1 px-3.5 py-2.5 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input outline-none focus:border-violet-400 resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
               style={{ height: 'auto' }}
               onInput={(e) => {
                 const t = e.target as HTMLTextAreaElement;

@@ -26,7 +26,7 @@ export function UpdatesModule({ c }: { c: SettingsController }): ReactNode {
     <SettingsCard title={t('settings.navUpdates')} description={t('settings.descUpdates')}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm text-zinc-600 dark:text-zinc-300">
+          <p className="text-sm text-text-secondary">
             {t('settings.currentVersion', { version: c.currentVersion })}
           </p>
           <p className={`text-xs mt-1 flex items-center gap-1.5 ${statusColor}`}>
@@ -65,7 +65,7 @@ export function AboutModule({ c }: { c: SettingsController }): ReactNode {
   const { t } = c;
   return (
     <SettingsCard title={t('settings.navAbout')} description={t('settings.descAbout')}>
-      <p className="text-sm text-zinc-500 dark:text-text-tertiary">JotMe {c.currentVersion}</p>
+      <p className="text-sm text-text-tertiary">JotMe {c.currentVersion}</p>
       <p className="text-xs text-text-tertiary mt-1">{t('settings.aboutText')}</p>
       <Button
         variant="glass"

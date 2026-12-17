@@ -109,7 +109,7 @@ function StatBlock({
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-caption font-medium text-text-tertiary mb-0.5">{label}</p>
-          <p className="text-display font-extrabold leading-none tabular-nums text-zinc-900 dark:text-zinc-100">
+          <p className="text-display font-extrabold leading-none tabular-nums text-text">
             {display}
           </p>
         </div>
@@ -273,9 +273,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
       {/* 顶部只保留主标题，日期等元信息收进底部页脚 */}
       <Modal.Header>
         <Modal.Title className="w-full text-left">
-          <span className="block text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-            {heading}
-          </span>
+          <span className="block text-2xl font-bold text-text">{heading}</span>
         </Modal.Title>
         <Modal.Close aria-label={t('common.close')} />
       </Modal.Header>
@@ -334,9 +332,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
           {/* 鼓励语 */}
           <FadeIn delay={0.6}>
             <div className="text-center mt-4 px-4 py-3 rounded-xl bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20 border border-[var(--color-blue-100)] dark:border-[var(--color-blue-800)]/30">
-              <p className="text-body text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                {encouragement}
-              </p>
+              <p className="text-body text-text-secondary leading-relaxed">{encouragement}</p>
             </div>
           </FadeIn>
         </>
@@ -346,10 +342,8 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
             <div className="mx-auto w-12 h-12 flex items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-500 dark:text-emerald-400">
               <Sprout className="w-6 h-6" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-base font-bold text-zinc-900 dark:text-zinc-100">
-              {t('summary.emptyTitle')}
-            </p>
-            <p className="mt-2 text-body text-zinc-500 dark:text-text-tertiary leading-relaxed">
+            <p className="mt-3 text-base font-bold text-text">{t('summary.emptyTitle')}</p>
+            <p className="mt-2 text-body text-text-tertiary leading-relaxed">
               {t('summary.emptyHint')}
             </p>
             {stats.totalTasksActive > 0 && (
@@ -365,11 +359,9 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
       {/* 底部页脚：日期与摘要标签放这里，避免和主标题抢层级 */}
       <FadeIn delay={0.7}>
         <div className="mt-4 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-          <p className="text-center text-xs text-zinc-500 dark:text-text-tertiary">
-            <span className="font-medium text-zinc-600 dark:text-zinc-300">
-              {t('summary.title')}
-            </span>
-            <span className="mx-1.5 text-zinc-300 dark:text-zinc-600">·</span>
+          <p className="text-center text-xs text-text-tertiary">
+            <span className="font-medium text-text-secondary">{t('summary.title')}</span>
+            <span className="mx-1.5 text-text-secondary">·</span>
             {focusDateDisplay} · {dateSuffix}
           </p>
           <p className="mt-1 text-center text-caption text-text-tertiary">

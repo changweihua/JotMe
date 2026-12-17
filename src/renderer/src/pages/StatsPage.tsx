@@ -37,6 +37,7 @@ echarts.use([
 ]);
 import type { TranslationKey } from '../lib/i18n';
 import { FONT_FAMILY, CHART_THEME } from '../lib/chartTheme';
+import { formatDecimal, formatPercent } from '../lib/format';
 import ContributionGrid3D from '../components/ContributionGrid3D';
 import { SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
 
@@ -161,9 +162,7 @@ function StatCard({
         >
           {displayValue}
           {suffix && (
-            <span className="text-sm font-semibold text-text-tertiary ml-0.5">
-              {suffix}
-            </span>
+            <span className="text-sm font-semibold text-text-tertiary ml-0.5">{suffix}</span>
           )}
         </p>
         {delta && (
@@ -319,17 +318,13 @@ function DonutChart({
       <div className="flex items-center gap-5 mt-4 text-xs">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#2dd4bf]" />
-          <span className="text-zinc-600 dark:text-zinc-300">{t('stats.logLegend')}</span>
-          <span className="font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
-            {logs}
-          </span>
+          <span className="text-text-secondary">{t('stats.logLegend')}</span>
+          <span className="font-semibold text-text tabular-nums">{logs}</span>
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#facc15]" />
-          <span className="text-zinc-600 dark:text-zinc-300">{t('stats.doneTasks')}</span>
-          <span className="font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
-            {tasks}
-          </span>
+          <span className="text-text-secondary">{t('stats.doneTasks')}</span>
+          <span className="font-semibold text-text tabular-nums">{tasks}</span>
         </span>
       </div>
     </div>
@@ -337,7 +332,7 @@ function DonutChart({
 }
 
 function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
-  const { t } = useI18n();
+  const { t, resolvedLanguage } = useI18n();
   const periodData = data;
   const periodLogs = periodData.reduce((s, d) => s + d.log_count, 0);
   const periodTasks = periodData.reduce((s, d) => s + d.task_completed, 0);
@@ -350,7 +345,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
     { date: '', count: 0 },
   );
   const avgPerActiveDay =
-    activeDays > 0 ? ((periodLogs + periodTasks) / activeDays).toFixed(1) : '0';
+    activeDays > 0 ? formatDecimal((periodLogs + periodTasks) / activeDays, 1, resolvedLanguage) : '0';
 
   const rows = [
     { label: t('stats.activeDays'), value: `${activeDays} / ${data.length}` },
@@ -365,9 +360,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
 
   return (
     <FadeIn className="surface-card p-5" delay={0.12}>
-      <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4">
-        {t('stats.weeklySummary')}
-      </h3>
+      <h3 className="text-sm font-semibold text-text mb-4">{t('stats.weeklySummary')}</h3>
       <div className="grid grid-cols-2 gap-2.5">
         {rows.map((row, idx) => (
           <div
@@ -377,12 +370,12 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
             }`}
           >
             <p
-              className={`text-caption text-zinc-500 dark:text-text-tertiary ${idx === 3 ? '' : 'mb-1'}`}
+              className={`text-caption text-text-tertiary ${idx === 3 ? '' : 'mb-1'}`}
             >
               {row.label}
             </p>
             <p
-              className={`font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums ${
+              className={`font-semibold text-text  tabular-nums ${
                 idx === 3 ? 'text-sm ml-2 truncate' : 'text-base'
               }`}
             >
@@ -530,7 +523,7 @@ function CategoryBreakdown({ range, enabled }: { range: number; enabled: boolean
 
   return (
     <FadeIn className="surface-card p-5 relative" delay={0.24}>
-      <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
+      <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
         <Tag size={14} className="text-[var(--color-blue-500)]" />
         {t('stats.categoryDist')}
       </h3>
@@ -582,16 +575,13 @@ function AISummary({ stats }: { stats: Stats }): ReactNode {
 
   return (
     <FadeIn className="surface-card p-5" delay={0.28}>
-      <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
+      <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
         <Sparkles className="w-4 h-4 text-sky-500" />
         {t('stats.aiSummary')}
       </h3>
       <ul className="space-y-2.5">
         {lines.map((line, idx) => (
-          <li
-            key={idx}
-            className="flex items-start gap-2.5 text-sm text-zinc-600 dark:text-zinc-300"
-          >
+          <li key={idx} className="flex items-start gap-2.5 text-sm text-text-secondary">
             <span className="w-1.5 h-1.5 rounded-full bg-sky-400 mt-2 shrink-0" />
             <span>{line}</span>
           </li>
@@ -728,9 +718,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
 
   return (
     <FadeIn className="surface-card p-5" delay={0.2}>
-      <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4">
-        {t('stats.dailyActivity')}
-      </h3>
+      <h3 className="text-sm font-semibold text-text mb-4">{t('stats.dailyActivity')}</h3>
       {enabled ? (
         <div ref={chartRef} className="h-52 w-full" />
       ) : (
@@ -761,7 +749,7 @@ function computeDeltas(daily: DailyStats[]): {
     if (prevVal === 0) return '+∞';
     const pct = ((curr - prevVal) / prevVal) * 100;
     if (pct === 0) return undefined;
-    return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+    return formatPercent(pct / 100, { digits: 1, signed: true });
   };
 
   return { logsDelta: fmt(recentLogs, prevLogs), tasksDelta: fmt(recentTasks, prevTasks) };
@@ -930,7 +918,7 @@ function StatsPage(): ReactNode {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
           <FadeIn className="lg:col-span-3 surface-card p-5" delay={0.1}>
-            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-3 flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-text mb-3 flex items-center gap-1.5">
               <Calendar size={14} className="text-violet-500" />
               {t('stats.contributionGraph')}
             </h3>
@@ -939,7 +927,7 @@ function StatsPage(): ReactNode {
 
           <div className="lg:col-span-2 space-y-5">
             <FadeIn className="surface-card p-5 flex flex-col" delay={0.16}>
-              <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-4 flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
                 <TrendingUp size={14} className="text-teal-500" />
                 {t('stats.logsVsTasks')}
               </h3>

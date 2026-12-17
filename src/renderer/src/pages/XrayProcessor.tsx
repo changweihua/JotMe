@@ -335,7 +335,10 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           <div
             key={mat.id}
             className={`relative border-2 p-1 cursor-pointer ${selectedId === mat.id ? 'border-[var(--color-blue-500)]' : 'border-[var(--color-border)]'}`}
-            {...pressable(() => setSelectedId(mat.id), { pressed: selectedId === mat.id, label: '选择素材' })}
+            {...pressable(() => setSelectedId(mat.id), {
+              pressed: selectedId === mat.id,
+              label: '选择素材',
+            })}
           >
             <img src={mat.image.src} alt="素材" className="w-16 h-16 object-contain" />
             <Button
@@ -817,11 +820,7 @@ export default function XrayProcessor() {
   return (
     <ErrorBoundary>
       <Suspense
-        fallback={
-          <div className="p-10 text-center text-zinc-500 dark:text-zinc-300">
-            ⏳ 加载 WASM 模块...
-          </div>
-        }
+        fallback={<div className="p-10 text-center text-text-tertiary">⏳ 加载 WASM 模块...</div>}
       >
         <ProcessorCore />
       </Suspense>

@@ -159,8 +159,8 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                         : isSelected
                           ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                           : isSavedInPreview
-                            ? 'border-zinc-400 dark:border-zinc-500 text-zinc-600 dark:text-zinc-300'
-                            : 'border-[var(--color-border)] text-zinc-600 dark:text-text-tertiary hover:bg-[var(--color-surface-inset)]'
+                            ? 'border-zinc-400 dark:border-zinc-500 text-text-secondary'
+                            : 'border-[var(--color-border)] text-text-secondary dark:text-text-tertiary hover:bg-[var(--color-surface-inset)]'
                     }`}
                   >
                     <span
@@ -174,7 +174,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                       </span>
                     )}
                     {isSavedInPreview && (
-                      <span className="absolute -top-2 -right-1.5 px-1 py-0.5 text-caption leading-none rounded bg-zinc-500 text-white dark:bg-zinc-400 dark:text-zinc-900">
+                      <span className="absolute -top-2 -right-1.5 px-1 py-0.5 text-caption leading-none rounded bg-zinc-500 text-white dark:bg-zinc-400 ">
                         {t('settings.materialSavedBadge')}
                       </span>
                     )}
@@ -214,14 +214,14 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                 items={FONT_PRESETS.map((preset) => ({ value: preset.id, label: preset.label }))}
               />
               <span
-                className="px-3 min-h-[var(--lg-control-size)] rounded-md border border-dashed border-[var(--color-border)] text-zinc-600 dark:text-zinc-300"
+                className="px-3 min-h-[var(--lg-control-size)] rounded-md border border-dashed border-[var(--color-border)] text-text-secondary"
                 style={{ fontFamily: resolveFontStack(c.fontId) }}
               >
                 {t('settings.fontPreview')}
               </span>
             </div>
             <div className="mt-3 p-3 rounded-md bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
-              <p className="text-xs leading-relaxed text-zinc-500 dark:text-text-tertiary">
+              <p className="text-xs leading-relaxed text-text-tertiary">
                 {t('settings.fontLicenseNotice')}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">

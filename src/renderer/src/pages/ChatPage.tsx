@@ -52,6 +52,7 @@ import { pressable } from '../lib/pressable';
 import { Tooltip } from '../components/common/Tooltip';
 import { useI18n } from '../stores/languageStore';
 import { formatRelativeTime } from '../lib/conversationTime';
+import { formatNumber, formatUsd } from '../lib/format';
 import { Button, Combobox, ScrollArea } from 'glisse';
 
 // ---------- 类型定义 ----------
@@ -139,7 +140,7 @@ const StreamingMessage = memo(function StreamingMessage({
       </div>
       <div className="max-w-[75%] space-y-2 items-start">
         {reasoning && <ThinkingPanel reasoning={reasoning} />}
-        <div className="surface-card rounded-[var(--radius-lg)] rounded-bl-[var(--radius-sm)] px-4 py-3 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+        <div className="surface-card rounded-[var(--radius-lg)] rounded-bl-[var(--radius-sm)] px-4 py-3 text-sm leading-relaxed text-text">
           {revealed ? <Message role="assistant" content={revealed} /> : <LoadingDots />}
         </div>
         {revealed && (
@@ -177,7 +178,7 @@ function ThinkingPanel({ reasoning }: { reasoning: string }) {
         <span className="ml-auto text-xs">{expanded ? '▼' : '▶'}</span>
       </Button>
       {expanded && (
-        <div className="px-3 py-2 surface-inset text-xs text-zinc-600 dark:text-text-tertiary whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
+        <div className="px-3 py-2 surface-inset text-xs text-text-secondary dark:text-text-tertiary whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
           {reasoning}
         </div>
       )}
@@ -221,7 +222,7 @@ function ConversationSidebar({
             className={`group flex items-center gap-2 px-3 py-2.5 min-h-[var(--lg-control-size)] mx-2 rounded-[var(--radius-md)] cursor-pointer transition-all ${
               currentId === conv.id
                 ? 'bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-700)] dark:text-[var(--color-blue-300)]'
-                : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
+                : 'text-text  hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04]'
             }`}
           >
             <MessageSquare size={15} className="shrink-0 opacity-50" />
@@ -251,7 +252,7 @@ function ConversationSidebar({
 
 // ---------- 侧栏：Token 统计 ----------
 function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: ChatMessage[] }) {
-  const { t } = useI18n();
+  const { t, resolvedLanguage } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const costEstimate = useMemo(() => {
@@ -264,24 +265,24 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
     // 复制到剪贴板的纯文本，同样走 i18n 标签，避免中英混排
     const text = [
       t('chat.tokenStats'),
-      `${t('chat.costInput')}: ${stats.totalInput.toLocaleString()}`,
-      `${t('chat.costOutput')}: ${stats.totalOutput.toLocaleString()}`,
-      `${t('chat.totalTokens')}: ${stats.totalTokens.toLocaleString()}`,
+      `${t('chat.costInput')}: ${formatNumber(stats.totalInput, resolvedLanguage)}`,
+      `${t('chat.costOutput')}: ${formatNumber(stats.totalOutput, resolvedLanguage)}`,
+      `${t('chat.totalTokens')}: ${formatNumber(stats.totalTokens, resolvedLanguage)}`,
       `${t('chat.messageNumber')}: ${stats.messageCount}`,
       `${t('chat.avgPerMessage')}: ${stats.avgTokensPerMessage}`,
-      `${t('chat.costEstimate')}: $${costEstimate.totalCost.toFixed(4)}`,
+      `${t('chat.costEstimate')}: ${formatUsd(costEstimate.totalCost, 4, resolvedLanguage)}`,
     ].join('\n');
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
-  }, [stats, costEstimate, t]);
+  }, [stats, costEstimate, t, resolvedLanguage]);
 
   return (
     <div className="flex flex-col h-full">
       <div className="shrink-0 px-4 py-3 border-b border-[var(--color-border)]">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-text flex items-center gap-2">
             <BarChart3 size={15} className="text-[var(--color-blue-500)]" />
             {t('chat.tokenStats')}
           </h3>
@@ -301,19 +302,19 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
           <StatCard
             icon={<Coins size={14} className="text-[var(--color-blue-500)]" />}
             label={t('chat.inputTokens')}
-            value={stats.totalInput.toLocaleString()}
+            value={formatNumber(stats.totalInput, resolvedLanguage)}
             color="blue"
           />
           <StatCard
             icon={<Zap size={14} className="text-amber-500" />}
             label={t('chat.outputTokens')}
-            value={stats.totalOutput.toLocaleString()}
+            value={formatNumber(stats.totalOutput, resolvedLanguage)}
             color="amber"
           />
           <StatCard
             icon={<Sparkles size={14} className="text-purple-500" />}
             label={t('chat.totalTokens')}
-            value={stats.totalTokens.toLocaleString()}
+            value={formatNumber(stats.totalTokens, resolvedLanguage)}
             color="purple"
             highlight
           />
@@ -321,7 +322,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
 
         {/* 会话信息 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-          <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
+          <h4 className="text-xs font-medium text-text-tertiary uppercase tracking-wider">
             {t('chat.sessionInfo')}
           </h4>
           <div className="space-y-1.5">
@@ -332,26 +333,26 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
 
         {/* 费用估算 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-          <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
+          <h4 className="text-xs font-medium text-text-tertiary uppercase tracking-wider">
             {t('chat.costEstimate')}
           </h4>
           <div className="surface-card p-3 space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-500 dark:text-text-tertiary">{t('chat.costInput')}</span>
-              <span className="font-mono text-zinc-700 dark:text-zinc-300">
-                ${costEstimate.inputCost.toFixed(4)}
+              <span className="text-text-tertiary">
+                {t('chat.costInput')}
               </span>
+              <span className="font-mono text-text">{formatUsd(costEstimate.inputCost, 4, resolvedLanguage)}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-500 dark:text-text-tertiary">{t('chat.costOutput')}</span>
-              <span className="font-mono text-zinc-700 dark:text-zinc-300">
-                ${costEstimate.outputCost.toFixed(4)}
+              <span className="text-text-tertiary">
+                {t('chat.costOutput')}
               </span>
+              <span className="font-mono text-text">{formatUsd(costEstimate.outputCost, 4, resolvedLanguage)}</span>
             </div>
             <div className="flex justify-between text-xs font-medium pt-1 border-t border-[var(--color-border)]">
-              <span className="text-zinc-700 dark:text-zinc-200">{t('chat.costTotal')}</span>
+              <span className="text-text">{t('chat.costTotal')}</span>
               <span className="font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
-                ${costEstimate.totalCost.toFixed(4)}
+                {formatUsd(costEstimate.totalCost, 4, resolvedLanguage)}
               </span>
             </div>
           </div>
@@ -361,7 +362,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
         {/* 每条消息的 Token 使用 */}
         {messages.filter((m) => m.tokenUsage).length > 0 && (
           <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-            <h4 className="text-xs font-medium text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">
+            <h4 className="text-xs font-medium text-text-tertiary uppercase tracking-wider">
               {t('chat.perMessage')}
             </h4>
             <div className="space-y-1 max-h-48 overflow-y-auto">
@@ -376,10 +377,10 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
                     <span className="text-text-tertiary shrink-0">
                       {m.role === 'user' ? t('chat.roleUser') : 'AI'}
                     </span>
-                    <span className="flex-1 truncate text-zinc-500 dark:text-text-tertiary">
+                    <span className="flex-1 truncate text-text-tertiary">
                       {m.content.slice(0, 30)}...
                     </span>
-                    <span className="font-mono text-zinc-600 dark:text-zinc-300 shrink-0">
+                    <span className="font-mono text-text-secondary shrink-0">
                       {m.tokenUsage?.total}
                     </span>
                   </div>
@@ -417,9 +418,9 @@ function StatCard({
     >
       <div className="flex items-center gap-2 mb-1">
         <span className={iconTone[color] || iconTone.blue}>{icon}</span>
-        <span className="text-xs text-zinc-500 dark:text-text-tertiary">{label}</span>
+        <span className="text-xs text-text-tertiary">{label}</span>
       </div>
-      <div className="text-lg font-bold text-zinc-800 dark:text-zinc-100 font-mono">{value}</div>
+      <div className="text-lg font-bold text-text font-mono">{value}</div>
     </div>
   );
 }
@@ -427,15 +428,15 @@ function StatCard({
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between text-xs">
-      <span className="text-zinc-500 dark:text-text-tertiary">{label}</span>
-      <span className="font-mono text-zinc-700 dark:text-zinc-300">{value}</span>
+      <span className="text-text-tertiary">{label}</span>
+      <span className="font-mono text-text">{value}</span>
     </div>
   );
 }
 
 // ========== 主组件 ==========
 export default function ChatPage() {
-  const { t } = useI18n();
+  const { t, resolvedLanguage } = useI18n();
   // 配置
   const [configs, setConfigs] = useState<ModelConfig[]>(DEFAULT_CONFIGS);
   const [currentConfigId, setCurrentConfigId] = useState('');
@@ -949,10 +950,10 @@ export default function ChatPage() {
                       <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600 flex items-center justify-center mb-4 shadow-lg">
                         <Bot size={28} className="text-white" />
                       </div>
-                      <h2 className="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">
+                      <h2 className="text-lg font-semibold text-text mb-2">
                         {t('chat.assistantTitle')}
                       </h2>
-                      <p className="text-sm text-zinc-500 dark:text-text-tertiary max-w-md">
+                      <p className="text-sm text-text-tertiary max-w-md">
                         {t('chat.emptyHint')}
                       </p>
                     </div>
@@ -966,7 +967,7 @@ export default function ChatPage() {
                       return (
                         <div
                           key={msg.id}
-                          className={`flex items-start gap-3 group ${isUser ? 'flex-row-reverse' : ''}`}
+                          className={`cv-auto flex items-start gap-3 group ${isUser ? 'flex-row-reverse' : ''}`}
                         >
                           <div
                             className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-sm ${
@@ -990,7 +991,7 @@ export default function ChatPage() {
                                   ? 'bg-[var(--color-blue-500)] text-white rounded-br-[var(--radius-sm)]'
                                   : msg.isError
                                     ? 'border border-red-300/70 dark:border-red-500/40 bg-red-50/90 dark:bg-red-950/30 text-red-700 dark:text-red-300 rounded-bl-md'
-                                    : 'surface-card text-zinc-800 dark:text-zinc-200 rounded-bl-md'
+                                    : 'surface-card text-text  rounded-bl-md'
                               }`}
                             >
                               {msg.isError ? (
@@ -1045,7 +1046,7 @@ export default function ChatPage() {
                     placeholder={t('chat.placeholder')}
                     disabled={isStreaming}
                     rows={1}
-                    className="flex-1 min-w-0 bg-transparent text-sm text-zinc-800 dark:text-zinc-100 resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-zinc-500 disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
+                    className="flex-1 min-w-0 bg-transparent text-sm text-text resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
                     onInput={(e) => {
                       const target = e.target as HTMLTextAreaElement;
                       target.style.height = 'auto';
@@ -1088,7 +1089,7 @@ export default function ChatPage() {
                   )}
                   <span>
                     {tokenStats.totalTokens > 0 &&
-                      `${tokenStats.totalTokens.toLocaleString()} tokens`}
+                      `${formatNumber(tokenStats.totalTokens, resolvedLanguage)} tokens`}
                   </span>
                 </div>
               </div>

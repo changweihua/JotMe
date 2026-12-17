@@ -247,8 +247,8 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
             <div className="tb-empty">{t('tb.bt.empty')}</div>
           )}
           {devices.length > 4 && (
-              <div className="tb-empty">{t('tb.bt.more', { n: devices.length - 4 })}</div>
-            )}
+            <div className="tb-empty">{t('tb.bt.more', { n: devices.length - 4 })}</div>
+          )}
         </div>
       );
       actions = (
@@ -295,11 +295,7 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
         <>
           <Action icon={<Minus size={12} />} label="−10" onClick={() => onVolumeStep(-10)} />
           <Action icon={<Plus size={12} />} label="+10" onClick={() => onVolumeStep(10)} />
-          <Action
-            icon={<Volume2 size={12} />}
-            label={t('tb.mute')}
-            onClick={onVolumeMute}
-          />
+          <Action icon={<Volume2 size={12} />} label={t('tb.mute')} onClick={onVolumeMute} />
           <Action
             icon={<Settings2 size={12} />}
             label={t('tb.volume.settings')}
@@ -324,7 +320,13 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
           />
           <Row
             label={t('tb.charging')}
-            value={charging === null ? t('tb.unknown') : charging ? t('tb.chargingOn') : t('tb.chargingOff')}
+            value={
+              charging === null
+                ? t('tb.unknown')
+                : charging
+                  ? t('tb.chargingOn')
+                  : t('tb.chargingOff')
+            }
           />
           <Row
             label={t('tb.powerSaving')}
@@ -360,7 +362,9 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
           />
         </>
       );
-      actions = <Action icon={<Cpu size={12} />} label={t('tb.taskManager')} onClick={onOpenTaskManager} />;
+      actions = (
+        <Action icon={<Cpu size={12} />} label={t('tb.taskManager')} onClick={onOpenTaskManager} />
+      );
       break;
     }
     case 'memory': {
@@ -378,7 +382,11 @@ export default function TouchBarPopover(props: TouchBarPopoverProps): React.JSX.
         </>
       );
       actions = (
-        <Action icon={<MemoryStick size={12} />} label={t('tb.taskManager')} onClick={onOpenTaskManager} />
+        <Action
+          icon={<MemoryStick size={12} />}
+          label={t('tb.taskManager')}
+          onClick={onOpenTaskManager}
+        />
       );
       break;
     }

@@ -17,6 +17,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../stores/languageStore';
+import { formatClock } from '../lib/format';
 import { useLiquidGlass } from '../hooks/useLiquidGlass';
 import {
   BatteryCharging,
@@ -116,7 +117,7 @@ const sysIcon = (key: string, size = 15, className?: string): React.JSX.Element 
 };
 
 export default function TouchBar(): React.JSX.Element {
-  const { t } = useI18n();
+  const { t, resolvedLanguage } = useI18n();
   // 液态玻璃镜面高光跟随：ref 直写 CSS 变量 + rAF 节流，零重渲染
   const {
     ref: panelGlassRef,
@@ -484,7 +485,7 @@ export default function TouchBar(): React.JSX.Element {
           <div className={common} key={key}>
             {sysIcon('clock')}
             <span className="touchbar-clock">
-              {now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
+              {formatClock(now, resolvedLanguage)}
             </span>
           </div>
         );

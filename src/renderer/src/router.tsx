@@ -51,8 +51,8 @@ function PageLoader() {
 const NotFound = () => (
   <div className="flex items-center justify-center h-full min-h-[400px]">
     <div className="text-center">
-      <h1 className="text-4xl font-bold text-zinc-800 dark:text-zinc-200">404</h1>
-      <p className="text-zinc-500 dark:text-text-tertiary mt-2">页面未找到</p>
+      <h1 className="text-4xl font-bold text-text">404</h1>
+      <p className="text-text-tertiary mt-2">页面未找到</p>
     </div>
   </div>
 );

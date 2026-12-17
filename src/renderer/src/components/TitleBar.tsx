@@ -41,7 +41,7 @@ export function TitleBar() {
       }
     >
       <span
-        className="text-zinc-800 dark:text-white/90"
+        className="text-text dark:text-white/90"
         style={{
           flex: 1,
           textAlign: 'center',

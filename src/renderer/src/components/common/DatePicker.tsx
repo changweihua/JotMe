@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from 'glisse';
@@ -49,6 +49,8 @@ export function DatePicker({
   // “今天”只在挂载时取一次，避免渲染期调用 Date 造成不纯渲染
   const [today] = useState(() => new Date());
   const [open, setOpen] = useState(false);
+  // 网格内「当前焦点日期」：roving tabindex，整月只占一个 Tab 停靠点
+  const [focusIso, setFocusIso] = useState(() => value || formatISO(today));
   const [view, setView] = useState(() => {
     const initial = parseISO(value) ?? new Date();
     return { year: initial.getFullYear(), month: initial.getMonth() };
@@ -66,6 +68,60 @@ export function DatePicker({
     stopEscape: true,
   });
 
+  // 焦点日期落在渲染出的格子上（跨月切换后由 view 变化触发重新定位）
+  useEffect(() => {
+    if (!open) return;
+    const el = panelRef.current?.querySelector<HTMLButtonElement>(`[data-iso="${focusIso}"]`);
+    el?.focus({ preventScroll: true });
+  }, [open, focusIso, view.year, view.month, panelRef]);
+
+  /** 按天移动焦点；跨月时同时翻月，保持「方向键连续走」的手感 */
+  const moveFocus = (deltaDays: number): void => {
+    const base = parseISO(focusIso) ?? parseISO(value) ?? today;
+    const next = new Date(base.getFullYear(), base.getMonth(), base.getDate() + deltaDays);
+    setFocusIso(formatISO(next));
+    if (next.getMonth() !== view.month || next.getFullYear() !== view.year) {
+      setView({ year: next.getFullYear(), month: next.getMonth() });
+    }
+  };
+
+  /** 按月移动焦点；目标月没有该日时夹到月末（1/31 → 2/28） */
+  const moveMonth = (deltaMonths: number): void => {
+    const base = parseISO(focusIso) ?? parseISO(value) ?? today;
+    const year = base.getFullYear();
+    const month = base.getMonth() + deltaMonths;
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const target = new Date(year, month, Math.min(base.getDate(), lastDay));
+    setFocusIso(formatISO(target));
+    setView({ year: target.getFullYear(), month: target.getMonth() });
+  };
+
+  const handleGridKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
+    const dayStep: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -7,
+      ArrowDown: 7,
+    };
+    const step = dayStep[e.key];
+    if (step !== undefined) {
+      e.preventDefault();
+      moveFocus(step);
+      return;
+    }
+    if (e.key === 'PageUp' || e.key === 'PageDown') {
+      e.preventDefault();
+      moveMonth(e.key === 'PageUp' ? -1 : 1);
+      return;
+    }
+    if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const base = parseISO(focusIso) ?? today;
+      const weekday = base.getDay();
+      moveFocus(e.key === 'Home' ? -weekday : 6 - weekday);
+    }
+  };
+
   // 打开或外部改值（例如切换编辑的日志）时跳到对应月份。
   // 渲染期派生同步：在 effect 里 setView 会多一次渲染，且与打开弹层的同一帧错位
   const [prevOpen, setPrevOpen] = useState(open);
@@ -76,6 +132,7 @@ export function DatePicker({
     if (open) {
       const date = parseISO(value) ?? today;
       setView({ year: date.getFullYear(), month: date.getMonth() });
+      setFocusIso(formatISO(date));
     }
   }
 
@@ -126,7 +183,7 @@ export function DatePicker({
         aria-label={ariaLabel ?? t('datePicker.chooseDate')}
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-xs rounded-[var(--radius-md)] border border-[var(--color-border)] outline-none transition-colors surface-input dark:text-zinc-100 hover:border-[var(--color-border-strong)] focus:border-zinc-400 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-xs rounded-[var(--radius-md)] border border-[var(--color-border)] outline-none transition-colors surface-input  hover:border-[var(--color-border-strong)] focus:border-zinc-400 ${className}`}
       >
         <CalendarDays className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
         <span className="whitespace-nowrap">{displayDate}</span>
@@ -155,9 +212,7 @@ export function DatePicker({
                   icon={<ChevronLeft />}
                 />
               </Tooltip>
-              <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                {monthTitle}
-              </span>
+              <span className="text-xs font-medium text-text">{monthTitle}</span>
               <Tooltip label={t('datePicker.nextMonth')}>
                 <Button
                   variant="glass"
@@ -175,7 +230,7 @@ export function DatePicker({
                   className={`h-[var(--lg-control-size)] flex items-center justify-center text-caption font-medium ${
                     i === 0 || i === 6
                       ? 'text-text-tertiary'
-                      : 'text-zinc-500 dark:text-text-tertiary'
+                      : 'text-text-tertiary'
                   }`}
                 >
                   {weekday}
@@ -183,9 +238,15 @@ export function DatePicker({
               ))}
             </div>
 
-            <div className="grid grid-cols-7 gap-0.5">
+            <div
+              role="grid"
+              aria-label={t('datePicker.gridAria')}
+              className="grid grid-cols-7 gap-0.5"
+              onKeyDown={handleGridKeyDown}
+            >
               {cells.map((day, i) => {
-                if (day === null) return <div key={`blank-${i}`} className="h-[var(--lg-control-size)]" />;
+                if (day === null)
+                  return <div key={`blank-${i}`} className="h-[var(--lg-control-size)]" />;
                 const iso = formatISO(new Date(view.year, view.month, day));
                 const isSelected = iso === value;
                 const isToday = iso === formatISO(today);
@@ -197,6 +258,8 @@ export function DatePicker({
                     title={iso}
                     aria-label={iso}
                     aria-pressed={isSelected}
+                    data-iso={iso}
+                    tabIndex={iso === focusIso ? 0 : -1}
                     onClick={() => selectDate(day)}
                     className={`h-[var(--lg-control-size)] flex items-center justify-center rounded-md text-xs transition-colors ${
                       isSelected
@@ -206,7 +269,7 @@ export function DatePicker({
                               ? 'text-[var(--color-blue-600)] ring-1 ring-[var(--color-blue-400)]/60 dark:text-[var(--color-blue-400)]'
                               : isWeekend
                                 ? 'text-text-tertiary'
-                                : 'text-zinc-700 dark:text-zinc-200'
+                                : 'text-text'
                           }`
                     }`}
                   >

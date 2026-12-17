@@ -111,27 +111,27 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
             <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/20">
               <Bot size={11} className="text-white" />
             </div>
-            <span className="text-caption font-medium text-zinc-500 dark:text-text-tertiary">
+            <span className="text-caption font-medium text-text-tertiary">
               {t('chat.assistantName')}
             </span>
           </div>
           {/* 思考过程 — 可折叠 */}
           {reasoning && (
             <details className="mb-2 group/reasoning">
-              <summary className="text-caption text-text-tertiary cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 select-none flex items-center gap-1">
+              <summary className="text-caption text-text-tertiary cursor-pointer hover:text-text-secondary select-none flex items-center gap-1">
                 <span className="text-sm">🧠</span>
                 {t('chat.thinking')}
-                <span className="text-zinc-300 dark:text-zinc-600">
+                <span className="text-text-secondary">
                   {t('chat.thinkingChars', { n: reasoning.length })}
                 </span>
               </summary>
-              <div className="mt-1 pl-4 text-xs text-zinc-500 dark:text-text-tertiary leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
+              <div className="mt-1 pl-4 text-xs text-text-tertiary leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
                 {reasoning}
               </div>
             </details>
           )}
           {/* 消息内容 */}
-          <div className="text-body leading-relaxed text-zinc-800 dark:text-zinc-200">
+          <div className="text-body leading-relaxed text-text">
             {revealed ? <Message role="assistant" content={revealed} /> : <LoadingDots />}
           </div>
           {/* 流式光标 — 多色渐变闪烁竖线 */}
@@ -682,12 +682,10 @@ export default function AIChatPanel() {
                     <div className="w-10 h-10 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
                       <Bot size={18} className="text-text-tertiary" />
                     </div>
-                    <p className="text-caption text-zinc-500 dark:text-text-tertiary leading-relaxed">
+                    <p className="text-caption text-text-tertiary leading-relaxed">
                       {t('chat.emptyConversations')}
                     </p>
-                    <p className="text-caption text-text-tertiary dark:text-zinc-600 mt-1">
-                      {t('chat.startHint')}
-                    </p>
+                    <p className="text-caption text-text-tertiary mt-1">{t('chat.startHint')}</p>
                   </div>
                 )}
                 {groupConversationsByMonth(conversations, t, resolvedLanguage).map((group) => (
@@ -706,7 +704,7 @@ export default function AIChatPanel() {
                           className={`group flex items-center justify-between px-3 py-2 min-h-[var(--lg-control-size)] rounded-[var(--radius-md)] text-xs cursor-pointer transition-all duration-200 ${
                             conv.id === currentConvId
                               ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-[var(--color-blue-900)]/30 dark:text-[var(--color-blue-300)] border border-[var(--color-blue-200)] dark:border-[var(--color-blue-800)]/50'
-                              : 'text-zinc-500 hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] hover:text-zinc-700 dark:hover:text-zinc-300 border border-transparent'
+                              : 'text-text-tertiary hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] hover:text-text  border border-transparent'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
@@ -786,10 +784,10 @@ export default function AIChatPanel() {
                       <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center mb-4 shadow-xl shadow-violet-500/25">
                         <Bot size={28} className="text-white" />
                       </div>
-                      <p className="text-base font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
+                      <p className="text-base font-semibold text-text mb-1">
                         {t('chat.assistantName')}
                       </p>
-                      <p className="text-xs text-zinc-500 max-w-[320px] mb-6 leading-relaxed">
+                      <p className="text-xs text-text-tertiary max-w-[320px] mb-6 leading-relaxed">
                         {t('chat.panelHint')}
                       </p>
                       <div className="flex flex-col gap-2.5 w-full max-w-[340px]">
@@ -829,11 +827,11 @@ export default function AIChatPanel() {
                       const isUser = msg.role === 'user';
                       const msgTokens = estimateTokens(msg.content);
                       return (
-                        <div key={msg.id} className="group w-full">
+                        <div key={msg.id} className="cv-auto group w-full">
                           {/* 用户消息 — 右对齐气泡 + 下方操作栏 */}
                           {isUser ? (
                             <div className="flex flex-col items-end w-full min-w-0">
-                              <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-zinc-800 dark:text-zinc-100 rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-body leading-relaxed border border-[var(--color-border)] shadow-sm">
+                              <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-text rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-body leading-relaxed border border-[var(--color-border)] shadow-sm">
                                 <Message role={msg.role} content={msg.content} />
                               </div>
                               <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1 mr-1 flex justify-end">
@@ -854,15 +852,13 @@ export default function AIChatPanel() {
                                   <div className="w-5 h-5 rounded-md bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center shadow-sm shadow-violet-500/15">
                                     <Bot size={11} className="text-white" />
                                   </div>
-                                  <span className="text-caption font-medium text-zinc-500">
+                                  <span className="text-caption font-medium text-text-tertiary">
                                     {currentConfig?.name || t('chat.assistantName')}
                                   </span>
                                 </div>
                                 <div
                                   className={`text-body leading-relaxed break-words [overflow-wrap:anywhere] ${
-                                    msg.isError
-                                      ? 'text-red-700 dark:text-red-300'
-                                      : 'text-zinc-800 dark:text-zinc-200'
+                                    msg.isError ? 'text-red-700 dark:text-red-300' : 'text-text'
                                   }`}
                                 >
                                   {msg.isError ? (
@@ -910,8 +906,8 @@ export default function AIChatPanel() {
                     placeholder={t('chat.placeholderShort')}
                     disabled={isStreaming}
                     rows={1}
-                    className="flex-1 bg-transparent text-body text-zinc-800 dark:text-zinc-200
-                                                 resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-zinc-600
+                    className="flex-1 bg-transparent text-body text-text 
+                                                 resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary
                                                  disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[100px] leading-relaxed"
                     onInput={(e) => {
                       const el = e.target as HTMLTextAreaElement;
@@ -935,7 +931,7 @@ export default function AIChatPanel() {
                     aria-label={isStreaming ? t('chat.stop') : t('chat.send')}
                   />
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-caption text-zinc-600 px-1">
+                <div className="mt-1.5 flex items-center justify-between text-caption text-text-secondary px-1">
                   {retryInfo ? (
                     <span className="text-amber-500 truncate">
                       {t('chat.retry', {

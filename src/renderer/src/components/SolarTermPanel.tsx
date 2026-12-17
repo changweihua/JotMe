@@ -33,10 +33,8 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
       </div>
 
       <div className="mt-2 flex items-baseline gap-2">
-        <span className="text-lead font-semibold text-zinc-800 dark:text-zinc-100">
-          {info.term}
-        </span>
-        <span className="text-caption text-zinc-500 dark:text-text-tertiary">
+        <span className="text-lead font-semibold text-text">{info.term}</span>
+        <span className="text-caption text-text-tertiary">
           {t('cal.solarTermDay', { n: info.termDay, hou: info.currentHou.order })}
         </span>
       </div>
@@ -52,18 +50,14 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
             <div className="flex items-center gap-1.5">
               <span
                 className={`text-caption font-medium ${
-                  hou.current
-                    ? 'text-amber-700 dark:text-amber-300'
-                    : 'text-text-tertiary'
+                  hou.current ? 'text-amber-700 dark:text-amber-300' : 'text-text-tertiary'
                 }`}
               >
                 {hou.order}
               </span>
               <span
                 className={`text-caption font-medium ${
-                  hou.current
-                    ? 'text-zinc-800 dark:text-zinc-100'
-                    : 'text-zinc-500 dark:text-text-tertiary'
+                  hou.current ? 'text-text' : 'text-text-tertiary'
                 }`}
               >
                 {hou.name}
@@ -74,7 +68,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-caption leading-relaxed text-zinc-500 dark:text-text-tertiary">
+            <p className="mt-0.5 text-caption leading-relaxed text-text-tertiary">
               {hou.desc}
             </p>
           </div>
@@ -99,9 +93,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
       )}
 
       {info.shuJiu?.song && (
-        <p className="mt-1 text-caption leading-relaxed text-text-tertiary">
-          {info.shuJiu.song}
-        </p>
+        <p className="mt-1 text-caption leading-relaxed text-text-tertiary">{info.shuJiu.song}</p>
       )}
     </div>
   );

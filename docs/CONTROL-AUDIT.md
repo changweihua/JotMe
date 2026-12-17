@@ -491,3 +491,105 @@ S3 剩余（未做，2026-12-16 更新：`h-7/h-8` 联动已核销、硬编码�
 
 - `HardwareStatusRing.tsx` 的 9 处中文全部位于 `aria-hidden` 的 SVG `<title>` 或 mock 演示数据（`XM4 耳机`、`iPhone 的热点`），不出现在可见界面；接入 i18n 只会给 1700 行组件增加无收益的 hook。
 - `chartTheme.ts` 字体栈、`useTTS.ts` 的 CJK 正则、`dateUtils.ts`（已带 `language` 参数）、`RadialMenu.tsx`（自带 zh/en 映射）、节气/节日/农历专名。
+
+## 19. S4 打磨：日历网格键盘导航（2026-12-16）
+
+| 改动 | 位置 | 结果 |
+|------|------|------|
+| roving tabindex | `src/renderer/src/components/common/DatePicker.tsx` | 整月 42 个日期格从「42 个 Tab 停靠点」收敛为 1 个：只有 `focusIso` 对应的格子 `tabIndex={0}`，其余 `-1` |
+| 方向键与翻页 | 同上 | `←/→` ±1 天、`↑/↓` ±7 天、`PageUp/PageDown` 翻月（目标月无该日时夹到月末，1/31 → 2/28）、`Home/End` 跳到本周首/末日；焦点跨月时同步翻月，方向键可以连续走 |
+| 打开即定位 | 同上 | 弹层打开时焦点落在已选日期（未选则今天），并把 `focusIso` 与 `view` 同步到该月 |
+| 语义 | 同上 | 网格容器补 `role="grid"` 与 `datePicker.gridAria` 读屏说明；`Enter/Space` 走按钮原生激活，`Esc` 仍由 `usePopover` 只关弹层 |
+
+验证：`npm run typecheck` 通过；`npx oxlint` 无告警；`npm run build` 通过；`npm run audit:controls` 20 条全过；`text-[10px]` 全站计数为 0（S4 的「10px 仅剩 kbd 角标」提前达成）。
+
+至此 S4 清单只剩两项非必须项：Stepper/Sheet 按需引入（暂无页面需要）、`HardwareStatusRing` 演示数据英文化（纯 mock）。
+
+## 20. 下一阶段改进方向（2026-12-16 盘点）
+
+控件本体（尺寸、焦点、语义、文案）已收口，剩下的问题不在单个控件，而在**系统层**。以下数字均为本次实测。
+
+| # | 方向 | 证据（实测） | 为什么值得做 | 工作量 |
+|---|------|--------------|--------------|--------|
+| 1 | **颜色令牌收口** | `zinc-*` 596 处 / 38 个文件（`zinc-500` 133、`zinc-600` 80、`zinc-700` 80、`bg-zinc-*` 77），`dark:text-zinc-*` 149 处 / 32 个文件 | 语义令牌只推进到 tertiary 一档，正文/次要/禁用与深色变体仍写死。换主题、加「提高对比度」模式仍要翻 38 个文件；深色模式细节不一致的根因也在这里 | 2–3 天 |
+| 2 | **数字 / 货币 / 日期格式化统一** | `Intl.NumberFormat` 0 处；`toFixed(` 38 处 / 11 个文件（含 AI 成本、模型价格、Token 数）；`toLocaleString` 3 处散落 | 英文界面里货币符号、千分位、小数位都由调用点各自决定，切语言后仍会出现「¥」或 4 位小数 | 1 天 |
+| 3 | **异步状态与空态原语** | `aria-live` 仅 2 个文件、`role="status"` 2 个文件；`EmptyState` 只有 1 处在用（其余页面手写空态）；`Skeleton` 9 个文件各写各的 | 报告生成、模型下载、OCR 识别对读屏用户是静默的；空态文案与留白各页不一致 | 1.5 天 |
+| 4 | **长列表渲染** | 虚拟化库 0 依赖（`useVirtual`/`react-window`/`Virtuoso` 均无）；WorkLog 时间线、RSS 文章列表、聊天消息全量渲染，只靠 `overflow-y-auto` | 日志上千条后首屏 commit 会明显抖；这是体验问题而非规范问题，需要先量 | 2 天（含测量） |
+| 5 | **静默错误** | `catch {}` / 空 catch 出现在 53 个文件 | 写库失败、模型下载失败、IPC 断连被吞，用户只看到「没反应」 | 1 天（分批，只改用户可见路径） |
+| 6 | **包体** | `elk` 2.68 MB、`react-three-fiber` 2.20 MB、`RssPage` 1.52 MB；`lazy()` 18 处 | 已是懒加载，但 elk 目前随 mermaid 一起拉；按图类型再拆可省首屏内存 | 0.5 天（验证收益后再做） |
+
+### 推荐顺序
+
+1. **#1 颜色令牌 → #2 格式化**：两者都能被 `audit-controls` 固化成规则（`rawPaletteColor`、JSX 内 `toFixed`），做完之后同类问题不会回潮，且不改交互、风险可控。
+2. **#3 异步状态与空态**：直接影响读屏可用性与观感一致性，收益明显。
+3. **#4 / #5 / #6**：按需，先测量再动手；#5 只挑用户可见路径改，不做全量替换。
+
+### 不建议做
+
+- 全量替换 `zinc-*` 为 `text-` 令牌之外的「设计系统重写」：现有令牌已够用，缺的是执行，不是新体系。
+- 引入虚拟化到所有列表：短列表加虚拟化只会牺牲可搜索性与打印效果，等实测有掉帧再上。
+
+## 21. #1 / #2 执行记录：颜色令牌与格式化收口（2026-12-16）
+
+### #1 颜色令牌收口
+
+- 迁移规则：`zinc-900/800/700 → text-text`、`zinc-600 → text-text-secondary`、`zinc-500/400 → text-text-tertiary`、`zinc-300 → text-text-secondary`；所有 `dark:text-zinc-*` 直接删除（令牌自带明暗切换）；`placeholder:text-zinc-* → placeholder:text-text-tertiary`；`hover:/focus:/group-hover:` 前缀保留，只换颜色。
+- 豁免：同一行出现实底深色（`bg-zinc-900` 之类的反色胶囊）时不动 —— 例：`src/renderer/src/settings/GeneralModules.tsx:160` 的选中态 `bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900`。
+- 结果：`text-zinc-*` 从 596 处 / 38 文件降到 **1 文件 1 行**（上述豁免），`dark:text-zinc-*` 归零。
+- 新增审计规则 `rawPaletteColor`：普通背景上出现 `text-zinc-*` 即失败（同色实底豁免），从 21 条规则起守门。
+- 教训：清理 `dark:` 删除后留下的双空格时，用正则折叠 JSX 行内空白会吃掉行首缩进（70 个文件被波及），必须交给 `npx oxfmt` 统一；格式化后再改代码。
+
+### #2 数字 / 货币 / 日期格式化
+
+- 新增 `src/renderer/src/lib/format.ts`：`formatNumber` / `formatDecimal` / `formatPercent`（入参是 0..1 比例，`signed` 带涨跌符号）/ `formatUsd` / `formatDate` / `formatDateTime` / `formatClock` / `formatBytes`，语言统一走 `toBcp47(resolvedLanguage)`。
+- 迁移点：聊天页 Token 统计与复制文本（千分位 + 4 位美元）、AI 统计页总量/模型/日志三张表的 Token 与成本、统计页「日均条数」与周同比、OCR++ 置信度、设置页数值滑块（`×1.5`）、会话体积（`formatBytes`）、RSS 阅读器时间、Touch Bar 时钟（原先硬编码 `zh-CN`）。
+- 结果：用户可见路径上 `toFixed()` 与无语言参数的 `toLocaleString()` 清零；仅剩 SVG 路径生成（`HardwareStatusRing`）、CSS 动画时长（`FestivalBanner`）、光标位移（`CursorRing`）这类非展示用途。
+
+### 验证
+
+`npm run typecheck` ✅、`npx oxlint src/renderer/src` 无 error、`npm run audit:controls` 21 条全过、`npm run build` ✅。
+
+## 22. #3 执行记录：异步状态与空态原语（2026-12-17）
+
+### 新增原语
+
+- `components/common/EmptyState.tsx` — 统一空态：`icon` / `title` / `description` / `action` / `size`（`compact` 用于面板，`default` 用于整页），根节点带 `role="status"`，读屏器能读出空态原因；不依赖 `cn` 工具，用本地 `cx` 拼类名。
+- `components/common/LiveRegion.tsx` — 全局读屏播报区：模块级 `announce(message, politeness)` + `<LiveRegion />`（两个常驻 `sr-only` 区域，polite 对应 `role="status"`，assertive 对应 `role="alert"`）；连续播报相同文案时插入零宽空格保证再次触发。在 `layout/NavLayout.tsx` 根部挂载一次。
+
+### 接入
+
+- 空态迁移到 `EmptyState`（5 处）：日志页空/无搜索结果（`WorkLogPage`）、历史报告无数据（`ReportsPage`）、RSS 文章列表空态（`ArticleList`）、日历待办/会议空态（`CalendarPage` 删除本地实现）、模型配置聊天/嵌入过滤为空（`ModelConfigPage`）。
+- 读屏播报（`announce`）：OCR 识别完成（`ocr.doneAnnounce`，报字数）与失败（assertive）、ONNX 生成完成（`onnx.doneAnnounce`，报字数）与失败（assertive）；报告生成页已有 `role="status"` + `aria-live`，Toast 已有 `role="status"`，不再重复。
+
+### 审计规则
+
+新增两条 strict 规则（规则数 21 → 23）：`liveRegionMounted`（NavLayout 必须渲染 `<LiveRegion />`）、`emptyStatePrimitive`（至少 3 个文件接入 `<EmptyState`）。
+
+### 验证
+
+`npm run typecheck` ✅、`npx oxlint` 无 error、`npm run audit:controls` 23 条全过、`npm run build` ✅。
+
+## 23. #4 / #5 / #6 执行记录（2026-12-17）
+
+### #4 长列表渲染
+
+- 不引入虚拟化依赖，用原生 `content-visibility: auto` 跳过视口外条目的布局与绘制：`index.css` 新增 `.cv-auto`（`contain-intrinsic-size: auto 88px`，打印媒体下恢复 `visible`）。
+- 接入：RSS 文章行（`ArticleList.tsx`）、聊天页消息行（`ChatPage.tsx`）、AI 面板消息行（`AIChatPanel.tsx`）。
+- 刻意不接日志页瀑布流：`MasonryLayout` 依赖 ResizeObserver 实测卡片高度分列，`content-visibility` 会让离屏卡片只报固有尺寸，破坏瀑布流对齐。
+
+### #5 静默错误
+
+- 全量扫描 46 处空 `catch` / 仅注释 `catch`：44 处属有意兜底（JSON 损坏回退默认值、localStorage 不可用、清理临时文件、usage 记录失败、原生句柄释放），保留并在注释里已有说明。
+- 用户可见路径修复 2 处（`ModelConfigPage.tsx`）：读取模型配置失败由静默改为 `console.error('[ModelConfigPage] 读取模型配置失败', err)`；旧版配置迁移失败补 `console.error('[ModelConfigPage] 旧版配置迁移失败', err)`。另在 Mermaid 渲染失败分支补日志。
+
+### #6 包体
+
+- `mermaid`（约 1.16MB）从 `ArticleReader.tsx` 静态导入改为按需 `import('mermaid')`，`elk` 布局（2.68MB）随之只在文章真正出现 Mermaid 图表时才加载；RSS 页本身已 `lazy()`。
+- 复核其余大块：`react-three-fiber`（2.2MB）仅被 `CommandPalette`（已 `lazy()`）、`StatsPage`、`FluidGlassPage` 引用，不在首屏路径；`chartTheme`（1.27MB，含 ECharts）、`cl100k_base`（1.27MB 分词器）均为按需 chunk。
+
+### 验证
+
+`npm run typecheck` ✅、`npx oxlint` 无 error、`npm run audit:controls` 23 条全过、`npm run build` ✅。
+
+
+

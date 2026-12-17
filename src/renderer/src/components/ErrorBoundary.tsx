@@ -55,18 +55,16 @@ export class ErrorBoundary extends Component<Props, State> {
                     />
                   </svg>
                 </div>
-                <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
-                  {tr('error.title')}
-                </h2>
-                <p className="text-sm text-zinc-500 dark:text-text-tertiary mb-1 leading-relaxed">
+                <h2 className="text-lg font-semibold text-text mb-2">{tr('error.title')}</h2>
+                <p className="text-sm text-text-tertiary mb-1 leading-relaxed">
                   {this.state.error?.message || tr('error.unknown')}
                 </p>
                 {this.state.errorInfo && (
                   <details className="mt-3 text-left">
-                    <summary className="text-xs text-text-tertiary cursor-pointer hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
+                    <summary className="text-xs text-text-tertiary cursor-pointer hover:text-text-secondary transition-colors">
                       {tr('error.details')}
                     </summary>
-                    <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-caption text-zinc-600 dark:text-text-tertiary overflow-x-auto leading-relaxed border border-[var(--color-border)]">
+                    <pre className="mt-2 p-3 rounded-[var(--radius-md)] bg-[var(--color-surface-inset)] text-caption text-text-secondary dark:text-text-tertiary overflow-x-auto leading-relaxed border border-[var(--color-border)]">
                       {this.state.errorInfo}
                     </pre>
                   </details>

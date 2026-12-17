@@ -264,9 +264,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           <span key={d.key} className={`h-1 w-1 rounded-full ${d.color}`} title={d.label} />
         ))}
         {overflow > 0 && (
-          <span className="text-micro leading-none text-text-tertiary">
-            +{overflow}
-          </span>
+          <span className="text-micro leading-none text-text-tertiary">+{overflow}</span>
         )}
       </div>
     );
@@ -333,9 +331,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           {isWorkdayDay && (
             <span
               className="text-micro font-bold px-1 py-0.5 rounded bg-emerald-500 text-white shadow-sm"
-              title={
-                sourceLabel ? t('cal.workdayWithSource', { source: sourceLabel }) : undefined
-              }
+              title={sourceLabel ? t('cal.workdayWithSource', { source: sourceLabel }) : undefined}
             >
               {t('cal.badgeWork')}
             </span>
@@ -352,12 +348,12 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
                 : isToday
                   ? 'text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]'
                   : isWeekend && !isWorkdayDay && !isHolidayDay
-                    ? 'text-zinc-500 dark:text-text-tertiary'
+                    ? 'text-text-tertiary'
                     : isHolidayDay
                       ? 'text-red-500 dark:text-red-400'
                       : isWorkdayDay
                         ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-zinc-900 dark:text-zinc-100',
+                        : 'text-text',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -431,7 +427,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       {/* 头部：左「年 月」标题 + 右侧今天与翻页（参考 Calendr 的紧凑单行标题） */}
       <div className="relative z-[1] px-4 pt-3.5 pb-1.5 shrink-0">
         <div className="flex h-[var(--app-ctl-h)] items-center justify-between gap-3">
-          <span className="text-lead font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-50">
+          <span className="text-lead font-semibold tracking-[-0.01em] text-text">
             {monthTitle}
           </span>
           <div className="flex items-center gap-1">
@@ -467,7 +463,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         ].map((w, i) => (
           <div
             key={i}
-            className={`text-caption font-medium tracking-[0.08em] ${i === 0 || i === 6 ? 'text-zinc-300 dark:text-zinc-600' : 'text-text-tertiary'}`}
+            className={`text-caption font-medium tracking-[0.08em] ${i === 0 || i === 6 ? 'text-text-secondary' : 'text-text-tertiary'}`}
           >
             {w}
           </div>

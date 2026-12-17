@@ -2527,3 +2527,15 @@ html {
     transition: none;
   }
 }
+
+/* 长列表离屏渲染优化（#4）：跳过视口外条目的布局与绘制，打印时恢复可见 */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 88px;
+}
+
+@media print {
+  .cv-auto {
+    content-visibility: visible;
+  }
+}

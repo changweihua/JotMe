@@ -23,6 +23,7 @@ import type { ECharts } from 'echarts/core';
 import { useI18n } from '../stores/languageStore';
 import { useIdleCallback } from '../hooks/useIdleCallback';
 import { FONT_FAMILY, CHART_THEME } from '../lib/chartTheme';
+import { formatNumber, formatUsd } from '../lib/format';
 
 echarts.use([
   EChartsBarChart,
@@ -95,10 +96,10 @@ function StatCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-zinc-500 dark:text-text-tertiary uppercase tracking-wider">{label}</p>
-        <p className="text-xl font-semibold text-zinc-800 dark:text-zinc-100 font-mono truncate">
-          {value}
+        <p className="text-xs text-text-tertiary uppercase tracking-wider">
+          {label}
         </p>
+        <p className="text-xl font-semibold text-text font-mono truncate">{value}</p>
         {sub && <p className="text-xs text-text-tertiary mt-0.5">{sub}</p>}
       </div>
     </div>
@@ -158,7 +159,7 @@ const USAGE_TYPE_KEYS: Record<string, string> = {
 };
 
 export default function AiStatsPage() {
-  const { t } = useI18n();
+  const { t, resolvedLanguage } = useI18n();
   const [days, setDays] = useState(30);
   const [dailyStats, setDailyStats] = useState<DailyStats[]>([]);
   const [modelStats, setModelStats] = useState<ModelStats[]>([]);
@@ -346,7 +347,7 @@ export default function AiStatsPage() {
             ];
             for (const p of params) {
               if (p.value === null || p.value === undefined) continue;
-              lines.push(`${p.marker} ${p.seriesName}: ${Number(p.value).toLocaleString()} tokens`);
+              lines.push(`${p.marker} ${p.seriesName}: ${formatNumber(Number(p.value), resolvedLanguage)} tokens`);
             }
             return lines.join('<br/>');
           },
@@ -575,7 +576,7 @@ export default function AiStatsPage() {
       <FadeIn>
         <Toolbar
           items={[
-            <h1 key="title" className="text-lg font-semibold text-zinc-800 dark:text-zinc-100">
+            <h1 key="title" className="text-lg font-semibold text-text">
               {t('nav.aiStats')}
             </h1>,
             'spacer',
@@ -583,7 +584,10 @@ export default function AiStatsPage() {
               <div className="flg-seg-fill--plain">
                 <SegmentedControl
                   aria-label={t('stats.rangeAria')}
-                  items={daysOptions.map((d) => ({ value: String(d), label: t('stats.daysSuffix', { n: d }) }))}
+                  items={daysOptions.map((d) => ({
+                    value: String(d),
+                    label: t('stats.daysSuffix', { n: d }),
+                  }))}
                   value={String(days)}
                   onValueChange={(next) => {
                     setDays(Number(next));
@@ -611,7 +615,11 @@ export default function AiStatsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
         >
-          <StatCard icon={<Activity className="w-5 h-5" />} label={t('stats.totalCalls')} value={totalCalls} />
+          <StatCard
+            icon={<Activity className="w-5 h-5" />}
+            label={t('stats.totalCalls')}
+            value={totalCalls}
+          />
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -621,7 +629,7 @@ export default function AiStatsPage() {
           <StatCard
             icon={<Zap className="w-5 h-5" />}
             label={t('stats.totalTokens')}
-            value={totalTokens.toLocaleString()}
+            value={formatNumber(totalTokens, resolvedLanguage)}
           />
         </motion.div>
         <motion.div
@@ -632,7 +640,7 @@ export default function AiStatsPage() {
           <StatCard
             icon={<Coins className="w-5 h-5" />}
             label={t('stats.totalCost')}
-            value={`$${totalCost.toFixed(4)}`}
+            value={formatUsd(totalCost, 4, resolvedLanguage)}
           />
         </motion.div>
         <motion.div
@@ -651,7 +659,7 @@ export default function AiStatsPage() {
       {/* 趋势折线图 */}
       <FadeIn delay={0.1}>
         <div className="surface-card p-5">
-          <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">
+          <h3 className="text-sm font-medium text-text-tertiary mb-3">
             {t('stats.tokenTrend')}
           </h3>
           <div ref={trendRef} className="w-full h-[280px]" />
@@ -662,7 +670,7 @@ export default function AiStatsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <FadeIn delay={0.15}>
           <div className="surface-card p-5">
-            <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">
+            <h3 className="text-sm font-medium text-text-tertiary mb-3">
               {t('stats.modelDist')}
             </h3>
             <div ref={modelPieRef} className="w-full h-[240px]" />
@@ -670,7 +678,9 @@ export default function AiStatsPage() {
         </FadeIn>
         <FadeIn delay={0.2}>
           <div className="surface-card p-5">
-            <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">{t('stats.typeDist')}</h3>
+            <h3 className="text-sm font-medium text-text-tertiary mb-3">
+              {t('stats.typeDist')}
+            </h3>
             <div ref={typeBarRef} className="w-full h-[240px]" />
           </div>
         </FadeIn>
@@ -679,21 +689,23 @@ export default function AiStatsPage() {
       {/* 费用明细表 */}
       <FadeIn delay={0.25}>
         <div className="surface-card p-5">
-          <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary mb-3">{t('stats.costDetail')}</h3>
+          <h3 className="text-sm font-medium text-text-tertiary mb-3">
+            {t('stats.costDetail')}
+          </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border)]">
-                  <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-left py-2.5 text-text-tertiary font-medium">
                     {t('stats.model')}
                   </th>
-                  <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-right py-2.5 text-text-tertiary font-medium">
                     {t('stats.calls')}
                   </th>
-                  <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-right py-2.5 text-text-tertiary font-medium">
                     {t('stats.totalTokens')}
                   </th>
-                  <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-right py-2.5 text-text-tertiary font-medium">
                     {t('stats.costUsd')}
                   </th>
                 </tr>
@@ -704,26 +716,21 @@ export default function AiStatsPage() {
                     key={m.model_id}
                     className={`border-b border-zinc-100 dark:border-zinc-800 ${idx % 2 === 1 ? 'bg-[var(--color-surface-inset)]' : ''}`}
                   >
-                    <td className="py-2.5 text-zinc-800 dark:text-zinc-200">
-                      {m.model_name || m.model_id}
-                    </td>
-                    <td className="py-2.5 text-right font-mono text-zinc-600 dark:text-zinc-300">
+                    <td className="py-2.5 text-text">{m.model_name || m.model_id}</td>
+                    <td className="py-2.5 text-right font-mono text-text-secondary">
                       {m.call_count}
                     </td>
-                    <td className="py-2.5 text-right font-mono text-zinc-600 dark:text-zinc-300">
-                      {m.total_tokens.toLocaleString()}
+                    <td className="py-2.5 text-right font-mono text-text-secondary">
+                      {formatNumber(m.total_tokens, resolvedLanguage)}
                     </td>
                     <td className="py-2.5 text-right font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
-                      ${m.total_cost.toFixed(4)}
+                      {formatUsd(m.total_cost, 4, resolvedLanguage)}
                     </td>
                   </tr>
                 ))}
                 {modelStats.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={4}
-                      className="py-8 text-center text-text-tertiary text-xs"
-                    >
+                    <td colSpan={4} className="py-8 text-center text-text-tertiary text-xs">
                       {t('stats.empty')}
                     </td>
                   </tr>
@@ -738,7 +745,9 @@ export default function AiStatsPage() {
       <FadeIn delay={0.3}>
         <div className="surface-card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-zinc-500 dark:text-text-tertiary">{t('stats.recent')}</h3>
+            <h3 className="text-sm font-medium text-text-tertiary">
+              {t('stats.recent')}
+            </h3>
             {recentLogs.length > 0 && (
               <span className="text-xs text-text-tertiary">
                 {t('stats.records', { n: recentLogs.length })}
@@ -749,25 +758,25 @@ export default function AiStatsPage() {
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-[var(--color-surface-elevated)] backdrop-blur-sm z-10">
                 <tr className="border-b border-[var(--color-border)]">
-                  <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-left py-2.5 text-text-tertiary font-medium">
                     {t('stats.time')}
                   </th>
-                  <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-left py-2.5 text-text-tertiary font-medium">
                     {t('stats.model')}
                   </th>
-                  <th className="text-left py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-left py-2.5 text-text-tertiary font-medium">
                     {t('stats.purpose')}
                   </th>
-                  <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-right py-2.5 text-text-tertiary font-medium">
                     Tokens
                   </th>
-                  <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-right py-2.5 text-text-tertiary font-medium">
                     {t('stats.cost')}
                   </th>
-                  <th className="text-right py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-right py-2.5 text-text-tertiary font-medium">
                     {t('stats.latency')}
                   </th>
-                  <th className="text-center py-2.5 text-zinc-500 dark:text-text-tertiary font-medium">
+                  <th className="text-center py-2.5 text-text-tertiary font-medium">
                     {t('stats.status')}
                   </th>
                 </tr>
@@ -778,12 +787,10 @@ export default function AiStatsPage() {
                     key={log.id}
                     className={`border-b border-zinc-100 dark:border-zinc-800 hover:bg-[var(--color-surface-inset)]/50 transition-colors ${idx % 2 === 1 ? 'bg-[var(--color-surface-inset)]' : ''}`}
                   >
-                    <td className="py-2 text-zinc-500 dark:text-text-tertiary text-xs whitespace-nowrap">
+                    <td className="py-2 text-text-tertiary text-xs whitespace-nowrap">
                       {log.created_at}
                     </td>
-                    <td className="py-2 text-zinc-800 dark:text-zinc-200 text-xs">
-                      {log.model_name}
-                    </td>
+                    <td className="py-2 text-text text-xs">{log.model_name}</td>
                     <td className="py-2 text-xs">
                       <span className="inline-flex items-center px-1.5 py-0.5 rounded text-caption font-medium bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                         {USAGE_TYPE_KEYS[log.usage_type]
@@ -791,13 +798,13 @@ export default function AiStatsPage() {
                           : log.usage_type}
                       </span>
                     </td>
-                    <td className="py-2 text-right font-mono text-zinc-600 dark:text-zinc-300 text-xs">
-                      {log.total_tokens.toLocaleString()}
+                    <td className="py-2 text-right font-mono text-text-secondary text-xs">
+                      {formatNumber(log.total_tokens, resolvedLanguage)}
                     </td>
                     <td className="py-2 text-right font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] text-xs">
-                      ${log.cost_usd.toFixed(6)}
+                      {formatUsd(log.cost_usd, 6, resolvedLanguage)}
                     </td>
-                    <td className="py-2 text-right font-mono text-zinc-500 dark:text-text-tertiary text-xs">
+                    <td className="py-2 text-right font-mono text-text-tertiary text-xs">
                       {log.latency_ms}ms
                     </td>
                     <td className="py-2 text-center">
@@ -814,10 +821,7 @@ export default function AiStatsPage() {
                 ))}
                 {recentLogs.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={7}
-                      className="py-8 text-center text-text-tertiary text-xs"
-                    >
+                    <td colSpan={7} className="py-8 text-center text-text-tertiary text-xs">
                       {t('stats.noCalls')}
                     </td>
                   </tr>

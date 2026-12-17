@@ -6,6 +6,8 @@
 
 ### 新增
 
+- ✨ feat: X 光图像处理页与浏览器端 OCR 页接入中英文切换 — 工具条、参数滑块、全屏编辑器、上传区、状态与结果面板等硬编码文案改为 i18n 键（新增 `xray.*` 与 `ocrpp.*` 键组），英文界面不再残留中文
+- 📃 docs: `docs/CONTROL-AUDIT.md` 追加 §24 硬编码中文收口记录
 - ✨ feat: 新增空态原语 `EmptyState` — 统一图标、标题、说明与可选操作按钮，带 `role="status"` 供读屏器读出空态原因；日志页、历史报告、RSS 列表、日历待办/会议、模型配置过滤为空 5 处迁移接入
 - ✨ feat: 新增全局读屏播报区 `LiveRegion` — 提供 `announce(message, politeness)` 写入常驻 `sr-only` 区域，在 NavLayout 挂载一次；OCR 识别与 ONNX 生成完成/失败接入播报
 - ✨ feat: 日历弹层支持键盘导航 — 日期网格改用 roving tabindex，整月只占一个 Tab 停靠点；方向键按天移动、PageUp/PageDown 翻月、Home/End 跳周首末，跨月自动翻页，打开即聚焦已选日期

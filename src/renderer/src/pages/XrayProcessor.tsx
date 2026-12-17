@@ -18,6 +18,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { pressable } from '../lib/pressable';
+import { useI18n } from '../stores/languageStore';
 import init, { apply_light_advanced, apply_dark_advanced } from '../pkg/xray_processor.js';
 
 const wasmPromise = init();
@@ -49,6 +50,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useI18n();
   // ---------- Refs ----------
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null); // 主显示画布
@@ -290,14 +292,14 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
       <div className="flex justify-between items-center gap-3 px-4 py-2.5 border-b border-[var(--color-border)] surface-card rounded-none">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <Pencil className="w-4 h-4" />
-          全屏编辑
+          {t('xray.fullscreenEdit')}
         </h2>
         <div className="flex gap-2">
           <Button variant="filled" icon={<Check />} onClick={handleConfirm}>
-            确认
+            {t('common.confirm')}
           </Button>
           <Button variant="glass" destructive icon={<X />} onClick={handleCancel}>
-            取消
+            {t('common.cancel')}
           </Button>
         </div>
       </div>
@@ -319,14 +321,14 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           }}
         />
         <Button icon={<Plus />} onClick={() => materialInputRef.current?.click()}>
-          添加素材
+          {t('xray.addMaterial')}
         </Button>
-        <Button icon={<ZoomIn />} onClick={zoomIn} aria-label="放大" />
-        <Button icon={<ZoomOut />} onClick={zoomOut} aria-label="缩小" />
+        <Button icon={<ZoomIn />} onClick={zoomIn} aria-label={t('xray.zoomIn')} />
+        <Button icon={<ZoomOut />} onClick={zoomOut} aria-label={t('xray.zoomOut')} />
         <Button icon={<Maximize />} onClick={fitToScreen}>
-          适应
+          {t('xray.fit')}
         </Button>
-        <span className="text-xs text-[var(--color-text-muted)] ml-2">滚轮缩放 · 拖拽素材</span>
+        <span className="text-xs text-[var(--color-text-muted)] ml-2">{t('xray.toolbarHint')}</span>
       </div>
 
       {/* 素材缩略图列表 */}
@@ -337,13 +339,13 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
             className={`relative border-2 p-1 cursor-pointer ${selectedId === mat.id ? 'border-[var(--color-blue-500)]' : 'border-[var(--color-border)]'}`}
             {...pressable(() => setSelectedId(mat.id), {
               pressed: selectedId === mat.id,
-              label: '选择素材',
+              label: t('xray.selectMaterial'),
             })}
           >
-            <img src={mat.image.src} alt="素材" className="w-16 h-16 object-contain" />
+            <img src={mat.image.src} alt={t('xray.materialAlt')} className="w-16 h-16 object-contain" />
             <Button
               destructive
-              aria-label="删除素材"
+              aria-label={t('xray.deleteMaterial')}
               className="absolute -top-2 -right-2"
               onClick={(e) => {
                 e.stopPropagation();
@@ -354,7 +356,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           </div>
         ))}
         {materials.length === 0 && (
-          <span className="text-[var(--color-text-muted)] text-sm">暂无素材</span>
+          <span className="text-[var(--color-text-muted)] text-sm">{t('xray.emptyMaterials')}</span>
         )}
       </div>
 
@@ -380,6 +382,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
 // ============================================================================
 function ProcessorCore() {
   const wasmModule = use(wasmPromise);
+  const { t } = useI18n();
 
   // ---- DOM Refs ----
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -415,13 +418,13 @@ function ProcessorCore() {
       ctx.fillStyle = '#555';
       ctx.font = '20px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('请选择原图', canvas.width / 2, canvas.height / 2);
+      ctx.fillText(t('xray.pickOriginal'), canvas.width / 2, canvas.height / 2);
       return;
     }
     canvas.width = originalImageData.width;
     canvas.height = originalImageData.height;
     ctx.putImageData(originalImageData, 0, 0);
-  }, [originalImageData]);
+  }, [originalImageData, t]);
 
   useEffect(() => {
     drawPreview();
@@ -593,7 +596,7 @@ function ProcessorCore() {
         <div className="flex justify-between items-center mb-3 shrink-0">
           <h3 className="flex items-center gap-2 text-lg font-semibold">
             <Camera className="w-4 h-4" />
-            原图
+            {t('xray.original')}
           </h3>
           <Button
             variant="filled"
@@ -601,7 +604,7 @@ function ProcessorCore() {
             onClick={() => setIsEditorOpen(true)}
             disabled={!imageLoaded}
           >
-            编辑
+            {t('xray.edit')}
           </Button>
         </div>
 
@@ -624,7 +627,7 @@ function ProcessorCore() {
             id="fileInput"
           />
           <Button icon={<Upload />} onClick={() => fileInputRef.current?.click()}>
-            选择原图
+            {t('xray.selectOriginal')}
           </Button>
           <Button
             variant="filled"
@@ -632,7 +635,7 @@ function ProcessorCore() {
             onClick={() => setPreviewTrigger((prev) => prev + 1)}
             disabled={!imageLoaded}
           >
-            预览
+            {t('xray.preview')}
           </Button>
           <Button
             variant="glass"
@@ -640,7 +643,7 @@ function ProcessorCore() {
             onClick={handleResetEditor}
             disabled={!imageLoaded}
           >
-            重置
+            {t('xray.reset')}
           </Button>
           <Button
             variant="filled"
@@ -648,7 +651,7 @@ function ProcessorCore() {
             onClick={() => exportCanvas(previewCanvasRef.current, 'composite')}
             disabled={!imageLoaded}
           >
-            合成
+            {t('xray.compose')}
           </Button>
           <Button
             variant="filled"
@@ -656,7 +659,7 @@ function ProcessorCore() {
             onClick={() => exportProcessed('light')}
             disabled={!imageLoaded}
           >
-            加亮
+            {t('xray.brighten')}
           </Button>
           <Button
             variant="filled"
@@ -664,7 +667,7 @@ function ProcessorCore() {
             onClick={() => exportProcessed('dark')}
             disabled={!imageLoaded}
           >
-            加暗
+            {t('xray.darken')}
           </Button>
         </div>
 
@@ -672,7 +675,7 @@ function ProcessorCore() {
         <div className="mt-2 pt-2 border-t border-[var(--color-border)] flex gap-4 shrink-0">
           <label className="flex-1 text-xs">
             <span className="flex justify-between text-[var(--color-text-muted)]">
-              饱和度 <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
+              {t('xray.saturation')} <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
             </span>
             <Slider
               min={0}
@@ -685,7 +688,7 @@ function ProcessorCore() {
           </label>
           <label className="flex-1 text-xs">
             <span className="flex justify-between text-[var(--color-text-muted)]">
-              细节 <span className="font-mono">{Math.round(detailBoost * 100)}%</span>
+              {t('xray.detail')} <span className="font-mono">{Math.round(detailBoost * 100)}%</span>
             </span>
             <Slider
               min={0}
@@ -705,7 +708,7 @@ function ProcessorCore() {
           <div className="flex flex-col items-center mb-4 w-full">
             <h4 className="flex items-center gap-1.5 text-sm font-semibold mb-1">
               <Sun className="w-4 h-4" />
-              加亮
+              {t('xray.brighten')}
             </h4>
             <div
               className="w-full max-w-md border border-[var(--color-border)] rounded-lg overflow-hidden bg-black cursor-pointer relative"
@@ -714,18 +717,18 @@ function ProcessorCore() {
                   const canvas = brightPreviewRef.current;
                   if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
                 },
-                { label: '全屏查看加亮预览' },
+                { label: t('xray.fullscreenBright') },
               )}
             >
               <canvas ref={brightPreviewRef} className="w-full h-auto block max-h-[300px]" />
               <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
-                点击全屏
+                {t('xray.clickFullscreen')}
               </div>
             </div>
             <div className="w-full max-w-md mt-1.5">
               <label className="block text-xs">
                 <span className="flex justify-between text-[var(--color-text-muted)]">
-                  加亮强度 <span className="font-mono">{Math.round(brightStrength * 100)}%</span>
+                  {t('xray.brightStrength')} <span className="font-mono">{Math.round(brightStrength * 100)}%</span>
                 </span>
                 <Slider
                   min={0}
@@ -742,7 +745,7 @@ function ProcessorCore() {
           <div className="flex flex-col items-center w-full">
             <h4 className="flex items-center gap-1.5 text-sm font-semibold mb-1">
               <Moon className="w-4 h-4" />
-              加暗
+              {t('xray.darken')}
             </h4>
             <div
               className="w-full max-w-md border border-[var(--color-border)] rounded-lg overflow-hidden bg-black cursor-pointer relative"
@@ -751,18 +754,18 @@ function ProcessorCore() {
                   const canvas = darkPreviewRef.current;
                   if (canvas) setFullscreenPreview(canvas.toDataURL('image/png'));
                 },
-                { label: '全屏查看加暗预览' },
+                { label: t('xray.fullscreenDark') },
               )}
             >
               <canvas ref={darkPreviewRef} className="w-full h-auto block max-h-[300px]" />
               <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
-                点击全屏
+                {t('xray.clickFullscreen')}
               </div>
             </div>
             <div className="w-full max-w-md mt-1.5">
               <label className="block text-xs">
                 <span className="flex justify-between text-[var(--color-text-muted)]">
-                  加暗强度 <span className="font-mono">{Math.round(darkStrength * 100)}%</span>
+                  {t('xray.darkStrength')} <span className="font-mono">{Math.round(darkStrength * 100)}%</span>
                 </span>
                 <Slider
                   min={0}
@@ -777,7 +780,7 @@ function ProcessorCore() {
           </div>
 
           <div className="mt-2 text-center text-xs text-text-tertiary border-t border-[var(--color-border)] pt-2 w-full">
-            点击预览图全屏查看 · 点击「预览」更新效果
+            {t('xray.previewHint')}
           </div>
         </div>
       </div>
@@ -800,12 +803,12 @@ function ProcessorCore() {
         >
           <img
             src={fullscreenPreview}
-            alt="预览全屏"
+            alt={t('xray.previewFullscreenAlt')}
             className="max-w-full max-h-full object-contain"
           />
           <Button
             variant="glass"
-            aria-label="关闭预览"
+            aria-label={t('xray.closePreview')}
             className="absolute top-4 right-4 text-white text-4xl"
             onClick={() => setFullscreenPreview(null)}
             icon={<X />}
@@ -817,10 +820,11 @@ function ProcessorCore() {
 }
 
 export default function XrayProcessor() {
+  const { t } = useI18n();
   return (
     <ErrorBoundary>
       <Suspense
-        fallback={<div className="p-10 text-center text-text-tertiary">⏳ 加载 WASM 模块...</div>}
+        fallback={<div className="p-10 text-center text-text-tertiary">⏳ {t('xray.loadingWasm')}</div>}
       >
         <ProcessorCore />
       </Suspense>

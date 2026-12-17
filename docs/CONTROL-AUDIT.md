@@ -591,5 +591,18 @@ S3 剩余（未做，2026-12-16 更新：`h-7/h-8` 联动已核销、硬编码�
 
 `npm run typecheck` ✅、`npx oxlint` 无 error、`npm run audit:controls` 23 条全过、`npm run build` ✅。
 
+## 24. 硬编码中文收口（X 光处理页 / 浏览器端 OCR 页）
+
+### 变更
+
+- `src/renderer/src/pages/XrayProcessor.tsx`：整页接入 `useI18n`（默认导出、`ProcessorCore`、`FullscreenEditor` 三处），工具条、全屏编辑器、素材列表、参数滑块、预览区、全屏预览与 WASM 加载兜底共 30+ 处文案替换为 `xray.*` 键；`drawPreview` 依赖补 `t`。
+- `src/renderer/src/pages/OcrPagePP.tsx`：整页接入 `useI18n`，标题、上传区、模型状态、状态名、WebGPU 提示、进度、操作按钮、结果区与底部状态栏共 30+ 处文案替换为 `ocrpp.*` 键（状态名复用 `ocrpp.status.*`）。
+- `src/renderer/src/lib/i18n.ts`：中英两段各新增 `xray.*` 30 键、`ocrpp.*` 31 键。
+
+### 说明
+
+- 仍保留中文的模块：`festival.ts` / `solarTerm.ts` / `holiday.ts`（节日与节气为文化专名数据，中英共用）、`RadialMenu.tsx`（独立 overlay 窗口，自带 `{ zh, en }` 双语文案）、`HardwareStatusRing.tsx`（overlay 窗口无 i18n Provider，仅 SVG `<title>` 为中文）、hooks 与 worker 的日志/错误信息。
+- 验证：`npm run typecheck` 通过、`npx oxlint` 无 error、`npm run audit:controls` 23 条全部通过、`npm run build` 通过。
+
 
 

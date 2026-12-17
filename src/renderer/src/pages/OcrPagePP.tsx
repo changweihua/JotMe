@@ -7,6 +7,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AlertTriangle } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 import { Button, SegmentedControl, Progress } from 'glisse';
+import { useI18n } from '../stores/languageStore';
 
 const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
 
@@ -23,6 +24,7 @@ function OcrPageContent() {
     switchVariant,
     backend,
   } = usePPOCR();
+  const { t } = useI18n();
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -197,11 +199,11 @@ function OcrPageContent() {
   };
 
   const statusLabel = {
-    idle: '未加载',
-    loading: '加载中...',
-    ready: '就绪',
-    running: '运行中',
-    error: '错误',
+    idle: t('ocrpp.status.idle'),
+    loading: t('ocrpp.status.loading'),
+    ready: t('ocrpp.status.ready'),
+    running: t('ocrpp.status.running'),
+    error: t('ocrpp.status.error'),
   }[status];
 
   const isReady = status === 'ready';
@@ -211,7 +213,7 @@ function OcrPageContent() {
   return (
     <div className="flex flex-col h-full px-8 py-4 gap-4 text-text overflow-hidden">
       <header className="flex items-center gap-4 px-6 py-3 border-b border-[var(--color-border)] surface-card shrink-0">
-        <h1 className="text-lg font-semibold text-text">浏览器端 OCR</h1>
+        {t('ocrpp.title')}
         <span className="px-3 py-1 text-xs border border-[var(--color-blue-300)] bg-[var(--color-blue-50)] text-[var(--color-blue-600)] rounded-full">
           PP-OCRv6 {variant} + onnxruntime-web
         </span>
@@ -222,7 +224,7 @@ function OcrPageContent() {
         <div className="flex-1 min-w-0 flex flex-col min-h-0 surface-card p-4">
           <div
             className="border-2 border-dashed border-[var(--color-border)]/70 rounded-lg p-8 text-center cursor-pointer hover:border-[var(--color-blue-400)] hover:bg-[var(--color-blue-50)] transition shrink-0"
-            {...pressable(() => fileInputRef.current?.click(), { label: '选择图片' })}
+            {...pressable(() => fileInputRef.current?.click(), { label: t('ocrpp.selectImage') })}
             onDragOver={handleDragOver}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
@@ -230,13 +232,13 @@ function OcrPageContent() {
           >
             <div className="text-4xl mb-2 opacity-60">📷</div>
             <div className="text-sm text-text-tertiary">
-              点击或拖拽图片到此处
+              {t('ocrpp.dropHint')}
             </div>
-            <div className="text-xs text-text-tertiary mt-1">支持 PNG / JPG</div>
+            {t('ocrpp.formats')}
             <input
               ref={fileInputRef}
               type="file"
-              aria-label="选择图片"
+              aria-label={t('ocrpp.selectImage')}
               accept="image/*"
               className="hidden"
               onChange={handleFileChange}
@@ -247,7 +249,7 @@ function OcrPageContent() {
             <canvas ref={canvasRef} className="max-w-full max-h-full object-contain" />
             {!hasImage && (
               <div className="absolute py-8 text-center text-text-tertiary">
-                上传图片后，点击「开始识别」运行 OCR
+                {t('ocrpp.emptyHint')}
               </div>
             )}
           </div>
@@ -258,16 +260,16 @@ function OcrPageContent() {
           {/* 模型状态 */}
           <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
             <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
-              模型状态
+              {t('ocrpp.modelStatus')}
             </div>
 
             {/* 模型变体选择：自研按钮组 → glisse SegmentedControl（加载/运行中不响应切换） */}
             <div className="mt-3">
               <label className="text-xs text-text-tertiary mb-1 block">
-                模型变体
+                {t('ocrpp.modelVariant')}
               </label>
               <SegmentedControl
-                aria-label="模型变体"
+                aria-label={t('ocrpp.modelVariant')}
                 items={MODEL_VARIANTS.map((v) => ({
                   value: v.id,
                   label: (
@@ -286,7 +288,7 @@ function OcrPageContent() {
             </div>
 
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-sm text-text-secondary">状态</span>
+              {t('ocrpp.status')}
               <span className="flex items-center gap-2 text-sm">
                 {statusDot()}
                 {statusLabel}
@@ -295,7 +297,7 @@ function OcrPageContent() {
             {status === 'loading' && (
               <div className="mt-2">
                 <Progress
-                  aria-label="加载进度"
+                  aria-label={t('ocrpp.loadProgress')}
                   value={progress.percent}
                   max={100}
                   className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
@@ -312,10 +314,10 @@ function OcrPageContent() {
           {!IS_WEBGPU_AVAILABLE && (
             <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/50 shrink-0">
               <p className="text-xs font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                <AlertTriangle size={12} /> 未检测到 WebGPU
+                <AlertTriangle size={12} /> {t('ocrpp.webgpuMissing')}
               </p>
               <p className="text-caption text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
-                将回退到 WASM 模式，速度较慢。建议使用 Chrome/Edge 113+。
+                {t('ocrpp.webgpuFallback')}
               </p>
             </div>
           )}
@@ -324,11 +326,11 @@ function OcrPageContent() {
           {isRunning && (
             <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
               <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
-                OCR 进度
+                {t('ocrpp.progress')}
               </div>
               <div className="mt-2">
                 <Progress
-                  aria-label="OCR 进度"
+                  aria-label={t('ocrpp.progress')}
                   value={progress.percent}
                   max={100}
                   className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
@@ -350,10 +352,10 @@ function OcrPageContent() {
               disabled={!isReady || isRunning || !hasImage}
               onClick={handleOCR}
             >
-              {isRunning ? '识别中...' : '开始识别'}
+              {isRunning ? t('ocrpp.running') : t('ocrpp.start')}
             </Button>
             <Button variant="glass" className="flex-1" disabled={!hasImage} onClick={handleClear}>
-              清除
+              {t('ocrpp.clear')}
             </Button>
           </div>
 
@@ -361,16 +363,16 @@ function OcrPageContent() {
           <div className="surface-card border border-[var(--color-border)] rounded-lg flex-1 min-h-0 overflow-hidden flex flex-col">
             <div className="flex justify-between items-center px-4 py-2 border-b border-[var(--color-border)] shrink-0">
               <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
-                识别结果
+                {t('ocrpp.results')}
               </span>
               <span className="text-xs text-[var(--color-blue-500)]">
-                {results.length > 0 ? `${results.length} 个文本块` : '等待识别'}
+                {results.length > 0 ? t('ocrpp.blocks', { n: results.length }) : t('ocrpp.waiting')}
               </span>
             </div>
             <div className="p-4 overflow-y-auto font-mono text-sm space-y-2 flex-1">
               {results.length === 0 ? (
                 <div className="text-text-tertiary text-sm">
-                  {status === 'idle' ? '加载模型后，上传图片开始识别...' : '上传图片并识别'}
+                  {status === 'idle' ? t('ocrpp.idleHint') : t('ocrpp.uploadHint')}
                 </div>
               ) : (
                 results.map((r, i) => {
@@ -383,7 +385,7 @@ function OcrPageContent() {
                       style={{ borderLeftColor: color }}
                     >
                       <div className="text-xs text-text-tertiary">
-                        #{i + 1} conf {formatPercent(conf, { digits: 2 })} {r.charCount}字
+                        #{i + 1} conf {formatPercent(conf, { digits: 2 })} {t('ocrpp.blockMeta', { n: r.charCount })}
                       </div>
                       <div className="text-sm" style={{ color }}>
                         {r.text}
@@ -395,7 +397,7 @@ function OcrPageContent() {
               {results.length > 0 && (
                 <div className="border-t border-[var(--color-border)] mt-2 pt-2">
                   <div className="text-xs text-text-tertiary mb-1">
-                    全文：
+                    {t('ocrpp.fullText')}
                   </div>
                   <div className="text-sm text-text whitespace-pre-wrap">
                     {results.map((r) => r.text).join('\n')}
@@ -410,11 +412,11 @@ function OcrPageContent() {
       {/* 底部状态栏 */}
       <div className="text-xs text-text-tertiary text-center py-2 border-t border-[var(--color-border)] surface-card shrink-0">
         {backend
-          ? `推理后端: ${backend.toUpperCase()}`
+          ? t('ocrpp.backend', { backend: backend.toUpperCase() })
           : IS_WEBGPU_AVAILABLE
-            ? 'WebGPU 已检测'
-            : 'WebGPU 未支持'}{' '}
-        ｜ 状态：{status}
+            ? t('ocrpp.webgpuDetected')
+            : t('ocrpp.webgpuUnsupported')}
+        ｜ {t('ocrpp.footerStatus', { status: t(`ocrpp.status.${status}`) })}
       </div>
     </div>
   );

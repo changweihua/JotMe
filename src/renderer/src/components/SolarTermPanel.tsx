@@ -17,7 +17,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
   const info = useMemo(() => getSeasonalInfo(date), [date]);
 
   return (
-    <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-inset)] p-3">
+    <div className="mt-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-inset)] p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1 text-caption font-semibold text-amber-600 dark:text-amber-400">
           <Leaf size={12} />

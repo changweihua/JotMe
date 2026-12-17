@@ -659,7 +659,7 @@ function ReportPage(): ReactNode {
 
           {status === 'idle' && !isViewingHistory && !reportContent && (
             <div className="hidden lg:flex flex-1 flex-col items-center justify-center surface-card p-8">
-              <div className="w-16 h-16 mb-5 rounded-2xl bg-gradient-to-br from-zinc-800 to-zinc-900 dark:from-zinc-100 dark:to-zinc-200 flex items-center justify-center shadow-fluent">
+              <div className="w-16 h-16 mb-5 rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-900 dark:from-zinc-100 dark:to-zinc-200 flex items-center justify-center shadow-fluent">
                 <Sparkles className="w-8 h-8 text-white " />
               </div>
               <h2 className="text-lg font-semibold text-text mb-2">{t('report.emptyTitle')}</h2>

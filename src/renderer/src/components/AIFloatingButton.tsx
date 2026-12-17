@@ -571,7 +571,7 @@ export default function AIFloatingButton() {
               exit={{ opacity: 0, y: 6, scale: 0.95 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
               className="absolute bottom-full mb-3 right-0
-                                       px-3 py-1.5 rounded-xl
+                                       px-3 py-1.5 rounded-md
                                        text-xs font-medium whitespace-nowrap
                                        pointer-events-none"
               style={{

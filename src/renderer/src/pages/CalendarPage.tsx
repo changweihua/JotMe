@@ -542,7 +542,7 @@ const CalendarPage: React.FC = () => {
                         <Glass
                           key={todo.id}
                           interactive
-                          className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
+                          className="group relative flex flex-col gap-1.5 rounded-md p-2.5"
                         >
                           <div className="flex items-start gap-2">
                             <Checkbox
@@ -633,7 +633,7 @@ const CalendarPage: React.FC = () => {
                       <Glass
                         key={m.id}
                         interactive
-                        className="group relative flex flex-col gap-1.5 rounded-xl p-2.5"
+                        className="group relative flex flex-col gap-1.5 rounded-md p-2.5"
                       >
                         <p className="text-sm font-medium leading-snug text-text break-words">
                           {m.title}
@@ -678,7 +678,7 @@ const CalendarPage: React.FC = () => {
                     {visibleMeetings.map((m) => (
                       <li
                         key={m.id}
-                        className="group relative px-3 py-2.5 rounded-xl bg-gradient-to-r from-purple-50/80 to-indigo-50/50 dark:from-purple-900/20 dark:to-indigo-900/10 border border-purple-100/70 dark:border-purple-800/40 hover:shadow-sm transition"
+                        className="group relative px-3 py-2.5 rounded-md bg-gradient-to-r from-purple-50/80 to-indigo-50/50 dark:from-purple-900/20 dark:to-indigo-900/10 border border-purple-100/70 dark:border-purple-800/40 hover:shadow-sm transition"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">

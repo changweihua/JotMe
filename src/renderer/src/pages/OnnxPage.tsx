@@ -432,7 +432,7 @@ function OnnxPageContent() {
         <div className="flex-1 overflow-y-auto py-4 flex flex-col gap-4">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center flex-1 text-center surface-card p-8">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-4 shadow-lg shadow-violet-500/20">
+              <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-4 shadow-lg shadow-violet-500/20">
                 <Cpu size={28} className="text-white" />
               </div>
               <h2 className="text-lg font-semibold text-text mb-1.5">{t('onnx.title')}</h2>

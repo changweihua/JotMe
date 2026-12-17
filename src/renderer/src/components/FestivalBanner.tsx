@@ -46,7 +46,7 @@ export function FestivalBanner({ info, seed }: FestivalBannerProps) {
 
   return (
     <div
-      className={`festival-banner relative mt-3 overflow-hidden rounded-xl bg-gradient-to-br ${info.gradient} shadow-sm`}
+      className={`festival-banner relative mt-3 overflow-hidden rounded-md bg-gradient-to-br ${info.gradient} shadow-sm`}
     >
       {/* 背景装饰：大号节日符号作水印，充当轻量宣传图 */}
       <span

@@ -888,7 +888,7 @@ function SettingsPage(): ReactNode {
               </div>
             </aside>
 
-            <div className="min-h-0 flex-1 overflow-hidden rounded-xl">
+            <div className="min-h-0 flex-1 overflow-hidden rounded-md">
               <div ref={contentScrollRef} className="h-full overflow-y-auto pr-1">
                 {renderModule()}
               </div>

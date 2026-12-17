@@ -679,7 +679,7 @@ export default function AIChatPanel() {
               <ScrollArea className="flex-1 px-2 pb-2 [&_.lg-scroll-view]:scrollbar-thin">
                 {conversations.length === 0 && (
                   <div className="text-center py-8 px-4">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
+                    <div className="w-10 h-10 rounded-md bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
                       <Bot size={18} className="text-text-tertiary" />
                     </div>
                     <p className="text-caption text-text-tertiary leading-relaxed">
@@ -781,7 +781,7 @@ export default function AIChatPanel() {
                   )}
                   {visibleMessages.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-full text-center px-6">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center mb-4 shadow-xl shadow-violet-500/25">
+                      <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-violet-500 via-[var(--color-blue-500)] to-cyan-400 flex items-center justify-center mb-4 shadow-xl shadow-violet-500/25">
                         <Bot size={28} className="text-white" />
                       </div>
                       <p className="text-base font-semibold text-text mb-1">

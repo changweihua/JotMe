@@ -151,7 +151,7 @@ function StatCard({
   return (
     <motion.div
       variants={STATS_ITEM_VARIANTS}
-      className="stat-card group relative flex items-center justify-between p-4 pr-5 rounded-2xl overflow-hidden"
+      className="stat-card group relative flex items-center justify-between p-4 pr-5 rounded-lg overflow-hidden"
       style={{ backgroundImage: gradient }}
     >
       <div className="flex-1 min-w-0">
@@ -177,7 +177,7 @@ function StatCard({
         )}
       </div>
       <div
-        className="stat-card-icon shrink-0 w-14 h-14 flex items-center justify-center rounded-2xl"
+        className="stat-card-icon shrink-0 w-14 h-14 flex items-center justify-center rounded-lg"
         style={{ background: iconBg, color: valueColor }}
       >
         {icon}

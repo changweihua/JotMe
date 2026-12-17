@@ -174,7 +174,9 @@ export default function NavLayout() {
           <SidebarHeader>
             <div className="flex items-center justify-between gap-2">
               {!collapsed && (
-                <span className="text-sm font-semibold truncate">{t('nav.workbench')}</span>
+                <span className="text-body font-semibold tracking-[0.01em] truncate">
+                  {t('nav.workbench')}
+                </span>
               )}
               <SidebarTrigger />
             </div>
@@ -228,7 +230,7 @@ export default function NavLayout() {
           </ScrollArea>
 
           {/* -- Footer: settings -- */}
-          <SidebarFooter className="border-t border-zinc-200/40 dark:border-zinc-700/40">
+          <SidebarFooter className="border-t border-[var(--color-border)]">
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton

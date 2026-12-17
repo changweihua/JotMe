@@ -887,7 +887,7 @@ export default function ChatPage() {
                 ))}
               </div>
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">
-                <SkeletonRect className="w-full h-10 rounded-xl" />
+                <SkeletonRect className="w-full h-10 rounded-md" />
               </div>
             </div>
           </div>
@@ -947,7 +947,7 @@ export default function ChatPage() {
                 <div className="px-4 py-4 space-y-4">
                   {messages.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-full text-center">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600 flex items-center justify-center mb-4 shadow-lg">
+                      <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-[var(--color-blue-500)] to-purple-600 flex items-center justify-center mb-4 shadow-lg">
                         <Bot size={28} className="text-white" />
                       </div>
                       <h2 className="text-lg font-semibold text-text mb-2">

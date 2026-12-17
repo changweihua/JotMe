@@ -13,6 +13,7 @@ import {
   Paperclip,
   FileText,
   Link as LinkIcon,
+  Copy,
 } from 'lucide-react';
 import { Button, Input, Modal, SearchField, Toolbar } from 'glisse';
 import { OverlayMenu } from '../components/OverlayMenu';
@@ -358,6 +359,15 @@ const LogEntry = memo(function LogEntry({
   onDeleteAttachment,
 }: LogEntryProps): ReactNode {
   const attCount = atts.length;
+  const toast = useToast();
+  const handleCopy = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(log.content);
+      toast.success(t('worklog.copied'));
+    } catch {
+      toast.error(t('worklog.copyError'));
+    }
+  }, [log.content, t, toast]);
   return (
     <>
       <motion.div
@@ -411,22 +421,37 @@ const LogEntry = memo(function LogEntry({
                 </Button>
               </div>
             ) : (
-              <OverlayMenu
-                aria-label={t('common.actions')}
-                items={[
-                  {
-                    label: t('worklog.editAria'),
-                    icon: <Pencil />,
-                    onSelect: () => onStartEdit(log),
-                  },
-                  {
-                    label: t('worklog.deleteAria'),
-                    icon: <Trash2 />,
-                    destructive: true,
-                    onSelect: () => onSetDeleting(log.id),
-                  },
-                ]}
-              />
+              <>
+                <Tooltip label={t('worklog.copy')}>
+                  <Button
+                    variant="glass"
+                    aria-label={t('worklog.copy')}
+                    onClick={handleCopy}
+                    icon={<Copy />}
+                  />
+                </Tooltip>
+                <OverlayMenu
+                  aria-label={t('common.actions')}
+                  items={[
+                    {
+                      label: t('worklog.editAria'),
+                      icon: <Pencil />,
+                      onSelect: () => onStartEdit(log),
+                    },
+                    {
+                      label: t('worklog.copy'),
+                      icon: <Copy />,
+                      onSelect: handleCopy,
+                    },
+                    {
+                      label: t('worklog.deleteAria'),
+                      icon: <Trash2 />,
+                      destructive: true,
+                      onSelect: () => onSetDeleting(log.id),
+                    },
+                  ]}
+                />
+              </>
             )}
           </div>
         </>
@@ -1062,11 +1087,14 @@ function WorkLogPage(): ReactNode {
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
             <EmojiPicker
               ariaLabel={t('worklog.addEmoji')}
+              size="sm"
               onSelect={(emoji) => insertTextAtCursor(inputRef.current, input, setInput, emoji)}
             />
             <Tooltip label={t('worklog.addAttachment')}>
               <Button
                 variant="glass"
+                size="sm"
+                className="[--lg-control-size:24px]"
                 type="button"
                 onClick={handlePickFile}
                 aria-label={t('worklog.addAttachment')}
@@ -1075,7 +1103,7 @@ function WorkLogPage(): ReactNode {
             </Tooltip>
           </div>
           {input.length > 0 && (
-            <span className="pointer-events-none absolute bottom-1.5 right-[66px] text-caption tabular-nums text-text-tertiary">
+            <span className="pointer-events-none absolute bottom-1.5 right-[62px] text-caption tabular-nums text-text-tertiary">
               {t('worklog.inputStats', {
                 lines: input.split('\n').length,
                 chars: Array.from(input).length,

@@ -491,7 +491,7 @@ export default function ArticleReader() {
           style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)' }}
         >
           <div
-            className="rounded-2xl p-8 min-w-[320px] text-center"
+            className="rounded-[var(--radius-popover)] p-8 min-w-[320px] text-center"
             style={{ background: 'var(--color-surface)', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}
           >
             {/* 进度圆环 */}

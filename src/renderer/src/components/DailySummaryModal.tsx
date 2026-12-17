@@ -103,7 +103,7 @@ function StatBlock({
     <FadeIn delay={delay}>
       <div className="surface-card p-4 flex items-center gap-4">
         <div
-          className={`shrink-0 w-12 h-12 flex items-center justify-center rounded-2xl ${accentClass} ${iconColor}`}
+          className={`shrink-0 w-12 h-12 flex items-center justify-center rounded-lg ${accentClass} ${iconColor}`}
         >
           {icon}
         </div>
@@ -331,7 +331,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
 
           {/* 鼓励语 */}
           <FadeIn delay={0.6}>
-            <div className="text-center mt-4 px-4 py-3 rounded-xl bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20 border border-[var(--color-blue-100)] dark:border-[var(--color-blue-800)]/30">
+            <div className="text-center mt-4 px-4 py-3 rounded-md bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/20 border border-[var(--color-blue-100)] dark:border-[var(--color-blue-800)]/30">
               <p className="text-body text-text-secondary leading-relaxed">{encouragement}</p>
             </div>
           </FadeIn>
@@ -339,7 +339,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
       ) : (
         <FadeIn delay={0.15}>
           <div className="surface-card p-6 text-center">
-            <div className="mx-auto w-12 h-12 flex items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-500 dark:text-emerald-400">
+            <div className="mx-auto w-12 h-12 flex items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-500 dark:text-emerald-400">
               <Sprout className="w-6 h-6" aria-hidden="true" />
             </div>
             <p className="mt-3 text-base font-bold text-text">{t('summary.emptyTitle')}</p>

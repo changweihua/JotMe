@@ -13,6 +13,8 @@ interface EmojiPickerProps {
   onSelect: (emoji: string) => void;
   ariaLabel: string;
   disabled?: boolean;
+  /** 触发钮尺寸，默认 md（32px）；嵌入输入框时可传 sm（28px） */
+  size?: 'sm' | 'md' | 'lg';
 }
 
 type CategoryId = 'recent' | 'frequent' | 'people' | 'gestures' | 'work' | 'symbols';
@@ -227,6 +229,7 @@ export function EmojiPicker({
   onSelect,
   ariaLabel,
   disabled = false,
+  size = 'md',
 }: EmojiPickerProps): ReactNode {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -268,6 +271,8 @@ export function EmojiPicker({
         <Button
           ref={triggerRef}
           variant="glass"
+          size={size}
+          className={size === 'sm' ? '[--lg-control-size:24px]' : undefined}
           onClick={() => setOpen((value) => !value)}
           disabled={disabled}
           aria-label={ariaLabel}
@@ -282,7 +287,7 @@ export function EmojiPicker({
             ref={panelRef}
             role="dialog"
             aria-label={ariaLabel}
-            className="fixed z-[70] popover-material border border-[var(--color-border)] rounded-2xl shadow-xl p-2.5 flex flex-col overflow-hidden"
+            className="fixed z-[70] popover-material border border-[var(--color-border)] rounded-[var(--radius-popover)] shadow-xl p-2.5 flex flex-col overflow-hidden"
             style={{ top: placement.top, left: placement.left, width: POPOVER_WIDTH }}
           >
             <div className="shrink-0 pb-2 mb-2 border-b border-[var(--color-border)]">

@@ -53,7 +53,7 @@ function SummaryCard({
   return (
     <div className="surface-card p-4 flex items-center gap-3">
       <div
-        className="w-11 h-11 flex items-center justify-center rounded-xl text-xl shrink-0"
+        className="w-11 h-11 flex items-center justify-center rounded-md text-xl shrink-0"
         style={{ background: iconBg }}
       >
         {icon}
@@ -141,7 +141,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="surface-card p-4 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl skeleton-shimmer shrink-0" />
+                <div className="w-11 h-11 rounded-md skeleton-shimmer shrink-0" />
                 <div className="space-y-1.5 flex-1">
                   <div className="h-2.5 w-12 skeleton-shimmer rounded" />
                   <div className="h-6 w-16 skeleton-shimmer rounded" />

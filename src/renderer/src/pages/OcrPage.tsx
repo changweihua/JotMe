@@ -427,14 +427,14 @@ function OcrPageContent() {
                 }}
                 onDragLeave={() => setDragOver(false)}
                 onDrop={handleDrop}
-                className={`flex flex-col items-center justify-center py-14 rounded-xl border-2 border-dashed cursor-pointer transition-all flex-1 ${
+                className={`flex flex-col items-center justify-center py-14 rounded-md border-2 border-dashed cursor-pointer transition-all flex-1 ${
                   dragOver
                     ? 'border-emerald-400 scale-[1.01]'
                     : 'border-zinc-300 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-700'
                 }`}
               >
                 <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3 transition-colors ${
+                  className={`w-14 h-14 rounded-lg flex items-center justify-center mb-3 transition-colors ${
                     dragOver ? 'bg-emerald-500' : 'bg-gradient-to-br from-emerald-500 to-teal-600'
                   } shadow-lg shadow-emerald-500/20`}
                 >

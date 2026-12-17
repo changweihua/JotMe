@@ -201,7 +201,7 @@ export function DatePicker({
               left: placement.left,
               width: POPOVER_WIDTH,
             }}
-            className="fixed z-100 p-2 rounded-xl surface-elevated border border-[var(--color-border)] shadow-xl transition-opacity select-none"
+            className="fixed z-100 p-2 rounded-[var(--radius-popover)] surface-elevated border border-[var(--color-border)] shadow-xl transition-opacity select-none"
           >
             <div className="flex items-center justify-between px-1 pb-2 border-b border-[var(--color-border)]">
               <Tooltip label={t('datePicker.prevMonth')}>

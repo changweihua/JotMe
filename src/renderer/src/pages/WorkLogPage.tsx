@@ -426,7 +426,15 @@ const LogEntry = memo(function LogEntry({
                   <Button
                     variant="glass"
                     aria-label={t('worklog.copy')}
-                    onClick={handleCopy}
+                    onClick={(e) => {
+                      // 先完成剪贴板写入再释放焦点：blur 会让文档失去焦点导致 writeText 失败；
+                      // 写完后释放焦点避免按钮残留焦点环，键盘触发保留可见焦点。
+                      const isMouse = e.detail > 0;
+                      const target = e.currentTarget;
+                      void handleCopy().finally(() => {
+                        if (isMouse) target.blur();
+                      });
+                    }}
                     icon={<Copy />}
                   />
                 </Tooltip>

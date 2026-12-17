@@ -2628,12 +2628,10 @@ html {
   position: relative;
 }
 
-.tooltip-host::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  translate: -50% 0;
+/* 气泡由 Tooltip.tsx 通过 portal 渲染到 body：position: fixed 脱离祖先裁剪 */
+.tooltip-bubble {
+  position: fixed;
+  z-index: 9999;
   padding: 3px 7px;
   border-radius: 6px;
   background: rgb(24 24 27 / 92%);
@@ -2642,25 +2640,30 @@ html {
   font-size: 11px;
   line-height: 16px;
   white-space: nowrap;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 120ms ease 350ms;
-  z-index: 70;
+  animation: tooltip-in 120ms ease;
 }
 
-.tooltip-host[data-tooltip-side='bottom']::after {
-  top: calc(100% + 6px);
-  bottom: auto;
+.tooltip-bubble[data-side='top'] {
+  transform: translate(-50%, -100%);
 }
 
-.tooltip-host:hover::after,
-.tooltip-host:focus-within::after {
-  opacity: 1;
+.tooltip-bubble[data-side='bottom'] {
+  transform: translate(-50%, 0);
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tooltip-host::after {
-    transition: none;
+  .tooltip-bubble {
+    animation: none;
   }
 }
 

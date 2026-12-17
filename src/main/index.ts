@@ -453,6 +453,9 @@ app.whenReady().then(async () => {
     const ALLOWED: Record<string, boolean> = {
       notifications: true,
       'clipboard-read': true,
+      // Chromium 把 navigator.clipboard.writeText 归为 clipboard-sanitized-write，
+      // 不放行会导致所有页面「复制」按钮静默失败（异步写入被 reject）
+      'clipboard-sanitized-write': true,
       fullscreen: true,
       'pointer-lock': true,
     };

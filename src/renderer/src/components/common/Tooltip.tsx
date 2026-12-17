@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 /**
  * 提示气泡（Tooltip 原语）
  *
  * 用途：只有图标的控件在鼠标悬停或键盘聚焦时，把它的可访问名称显示出来。
- * 视觉气泡由 CSS 伪元素绘制（见 index.css 的 `.tooltip-host`），
- * 用 span 包裹而不是给按钮本身加伪元素，避免覆盖 glisse 的 `lg-glass::after` 高光层。
- * 气泡本身 aria-hidden：控件的名称仍由 aria-label 提供，避免读屏重复播报。
+ * 气泡渲染到 document.body 的 portal（position: fixed），避免被日志卡片等
+ * 带 overflow-hidden / 玻璃裁剪的祖先容器遮挡。气泡本身 aria-hidden：控件的
+ * 名称仍由 aria-label 提供，避免读屏重复播报。
  */
 export function Tooltip({
   label,
@@ -20,13 +21,66 @@ export function Tooltip({
   className?: string;
   children: ReactNode;
 }) {
+  const hostRef = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<number | undefined>(undefined);
+  const [position, setPosition] = useState<{ left: number; top: number; side: 'top' | 'bottom' } | null>(
+    null
+  );
+
+  const show = useCallback(() => {
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      const rect = hostRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setPosition({
+        left: rect.left + rect.width / 2,
+        top: side === 'top' ? rect.top - 6 : rect.bottom + 6,
+        side,
+      });
+    }, 350);
+  }, [side]);
+
+  const hide = useCallback(() => {
+    window.clearTimeout(timerRef.current);
+    setPosition(null);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  useEffect(() => {
+    if (!position) return;
+    const dismiss = () => setPosition(null);
+    window.addEventListener('scroll', dismiss, true);
+    window.addEventListener('resize', dismiss);
+    return () => {
+      window.removeEventListener('scroll', dismiss, true);
+      window.removeEventListener('resize', dismiss);
+    };
+  }, [position]);
+
   return (
     <span
+      ref={hostRef}
       className={`tooltip-host inline-flex${className ? ` ${className}` : ''}`}
-      data-tooltip={label}
-      data-tooltip-side={side}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
     >
       {children}
+      {position &&
+        createPortal(
+          <span
+            className="tooltip-bubble"
+            data-side={position.side}
+            role="tooltip"
+            aria-hidden="true"
+            style={{ left: position.left, top: position.top }}
+          >
+            {label}
+          </span>,
+          document.body
+        )}
     </span>
   );
 }

@@ -611,3 +611,12 @@ S3 剩余（未做，2026-12-16 更新：`h-7/h-8` 联动已核销、硬编码�
 - 浏览器 OCR 的 Worker 只上报 `ocrpp.stage.*` / `ocrpp.err.*` 键名，`usePPOCR` 通过 `localize()` 按当前语言翻译后再写入进度与错误；模型加载步骤与「等待开始/已取消/完成」也改为键值；`appmodel` 协议层错误保留英文技术消息（便于排查）。
 - 仍保留中文的模块：`festival.ts` / `solarTerm.ts` / `holiday.ts`（文化数据）、`RadialMenu.tsx`（独立 overlay 自带双语）、`HardwareStatusRing.tsx`（overlay 无 i18n Provider）、`rssStore.ts` / `useOCRModel.ts` / `useHuggingFaceModel.ts` / `SettingsPage.tsx`（错误与内置模块 label，下一轮处理）、`screenshot-overlay.tsx`（独立 overlay 窗口无语言 store 初始化）。
 - 验证：`npm run typecheck` 通过、`npx oxlint` 无 error、`npm run audit:controls` 23 条全部通过、`npm run build` 通过。
+
+## 硬编码中文收口（RSS 错误、模型状态、可访问性标签与路由占位）
+
+- `stores/rssStore.ts`：15 条错误改为 `tr()` 助手调用，经 `translate(useLanguageStore.getState().resolvedLanguage, 'rss.err.*', { error })` 按当前语言取词（新增 `rss.err.*` 15 组键）。
+- `hooks/useHuggingFaceModel.ts`：错误、加载提示（加载模型 / 识别文字 / 生成答案 / 失败重试）改为 `hf.*` 键；Worker 仅上报 `hf.err.notLoaded` 键名，由 `localize()` 翻译后再写入 error；`hf-pipeline.worker.ts` 不再直接抛中文。
+- `hooks/useOCRModel.ts` / `hooks/useONNXModel.ts`：分组与含中文释义的模型项增加 `labelKey`（`ocr.group.*`、`ocr.model.*`、`onnx.group.*`、`onnx.model.qwen3_4b`），`OcrPage` 与 `OnnxPage` 用 `t(labelKey)` 显示；`label` 字段保留为默认中文兜底。
+- 可访问性标签：`ReportsPage`（周报/时间范围预设/开始日期/结束日期）、`DotnetBridgePage`（功能分区/哈希输入模式/哈希算法）、`StatsPage`（统计/统计范围）、`router.tsx`（页面加载中/页面未找到）、`KanbanPage`（预览：）改为 i18n 键（新增 `dotnet.aria.*`、`stats.aria.*`、`router.*`、`report.aria.weekly`、`kanban.preview`）。
+- 仍保留中文的模块（有意保留）：`festival.ts` / `solarTerm.ts` / `holiday.ts`（文化数据）、`RadialMenu.tsx`（独立 overlay 自带双语）、`HardwareStatusRing.tsx`（overlay 无 i18n Provider）、`screenshot-overlay.tsx`（独立 overlay 窗口）、`SettingsPage` 径向菜单内置项的默认标签与报表语言值（持久化设置值 '中文'/'English'，改了会破坏已保存配置）、`ChineseLunarCalendar` 的 `月` 后缀（中文历法输出）、`hw-scene.ts` 示例 Wi-Fi 名称、`useOCRModel`/`useONNXModel` 的 `label` 默认兜底字段。
+- 验证：`npm run typecheck` 通过、`npm run lint` 无 error、`npm run audit:controls -- --list` 23 条全部通过、`npm run build` 通过。

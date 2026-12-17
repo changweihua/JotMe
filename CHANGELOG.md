@@ -6,6 +6,7 @@
 
 ### 新增
 
+- ✨ feat: RSS 错误、HF 模型状态/错误、模型分组标签与多处无障碍标签接入中英文切换 — 新增 `rss.err.*`、`hf.*`、`ocr.group.*`、`ocr.model.*`、`onnx.group.*`、`onnx.model.*`、`dotnet.aria.*`、`stats.aria.*`、`router.*` 等键组；Worker 只上报键名，由 Hook 翻译后展示
 - ✨ feat: 报告页、液态玻璃页与浏览器 OCR 进度/错误接入中英文切换 — 无障碍标签与模式说明改为 i18n 键（新增 `report.aria.*` 与 `fluid.*` 键组）；OCR Worker 只上报键名，由 `usePPOCR` 按当前语言翻译进度与错误
 - ✨ feat: X 光图像处理页与浏览器端 OCR 页接入中英文切换 — 工具条、参数滑块、全屏编辑器、上传区、状态与结果面板等硬编码文案改为 i18n 键（新增 `xray.*` 与 `ocrpp.*` 键组），英文界面不再残留中文
 - 📃 docs: `docs/CONTROL-AUDIT.md` 追加 §24 硬编码中文收口记录

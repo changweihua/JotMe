@@ -158,7 +158,7 @@ function ReportsPage(): ReactNode {
           <div className="flex flex-col gap-2.5">
             <Toolbar
               className="w-full"
-              aria-label="周报"
+              aria-label={t('report.aria.weekly')}
               items={[
                 <ToolbarTitle
                   key="title"
@@ -180,7 +180,7 @@ function ReportsPage(): ReactNode {
             {/* 预设行；「自定义」才展开日期区间，避免宽屏换行 */}
             <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5">
               <SegmentedControl
-                aria-label="时间范围预设"
+                aria-label={t('report.aria.rangePreset')}
                 items={presets.map((p) => ({ value: p.value, label: p.label }))}
                 value={preset}
                 onValueChange={(next) => applyPreset(next as DatePreset | 'custom')}
@@ -191,7 +191,7 @@ function ReportsPage(): ReactNode {
               <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-text-tertiary">
                 <Input
                   type="date"
-                  aria-label="开始日期"
+                  aria-label={t('report.aria.startDate')}
                   value={start}
                   onValueChange={setStart}
                   style={{ width: 132 }}
@@ -199,7 +199,7 @@ function ReportsPage(): ReactNode {
                 <span>{t('common.to')}</span>
                 <Input
                   type="date"
-                  aria-label="结束日期"
+                  aria-label={t('report.aria.endDate')}
                   value={end}
                   onValueChange={setEnd}
                   style={{ width: 132 }}

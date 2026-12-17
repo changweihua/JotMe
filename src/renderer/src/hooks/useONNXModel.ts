@@ -1,15 +1,23 @@
 // src/renderer/src/hooks/useONNXModel.ts
+import type { TranslationKey } from '../lib/i18n';
 import { useHuggingFaceModel, ModelOption } from './useHuggingFaceModel';
 
 // ---------- 模型分组 ----------
 export const MODEL_GROUPS = [
-  { id: 'ultra-light', label: '超轻量级 (< 1B)' },
-  { id: 'light', label: '轻量级 (1B ~ 4B)' },
-] as const;
+  { id: 'ultra-light', label: '超轻量级 (< 1B)', labelKey: 'onnx.group.ultraLight' },
+  { id: 'light', label: '轻量级 (1B ~ 4B)', labelKey: 'onnx.group.light' },
+] as const satisfies readonly {
+  id: string;
+  label: string;
+  labelKey: TranslationKey;
+}[];
 export type ModelGroupId = (typeof MODEL_GROUPS)[number]['id'];
 
-// ---------- 可用模型列表 ----------
-export const AVAILABLE_MODELS: (ModelOption & { groupId: ModelGroupId })[] = [
+// ---------- 可用模型列表（label 为模型名/技术名，跨语言通用；labelKey 仅给含中文释义的项） ----------
+export const AVAILABLE_MODELS: (ModelOption & {
+  groupId: ModelGroupId;
+  labelKey?: TranslationKey;
+})[] = [
   // 超轻量级
   { id: 'onnx-community/Qwen3-0.6B-ONNX', label: 'Qwen3 0.6B (Thinking)', groupId: 'ultra-light' },
   {
@@ -20,7 +28,12 @@ export const AVAILABLE_MODELS: (ModelOption & { groupId: ModelGroupId })[] = [
   { id: 'onnx-community/LFM2.5-350M-ONNX', label: 'LFM2.5 350M', groupId: 'ultra-light' },
   { id: 'onnx-community/gemma-3-270m-it-ONNX', label: 'Gemma 3 270M', groupId: 'ultra-light' },
   // 轻量级
-  { id: 'onnx-community/Qwen3-4B-ONNX', label: 'Qwen3 4B (旗舰)', groupId: 'light' },
+  {
+    id: 'onnx-community/Qwen3-4B-ONNX',
+    label: 'Qwen3 4B (旗舰)',
+    labelKey: 'onnx.model.qwen3_4b',
+    groupId: 'light',
+  },
   { id: 'onnx-community/Qwen3-1.7B-ONNX', label: 'Qwen3 1.7B (Thinking)', groupId: 'light' },
   { id: 'onnx-community/Phi-4-mini-instruct-ONNX-GQA', label: 'Phi-4 Mini 3.8B', groupId: 'light' },
   { id: 'onnx-community/gemma-3-1b-it-ONNX-GQA', label: 'Gemma 3 1B GQA', groupId: 'light' },

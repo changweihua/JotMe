@@ -74,7 +74,7 @@ function DotnetBridgePage(): ReactNode {
 
       {/* Tab bar：自研按压态按钮组 → glisse SegmentedControl（受控） */}
       <SegmentedControlFill
-        aria-label=".NET Bridge 功能分区"
+        aria-label={t('dotnet.aria.sections')}
         items={TABS.map((item) => ({
           value: item.key,
           label: (
@@ -105,7 +105,7 @@ function DotnetBridgePage(): ReactNode {
           <div className="space-y-3">
             {/* text / file 切换：自研按压态按钮组 → glisse SegmentedControl */}
             <SegmentedControl
-              aria-label="哈希输入模式"
+              aria-label={t('dotnet.aria.hashInputMode')}
               items={[
                 {
                   value: 'text',
@@ -145,7 +145,7 @@ function DotnetBridgePage(): ReactNode {
 
             {/* 算法选择：自研按压态按钮组 → glisse SegmentedControl */}
             <SegmentedControl
-              aria-label="哈希算法"
+              aria-label={t('dotnet.aria.hashAlgorithm')}
               items={HASH_ALGORITHMS.map((algo) => ({ value: algo, label: algo }))}
               value={hashAlgo}
               onValueChange={setHashAlgo}

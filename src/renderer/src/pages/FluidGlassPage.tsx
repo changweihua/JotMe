@@ -41,7 +41,7 @@ export default function FluidGlassPage() {
             timeScale={0.8}
             className="text-lg font-semibold text-text"
           >
-            {t('nav.fluidGlass') || '液态玻璃'}
+            {t('nav.fluidGlass')}
           </MouseReactiveTitle>
           <p className="text-sm text-text-tertiary mt-1">
             Liquid Glass — Three.js + R3F + MeshTransmissionMaterial

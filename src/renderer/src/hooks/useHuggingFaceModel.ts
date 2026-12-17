@@ -1,6 +1,8 @@
 // src/renderer/src/hooks/useHuggingFaceModel.ts
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { PipelineType } from '@huggingface/transformers';
+import { useI18n } from '../stores/languageStore';
+import type { TranslationKey } from '../lib/i18n';
 
 // ---------- 类型定义 ----------
 export type ModelStatus = 'idle' | 'loading' | 'ready' | 'generating' | 'error';
@@ -132,6 +134,12 @@ export function useHuggingFaceModel<T extends PipelineType>({
   defaultModelId,
   pipelineOptions = {},
 }: UseModelOptions<T>) {
+  const { t } = useI18n();
+  // Worker 只上报 hf.* 键名，由这里按当前语言翻译；其他文本原样透传
+  const localize = useCallback(
+    (message: string) => (message.startsWith('hf.') ? t(message as TranslationKey) : message),
+    [t],
+  );
   const defaultId = defaultModelId || modelList[0]?.id || '';
 
   // ---------- 状态 ----------
@@ -292,7 +300,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             } else if (msg.type === 'error') {
               messageHandlers.delete(rid);
               myRidsRef.current.delete(rid);
-              lastError = new Error(msg.message || '未知错误');
+              lastError = new Error(localize(msg.message || t('hf.err.unknown')));
               resolve(false);
             }
           });
@@ -313,23 +321,25 @@ export function useHuggingFaceModel<T extends PipelineType>({
 
       if (myLoadId !== loadIdRef.current || !mountedRef.current) return;
       setStatus('error');
-      const msg = (lastError as Error | null)?.message || '未知错误';
+      const msg = (lastError as Error | null)?.message || t('hf.err.unknown');
       setError(
         msg.includes('404') || msg.toLowerCase().includes('could not locate')
-          ? `该模型缺少可用的权重文件（已尝试 ${attempts.map((a) => `${a.device}/${a.dtype}`).join('、')}）。请更换其他模型。`
-          : `网络加载失败：${msg}。已尝试本地缓存与 hf-mirror.com 国内镜像。`,
+          ? t('hf.err.missingWeights', {
+              attempts: attempts.map((a) => `${a.device}/${a.dtype}`).join(' / '),
+            })
+          : t('hf.err.network', { msg }),
       );
       setPendingModel(null);
     },
-    [task, pipelineOptions.dtype, pipelineOptions.device],
+    [task, pipelineOptions.dtype, pipelineOptions.device, t, localize],
   );
 
   // ---------- 推理（文本生成，流式 token） ----------
   // onToken 每产生一个 token 即被调用，用于实现打字机效果
   const generateStream = useCallback(
     async (prompt: string, onToken?: (text: string) => void): Promise<string> => {
-      if (!loadedComboRef.current) throw new Error('模型未加载');
-      if (!mountedRef.current) throw new Error('组件已卸载');
+      if (!loadedComboRef.current) throw new Error(t('hf.err.notLoaded'));
+      if (!mountedRef.current) throw new Error(t('hf.err.unmounted'));
       setStatus('generating');
       setError(null);
       const { dtype, device } = loadedComboRef.current;
@@ -365,8 +375,9 @@ export function useHuggingFaceModel<T extends PipelineType>({
             activeRidRef.current = null;
             if (!mountedRef.current) return;
             setStatus('error');
-            setError(msg.message);
-            reject(new Error(msg.message));
+            const message = localize(msg.message);
+            setError(message);
+            reject(new Error(message));
           }
         });
         getWorker().postMessage({
@@ -393,6 +404,8 @@ export function useHuggingFaceModel<T extends PipelineType>({
       pipelineOptions.max_new_tokens,
       pipelineOptions.temperature,
       pipelineOptions.do_sample,
+      t,
+      localize,
     ],
   );
 
@@ -408,8 +421,8 @@ export function useHuggingFaceModel<T extends PipelineType>({
       imageSource: HTMLImageElement | string,
       onToken?: (text: string) => void,
     ): Promise<string> => {
-      if (!loadedComboRef.current) throw new Error('模型未加载');
-      if (!mountedRef.current) throw new Error('组件已卸载');
+      if (!loadedComboRef.current) throw new Error(t('hf.err.notLoaded'));
+      if (!mountedRef.current) throw new Error(t('hf.err.unmounted'));
       setStatus('generating');
       setError(null);
       const { dtype, device } = loadedComboRef.current;
@@ -446,8 +459,9 @@ export function useHuggingFaceModel<T extends PipelineType>({
             activeRidRef.current = null;
             if (!mountedRef.current) return;
             setStatus('error');
-            setError(msg.message);
-            reject(new Error(msg.message));
+            const message = localize(msg.message);
+            setError(message);
+            reject(new Error(message));
           }
         });
         getWorker().postMessage({
@@ -466,7 +480,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
         });
       });
     },
-    [task, currentModel, pipelineOptions.max_new_tokens],
+    [task, currentModel, pipelineOptions.max_new_tokens, t, localize],
   );
 
   // ---------- 切换模型 ----------
@@ -498,11 +512,11 @@ export function useHuggingFaceModel<T extends PipelineType>({
   const loadingMessage = (() => {
     switch (status) {
       case 'loading':
-        return `正在加载模型 ${pendingModel || currentModel}...`;
+        return t('hf.loading.model', { model: pendingModel || currentModel });
       case 'generating':
-        return task === 'image-to-text' ? '正在识别文字...' : '正在推理生成答案...';
+        return task === 'image-to-text' ? t('hf.loading.recognizing') : t('hf.loading.generating');
       case 'error':
-        return '加载或推理失败，请检查网络或重试';
+        return t('hf.loading.failed');
       default:
         return '';
     }

@@ -129,7 +129,7 @@ function ModelPanel({
             value={selectedGroup}
             onValueChange={(next) => onGroupChange(next as OCRModelGroupId)}
             disabled={isLoading || isGenerating}
-            items={OCR_MODEL_GROUPS.map((g) => ({ value: g.id, label: g.label }))}
+            items={OCR_MODEL_GROUPS.map((g) => ({ value: g.id, label: t(g.labelKey) }))}
           />
         </div>
 
@@ -142,7 +142,7 @@ function ModelPanel({
             value={displayModel}
             onValueChange={(next) => onModelChange(next ?? '')}
             disabled={isLoading || isGenerating}
-            items={modelsInGroup.map((m) => ({ value: m.id, label: m.label }))}
+            items={modelsInGroup.map((m) => ({ value: m.id, label: t(m.labelKey) }))}
           />
           <p className="mt-1.5 text-caption text-text-tertiary truncate" title={currentModel}>
             {currentModel}

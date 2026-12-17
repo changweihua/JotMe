@@ -4,6 +4,7 @@ import { createHashRouter } from 'react-router-dom';
 import TitleBarLayout from './layout/TitleBarLayout';
 import NavLayout from './layout/NavLayout';
 import { SkeletonLine, SkeletonStatCard } from './components/Skeleton';
+import { useI18n } from './stores/languageStore';
 
 const WorkLogPage = lazy(() => import('./pages/WorkLogPage'));
 const ReportPage = lazy(() => import('./pages/ReportPage'));
@@ -28,8 +29,9 @@ const AiStatsPage = lazy(() => import('./pages/AiStatsPage'));
  * 切换页面时只替换骨架内容，避免懒加载首帧闪出全屏 spinner。
  */
 function PageLoader() {
+  const { t } = useI18n();
   return (
-    <div className="h-full w-full p-6 flex flex-col gap-5" aria-busy="true" aria-label="页面加载中">
+    <div className="h-full w-full p-6 flex flex-col gap-5" aria-busy="true" aria-label={t('router.loading')}>
       <div className="flex flex-col gap-2.5">
         <SkeletonLine width="220px" height="1.5rem" rounded="0.5rem" />
         <SkeletonLine width="360px" height="0.75rem" />
@@ -48,14 +50,17 @@ function PageLoader() {
   );
 }
 
-const NotFound = () => (
-  <div className="flex items-center justify-center h-full min-h-[400px]">
-    <div className="text-center">
-      <h1 className="text-4xl font-bold text-text">404</h1>
-      <p className="text-text-tertiary mt-2">页面未找到</p>
+const NotFound = () => {
+  const { t } = useI18n();
+  return (
+    <div className="flex items-center justify-center h-full min-h-[400px]">
+      <div className="text-center">
+        <h1 className="text-4xl font-bold text-text">404</h1>
+        <p className="text-text-tertiary mt-2">{t('router.notFound')}</p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const router = createHashRouter([
   {

@@ -142,7 +142,7 @@ async function handleGenerate(msg: GenerateMsg) {
   const { rid, taskId, version, task, modelId, dtype, device, prompt, options } = msg;
   const pipe = getFromCache(cacheKey(task, modelId, dtype, device));
   if (!pipe) {
-    ctx.postMessage({ type: 'error', rid, message: '模型未加载' });
+    ctx.postMessage({ type: 'error', rid, message: 'hf.err.notLoaded' });
     return;
   }
 
@@ -197,7 +197,7 @@ async function handleRecognize(msg: RecognizeMsg) {
   const { rid, taskId, version, task, modelId, dtype, device, imageData, options } = msg;
   const pipe = getFromCache(cacheKey(task, modelId, dtype, device));
   if (!pipe) {
-    ctx.postMessage({ type: 'error', rid, message: '模型未加载' });
+    ctx.postMessage({ type: 'error', rid, message: 'hf.err.notLoaded' });
     return;
   }
 

@@ -847,7 +847,7 @@ function StatsPage(): ReactNode {
           <div>
             <Toolbar
               className="w-full"
-              aria-label="统计"
+              aria-label={t('stats.aria.overview')}
               items={[
                 <ToolbarTitle
                   key="title"
@@ -857,7 +857,7 @@ function StatsPage(): ReactNode {
                 'spacer',
                 <div key="range" className="flg-seg-fill--plain">
                   <SegmentedControl
-                    aria-label="统计范围"
+                    aria-label={t('stats.aria.range')}
                     items={RANGE_OPTIONS.map((r) => ({
                       value: String(r),
                       label: t(RANGE_LABELS[r]),

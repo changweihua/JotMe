@@ -411,9 +411,7 @@ function SortableTaskCard({
           />
           {editDesc && (
             <div className="p-2 border border-[var(--color-border)] rounded surface-inset">
-              <p className="text-caption text-text-tertiary mb-0.5">
-                预览：
-              </p>
+              <p className="text-caption text-text-tertiary mb-0.5">{t('kanban.preview')}</p>
               <div className="text-xs prose prose-sm max-w-none">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
               </div>

@@ -1,4 +1,10 @@
 import { create } from 'zustand';
+import { translate, useLanguageStore } from './languageStore';
+import type { TranslationKey } from '../lib/i18n';
+
+// store 内无法用 Hook，按当前已解析语言取词；错误模板统一为「{label}: {error}」
+const tr = (key: TranslationKey, error: unknown) =>
+  translate(useLanguageStore.getState().resolvedLanguage, key, { error: String(error) });
 
 interface FeedCategory {
   id: number;
@@ -106,7 +112,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       const feeds = await window.api.feed.list();
       set({ feeds });
     } catch (e) {
-      set({ error: `加载订阅失败: ${String(e)}` });
+      set({ error: tr('rss.err.loadSubscriptions', e) });
     }
   },
 
@@ -115,7 +121,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       const categories = await window.api.feed.categories.list();
       set({ categories });
     } catch (e) {
-      set({ error: `加载分类失败: ${String(e)}` });
+      set({ error: tr('rss.err.loadCategories', e) });
     }
   },
 
@@ -127,7 +133,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       const articles = await window.api.feed.articles.list(targetFeedId, filter);
       set({ articles, isLoading: false });
     } catch (e) {
-      set({ isLoading: false, error: `加载文章失败: ${String(e)}` });
+      set({ isLoading: false, error: tr('rss.err.loadArticles', e) });
     }
   },
 
@@ -154,7 +160,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadFeeds();
       await get().loadArticles();
     } catch (e) {
-      set({ error: `添加订阅失败: ${String(e)}` });
+      set({ error: tr('rss.err.addSubscription', e) });
     }
   },
 
@@ -167,7 +173,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadFeeds();
       set({ editingFeed: null });
     } catch (e) {
-      set({ error: `更新订阅失败: ${String(e)}` });
+      set({ error: tr('rss.err.updateSubscription', e) });
     }
   },
 
@@ -179,7 +185,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadFeeds();
       await get().loadArticles();
     } catch (e) {
-      set({ error: `删除订阅失败: ${String(e)}` });
+      set({ error: tr('rss.err.deleteSubscription', e) });
     }
   },
 
@@ -190,7 +196,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadFeeds();
       await get().loadArticles();
     } catch (e) {
-      set({ error: `刷新订阅失败: ${String(e)}` });
+      set({ error: tr('rss.err.refreshSubscription', e) });
     } finally {
       set({ isRefreshing: false });
     }
@@ -203,7 +209,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadFeeds();
       await get().loadArticles();
     } catch (e) {
-      set({ error: `刷新所有订阅失败: ${String(e)}` });
+      set({ error: tr('rss.err.refreshAll', e) });
     } finally {
       set({ isRefreshing: false });
     }
@@ -223,7 +229,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
         }),
       }));
     } catch (e) {
-      set({ error: `标记已读失败: ${String(e)}` });
+      set({ error: tr('rss.err.markRead', e) });
     }
   },
 
@@ -241,7 +247,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
         }),
       }));
     } catch (e) {
-      set({ error: `标记未读失败: ${String(e)}` });
+      set({ error: tr('rss.err.markUnread', e) });
     }
   },
 
@@ -254,7 +260,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
         ),
       }));
     } catch (e) {
-      set({ error: `切换星标失败: ${String(e)}` });
+      set({ error: tr('rss.err.toggleStar', e) });
     }
   },
 
@@ -264,7 +270,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadFeeds();
       await get().loadArticles();
     } catch (e) {
-      set({ error: `全部标记已读失败: ${String(e)}` });
+      set({ error: tr('rss.err.markAllRead', e) });
     }
   },
 
@@ -273,7 +279,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await window.api.feed.categories.add(name);
       await get().loadCategories();
     } catch (e) {
-      set({ error: `添加分类失败: ${String(e)}` });
+      set({ error: tr('rss.err.addCategory', e) });
     }
   },
 
@@ -283,7 +289,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadCategories();
       await get().loadFeeds();
     } catch (e) {
-      set({ error: `删除分类失败: ${String(e)}` });
+      set({ error: tr('rss.err.deleteCategory', e) });
     }
   },
 
@@ -294,7 +300,7 @@ export const useRssStore = create<RssState>()((set, get) => ({
       await get().loadCategories();
       await get().loadArticles();
     } catch (e) {
-      set({ error: `导入 OPML 失败: ${String(e)}` });
+      set({ error: tr('rss.err.importOpml', e) });
     }
   },
 

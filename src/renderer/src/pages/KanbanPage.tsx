@@ -288,7 +288,7 @@ function SortableTaskCard({
           {...attributes}
           {...listeners}
           aria-label={t('kanban.dragTask')}
-          className="mt-0.5 p-0.5 text-text-tertiary hover:text-text-secondary cursor-grab active:cursor-grabbing shrink-0"
+          className="mt-0.5 -m-1 p-1 text-text-tertiary hover:text-text-secondary cursor-grab active:cursor-grabbing shrink-0"
         >
           <GripVertical className="w-4 h-4" />
         </button>
@@ -405,7 +405,7 @@ function SortableTaskCard({
             aria-label={t('kanban.descriptionPlaceholder')}
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
-            className="w-full px-2 py-1 min-h-[var(--lg-control-size)] text-xs border border-[var(--color-border)] rounded outline-none focus:border-[var(--color-blue-400)] surface-input resize-none"
+            className="w-full px-2 py-1 min-h-[var(--lg-control-size)] text-xs outline-none surface-input resize-none"
             placeholder={t('kanban.descriptionPlaceholder')}
             rows={3}
           />
@@ -493,7 +493,7 @@ function CompleteDialog({
         onChange={(e) => setLogContent(e.target.value)}
         onKeyDown={handleKeyDown}
         rows={3}
-        className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input resize-none"
+          className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input resize-none"
       />
     </Modal>
   );

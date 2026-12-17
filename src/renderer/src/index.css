@@ -960,7 +960,8 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 8px;
+  min-height: 28px;
+  padding: 0 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   background: transparent;
@@ -1586,18 +1587,42 @@ body,
 
 /* 日志输入区：不再需要工具栏装饰层 */
 
-/* 日志输入框：与工具栏内搜索框同高同圆角（.lg-toolbar .lg-input 为 36px/18px）
-   特异性须压过全局 textarea:not([class*='lg-']) 统一圆角规则 */
-.surface-input.worklog-input {
-  min-height: var(--app-ctl-h);
-  border-radius: calc(var(--app-ctl-h) / 2);
-  padding: 7px 78px 7px 14px;
+/* 日志输入区：几何全部由 Glisse 的 sm 档（28px）派生，不再覆写按钮的
+   --lg-control-size（Glisse 规则：控件高度只通过 size 选择，不改写高度） */
+.worklog-input-wrap {
+  --worklog-action-size: 28px;
+  --worklog-action-gap: 8px;
+  --worklog-action-inset: 4px;
+  --worklog-reserve: calc(
+    var(--worklog-action-size) * 2 + var(--worklog-action-gap) + var(--worklog-action-inset) * 2 + 10px
+  );
 }
 
-/* 日志输入框内嵌图标按钮：24px（glisse sm 是 28px），选择器特异性需高于
-   .lg-button[data-size='sm'] 才能覆盖其 --lg-control-size */
-.worklog-input-actions .lg-button {
-  --lg-control-size: 24px;
+/* 日志输入框：与 glisse 输入框同高同胶囊圆角（min-height 跟随 --app-ctl-h）。
+   特异性须压过全局 textarea:not([class*='lg-']) 统一圆角规则 */
+.worklog-input-wrap .surface-input.worklog-input {
+  min-height: var(--app-ctl-h);
+  border-radius: calc(var(--app-ctl-h) / 2);
+  padding: 6px var(--worklog-reserve) 6px 14px;
+}
+
+/* 加载失败态：用语义 token 替换页面里零散的 red-400/ring-red-200 */
+.worklog-input-wrap .surface-input.worklog-input[data-loading] {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 30%, transparent);
+}
+
+/* 内嵌图标按钮组：与文本首行居中对齐，多行时仍停在右上角 */
+.worklog-input-wrap .worklog-input-actions {
+  top: calc((var(--app-ctl-h) - var(--worklog-action-size)) / 2 + 1px);
+  right: var(--worklog-action-inset);
+  gap: var(--worklog-action-gap);
+}
+
+/* 字数统计：避让按钮组与输入框右内边距 */
+.worklog-input-wrap .worklog-input-stats {
+  right: calc(var(--worklog-reserve) - 10px);
+  bottom: 6px;
 }
 
 /* Portal 菜单（OverlayMenu）：挂到 body 后从触发钮方向轻微放大浮现 */
@@ -2371,6 +2396,8 @@ html {
   --lg-off: color-mix(in srgb, var(--color-text) 14%, transparent);
   /* 侧栏选中行底色 → 品牌蓝淡染 */
   --lg-sidebar-selection: color-mix(in srgb, var(--color-blue-500) 16%, transparent);
+  /* 键盘焦点环 → 与全站 2px 蓝色焦点环同色，glisse 控件不再用默认黑色 ring */
+  --lg-ring: color-mix(in srgb, var(--color-blue-400) 70%, transparent);
 }
 
 /* ===== 撑满型分段控件放进 Toolbar slot =====

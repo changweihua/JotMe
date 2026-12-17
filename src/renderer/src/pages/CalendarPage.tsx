@@ -802,7 +802,7 @@ const CalendarPage: React.FC = () => {
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('cal.notesOptional')}
             rows={2}
-            className="w-full px-3 py-2 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input resize-none outline-none focus:border-[var(--color-blue-400)]"
+            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm surface-input resize-none outline-none"
           />
         </div>
       </Modal>

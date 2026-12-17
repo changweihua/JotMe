@@ -6,6 +6,7 @@
 
 ### 新增
 
+- ✨ feat: 组件尺寸基线统一 — QuickCreate/ONNX 输入框、配置与日历文本域从 36–44px 收敛到 32px 基线，.surface-input 去重边框/圆角覆盖，Kanban 拖拽手柄命中区提到 24px
 - ✨ feat: RSS 错误、HF 模型状态/错误、模型分组标签与多处无障碍标签接入中英文切换 — 新增 `rss.err.*`、`hf.*`、`ocr.group.*`、`ocr.model.*`、`onnx.group.*`、`onnx.model.*`、`dotnet.aria.*`、`stats.aria.*`、`router.*` 等键组；Worker 只上报键名，由 Hook 翻译后展示
 - ✨ feat: 报告页、液态玻璃页与浏览器 OCR 进度/错误接入中英文切换 — 无障碍标签与模式说明改为 i18n 键（新增 `report.aria.*` 与 `fluid.*` 键组）；OCR Worker 只上报键名，由 `usePPOCR` 按当前语言翻译进度与错误
 - ✨ feat: X 光图像处理页与浏览器端 OCR 页接入中英文切换 — 工具条、参数滑块、全屏编辑器、上传区、状态与结果面板等硬编码文案改为 i18n 键（新增 `xray.*` 与 `ocrpp.*` 键组），英文界面不再残留中文
@@ -53,6 +54,7 @@
 
 ### 变更
 
+- 🌈 style: 日志输入区按 Glisse 规范重构 — 移除对 glisse 按钮 `--lg-control-size` 的 24px 覆写，改用原生 `size="sm"`（28px）；按钮组、右内边距与字数统计偏移统一由 CSS 变量派生，按钮与文本首行对齐；去掉输入框上零散的 Tailwind 边框/焦点环类（沿用 `.surface-input` 焦点样式）并用语义 token 表达加载态；`--lg-ring` 主题映射为全站蓝色焦点环
 - 🌈 style: 修正日志输入框表情/附件按钮实际尺寸到 24px，按钮水平间距调到 8px 并同步输入框右内边距与字数统计偏移
 - 🌈 style: 全局圆角阶梯统一（补全 xl/2xl/3xl token，修正 rounded-lg 与 rounded-xl 倒挂；18 个文件按 6/12/16/20 归一），左侧菜单排版与布局优化（13px 基准、34px 行高、加大分组间距）
 - 🌈 style: 增强左侧菜单玻璃效果（冷白/石墨玻璃底、更强模糊饱和度、顶部高光与内描边、外投影），菜单行统一玻璃高光悬停与选中态

@@ -500,7 +500,7 @@ const LogEntry = memo(function LogEntry({
                 if (e.key === 'Escape') onCancelEdit();
               }}
               maxHeight={180}
-              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-sm leading-5 border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-zinc-400 surface-input "
+              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-sm leading-5 outline-none surface-input "
               autoFocus
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -1075,7 +1075,7 @@ function WorkLogPage(): ReactNode {
         />
 
         {/* 输入区 */}
-        <div className="relative w-full">
+        <div className="worklog-input-wrap relative w-full">
           <AutoGrowTextarea
             ref={inputRef}
             value={input}
@@ -1085,14 +1085,11 @@ function WorkLogPage(): ReactNode {
             placeholder={t('worklog.inputPlaceholder')}
             aria-label={t('worklog.inputAria')}
             maxHeight={120}
-            className={`worklog-input w-full text-sm leading-5 border outline-none transition-all surface-input  ${
-              loading
-                ? 'animate-soake border-red-400 ring-2 ring-red-200'
-                : 'border-[var(--color-border)] focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700'
-            }`}
+            data-loading={loading || undefined}
+            className="worklog-input w-full text-sm leading-5 outline-none transition-all surface-input"
           />
-          {/* 表情与附件按钮始终相对输入框垂直居中 */}
-          <div className="worklog-input-actions absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
+          {/* 表情与附件按钮（glisse sm 28px）与输入框文本首行对齐 */}
+          <div className="worklog-input-actions absolute flex items-center">
             <EmojiPicker
               ariaLabel={t('worklog.addEmoji')}
               size="sm"
@@ -1110,7 +1107,7 @@ function WorkLogPage(): ReactNode {
             </Tooltip>
           </div>
           {input.length > 0 && (
-            <span className="pointer-events-none absolute bottom-1.5 right-[68px] text-caption tabular-nums text-text-tertiary">
+            <span className="worklog-input-stats pointer-events-none absolute text-caption tabular-nums text-text-tertiary">
               {t('worklog.inputStats', {
                 lines: input.split('\n').length,
                 chars: Array.from(input).length,

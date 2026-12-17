@@ -507,7 +507,7 @@ function OnnxPageContent() {
               }
               disabled={!isReady || isGenerating}
               rows={1}
-              className="flex-1 px-3.5 py-2.5 border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm surface-input outline-none focus:border-violet-400 resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
+              className="flex-1 px-3 py-1.5 rounded-[var(--radius-md)] text-sm leading-5 surface-input resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
               style={{ height: 'auto' }}
               onInput={(e) => {
                 const t = e.target as HTMLTextAreaElement;

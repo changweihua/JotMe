@@ -212,7 +212,7 @@ const BILLING_ICONS: Record<string, typeof Hash> = { calls: Hash, tokens: Coins,
 
 // ── 通用样式 ──
 const inputCls =
-  'w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm border border-[var(--color-border)] rounded-[var(--radius-md)] outline-none focus:border-[var(--color-blue-400)] surface-input ';
+  'w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm outline-none surface-input ';
 const monoCls = `${inputCls} font-mono`;
 
 // ── 计费类型选择器 ──

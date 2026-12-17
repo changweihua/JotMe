@@ -620,3 +620,24 @@ S3 剩余（未做，2026-12-16 更新：`h-7/h-8` 联动已核销、硬编码�
 - 可访问性标签：`ReportsPage`（周报/时间范围预设/开始日期/结束日期）、`DotnetBridgePage`（功能分区/哈希输入模式/哈希算法）、`StatsPage`（统计/统计范围）、`router.tsx`（页面加载中/页面未找到）、`KanbanPage`（预览：）改为 i18n 键（新增 `dotnet.aria.*`、`stats.aria.*`、`router.*`、`report.aria.weekly`、`kanban.preview`）。
 - 仍保留中文的模块（有意保留）：`festival.ts` / `solarTerm.ts` / `holiday.ts`（文化数据）、`RadialMenu.tsx`（独立 overlay 自带双语）、`HardwareStatusRing.tsx`（overlay 无 i18n Provider）、`screenshot-overlay.tsx`（独立 overlay 窗口）、`SettingsPage` 径向菜单内置项的默认标签与报表语言值（持久化设置值 '中文'/'English'，改了会破坏已保存配置）、`ChineseLunarCalendar` 的 `月` 后缀（中文历法输出）、`hw-scene.ts` 示例 Wi-Fi 名称、`useOCRModel`/`useONNXModel` 的 `label` 默认兜底字段。
 - 验证：`npm run typecheck` 通过、`npm run lint` 无 error、`npm run audit:controls -- --list` 23 条全部通过、`npm run build` 通过。
+
+## 27. 基于 Glisse 规范优化日志输入区（2026-12-17）
+
+- 移除 `.worklog-input-actions .lg-button { --lg-control-size: 24px }` 的组件尺寸覆写，按钮回归 Glisse `size="sm"` 原生 28px（Glisse 规则：控件高度只用 `size` 选择，不改写高度）。
+- 输入区几何全部由 CSS 变量派生：`.worklog-input-wrap` 定义 `--worklog-action-size/gap/inset/reserve`，右内边距、按钮组偏移、字数统计偏移（`.worklog-input-actions` / `.worklog-input-stats`）不再写死 78px / 68px 等魔法数；按钮组改为与文本首行对齐，多行时光标增长仍停在右上角。
+- 输入框去掉零散的 Tailwind 边框与 `focus:border-zinc-500 focus:ring-*` 类（沿用 `.surface-input` 自带焦点样式），加载态改用 `data-loading` + 语义 token `--color-error` 的描边与柔光环，删除未定义的 `animate-soake`。
+- 主题映射补充 `--lg-ring`（全站 2px 蓝色焦点环），glisse 控件键盘焦点环与普通控件观感一致。
+- 验证：`npm run typecheck` 通过、`npm run audit:controls` 23 条全部通过。
+
+## 28. 组件尺寸基线核对与对齐（2026-12-17）
+
+- 统一输入类控件最小高度到 --lg-control-size（32px）与 py-1.5 + leading-5 基线：QuickCreate.tsx（原 py-2.5 + text-base，约 44px）、OnnxPage.tsx（原 py-2.5，约 40px）、AssistantModules.tsx 两处配置文本域、CalendarPage.tsx 日程备注、KanbanPage.tsx 完成提示文本域（原 py-2，约 36px）。
+- 输入控件去掉与 .surface-input 重复的 Tailwind 覆盖（order border-[var(--color-border)]、ounded-[var(--radius-md)]、零散 ocus:border-*），统一由 .surface-input 提供边框色 --color-border-control、圆角与焦点环：WorkLogPage.tsx:503、ModelConfigPage.tsx:215、CalendarPage.tsx:805、KanbanPage.tsx:408、DatePicker.tsx:186。
+- 聊天输入卡片横向内距统一为 px-3 py-2：ChatPage.tsx 原 pl-3 pr-2 py-2 与 AIChatPanel.tsx 对齐。
+- 卡片拖拽手柄命中区从 20px（p-0.5 + 16px 图标）提升到 24px（p-1 -m-1），满足 WCAG 2.5.8 最小目标尺寸：KanbanPage.tsx:287。
+- 代码块复制按钮 .github-code-copy 由 padding: 4px 8px 改为 min-height: 28px; padding: 0 8px，高度固定 28px，与 12px 字号行高对齐。
+- 日志页输入框 .worklog-input 上下内距 7px 使实际高度 34px（32 + 2），改为 6px 回到 32px 基线，按钮垂直居中公式（基于 --app-ctl-h）与实际高度一致。
+- 核对结论（未改动，属有意设计）：SettingsPage 设置侧栏 32px、.lg-sidebar-menu-button 30px、FeedSidebar 订阅源 30px 为侧栏层级基线；EmojiPicker 格子 36px、DatePicker 日期格 32px、.lg-menu-item 32px、.cp-input-row 搜索行 44px 均达标。
+- 验证：
+pm run typecheck 通过，
+pm run audit:controls 23 条规则全部通过。

@@ -1032,7 +1032,7 @@ export default function ChatPage() {
 
               {/* 输入区：与 AI 面板同一套输入卡（圆角、内边距、发送钮位置一致） */}
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">
-                <div className="max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] pl-3 pr-2 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/20 focus-within:border-[var(--color-blue-400)]/40 transition-all duration-300">
+                <div className="max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/20 focus-within:border-[var(--color-blue-400)]/40 transition-all duration-300">
                   <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}

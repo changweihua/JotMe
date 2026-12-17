@@ -3,14 +3,15 @@ import { SegmentedControl } from 'glisse';
 import FluidGlass from '../components/FluidGlass';
 import MouseReactiveTitle from '../components/MouseReactiveTitle';
 import { useI18n } from '../stores/languageStore';
+import type { TranslationKey } from '../lib/i18n';
 import { findNavItem, resolveNavLabel } from '../config/navigation';
 
 type Mode = 'lens' | 'cube' | 'bar';
 
-const MODES: { key: Mode; label: string; desc: string }[] = [
-  { key: 'lens', label: 'Lens', desc: '球形透镜，跟随鼠标' },
-  { key: 'cube', label: 'Cube', desc: '立方体透镜，跟随鼠标' },
-  { key: 'bar', label: 'Bar', desc: '底部导航栏，固定位置' },
+const MODES: { key: Mode; label: string; descKey: TranslationKey }[] = [
+  { key: 'lens', label: 'Lens', descKey: 'fluid.desc.lens' },
+  { key: 'cube', label: 'Cube', descKey: 'fluid.desc.cube' },
+  { key: 'bar', label: 'Bar', descKey: 'fluid.desc.bar' },
 ];
 
 /** bar 模式演示用的导航项 path（取自 navigation.ts 单一数据源） */
@@ -49,13 +50,13 @@ export default function FluidGlassPage() {
           {/* Mode selector：自研按压态按钮组 → glisse SegmentedControl（受控） */}
           <SegmentedControl
             className="mt-3"
-            aria-label="显示模式"
+            aria-label={t('fluid.modeAria')}
             items={MODES.map((m) => ({ value: m.key, label: m.label }))}
             value={mode}
             onValueChange={(next) => setMode(next as Mode)}
           />
           <p className="text-xs text-text-tertiary mt-1.5">
-            {MODES.find((m) => m.key === mode)?.desc}
+            {t(MODES.find((m) => m.key === mode)?.descKey ?? 'fluid.desc.lens')}
           </p>
         </div>
 
@@ -78,7 +79,7 @@ export default function FluidGlassPage() {
                         px-3 py-1.5 rounded-full text-xs
                         bg-black/50 text-white/70 backdrop-blur-sm pointer-events-none"
           >
-            滚动浏览内容 · 移动鼠标观察折射效果
+            {t('fluid.hint')}
           </div>
         </div>
       </div>

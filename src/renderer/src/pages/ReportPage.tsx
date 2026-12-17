@@ -400,7 +400,7 @@ function ReportPage(): ReactNode {
             <div className="flex flex-col gap-2.5 shrink-0">
               <Toolbar
                 className="w-full"
-                aria-label="报告生成"
+                aria-label={t('report.aria.generate')}
                 items={[
                   <ToolbarTitle
                     key="title"
@@ -459,7 +459,7 @@ function ReportPage(): ReactNode {
               {/* 预设行；「自定义」才额外展开日期区间，避免与预设挤在同一行换行 */}
               <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5">
                 <SegmentedControl
-                  aria-label="报告时间范围预设"
+                  aria-label={t('report.aria.rangePreset')}
                   items={presets.map((p) => ({ value: p.value, label: p.label }))}
                   value={preset}
                   onValueChange={(next) => applyPreset(next as DatePreset | 'custom')}
@@ -492,7 +492,7 @@ function ReportPage(): ReactNode {
                 <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-text-tertiary">
                   <Input
                     type="date"
-                    aria-label="开始日期"
+                    aria-label={t('report.aria.startDate')}
                     value={dateFrom}
                     onValueChange={(next) => setDateFrom(next)}
                     style={{ width: 132 }}
@@ -500,7 +500,7 @@ function ReportPage(): ReactNode {
                   <span>{t('common.to')}</span>
                   <Input
                     type="date"
-                    aria-label="结束日期"
+                    aria-label={t('report.aria.endDate')}
                     value={dateTo}
                     onValueChange={(next) => setDateTo(next)}
                     style={{ width: 132 }}
@@ -541,7 +541,7 @@ function ReportPage(): ReactNode {
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden gap-2">
               <Toolbar
                 className="w-full shrink-0"
-                aria-label="报告操作"
+                aria-label={t('report.aria.actions')}
                 items={[
                   <span
                     key="range"
@@ -587,7 +587,7 @@ function ReportPage(): ReactNode {
                   </Button>,
                   <SegmentedControl
                     key="mode"
-                    aria-label="预览或编辑"
+                    aria-label={t('report.aria.previewEdit')}
                     items={[
                       {
                         value: 'preview',
@@ -705,7 +705,7 @@ function ReportPage(): ReactNode {
                 <Button
                   variant="glass"
                   className="ml-auto"
-                  aria-label={historyOpen ? '收起历史' : '展开历史'}
+                  aria-label={historyOpen ? t('report.aria.collapseHistory') : t('report.aria.expandHistory')}
                   onClick={() => setHistoryOpen(!historyOpen)}
                   icon={historyOpen ? <ChevronUp /> : <ChevronDown />}
                 />

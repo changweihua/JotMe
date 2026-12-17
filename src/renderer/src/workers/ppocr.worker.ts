@@ -278,7 +278,8 @@ async function initSessions(
   }
 
   if (!detSession || !recSession) {
-    throw new Error('所有推理后端均不可用（WebGPU/WebGL/WASM）');
+    // Worker 无法访问 i18n，只上报键名，由 usePPOCR 按当前语言翻译
+    throw new Error('ocrpp.err.allBackends');
   }
 
   // 预分配识别 buffer
@@ -290,12 +291,12 @@ async function initSessions(
 // ---------- 主推理流程 ----------
 async function runPipeline(imageData: ImageData, taskId: string, version: number): Promise<void> {
   if (!detSession || !recSession) {
-    throw new Error('模型未初始化');
+    throw new Error('ocrpp.err.notInitialized');
   }
   const origW = imageData.width;
   const origH = imageData.height;
 
-  postProgress('步骤 1/3: 图像预处理...', 5);
+  postProgress('ocrpp.stage.preprocess', 5);
   const r = Math.min(1, DET_MAX_SIDE / Math.max(origW, origH));
   const detW = Math.max(32, Math.round((origW * r) / 32) * 32);
   const detH = Math.max(32, Math.round((origH * r) / 32) * 32);
@@ -305,7 +306,7 @@ async function runPipeline(imageData: ImageData, taskId: string, version: number
   rgbaToCHWInto(detResized, DET_MEAN, DET_STD, detChw);
   const detTensor = new ort.Tensor('float32', detChw, [1, 3, detH, detW]);
 
-  postProgress('步骤 1/3: 检测模型推理...', 15);
+  postProgress('ocrpp.stage.detect', 15);
   const detResult = await detSession.run({ x: detTensor });
   const detOutput = detResult[detSession.outputNames[0]];
   const probData = detOutput.data as Float32Array;
@@ -314,12 +315,12 @@ async function runPipeline(imageData: ImageData, taskId: string, version: number
   const scaleX = origW / probW;
   const scaleY = origH / probH;
 
-  postProgress('步骤 1/3: 提取文本框...', 25);
+  postProgress('ocrpp.stage.extract', 25);
   const boxes = dbBoxes(probData, probW, probH, scaleX, scaleY);
   console.log('[OCR Worker] 检测到', boxes.length, '个文本区域');
 
   if (boxes.length === 0) {
-    postProgress('完成', 100);
+    postProgress('ocrpp.stage.done', 100);
     post({ type: 'done', results: [] });
     return;
   }
@@ -328,7 +329,7 @@ async function runPipeline(imageData: ImageData, taskId: string, version: number
   const results: (RecognitionResult | null)[] = Array.from({ length: total }, () => null);
   // 吞吐优化：识别阶段不在循环内逐框提交状态（每框 postProgress + box-recognized 会造成双次
   // setState 提交），改为只写入局部数组 results，循环结束后一次性提交（done 消息携带全部结果）。
-  postProgress('步骤 2/3: 识别中...', 30);
+  postProgress('ocrpp.stage.recognize', 30);
 
   // 逐框识别（onnxruntime WASM 不支持同一 session 并发 run）
   for (const { b, i } of boxes.map((b, i) => ({ b, i }))) {
@@ -401,7 +402,7 @@ async function runPipeline(imageData: ImageData, taskId: string, version: number
   }
 
   const finalResults = results.filter((r): r is RecognitionResult => r !== null);
-  postProgress('完成', 100);
+  postProgress('ocrpp.stage.done', 100);
   post({ type: 'done', results: finalResults });
 }
 

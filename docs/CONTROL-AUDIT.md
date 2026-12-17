@@ -604,5 +604,10 @@ S3 剩余（未做，2026-12-16 更新：`h-7/h-8` 联动已核销、硬编码�
 - 仍保留中文的模块：`festival.ts` / `solarTerm.ts` / `holiday.ts`（节日与节气为文化专名数据，中英共用）、`RadialMenu.tsx`（独立 overlay 窗口，自带 `{ zh, en }` 双语文案）、`HardwareStatusRing.tsx`（overlay 窗口无 i18n Provider，仅 SVG `<title>` 为中文）、hooks 与 worker 的日志/错误信息。
 - 验证：`npm run typecheck` 通过、`npx oxlint` 无 error、`npm run audit:controls` 23 条全部通过、`npm run build` 通过。
 
+## 硬编码中文收口（报告页 / 液态玻璃页 / OCR 进度与错误）
 
-
+- 报告页 7 处 aria-label 改为 i18n 键（新增 `report.aria.*` 键组），收起/展开历史按钮按状态切换文案。
+- 液态玻璃演示页的模式说明、模式选择 aria-label 与底部提示改为 i18n 键（新增 `fluid.*` 键组）。
+- 浏览器 OCR 的 Worker 只上报 `ocrpp.stage.*` / `ocrpp.err.*` 键名，`usePPOCR` 通过 `localize()` 按当前语言翻译后再写入进度与错误；模型加载步骤与「等待开始/已取消/完成」也改为键值；`appmodel` 协议层错误保留英文技术消息（便于排查）。
+- 仍保留中文的模块：`festival.ts` / `solarTerm.ts` / `holiday.ts`（文化数据）、`RadialMenu.tsx`（独立 overlay 自带双语）、`HardwareStatusRing.tsx`（overlay 无 i18n Provider）、`rssStore.ts` / `useOCRModel.ts` / `useHuggingFaceModel.ts` / `SettingsPage.tsx`（错误与内置模块 label，下一轮处理）、`screenshot-overlay.tsx`（独立 overlay 窗口无语言 store 初始化）。
+- 验证：`npm run typecheck` 通过、`npx oxlint` 无 error、`npm run audit:controls` 23 条全部通过、`npm run build` 通过。

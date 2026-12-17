@@ -1,6 +1,8 @@
 // src/renderer/src/hooks/usePPOCR.ts
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { WorkerRequest, WorkerResponse, ExecutionBackend } from '../workers/ppocrTypes';
+import { useI18n } from '../stores/languageStore';
+import type { TranslationKey } from '../lib/i18n';
 
 // ---------- 类型定义 ----------
 export type OCRStatus = 'idle' | 'loading' | 'ready' | 'running' | 'error';
@@ -100,7 +102,7 @@ async function fetchModelFile(
 ): Promise<ArrayBuffer> {
   const response = await fetch(APPMODEL_BASE + fileName);
   if (!response.ok) {
-    throw new Error(`appmodel 协议响应 ${response.status}: ${fileName}`);
+    throw new Error(`appmodel response ${response.status}: ${fileName}`);
   }
   const total = Number(response.headers.get('content-length') || 0);
   const reader = response.body?.getReader();
@@ -119,7 +121,7 @@ async function fetchModelFile(
     if (!value) continue;
     if (loaded + value.byteLength > total) {
       throw new Error(
-        `模型数据超出 content-length (${loaded + value.byteLength}/${total}): ${fileName}`,
+        `model data exceeds content-length (${loaded + value.byteLength}/${total}): ${fileName}`,
       );
     }
     buffer.set(value, loaded);
@@ -127,16 +129,26 @@ async function fetchModelFile(
     onChunk?.(loaded, total);
   }
   if (loaded !== total) {
-    throw new Error(`模型数据不完整 (${loaded}/${total}): ${fileName}`);
+    throw new Error(`model data incomplete (${loaded}/${total}): ${fileName}`);
   }
   return buffer.buffer as ArrayBuffer;
 }
 
 // ---------- Hook ----------
 export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
+  const { t } = useI18n();
+  // Worker 只上报键名（ocrpp.*），由这里按当前语言翻译；非键名文本原样透传
+  const localize = useCallback(
+    (value: string) =>
+      value.startsWith('ocrpp.') ? t(value as TranslationKey) : value,
+    [t],
+  );
   const [status, setStatus] = useState<OCRStatus>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<ProgressInfo>({ percent: 0, step: '等待开始' });
+  const [progress, setProgress] = useState<ProgressInfo>(() => ({
+    percent: 0,
+    step: t('ocrpp.step.waiting'),
+  }));
   const [results, setResults] = useState<RecognitionResult[]>([]);
   const [imageData, setImageData] = useState<ImageData | null>(null);
   const [variant, setVariant] = useState<ModelVariant>(initialVariant);
@@ -179,7 +191,7 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
       if (!buffer) {
         const ipc = (window as any).pp?.ipcRenderer;
         if (!ipc) {
-          throw new Error('IPC 不可用，请确保 preload 脚本正确配置');
+          throw new Error(t('ocrpp.err.noIpc'));
         }
         const ipcBuffer: ArrayBuffer = await ipc.invoke('read-model-file', fileName);
         onProgress?.(ipcBuffer.byteLength, ipcBuffer.byteLength);
@@ -190,7 +202,7 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
       modelFileCache.set(fileName, buffer);
       return buffer;
     },
-    [],
+    [t],
   );
 
   // 取消函数：发送 cancel 消息到 worker，清理本地状态
@@ -213,12 +225,12 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
     switch (msg.type) {
       case 'ready':
         setStatus('ready');
-        setProgress({ percent: 100, step: '模型加载完成' });
+        setProgress({ percent: 100, step: t('ocrpp.step.modelLoaded') });
         setError(null);
         setBackend(msg.backend);
         break;
       case 'progress':
-        setProgress({ percent: msg.percent, step: msg.stage });
+        setProgress({ percent: msg.percent, step: localize(msg.stage) });
         break;
       case 'box-recognized':
         // 渐进式更新：每个文本框识别完成后立即追加显示
@@ -236,7 +248,7 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
         // 任务被取消，清理状态
         activeTaskIdRef.current = null;
         setStatus('ready');
-        setProgress({ percent: 100, step: '已取消' });
+        setProgress({ percent: 100, step: t('ocrpp.step.cancelled') });
         runResolveRef.current?.([]);
         runResolveRef.current = null;
         runRejectRef.current = null;
@@ -245,26 +257,28 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
         activeTaskIdRef.current = null;
         setResults(msg.results);
         setStatus('ready');
-        setProgress({ percent: 100, step: '完成' });
+        setProgress({ percent: 100, step: t('ocrpp.step.done') });
         runResolveRef.current?.(msg.results);
         runResolveRef.current = null;
         runRejectRef.current = null;
         break;
-      case 'error':
+      case 'error': {
         activeTaskIdRef.current = null;
         setStatus('error');
-        setError(msg.message);
-        runRejectRef.current?.(new Error(msg.message));
+        const message = localize(msg.message);
+        setError(message);
+        runRejectRef.current?.(new Error(message));
         runRejectRef.current = null;
         runResolveRef.current = null;
         break;
+      }
     }
-  }, []);
+  }, [t, localize]);
 
   const handleWorkerError = useCallback((e: ErrorEvent) => {
     setStatus('error');
-    setError(e.message || 'Worker 运行错误');
-  }, []);
+    setError(e.message || t('ocrpp.err.worker'));
+  }, [t]);
 
   // 加载模型：读取文件（优先 appmodel:// fetch + 渲染层缓存，失败回退 IPC），
   // 按 content-length 上报区间进度，随后将 buffer 以 transferable 副本转移给 Worker 创建会话
@@ -281,11 +295,11 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
         };
       try {
         setStatus('loading');
-        setProgress({ percent: 0, step: `加载字符集 (${v})...` });
+        setProgress({ percent: 0, step: t('ocrpp.step.loadDict', { v }) });
 
         const keysData = await readModelFile(
           cfg.dict,
-          rangeProgress(0, 20, `加载字符集 (${v})...`),
+          rangeProgress(0, 20, t('ocrpp.step.loadDict', { v })),
         );
         const jsonStr = new TextDecoder().decode(new Uint8Array(keysData));
         const dict = JSON.parse(jsonStr);
@@ -298,18 +312,18 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
           return;
         }
 
-        setProgress({ percent: 20, step: `加载检测模型 (${v})...` });
+        setProgress({ percent: 20, step: t('ocrpp.step.loadDet', { v }) });
         const detBuffer = await readModelFile(
           cfg.det,
-          rangeProgress(20, 60, `加载检测模型 (${v})...`),
+          rangeProgress(20, 60, t('ocrpp.step.loadDet', { v })),
         );
 
         if (generation !== loadGenerationRef.current) return;
 
-        setProgress({ percent: 60, step: `加载识别模型 (${v})...` });
+        setProgress({ percent: 60, step: t('ocrpp.step.loadRec', { v }) });
         const recBuffer = await readModelFile(
           cfg.rec,
-          rangeProgress(60, 100, `加载识别模型 (${v})...`),
+          rangeProgress(60, 100, t('ocrpp.step.loadRec', { v })),
         );
 
         if (generation !== loadGenerationRef.current) return;
@@ -336,14 +350,14 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
         console.error('[OCR] 加载失败:', err);
       }
     },
-    [readModelFile],
+    [readModelFile, t],
   );
 
   // 运行 OCR：将图像发送给 Worker，推理在 Worker 线程执行
   const runOCR = useCallback(
     async (imgData: ImageData): Promise<RecognitionResult[]> => {
       if (status !== 'ready' || !workerRef.current) {
-        throw new Error('模型未加载完成');
+        throw new Error(t('ocrpp.err.modelNotReady'));
       }
 
       // 如果有正在运行的任务，先取消
@@ -353,7 +367,7 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
 
       setStatus('running');
       setResults([]);
-      setProgress({ percent: 0, step: '开始处理...' });
+      setProgress({ percent: 0, step: t('ocrpp.step.starting') });
 
       const taskId = generateTaskId();
       activeTaskIdRef.current = taskId;
@@ -375,7 +389,7 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
         );
       });
     },
-    [status, cancel],
+    [status, cancel, t],
   );
 
   // 切换模型变体：终止旧 Worker，创建新 Worker，加载新模型

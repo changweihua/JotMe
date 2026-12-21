@@ -410,7 +410,7 @@ const LogEntry = memo(function LogEntry({
                 </Button>
               </Tooltip>
             )}
-            <span className="text-xs text-text-tertiary">{formatTime(log.created_at)}</span>
+            <span className="text-caption text-text-tertiary">{formatTime(log.created_at)}</span>
             {deleting ? (
               <div className="flex items-center gap-1">
                 <Button destructive onClick={() => onDelete(log.id)}>
@@ -500,7 +500,7 @@ const LogEntry = memo(function LogEntry({
                 if (e.key === 'Escape') onCancelEdit();
               }}
               maxHeight={180}
-              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-sm leading-5 outline-none surface-input "
+              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
               autoFocus
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -538,7 +538,7 @@ const LogEntry = memo(function LogEntry({
           >
             <div className="ml-3 mt-1 mb-2 pl-3 border-l-2 border-[var(--color-border)]">
               {atts.length === 0 ? (
-                <p className="text-xs text-text-tertiary py-1">{t('worklog.noAttachments')}</p>
+                <p className="text-caption text-text-tertiary py-1">{t('worklog.noAttachments')}</p>
               ) : (
                 <div className="flex flex-wrap gap-2 py-1">
                   {atts.map((att) => (
@@ -1086,7 +1086,7 @@ function WorkLogPage(): ReactNode {
             aria-label={t('worklog.inputAria')}
             maxHeight={120}
             data-loading={loading || undefined}
-            className="worklog-input w-full text-sm leading-5 outline-none transition-all surface-input"
+            className="worklog-input w-full text-body leading-5 outline-none transition-all surface-input"
           />
           {/* 表情与附件按钮（glisse sm 28px）与输入框文本首行对齐 */}
           <div className="worklog-input-actions absolute flex items-center">
@@ -1118,7 +1118,7 @@ function WorkLogPage(): ReactNode {
       </div>
 
       {/* 错误 */}
-      {error && <p className="mb-2 text-sm text-red-500">{error}</p>}
+      {error && <p className="mb-2 text-body text-red-500">{error}</p>}
 
       {/* 待处理附件 */}
       {pendingAttachments.length > 0 && (
@@ -1155,7 +1155,7 @@ function WorkLogPage(): ReactNode {
 
       {/* 搜索信息 */}
       {searchKeyword && (
-        <div className="mb-3 mx-auto max-w-3xl text-sm text-text-tertiary">
+        <div className="mb-3 mx-auto max-w-3xl text-body text-text-tertiary">
           <Highlight
             text={t('worklog.searchInfo', { keyword: searchKeyword, count: logs.length })}
             query={searchKeyword}
@@ -1208,7 +1208,7 @@ function WorkLogPage(): ReactNode {
               entries={Array.from(grouped.entries())}
               renderCard={(dateKey, dateLogs, cardIdx) => (
                 <>
-                  <h3 className="text-sm font-medium text-text-tertiary mb-2">
+                  <h3 className="text-lead font-medium text-text-tertiary mb-2">
                     {formatDate(dateKey + 'T00:00:00', resolvedLanguage)}
                   </h3>
                   <motion.div
@@ -1268,7 +1268,7 @@ function WorkLogPage(): ReactNode {
 
       {/* 撤销栏 */}
       {lastDeleted && (
-        <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-sm animate-undo-slide-up">
+        <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-body animate-undo-slide-up">
           <span>{t('worklog.deletedOne')}</span>
           <Button variant="glass" onClick={handleUndo} icon={<Undo2 />}>
             {t('worklog.undo')}

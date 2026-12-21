@@ -60,7 +60,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
             onChange={(e) => c.changeSystemPrompt(e.target.value)}
             onBlur={() => void c.blurSystemPrompt()}
             rows={8}
-            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input font-mono leading-relaxed resize-y"
+            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] border border-[var(--color-border)] text-body outline-none surface-input font-mono leading-relaxed resize-y"
           />
         </SettingField>
       </div>
@@ -84,7 +84,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
           onChange={(e) => c.changeReportTemplate(e.target.value)}
           onBlur={() => void c.blurReportTemplate()}
           rows={10}
-          className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-sm outline-none focus:border-[var(--color-blue-400)] focus:ring-2 focus:ring-[var(--color-blue-100)] dark:focus:ring-[var(--color-blue-900)]/40 surface-input font-mono leading-relaxed resize-y"
+          className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] border border-[var(--color-border)] text-body outline-none surface-input font-mono leading-relaxed resize-y"
         />
       </SettingField>
     </SettingsCard>
@@ -97,7 +97,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
   return (
     <SettingsCard title={t('settings.navTts')} description={t('settings.descTts')}>
       {!c.ttsSupported ? (
-        <p className="text-xs text-text-tertiary">{t('settings.ttsUnavailable')}</p>
+        <p className="text-caption text-text-tertiary">{t('settings.ttsUnavailable')}</p>
       ) : (
         <div className="space-y-5">
           <SettingField label={t('settings.ttsVoice')} help={t('settings.ttsVoiceHelp')}>
@@ -118,7 +118,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsVolume')}</span>
-                <span className="text-xs tabular-nums text-text-tertiary">{c.ttsVolume}%</span>
+                <span className="text-caption tabular-nums text-text-tertiary">{c.ttsVolume}%</span>
               </span>
             }
           >
@@ -136,7 +136,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsRate')}</span>
-                <span className="text-xs tabular-nums text-text-tertiary">
+                <span className="text-caption tabular-nums text-text-tertiary">
                   ×{formatDecimal(c.ttsRate / 100, 1)}
                 </span>
               </span>
@@ -156,7 +156,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsPitch')}</span>
-                <span className="text-xs tabular-nums text-text-tertiary">
+                <span className="text-caption tabular-nums text-text-tertiary">
                   ×{formatDecimal(c.ttsPitch / 100, 1)}
                 </span>
               </span>

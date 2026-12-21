@@ -69,7 +69,7 @@ function ShortcutCapture({
       onFocus={() => setCapturing(true)}
       onBlur={() => setCapturing(false)}
       onKeyDown={capturing ? handleKeyDown : undefined}
-      className={`flex items-center gap-2 px-3 min-h-[var(--lg-control-size)] border rounded-lg text-sm font-mono transition-all outline-none
+      className={`flex items-center gap-2 px-3 min-h-[var(--lg-control-size)] border rounded-lg text-body font-mono transition-all outline-none
         ${
           capturing
             ? 'border-zinc-500 ring-2 ring-[var(--color-blue-500)]/30 dark:ring-[var(--color-blue-400)]/30 bg-[var(--color-surface-inset)] text-text-tertiary'
@@ -94,7 +94,7 @@ export function ShortcutsModule({ c }: { c: SettingsController }): ReactNode {
 
   return (
     <SettingsCard title={t('settings.navShortcuts')} description={t('settings.descShortcuts')}>
-      <p className="text-xs text-text-tertiary mb-4">{t('settings.shortcutsHelp')}</p>
+      <p className="text-caption text-text-tertiary mb-4">{t('settings.shortcutsHelp')}</p>
       <div className="space-y-4">
         <SettingField label={t('settings.shortcutLog')}>
           <ShortcutCapture
@@ -117,16 +117,16 @@ export function ShortcutsModule({ c }: { c: SettingsController }): ReactNode {
       </div>
 
       <div className="mt-4 p-3 surface-inset rounded-lg">
-        <p className="text-xs font-medium text-text-secondary mb-2">
+        <p className="text-caption font-medium text-text-secondary mb-2">
           {t('settings.otherShortcuts')}
         </p>
         <div className="space-y-1">
           {fixedShortcuts.map(([key, description]) => (
             <div key={key} className="flex items-center justify-between gap-3">
-              <code className="text-xs bg-[var(--color-surface-inset)] border border-zinc-200 dark:border-zinc-600 px-1.5 py-0.5 rounded text-text-secondary dark:text-text-tertiary">
+              <code className="text-caption bg-[var(--color-surface-inset)] border border-zinc-200 dark:border-zinc-600 px-1.5 py-0.5 rounded text-text-secondary dark:text-text-tertiary">
                 {key}
               </code>
-              <span className="text-xs text-text-tertiary text-right">{description}</span>
+              <span className="text-caption text-text-tertiary text-right">{description}</span>
             </div>
           ))}
         </div>
@@ -146,7 +146,7 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
 
   const renderRadialBuiltins = (): ReactNode => (
     <>
-      <p className="text-xs text-text-tertiary mb-2">{t('settings.radialItems')}</p>
+      <p className="text-caption text-text-tertiary mb-2">{t('settings.radialItems')}</p>
       <div className="space-y-1.5">
         {c.radialItems
           .filter((item) => item.type !== 'program')
@@ -166,8 +166,8 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
                     variant="settings"
                   />
                 )}
-                <span className="text-sm text-text truncate">{item.label}</span>
-                <span className="text-xs text-text-tertiary">#{index + 1}</span>
+                <span className="text-body text-text truncate">{item.label}</span>
+                <span className="text-caption text-text-tertiary">#{index + 1}</span>
               </div>
               {renderToggle(
                 item.enabled,
@@ -187,7 +187,7 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
 
   const renderTouchbarItems = (): ReactNode => (
     <>
-      <p className="text-xs text-text-tertiary mb-2">{t('settings.touchbarItems')}</p>
+      <p className="text-caption text-text-tertiary mb-2">{t('settings.touchbarItems')}</p>
       <div className="space-y-1.5">
         {c.touchbarItems.map((item: TouchbarItem) => (
           <div
@@ -201,8 +201,8 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
                 emoji={item.emoji}
                 variant="settings"
               />
-              <span className="text-sm text-text truncate">{item.label}</span>
-              <span className="text-xs text-text-tertiary">
+              <span className="text-body text-text truncate">{item.label}</span>
+              <span className="text-caption text-text-tertiary">
                 {item.type === 'system'
                   ? t('settings.itemPinned')
                   : item.type === 'program'
@@ -250,7 +250,9 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
             <span className="flex items-center justify-between w-full">
               <span>{t('settings.widgetScale')}</span>
               <span className="flex items-center gap-2">
-                <span className="text-xs tabular-nums text-text-tertiary">{c.floatingScale}%</span>
+                <span className="text-caption tabular-nums text-text-tertiary">
+                  {c.floatingScale}%
+                </span>
                 {c.floatingScale !== FLOATING_SCALE_RANGE.default && (
                   <TextAction
                     onClick={() => void c.changeFloatingScale(FLOATING_SCALE_RANGE.default)}
@@ -317,7 +319,7 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
             </div>
 
             <div className="min-w-0">
-              <p className="text-xs text-text-tertiary mb-2">{t('settings.customPrograms')}</p>
+              <p className="text-caption text-text-tertiary mb-2">{t('settings.customPrograms')}</p>
               <div className="space-y-1.5">
                 {c.radialItems
                   .filter((item) => item.type === 'program')
@@ -337,8 +339,8 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
                             variant="settings"
                           />
                         )}
-                        <span className="text-sm text-text truncate">{item.label}</span>
-                        <span className="text-xs text-text-tertiary">
+                        <span className="text-body text-text truncate">{item.label}</span>
+                        <span className="text-caption text-text-tertiary">
                           #{c.radialItems.filter((i) => i.type !== 'program').length + index + 1}
                         </span>
                       </div>

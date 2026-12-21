@@ -418,11 +418,11 @@ function ReportPage(): ReactNode {
               <Button variant="glass" onClick={handleBackToNew}>
                 &larr; {t('report.backToGenerate')}
               </Button>
-              <span className="text-sm text-text-secondary">|</span>
-              <span className="text-sm text-text-secondary dark:text-text-tertiary">
+              <span className="text-body text-text-secondary">|</span>
+              <span className="text-body text-text-secondary dark:text-text-tertiary">
                 {viewingReport.date_from} {t('common.to')} {viewingReport.date_to}
               </span>
-              <span className="text-xs text-text-tertiary">
+              <span className="text-caption text-text-tertiary">
                 {t('report.generatedAt', { time: formatReportDate(viewingReport.generated_at) })}
               </span>
               {viewingReport.model_name && (
@@ -523,7 +523,7 @@ function ReportPage(): ReactNode {
                 </span>
               </div>
               {preset === 'custom' && (
-                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-text-tertiary">
+                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-caption text-text-tertiary">
                   <Input
                     type="date"
                     aria-label={t('report.aria.startDate')}
@@ -550,7 +550,7 @@ function ReportPage(): ReactNode {
               <p className="text-text-secondary dark:text-text-tertiary font-medium mb-1">
                 {t('report.noDataTitle')}
               </p>
-              <p className="text-text-tertiary text-sm">{t('report.noDataSubtitle')}</p>
+              <p className="text-text-tertiary text-body">{t('report.noDataSubtitle')}</p>
             </div>
           )}
 
@@ -558,7 +558,7 @@ function ReportPage(): ReactNode {
             <div className="flex items-start gap-3 p-4 surface-card border-l-4 border-l-red-400 shrink-0">
               <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-red-800 dark:text-red-300">{errorMsg}</p>
+                <p className="text-body font-medium text-red-800 dark:text-red-300">{errorMsg}</p>
                 <div className="flex gap-3 mt-2">
                   <Button variant="glass" onClick={handleGenerate}>
                     {t('common.retry')}
@@ -671,7 +671,7 @@ function ReportPage(): ReactNode {
                     value={reportContent}
                     onChange={(e) => setReportContent(e.target.value)}
                     aria-label={t('report.edit')}
-                    className="block w-full h-full max-w-[720px] mx-auto px-8 py-7 bg-transparent text-sm font-mono leading-[1.8] outline-none resize-none"
+                    className="block w-full h-full max-w-[720px] mx-auto px-8 py-7 bg-transparent text-body font-mono leading-[1.8] outline-none resize-none"
                   />
                 </div>
               ) : (
@@ -697,23 +697,23 @@ function ReportPage(): ReactNode {
                 <Sparkles className="w-8 h-8 text-white " />
               </div>
               <h2 className="text-lg font-semibold text-text mb-2">{t('report.emptyTitle')}</h2>
-              <p className="text-sm text-text-tertiary mb-6 leading-relaxed text-center max-w-md">
+              <p className="text-body text-text-tertiary mb-6 leading-relaxed text-center max-w-md">
                 {t('report.emptyDesc')}
               </p>
               <div className="space-y-3">
-                <div className="flex items-start gap-3 text-sm text-text-secondary">
+                <div className="flex items-start gap-3 text-body text-text-secondary">
                   <div className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   {t('report.emptyFeat1')}
                 </div>
-                <div className="flex items-start gap-3 text-sm text-text-secondary">
+                <div className="flex items-start gap-3 text-body text-text-secondary">
                   <div className="w-5 h-5 rounded-full bg-[var(--color-blue-100)] dark:bg-[var(--color-blue-900)]/30 flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3 h-3 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]" />
                   </div>
                   {t('report.emptyFeat2')}
                 </div>
-                <div className="flex items-start gap-3 text-sm text-text-secondary">
+                <div className="flex items-start gap-3 text-body text-text-secondary">
                   <div className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                   </div>
@@ -731,8 +731,8 @@ function ReportPage(): ReactNode {
           <div className="surface-card p-4 flex flex-col h-full">
             <div className="flex items-center gap-2 mb-3 shrink-0">
               <Clock className="w-4 h-4 text-text-tertiary" />
-              <h3 className="text-sm font-semibold text-text">{t('report.history')}</h3>
-              <span className="text-xs text-text-tertiary bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded-full">
+              <h3 className="text-lead font-semibold text-text">{t('report.history')}</h3>
+              <span className="text-caption text-text-tertiary bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded-full">
                 {history.length}
               </span>
               {history.length > 0 && (
@@ -749,7 +749,9 @@ function ReportPage(): ReactNode {
             </div>
 
             {history.length === 0 ? (
-              <p className="text-xs text-text-tertiary py-4 text-center">{t('report.noHistory')}</p>
+              <p className="text-caption text-text-tertiary py-4 text-center">
+                {t('report.noHistory')}
+              </p>
             ) : historyOpen ? (
               <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-zinc-200/60 dark:divide-zinc-700/60 pr-1 -mr-1">
                 {history.map((report) => {
@@ -769,11 +771,11 @@ function ReportPage(): ReactNode {
                         <FileText
                           className={`w-4 h-4 shrink-0 ${isActive ? 'text-text' : 'text-text-tertiary'}`}
                         />
-                        <span className="text-sm text-text truncate">
+                        <span className="text-body text-text truncate">
                           {report.date_from} {t('common.to')} {report.date_to}
                         </span>
                       </div>
-                      <p className="text-xs text-text-tertiary mt-1.5 ml-6 line-clamp-2">
+                      <p className="text-caption text-text-tertiary mt-1.5 ml-6 line-clamp-2">
                         {report.content
                           .slice(0, 80)
                           .replace(/[#*\n]/g, ' ')

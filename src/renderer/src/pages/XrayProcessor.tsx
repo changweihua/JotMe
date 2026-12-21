@@ -328,7 +328,9 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
         <Button icon={<Maximize />} onClick={fitToScreen}>
           {t('xray.fit')}
         </Button>
-        <span className="text-xs text-[var(--color-text-muted)] ml-2">{t('xray.toolbarHint')}</span>
+        <span className="text-caption text-[var(--color-text-muted)] ml-2">
+          {t('xray.toolbarHint')}
+        </span>
       </div>
 
       {/* 素材缩略图列表 */}
@@ -360,7 +362,9 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
           </div>
         ))}
         {materials.length === 0 && (
-          <span className="text-[var(--color-text-muted)] text-sm">{t('xray.emptyMaterials')}</span>
+          <span className="text-[var(--color-text-muted)] text-body">
+            {t('xray.emptyMaterials')}
+          </span>
         )}
       </div>
 
@@ -677,7 +681,7 @@ function ProcessorCore() {
 
         {/* 全局参数 - 紧凑行布局 */}
         <div className="mt-2 pt-2 border-t border-[var(--color-border)] flex gap-4 shrink-0">
-          <label className="flex-1 text-xs">
+          <label className="flex-1 text-caption">
             <span className="flex justify-between text-[var(--color-text-muted)]">
               {t('xray.saturation')}{' '}
               <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
@@ -691,7 +695,7 @@ function ProcessorCore() {
               className="w-full mt-0.5"
             />
           </label>
-          <label className="flex-1 text-xs">
+          <label className="flex-1 text-caption">
             <span className="flex justify-between text-[var(--color-text-muted)]">
               {t('xray.detail')} <span className="font-mono">{Math.round(detailBoost * 100)}%</span>
             </span>
@@ -711,7 +715,7 @@ function ProcessorCore() {
       <div className="flex-1 flex flex-col surface-card p-4 min-w-0 min-h-0 overflow-hidden">
         <div className="flex-1 flex flex-col items-center min-h-0 overflow-y-auto">
           <div className="flex flex-col items-center mb-4 w-full">
-            <h4 className="flex items-center gap-1.5 text-sm font-semibold mb-1">
+            <h4 className="flex items-center gap-1.5 text-lead font-semibold mb-1">
               <Sun className="w-4 h-4" />
               {t('xray.brighten')}
             </h4>
@@ -726,12 +730,12 @@ function ProcessorCore() {
               )}
             >
               <canvas ref={brightPreviewRef} className="w-full h-auto block max-h-[300px]" />
-              <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
+              <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-caption rounded">
                 {t('xray.clickFullscreen')}
               </div>
             </div>
             <div className="w-full max-w-md mt-1.5">
-              <label className="block text-xs">
+              <label className="block text-caption">
                 <span className="flex justify-between text-[var(--color-text-muted)]">
                   {t('xray.brightStrength')}{' '}
                   <span className="font-mono">{Math.round(brightStrength * 100)}%</span>
@@ -749,7 +753,7 @@ function ProcessorCore() {
           </div>
 
           <div className="flex flex-col items-center w-full">
-            <h4 className="flex items-center gap-1.5 text-sm font-semibold mb-1">
+            <h4 className="flex items-center gap-1.5 text-lead font-semibold mb-1">
               <Moon className="w-4 h-4" />
               {t('xray.darken')}
             </h4>
@@ -764,12 +768,12 @@ function ProcessorCore() {
               )}
             >
               <canvas ref={darkPreviewRef} className="w-full h-auto block max-h-[300px]" />
-              <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-xs rounded">
+              <div className="absolute bottom-1 right-1 text-white bg-black/50 px-2 py-0.5 text-caption rounded">
                 {t('xray.clickFullscreen')}
               </div>
             </div>
             <div className="w-full max-w-md mt-1.5">
-              <label className="block text-xs">
+              <label className="block text-caption">
                 <span className="flex justify-between text-[var(--color-text-muted)]">
                   {t('xray.darkStrength')}{' '}
                   <span className="font-mono">{Math.round(darkStrength * 100)}%</span>
@@ -786,7 +790,7 @@ function ProcessorCore() {
             </div>
           </div>
 
-          <div className="mt-2 text-center text-xs text-text-tertiary border-t border-[var(--color-border)] pt-2 w-full">
+          <div className="mt-2 text-center text-caption text-text-tertiary border-t border-[var(--color-border)] pt-2 w-full">
             {t('xray.previewHint')}
           </div>
         </div>

@@ -58,7 +58,7 @@ export default function AddFeedDialog() {
     >
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+          <label className="block text-caption font-medium text-[var(--color-text-secondary)] mb-1.5">
             {t('rss.feedUrl')}
           </label>
           <Input
@@ -75,7 +75,7 @@ export default function AddFeedDialog() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
+          <label className="block text-caption font-medium text-[var(--color-text-secondary)] mb-1.5">
             {t('rss.categoryOptional')}
           </label>
           <Combobox
@@ -89,7 +89,7 @@ export default function AddFeedDialog() {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-500/10 text-red-500 text-xs">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-500/10 text-red-500 text-caption">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
             {error}
           </div>

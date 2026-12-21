@@ -153,7 +153,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
                     key={value}
                     type="button"
                     onClick={() => c.previewWindowMaterial(value)}
-                    className={`relative flex items-center gap-1.5 px-3 min-h-[var(--lg-control-size)] text-sm rounded-md border transition-colors ${
+                    className={`relative flex items-center gap-1.5 px-3 min-h-[var(--lg-control-size)] text-body rounded-md border transition-colors ${
                       isPreviewing
                         ? 'border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-500 dark:bg-amber-500/10 dark:text-amber-400'
                         : isSelected
@@ -184,7 +184,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
             </div>
             {c.previewMaterial !== null && c.previewMaterial !== c.material && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-caption text-amber-600 dark:text-amber-400">
                   {t('settings.materialPreviewHint')}
                 </p>
                 <div className="ml-auto flex items-center gap-2">
@@ -221,7 +221,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
               </span>
             </div>
             <div className="mt-3 p-3 rounded-md bg-[var(--color-surface-inset)] border border-[var(--color-border)]">
-              <p className="text-xs leading-relaxed text-text-tertiary">
+              <p className="text-caption leading-relaxed text-text-tertiary">
                 {t('settings.fontLicenseNotice')}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -306,7 +306,7 @@ export function StartupModule({ c }: { c: SettingsController }): ReactNode {
             )
           }
         />
-        <p className="text-xs text-text-tertiary -mt-2">{t('settings.autoLaunchHint')}</p>
+        <p className="text-caption text-text-tertiary -mt-2">{t('settings.autoLaunchHint')}</p>
 
         <div className="pt-4 border-t border-zinc-200/60 dark:border-zinc-700/50">
           <SettingRow

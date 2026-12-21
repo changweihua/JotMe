@@ -664,7 +664,7 @@ export function RadialMenu(): ReactNode {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.12, ease: 'easeOut' }}
                 className="absolute pointer-events-none whitespace-nowrap rounded-lg px-3 py-1.5
-                         text-sm font-medium"
+                         text-body font-medium"
                 style={{
                   left: tipPos.x,
                   top: tipPos.y,

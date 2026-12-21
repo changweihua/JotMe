@@ -407,7 +407,7 @@ const CalendarPage: React.FC = () => {
             <div className="shrink-0 p-4 border-b border-[var(--color-border)]">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-blue-500)] tracking-wide mb-0.5">
+                  <h3 className="flex items-center gap-1.5 text-caption font-semibold text-[var(--color-blue-500)] tracking-wide mb-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue-500)]" />
                     {t('cal.current')}
                   </h3>
@@ -416,7 +416,7 @@ const CalendarPage: React.FC = () => {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-text-secondary dark:text-text-tertiary">
+                  <p className="text-body text-text-secondary dark:text-text-tertiary">
                     {selectedDate ? (
                       isHolidayDate(holidays, selectedDate.dateStr) ? (
                         <span className="text-red-500 dark:text-red-400">
@@ -460,7 +460,7 @@ const CalendarPage: React.FC = () => {
                 </div>
               </div>
               {/* 当日概览 */}
-              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-xs text-text-tertiary">
+              <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--color-border)] text-caption text-text-tertiary">
                 <span className="flex items-center gap-1">
                   <ListTodo size={13} />
                   {t('cal.todoProgress', { done: todos.length - doneCount, total: todos.length })}
@@ -516,7 +516,6 @@ const CalendarPage: React.FC = () => {
                   ]}
                   value={activeTab}
                   onValueChange={(v) => setActiveTab(v as TabType)}
-                  className="flg-seg-fill--plain"
                 />
               </div>
               {/* 纯展示列表（工具与表单已移至左上 Toolbar 与 Modal） */}
@@ -552,7 +551,7 @@ const CalendarPage: React.FC = () => {
                               aria-label={todo.completed ? t('cal.markUndone') : t('cal.markDone')}
                             />
                             <p
-                              className={`text-sm leading-snug break-words ${
+                              className={`text-body leading-snug break-words ${
                                 todo.completed ? 'text-text-tertiary line-through' : 'text-text'
                               }`}
                             >
@@ -560,7 +559,7 @@ const CalendarPage: React.FC = () => {
                             </p>
                           </div>
                           {todo.description && (
-                            <p className="text-xs text-text-tertiary break-words line-clamp-2">
+                            <p className="text-caption text-text-tertiary break-words line-clamp-2">
                               {todo.description}
                             </p>
                           )}
@@ -594,14 +593,14 @@ const CalendarPage: React.FC = () => {
                           />
                           <div className="flex-1 min-w-0">
                             <p
-                              className={`text-sm leading-snug break-words ${
+                              className={`text-body leading-snug break-words ${
                                 todo.completed ? 'text-text-tertiary line-through' : 'text-text'
                               }`}
                             >
                               {todo.title}
                             </p>
                             {todo.description && (
-                              <p className="text-xs text-text-tertiary mt-0.5 break-words">
+                              <p className="text-caption text-text-tertiary mt-0.5 break-words">
                                 {todo.description}
                               </p>
                             )}
@@ -635,10 +634,10 @@ const CalendarPage: React.FC = () => {
                         interactive
                         className="group relative flex flex-col gap-1.5 rounded-md p-2.5"
                       >
-                        <p className="text-sm font-medium leading-snug text-text break-words">
+                        <p className="text-body font-medium leading-snug text-text break-words">
                           {m.title}
                         </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-tertiary">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-text-tertiary">
                           {m.start_time && (
                             <span className="flex items-center gap-1">
                               <Clock size={11} />
@@ -654,7 +653,7 @@ const CalendarPage: React.FC = () => {
                           )}
                         </div>
                         {m.description && (
-                          <p className="text-xs text-text-tertiary break-words line-clamp-2">
+                          <p className="text-caption text-text-tertiary break-words line-clamp-2">
                             {m.description}
                           </p>
                         )}
@@ -682,8 +681,8 @@ const CalendarPage: React.FC = () => {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-text truncate">{m.title}</p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-text-tertiary">
+                            <p className="text-body font-medium text-text truncate">{m.title}</p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-caption text-text-tertiary">
                               {m.start_time && (
                                 <span className="flex items-center gap-1">
                                   <Clock size={11} />
@@ -699,7 +698,7 @@ const CalendarPage: React.FC = () => {
                               )}
                             </div>
                             {m.description && (
-                              <p className="text-xs text-text-tertiary mt-1 break-words">
+                              <p className="text-caption text-text-tertiary mt-1 break-words">
                                 {m.description}
                               </p>
                             )}
@@ -725,7 +724,7 @@ const CalendarPage: React.FC = () => {
 
               {/* 底部统计 */}
               {activeTab === 'todo' && todos.length > 0 && (
-                <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)] text-xs text-text-tertiary flex items-center justify-between">
+                <div className="shrink-0 px-4 py-2 border-t border-[var(--color-border)] text-caption text-text-tertiary flex items-center justify-between">
                   <span>{t('cal.totalItems', { n: todos.length })}</span>
                   <span className="flex items-center gap-1">
                     <CheckCircle2 size={12} className="text-green-500" />
@@ -802,7 +801,7 @@ const CalendarPage: React.FC = () => {
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('cal.notesOptional')}
             rows={2}
-            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm surface-input resize-none outline-none"
+            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body surface-input resize-none outline-none"
           />
         </div>
       </Modal>

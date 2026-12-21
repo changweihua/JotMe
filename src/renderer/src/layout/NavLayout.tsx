@@ -193,7 +193,7 @@ export default function NavLayout() {
             >
               {!collapsed && (
                 <>
-                  <span className="flex-1 text-left text-sm truncate whitespace-nowrap">
+                  <span className="flex-1 text-left text-body truncate whitespace-nowrap">
                     {t('commandPalette.openButton')}
                   </span>
                   <kbd className="cp-kbd">{MOD_KEY_HINT}</kbd>

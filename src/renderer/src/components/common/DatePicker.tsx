@@ -183,7 +183,7 @@ export function DatePicker({
         aria-label={ariaLabel ?? t('datePicker.chooseDate')}
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-xs outline-none transition-colors surface-input  hover:border-[var(--color-border-strong)] ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-caption outline-none transition-colors surface-input  hover:border-[var(--color-border-strong)] ${className}`}
       >
         <CalendarDays className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
         <span className="whitespace-nowrap">{displayDate}</span>
@@ -212,7 +212,7 @@ export function DatePicker({
                   icon={<ChevronLeft />}
                 />
               </Tooltip>
-              <span className="text-xs font-medium text-text">{monthTitle}</span>
+              <span className="text-caption font-medium text-text">{monthTitle}</span>
               <Tooltip label={t('datePicker.nextMonth')}>
                 <Button
                   variant="glass"
@@ -259,7 +259,7 @@ export function DatePicker({
                     data-iso={iso}
                     tabIndex={iso === focusIso ? 0 : -1}
                     onClick={() => selectDate(day)}
-                    className={`h-[var(--lg-control-size)] flex items-center justify-center rounded-md text-xs transition-colors ${
+                    className={`h-[var(--lg-control-size)] flex items-center justify-center rounded-md text-caption transition-colors ${
                       isSelected
                         ? 'bg-[var(--color-blue-500)] text-white font-medium hover:bg-[var(--color-blue-600)]'
                         : `hover:bg-zinc-100 dark:hover:bg-white/10 ${
@@ -285,7 +285,7 @@ export function DatePicker({
                   onChange(formatISO(today));
                   close(true);
                 }}
-                className="px-2 py-1 min-h-[var(--lg-control-size)] text-xs text-[var(--color-blue-500)] hover:text-[var(--color-blue-600)] rounded-md hover:bg-[var(--color-blue-50)]/60 dark:hover:bg-[var(--color-blue-500)]/10 transition-colors"
+                className="px-2 py-1 min-h-[var(--lg-control-size)] text-caption text-[var(--color-blue-500)] hover:text-[var(--color-blue-600)] rounded-md hover:bg-[var(--color-blue-50)]/60 dark:hover:bg-[var(--color-blue-500)]/10 transition-colors"
               >
                 {t('common.today')}
               </button>

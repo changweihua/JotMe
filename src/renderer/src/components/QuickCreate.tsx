@@ -151,7 +151,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
                 placeholder={t('quick.logPlaceholder')}
                 disabled={submitting}
                 maxHeight={140}
-                className="w-full pl-3 pr-10 py-1.5 min-h-[var(--lg-control-size)] text-sm leading-5 rounded-[var(--radius-md)] surface-input disabled:opacity-50"
+                className="w-full pl-3 pr-10 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 surface-input disabled:opacity-50"
               />
               <div className="absolute right-2 top-1/2 -translate-y-1/2">
                 <EmojiPicker
@@ -175,7 +175,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
             />
           )}
           <div className="flex items-center justify-between mt-3 gap-2">
-            <span className="text-xs text-text-tertiary">
+            <span className="text-caption text-text-tertiary">
               {mode === 'log' ? t('quick.helpLog') : t('quick.help')}
             </span>
             <Button

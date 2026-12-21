@@ -176,7 +176,7 @@ export default function ArticleList() {
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue-500)] shrink-0" />
                     )}
                     <h4
-                      className={`text-xs leading-tight truncate ${
+                      className={`text-caption leading-tight truncate ${
                         article.is_read
                           ? 'text-[var(--color-text-secondary)]'
                           : 'text-[var(--color-text)] font-medium'

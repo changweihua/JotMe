@@ -294,13 +294,13 @@ function SortableTaskCard({
         </button>
         <div className="flex-1 min-w-0">
           <p
-            className={`text-sm text-text  wrap-break-word ${canEdit ? 'cursor-pointer' : ''}`}
+            className={`text-body text-text  wrap-break-word ${canEdit ? 'cursor-pointer' : ''}`}
             onDoubleClick={startEdit}
           >
             {task.title}
           </p>
           {task.description && (
-            <div className="text-xs text-text-tertiary mt-1 prose prose-sm max-w-none">
+            <div className="text-caption text-text-tertiary mt-1 prose prose-sm max-w-none">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
             </div>
           )}
@@ -405,14 +405,14 @@ function SortableTaskCard({
             aria-label={t('kanban.descriptionPlaceholder')}
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
-            className="w-full px-2 py-1 min-h-[var(--lg-control-size)] text-xs outline-none surface-input resize-none"
+            className="w-full px-2 py-1 min-h-[var(--lg-control-size)] text-body outline-none surface-input resize-none"
             placeholder={t('kanban.descriptionPlaceholder')}
             rows={3}
           />
           {editDesc && (
             <div className="p-2 border border-[var(--color-border)] rounded surface-inset">
               <p className="text-caption text-text-tertiary mb-0.5">{t('kanban.preview')}</p>
-              <div className="text-xs prose prose-sm max-w-none">
+              <div className="text-caption prose prose-sm max-w-none">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{editDesc}</ReactMarkdown>
               </div>
             </div>
@@ -427,7 +427,7 @@ function SortableTaskCard({
 function TaskCardOverlay({ task }: { task: Task }): ReactNode {
   return (
     <div className="p-3 surface-elevated rounded-[var(--radius-md)] shadow-lg rotate-2 scale-105">
-      <p className="text-sm text-text">{task.title}</p>
+      <p className="text-body text-text">{task.title}</p>
     </div>
   );
 }
@@ -485,7 +485,7 @@ function CompleteDialog({
         </>
       }
     >
-      <p className="text-sm text-text-secondary mb-4">{t('kanban.completePrompt')}</p>
+      <p className="text-body text-text-secondary mb-4">{t('kanban.completePrompt')}</p>
       <textarea
         ref={inputRef}
         aria-label={t('kanban.completePrompt')}
@@ -493,7 +493,7 @@ function CompleteDialog({
         onChange={(e) => setLogContent(e.target.value)}
         onKeyDown={handleKeyDown}
         rows={3}
-        className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input resize-none"
+        className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body outline-none surface-input resize-none"
       />
     </Modal>
   );
@@ -870,8 +870,8 @@ function KanbanPage(): ReactNode {
                 return (
                   <div key={col.id} className="min-h-50">
                     <div className={`flex items-center gap-2 mb-3 pb-2 border-b-2 ${col.color}`}>
-                      <h3 className="text-sm font-medium text-text">{t(col.labelKey)}</h3>
-                      <span className="text-xs font-medium text-text-secondary bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                      <h3 className="text-lead font-medium text-text">{t(col.labelKey)}</h3>
+                      <span className="text-caption font-medium text-text-secondary bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
                         {columnTasks.length}
                       </span>
                     </div>
@@ -900,7 +900,7 @@ function KanbanPage(): ReactNode {
                             />
                           ))}
                           {columnTasks.length === 0 && (
-                            <div className="text-center py-8 text-xs text-text-tertiary">
+                            <div className="text-center py-8 text-caption text-text-tertiary">
                               {t('kanban.dropHere')}
                             </div>
                           )}
@@ -986,7 +986,10 @@ function KanbanPage(): ReactNode {
             {!draftOpen && (
               <div className="flex flex-col items-center gap-1 pt-3">
                 <Archive className="w-4 h-4 text-text-tertiary" />
-                <span className="text-xs text-text-tertiary" style={{ writingMode: 'vertical-rl' }}>
+                <span
+                  className="text-caption text-text-tertiary"
+                  style={{ writingMode: 'vertical-rl' }}
+                >
                   {t('kanban.draftsCollapsed', { count: draftTasks.length })}
                 </span>
               </div>
@@ -996,13 +999,13 @@ function KanbanPage(): ReactNode {
               <div className="flex flex-col flex-1 overflow-hidden">
                 <div className="flex items-center gap-2 px-3 py-3 border-b border-[var(--color-border)]">
                   <Archive className="w-4 h-4 text-text-tertiary" />
-                  <h3 className="text-sm font-medium text-text">{t('kanban.drafts')}</h3>
-                  <span className="text-xs font-medium text-text-secondary bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                  <h3 className="text-lead font-medium text-text">{t('kanban.drafts')}</h3>
+                  <span className="text-caption font-medium text-text-secondary bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
                     {draftTasks.length}
                   </span>
                 </div>
 
-                <p className="text-xs text-text-tertiary px-3 py-2">{t('kanban.draftHelp')}</p>
+                <p className="text-caption text-text-tertiary px-3 py-2">{t('kanban.draftHelp')}</p>
 
                 {/* 草稿输入框 */}
                 <div className="px-3 pb-3">
@@ -1040,7 +1043,7 @@ function KanbanPage(): ReactNode {
                         />
                       ))}
                       {draftTasks.length === 0 && (
-                        <div className="text-center py-6 text-xs text-text-tertiary">
+                        <div className="text-center py-6 text-caption text-text-tertiary">
                           {t('kanban.noDrafts')}
                         </div>
                       )}

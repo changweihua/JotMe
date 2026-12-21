@@ -1529,7 +1529,9 @@ body,
   backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-md);
+  /* 与 glisse .lg-input 同一胶囊公式 calc(控件高/2)=16px，
+     自绘输入与 glisse 输入在 Modal 内混排无圆角接缝 */
+  border-radius: calc(var(--lg-control-size, 32px) / 2);
   /* fresnel 边环：顶部高光 + 底部反光 */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
@@ -2260,17 +2262,19 @@ button[class*='rounded-full'] {
 
 /* 全局下拉 select 统一圆角 */
 select {
-  border-radius: var(--radius-md);
+  /* 与输入框同一胶囊公式，与 glisse 控件圆角一致 */
+  border-radius: calc(var(--lg-control-size, 32px) / 2);
 }
 
-/* 全局输入框统一圆角（排除 glisse 控件，保住其胶囊形状） */
+/* 全局输入框统一圆角（排除 glisse 控件，保住其胶囊形状；
+   与 glisse .lg-input 同一胶囊公式 calc(控件高/2)） */
 input[type='text']:not([class*='lg-']),
 input[type='password']:not([class*='lg-']),
 input[type='number']:not([class*='lg-']),
 input[type='email']:not([class*='lg-']),
 input[type='url']:not([class*='lg-']),
 textarea:not([class*='lg-']) {
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--lg-control-size, 32px) / 2);
 }
 
 /* ── 悬浮窗入口统一图标底座（设置页「悬浮窗」两列） ──
@@ -2363,18 +2367,12 @@ html {
   --lg-control-font: 13px;
 }
 
-/* 控件高度分两档，避免「页面 32 / 工具栏 36」混排时按钮与输入框差 4px：
-   - 页面内控件：32px（glisse md，macOS 控件基线）
-   - 工具栏内：36px（glisse 把 .lg-toolbar .lg-input 写死 36px，按钮此前仍是 32px）
-   注意：此处曾重复粘贴同一条规则两次，已合并。 */
+/* 控件高度基线：页面内与工具栏统一按 glisse md（32px）取高，
+   避免「页面 32 / 工具栏 36」混排时按钮与输入框差 4px。
+   （原「工具栏 36px」分支因被下方 .lg-toolbar 规则同特异性覆盖且
+   .lg-select 无使用方，已按审查结论删除。） */
 html {
   --app-ctl-h: var(--lg-control-size, 32px);
-  --app-ctl-h-toolbar: calc(var(--lg-control-size, 32px) + 4px);
-}
-.lg-toolbar .lg-button,
-.lg-toolbar .lg-select {
-  height: var(--app-ctl-h-toolbar);
-  border-radius: calc(var(--app-ctl-h-toolbar) / 2);
 }
 
 /* ===== 主题 token 与 glisse 打通（任务③）=====
@@ -2407,20 +2405,6 @@ html {
    最小宽、标签竖排。让承载 slot 独占剩余空间，items 里无需再放 spacer。 */
 .lg-toolbar-slot:has(> .flg-seg-fill) {
   flex: 1;
-}
-
-/* ===== 无轨道分段控件 =====
-   glisse 的 segment 默认给整条轨道铺一层淡灰底（--lg-segment-track），
-   放在卡片里会形成一条灰色色带。--plain 变体去掉轨道底，只保留选中块，
-   并用一圈细描边 + 轻投影让白色胶囊在浅色卡片上依然可辨。 */
-.flg-seg-fill--plain .lg-segmented > .lg-tab-bar-glass {
-  background-image: none;
-}
-
-.flg-seg-fill--plain .lg-segmented-thumb {
-  box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.08),
-    0 1px 2px rgb(0 0 0 / 0.12);
 }
 
 /* ===== Toolbar 内嵌按钮 =====

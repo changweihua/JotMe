@@ -16,6 +16,7 @@ import { Bot } from 'lucide-react';
 import { useAIPanelStore } from '../stores/aiPanelStore';
 import { useShallow } from 'zustand/react/shallow';
 import { SPRING_FAB } from './Motion';
+import { useLiquidGlass } from '../hooks/useLiquidGlass';
 import { useI18n } from '../stores/languageStore';
 
 const PANEL_WIDTH = 420;
@@ -184,6 +185,19 @@ export default function AIFloatingButton() {
   const dragStartRef = useRef<{ x: number; y: number; posX: number; posY: number } | null>(null);
   const hasDraggedRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  // 液态玻璃：跟随鼠标的高光/色散变量（与 buttonRef 合并挂到同一元素）
+  const {
+    ref: glassRef,
+    onMouseMove: onGlassMove,
+    onMouseLeave: onGlassLeave,
+  } = useLiquidGlass<HTMLButtonElement>();
+  const setButtonRef = useCallback(
+    (el: HTMLButtonElement | null) => {
+      buttonRef.current = el;
+      glassRef.current = el;
+    },
+    [glassRef],
+  );
 
   // ── 避让状态：显示位置 = 用户位置(position) + 避让偏移(avoid) ──
   // position 是"用户位置"，唯一写入 localStorage 的来源；
@@ -389,11 +403,15 @@ export default function AIFloatingButton() {
 
       <motion.button
         key={popKey}
-        ref={buttonRef}
+        ref={setButtonRef}
         onClick={handleClick}
         onMouseDown={handleMouseDown}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseMove={onGlassMove}
+        onMouseLeave={() => {
+          setHovered(false);
+          onGlassLeave();
+        }}
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={SPRING_FAB}
@@ -401,7 +419,7 @@ export default function AIFloatingButton() {
         whileTap={{ scale: isDragging ? 1 : 0.92 }}
         className={`fixed z-[35] w-[56px] h-[56px] rounded-full
                            flex items-center justify-center
-                           backdrop-blur-xl outline-none
+                           flg-glass outline-none
                            focus-visible:ring-2 focus-visible:ring-blue-400/70
                            ${isDragging ? 'cursor-grabbing' : 'cursor-pointer'}`}
         style={{
@@ -409,11 +427,16 @@ export default function AIFloatingButton() {
           bottom: position.bottom + avoid.bottom,
           right: position.right + avoid.right,
           background: fabBackground,
+          // 毛玻璃玻璃体（半透明 fabBackground 透出底层；56×56 元素读取量 ~31K，预算内）
+          backdropFilter: 'blur(16px) saturate(150%)',
+          WebkitBackdropFilter: 'blur(16px) saturate(150%)',
           boxShadow: fabShadow,
           border: fabBorder,
           animation: isIdle ? 'ai-fab-breathe 3s ease-in-out infinite' : 'none',
+          // 行内 transition 会整体覆盖 .flg-glass 类的 transition，
+          // 故把玻璃跟随变量过渡一并写入，否则高光不会跟随鼠标。
           transition:
-            'background 0.4s ease, box-shadow 0.4s ease, border-color 0.3s ease, bottom 0.3s cubic-bezier(0.22,1,0.36,1), right 0.3s cubic-bezier(0.22,1,0.36,1)',
+            'background 0.4s ease, box-shadow 0.4s ease, border-color 0.3s ease, bottom 0.3s cubic-bezier(0.22,1,0.36,1), right 0.3s cubic-bezier(0.22,1,0.36,1), --flg-mx 0.12s var(--flg-follow-pos), --flg-my 0.12s var(--flg-follow-pos), --flg-glow 0.32s var(--flg-follow-glow)',
         }}
         aria-label={t('ai.floatingAria')}
       >
@@ -574,7 +597,7 @@ export default function AIFloatingButton() {
               transition={{ duration: 0.15, ease: 'easeOut' }}
               className="absolute bottom-full mb-3 right-0
                                        px-3 py-1.5 rounded-md
-                                       text-xs font-medium whitespace-nowrap
+                                       text-caption font-medium whitespace-nowrap
                                        pointer-events-none"
               style={{
                 background: isDark ? 'rgba(25,28,45,0.82)' : 'rgba(255,255,255,0.82)',

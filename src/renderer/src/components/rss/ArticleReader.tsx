@@ -370,10 +370,10 @@ export default function ArticleReader() {
         <div className="w-14 h-14 rounded-full bg-[var(--color-surface-inset)] flex items-center justify-center mb-4">
           <Clock className="w-7 h-7 text-[var(--color-text-tertiary)]" />
         </div>
-        <p className="text-sm text-[var(--color-text-secondary)] font-medium">
+        <p className="text-body text-[var(--color-text-secondary)] font-medium">
           {t('rss.selectArticle')}
         </p>
-        <p className="text-xs text-[var(--color-text-tertiary)] mt-1">{t('rss.navHint')}</p>
+        <p className="text-caption text-[var(--color-text-tertiary)] mt-1">{t('rss.navHint')}</p>
       </div>
     );
   }
@@ -417,7 +417,7 @@ export default function ArticleReader() {
         <h1 className="text-lg font-semibold text-[var(--color-text)] leading-snug mb-2">
           {article.title}
         </h1>
-        <div className="flex items-center gap-3 text-xs text-[var(--color-text-tertiary)]">
+        <div className="flex items-center gap-3 text-caption text-[var(--color-text-tertiary)]">
           {article.feed_title && (
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-[var(--color-blue-500)]" />
@@ -488,7 +488,7 @@ export default function ArticleReader() {
             </ReactMarkdown>
           </div>
         ) : (
-          <p className="text-sm text-[var(--color-text-tertiary)] italic">{t('rss.noContent')}</p>
+          <p className="text-body text-[var(--color-text-tertiary)] italic">{t('rss.noContent')}</p>
         )}
       </div>
 
@@ -542,7 +542,7 @@ export default function ArticleReader() {
                   </svg>
                 ) : (
                   <span
-                    className="text-sm font-semibold"
+                    className="text-body font-semibold"
                     style={{ color: 'var(--color-text-secondary)' }}
                   >
                     {exportProgress.percent}%
@@ -552,7 +552,7 @@ export default function ArticleReader() {
             </div>
 
             {/* 状态文字 */}
-            <p className="text-sm font-medium mb-3" style={{ color: 'var(--color-text)' }}>
+            <p className="text-body font-medium mb-3" style={{ color: 'var(--color-text)' }}>
               {exportProgress.stage === 'preparing' && t('rss.exportPreparing')}
               {exportProgress.stage === 'rendering' && t('rss.exportRendering')}
               {exportProgress.stage === 'generating' && t('rss.exportGenerating')}

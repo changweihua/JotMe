@@ -347,7 +347,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
               {t('summary.emptyHint')}
             </p>
             {stats.totalTasksActive > 0 && (
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet-50 dark:bg-violet-900/20 px-3 py-1 text-xs font-medium text-violet-600 dark:text-violet-300">
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-violet-50 dark:bg-violet-900/20 px-3 py-1 text-caption font-medium text-violet-600 dark:text-violet-300">
                 <ListTodo className="w-3.5 h-3.5" aria-hidden="true" />
                 {t('summary.emptyPending', { n: stats.totalTasksActive })}
               </div>
@@ -359,7 +359,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
       {/* 底部页脚：日期与摘要标签放这里，避免和主标题抢层级 */}
       <FadeIn delay={0.7}>
         <div className="mt-4 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-          <p className="text-center text-xs text-text-tertiary">
+          <p className="text-center text-caption text-text-tertiary">
             <span className="font-medium text-text-secondary">{t('summary.title')}</span>
             <span className="mx-1.5 text-text-secondary">·</span>
             {focusDateDisplay} · {dateSuffix}

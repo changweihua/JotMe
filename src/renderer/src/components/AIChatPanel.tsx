@@ -121,13 +121,13 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
           {reasoning && (
             <details className="mb-2 group/reasoning">
               <summary className="text-caption text-text-tertiary cursor-pointer hover:text-text-secondary select-none flex items-center gap-1">
-                <span className="text-sm">🧠</span>
+                <span className="text-body">🧠</span>
                 {t('chat.thinking')}
                 <span className="text-text-secondary">
                   {t('chat.thinkingChars', { n: reasoning.length })}
                 </span>
               </summary>
-              <div className="mt-1 pl-4 text-xs text-text-tertiary leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
+              <div className="mt-1 pl-4 text-caption text-text-tertiary leading-relaxed border-l-2 border-[var(--color-border-strong)] whitespace-pre-wrap">
                 {reasoning}
               </div>
             </details>
@@ -670,17 +670,15 @@ export default function AIChatPanel() {
           >
             {/* ── 顶部：SegmentedControl 视图切换 + 关闭 ── */}
             <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)] bg-transparent">
-              <div className="flg-seg-fill--plain">
-                <SegmentedControl
-                  aria-label={t('chat.viewSwitch')}
-                  value={panelTab}
-                  onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
-                  items={[
-                    { value: 'chat', label: t('chat.viewChat') },
-                    { value: 'conversations', label: t('chat.viewConversations') },
-                  ]}
-                />
-              </div>
+              <SegmentedControl
+                aria-label={t('chat.viewSwitch')}
+                value={panelTab}
+                onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
+                items={[
+                  { value: 'chat', label: t('chat.viewChat') },
+                  { value: 'conversations', label: t('chat.viewConversations') },
+                ]}
+              />
               <div className="flex-1" />
               <Tooltip label={t('chat.closePanel')}>
                 <Button
@@ -740,7 +738,7 @@ export default function AIChatPanel() {
                             setCurrentConvId(conv.id);
                             setPanelTab('chat');
                           })}
-                          className={`group flex items-center justify-between px-3 py-2 min-h-[var(--lg-control-size)] rounded-[var(--radius-md)] text-xs cursor-pointer transition-all duration-200 ${
+                          className={`group flex items-center justify-between px-3 py-2 min-h-[var(--lg-control-size)] rounded-[var(--radius-md)] text-caption cursor-pointer transition-all duration-200 ${
                             conv.id === currentConvId
                               ? 'bg-[var(--color-blue-50)] text-[var(--color-blue-700)] dark:bg-[var(--color-blue-900)]/30 dark:text-[var(--color-blue-300)] border border-[var(--color-blue-200)] dark:border-[var(--color-blue-800)]/50'
                               : 'text-text-tertiary hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] hover:text-text  border border-transparent'
@@ -826,7 +824,7 @@ export default function AIChatPanel() {
                       <p className="text-base font-semibold text-text mb-1">
                         {t('chat.assistantName')}
                       </p>
-                      <p className="text-xs text-text-tertiary max-w-[320px] mb-6 leading-relaxed">
+                      <p className="text-caption text-text-tertiary max-w-[320px] mb-6 leading-relaxed">
                         {t('chat.panelHint')}
                       </p>
                       <div className="flex flex-col gap-2.5 w-full max-w-[340px]">
@@ -935,7 +933,7 @@ export default function AIChatPanel() {
 
               {/* 输入区 — 亮/暗自适应 */}
               <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent">
-                <div className="flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/20 focus-within:border-[var(--color-blue-400)]/30 transition-all duration-300">
+                <div className="flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
                   <textarea
                     ref={textareaRef}
                     value={input}

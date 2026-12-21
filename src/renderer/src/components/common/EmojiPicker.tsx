@@ -305,7 +305,7 @@ export function EmojiPicker({
               style={{ maxHeight: 276 }}
             >
               {list.length === 0 ? (
-                <p className="col-span-8 py-8 text-center text-xs text-text-tertiary">
+                <p className="col-span-8 py-8 text-center text-caption text-text-tertiary">
                   {t('emoji.empty')}
                 </p>
               ) : (

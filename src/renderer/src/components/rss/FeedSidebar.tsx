@@ -213,7 +213,7 @@ export default function FeedSidebar() {
         <div className="px-2 py-2 space-y-0.5">
           <button
             onClick={() => setSelectedFeed(null)}
-            className={`w-full flex items-center gap-2 px-2.5 py-1.5 min-h-[var(--lg-control-size)] rounded-lg text-xs transition-colors ${
+            className={`w-full flex items-center gap-2 px-2.5 py-1.5 min-h-[var(--lg-control-size)] rounded-lg text-caption transition-colors ${
               selectedFeedId === null
                 ? 'bg-[var(--color-blue-500)]/10 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] font-medium'
                 : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'
@@ -233,7 +233,7 @@ export default function FeedSidebar() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`w-full flex items-center gap-2 px-2.5 py-1.5 min-h-[var(--lg-control-size)] rounded-lg text-xs transition-colors ${
+              className={`w-full flex items-center gap-2 px-2.5 py-1.5 min-h-[var(--lg-control-size)] rounded-lg text-caption transition-colors ${
                 filter === f && selectedFeedId === null
                   ? 'bg-[var(--color-surface-inset)] text-[var(--color-text)] font-medium'
                   : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-inset)]'
@@ -371,7 +371,7 @@ export default function FeedSidebar() {
       >
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <label className="text-xs text-[var(--color-text-secondary)]">
+            <label className="text-caption text-[var(--color-text-secondary)]">
               {t('rss.titleLabel')}
             </label>
             <Input
@@ -382,7 +382,7 @@ export default function FeedSidebar() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-[var(--color-text-secondary)]">URL</label>
+            <label className="text-caption text-[var(--color-text-secondary)]">URL</label>
             <Input
               type="text"
               value={editUrl}
@@ -391,7 +391,7 @@ export default function FeedSidebar() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-[var(--color-text-secondary)]">
+            <label className="text-caption text-[var(--color-text-secondary)]">
               {t('rss.category')}
             </label>
             <Combobox
@@ -431,7 +431,7 @@ function FeedItem({
   return (
     <button
       onClick={onSelect}
-      className={`w-full flex items-center gap-2 rounded-lg text-xs transition-colors ${
+      className={`w-full flex items-center gap-2 rounded-lg text-caption transition-colors ${
         indented ? 'pl-7 pr-2' : 'px-2'
       } min-h-[calc(var(--lg-control-size)_-_2px)] ${
         isSelected

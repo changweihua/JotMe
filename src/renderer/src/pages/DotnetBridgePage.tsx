@@ -68,7 +68,7 @@ function DotnetBridgePage(): ReactNode {
       {/* 页头 */}
       <div>
         <h1 className="text-lg font-semibold text-text">.NET Bridge</h1>
-        <p className="text-xs text-text-tertiary mt-0.5">{t('dotnet.subtitle')}</p>
+        <p className="text-caption text-text-tertiary mt-0.5">{t('dotnet.subtitle')}</p>
       </div>
 
       {/* Tab bar：自研按压态按钮组 → glisse SegmentedControl（受控） */}
@@ -94,7 +94,7 @@ function DotnetBridgePage(): ReactNode {
       <div className="surface-card border border-[var(--color-border)] p-5 space-y-4">
         {/* System Info / Performance — 一键查询 */}
         {(tab === 'system' || tab === 'performance') && (
-          <p className="text-sm text-text-tertiary">
+          <p className="text-body text-text-tertiary">
             {tab === 'system' ? t('dotnet.systemDesc') : t('dotnet.perfDesc')}
           </p>
         )}
@@ -139,7 +139,7 @@ function DotnetBridgePage(): ReactNode {
                 placeholder={t('dotnet.hashTextPlaceholder')}
               />
             ) : (
-              <p className="text-sm text-text-tertiary">{t('dotnet.filePickHint')}</p>
+              <p className="text-body text-text-tertiary">{t('dotnet.filePickHint')}</p>
             )}
 
             {/* 算法选择：自研按压态按钮组 → glisse SegmentedControl */}
@@ -168,8 +168,8 @@ function DotnetBridgePage(): ReactNode {
       {/* 结果 */}
       {result && (
         <div className="surface-card border border-[var(--color-border)] p-4">
-          <p className="text-xs font-medium text-text-tertiary mb-2">Result</p>
-          <pre className="text-sm text-text whitespace-pre-wrap break-all font-mono bg-[var(--color-surface-inset)] rounded-lg p-3 max-h-64 overflow-auto">
+          <p className="text-caption font-medium text-text-tertiary mb-2">Result</p>
+          <pre className="text-body text-text whitespace-pre-wrap break-all font-mono bg-[var(--color-surface-inset)] rounded-lg p-3 max-h-64 overflow-auto">
             {result}
           </pre>
         </div>

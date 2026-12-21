@@ -186,7 +186,7 @@ function ReportsPage(): ReactNode {
               <span className="flex-1" />
             </div>
             {preset === 'custom' && (
-              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-xs text-text-tertiary">
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5 text-caption text-text-tertiary">
                 <Input
                   type="date"
                   aria-label={t('report.aria.startDate')}
@@ -256,7 +256,7 @@ function ReportsPage(): ReactNode {
             <FadeIn className="surface-card p-5" delay={0.1}>
               <div className="flex items-center gap-2 mb-4">
                 <CalendarRange className="w-4 h-4 text-[var(--color-blue-500)]" />
-                <h3 className="text-sm font-semibold text-text">
+                <h3 className="text-lead font-semibold text-text">
                   {t('reports.period')}: {report.period.start} {t('common.to')} {report.period.end}
                 </h3>
                 <TTSButtons tts={tts} text={buildNarration(report)} className="ml-auto" />
@@ -298,7 +298,7 @@ function ReportsPage(): ReactNode {
             {/* 高光时刻 */}
             {report.highlights.length > 0 && (
               <FadeIn className="surface-card p-5" delay={0.14}>
-                <h3 className="text-sm font-semibold text-text mb-3 flex items-center gap-1.5">
+                <h3 className="text-lead font-semibold text-text mb-3 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-amber-500" />
                   {t('reports.highlights')}
                 </h3>
@@ -306,7 +306,7 @@ function ReportsPage(): ReactNode {
                   {report.highlights.map((date, idx) => (
                     <span
                       key={date}
-                      className="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-sm font-medium"
+                      className="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-body font-medium"
                     >
                       #{idx + 1} {date}
                     </span>
@@ -317,7 +317,7 @@ function ReportsPage(): ReactNode {
 
             {/* 每日明细 */}
             <FadeIn className="surface-card p-5" delay={0.18}>
-              <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
+              <h3 className="text-lead font-semibold text-text mb-4 flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-violet-500" />
                 {t('reports.dailyBreakdown')}
               </h3>
@@ -327,16 +327,16 @@ function ReportsPage(): ReactNode {
                     key={day.date}
                     className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5"
                   >
-                    <span className="text-sm font-semibold text-text tabular-nums w-24 shrink-0">
+                    <span className="text-body font-semibold text-text tabular-nums w-24 shrink-0">
                       {day.date.slice(5)}
                     </span>
-                    <span className="text-xs text-text-tertiary">
+                    <span className="text-caption text-text-tertiary">
                       {t('stats.logLegend')} <b className="text-text">{day.logs}</b>
                     </span>
-                    <span className="text-xs text-text-tertiary">
+                    <span className="text-caption text-text-tertiary">
                       {t('stats.doneLegend')} <b className="text-text">{day.tasksDone}</b>
                     </span>
-                    <span className="text-xs text-text-tertiary">
+                    <span className="text-caption text-text-tertiary">
                       {t('reports.meetings')} <b className="text-text">{day.meetings}</b>
                     </span>
                     {day.topCategories.length > 0 && (

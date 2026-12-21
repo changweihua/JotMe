@@ -93,7 +93,7 @@ function ModelPanel({
             <Cpu size={16} className="text-white" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-text">{t('onnx.title')}</h2>
+            <h2 className="text-lead font-semibold text-text">{t('onnx.title')}</h2>
             <p className="text-caption text-text-tertiary">ONNX + WebGPU</p>
           </div>
         </div>
@@ -102,10 +102,10 @@ function ModelPanel({
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
-          <span className="text-xs text-text-tertiary flex items-center gap-1.5">
+          <span className="text-caption text-text-tertiary flex items-center gap-1.5">
             <Zap size={12} /> {t('localai.runStatus')}
           </span>
-          <span className={`text-xs font-medium flex items-center gap-1.5 ${statusMeta.text}`}>
+          <span className={`text-caption font-medium flex items-center gap-1.5 ${statusMeta.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.color}`} />
             {statusMeta.label}
           </span>
@@ -114,7 +114,7 @@ function ModelPanel({
         {/* WebGPU 检测 */}
         {!IS_WEBGPU_AVAILABLE && (
           <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/50">
-            <p className="text-xs font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+            <p className="text-caption font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
               <AlertTriangle size={12} /> {t('localai.webgpuMissing')}
             </p>
             <p className="text-caption text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
@@ -125,7 +125,7 @@ function ModelPanel({
 
         {/* 量级分组 */}
         <div>
-          <label className="block text-xs font-medium text-text-tertiary mb-1.5">
+          <label className="block text-caption font-medium text-text-tertiary mb-1.5">
             {t('onnx.groupLabel')}
           </label>
           <Combobox
@@ -138,7 +138,7 @@ function ModelPanel({
 
         {/* 具体模型 */}
         <div>
-          <label className="block text-xs font-medium text-text-tertiary mb-1.5">
+          <label className="block text-caption font-medium text-text-tertiary mb-1.5">
             {t('localai.modelLabel')}
           </label>
           <Combobox
@@ -160,7 +160,7 @@ function ModelPanel({
           <div className="p-3 rounded-lg bg-violet-50/60 dark:bg-violet-900/15 border border-violet-100 dark:border-violet-800/40">
             <div className="flex items-center gap-1.5 mb-2">
               <Download size={12} className="text-violet-500" />
-              <span className="text-xs font-medium text-violet-600 dark:text-violet-400">
+              <span className="text-caption font-medium text-violet-600 dark:text-violet-400">
                 {t('localai.loadingModel', { n: Math.round(overallProgress) })}
               </span>
             </div>
@@ -189,7 +189,7 @@ function ModelPanel({
         {/* 错误 */}
         {isError && error && (
           <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200/70 dark:border-red-800/50">
-            <p className="text-xs font-medium text-red-600 dark:text-red-400">
+            <p className="text-caption font-medium text-red-600 dark:text-red-400">
               {t('localai.loadFailed')}
             </p>
             <p className="text-caption text-red-500/90 dark:text-red-400/80 mt-1 break-all">
@@ -239,7 +239,7 @@ function ResultBlock({ content, cursor }: { content: string; cursor?: boolean })
           onClick={copy}
         />
       </Tooltip>
-      <p className="whitespace-pre-wrap text-sm leading-relaxed text-text pr-6">
+      <p className="whitespace-pre-wrap text-body leading-relaxed text-text pr-6">
         {content}
         {cursor && (
           <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-violet-500 animate-pulse rounded-sm" />
@@ -413,7 +413,7 @@ function OnnxPageContent() {
         <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-b border-[var(--color-border)] surface-card">
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles size={15} className="text-violet-500 shrink-0" />
-            <span className="text-sm font-medium text-text truncate">{modelName}</span>
+            <span className="text-body font-medium text-text truncate">{modelName}</span>
             {isReady && (
               <span className="shrink-0 px-1.5 py-0.5 bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 text-caption font-medium rounded-full">
                 {t('ocr.ready')}
@@ -440,7 +440,7 @@ function OnnxPageContent() {
                 <Cpu size={28} className="text-white" />
               </div>
               <h2 className="text-lg font-semibold text-text mb-1.5">{t('onnx.title')}</h2>
-              <p className="text-sm text-text-tertiary max-w-sm leading-relaxed">
+              <p className="text-body text-text-tertiary max-w-sm leading-relaxed">
                 {t('onnx.introDesc')}
                 {t('onnx.introHint')}
               </p>
@@ -464,7 +464,7 @@ function OnnxPageContent() {
                   </div>
                   <div className={`max-w-[78%] ${isUser ? '' : 'flex-1 min-w-0'}`}>
                     {isUser ? (
-                      <div className="rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-3.5 py-2 text-sm leading-relaxed bg-violet-500 text-white inline-block">
+                      <div className="rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-3.5 py-2 text-body leading-relaxed bg-violet-500 text-white inline-block">
                         {msg.content}
                       </div>
                     ) : msg.content ? (
@@ -475,7 +475,7 @@ function OnnxPageContent() {
                     ) : (
                       <div className="inline-flex items-center gap-2 surface-card px-3.5 py-2.5">
                         <Spinner size="sm" className="text-violet-500" />
-                        <span className="text-xs text-text-tertiary">
+                        <span className="text-caption text-text-tertiary">
                           {loadingMessage || t('onnx.generating')}
                         </span>
                       </div>
@@ -511,7 +511,7 @@ function OnnxPageContent() {
               }
               disabled={!isReady || isGenerating}
               rows={1}
-              className="flex-1 px-3 py-1.5 rounded-[var(--radius-md)] text-sm leading-5 surface-input resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
+              className="flex-1 px-3 py-1.5 text-body leading-5 surface-input resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
               style={{ height: 'auto' }}
               onInput={(e) => {
                 const t = e.target as HTMLTextAreaElement;

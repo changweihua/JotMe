@@ -218,7 +218,7 @@ function OcrPageContent() {
     <div className="flex flex-col h-full px-8 py-4 gap-4 text-text overflow-hidden">
       <header className="flex items-center gap-4 px-6 py-3 border-b border-[var(--color-border)] surface-card shrink-0">
         {t('ocrpp.title')}
-        <span className="px-3 py-1 text-xs border border-[var(--color-blue-300)] bg-[var(--color-blue-50)] text-[var(--color-blue-600)] rounded-full">
+        <span className="px-3 py-1 text-caption border border-[var(--color-blue-300)] bg-[var(--color-blue-50)] text-[var(--color-blue-600)] rounded-full">
           PP-OCRv6 {variant} + onnxruntime-web
         </span>
       </header>
@@ -235,7 +235,7 @@ function OcrPageContent() {
             onDrop={handleDrop}
           >
             <div className="text-4xl mb-2 opacity-60">📷</div>
-            <div className="text-sm text-text-tertiary">{t('ocrpp.dropHint')}</div>
+            <div className="text-body text-text-tertiary">{t('ocrpp.dropHint')}</div>
             {t('ocrpp.formats')}
             <input
               ref={fileInputRef}
@@ -261,13 +261,13 @@ function OcrPageContent() {
         <div className="w-full lg:w-96 flex-shrink-0 space-y-4 flex flex-col min-h-0 overflow-hidden">
           {/* 模型状态 */}
           <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
-            <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
+            <div className="text-caption font-semibold text-text-tertiary uppercase tracking-wider">
               {t('ocrpp.modelStatus')}
             </div>
 
             {/* 模型变体选择：自研按钮组 → glisse SegmentedControl（加载/运行中不响应切换） */}
             <div className="mt-3">
-              <label className="text-xs text-text-tertiary mb-1 block">
+              <label className="text-caption text-text-tertiary mb-1 block">
                 {t('ocrpp.modelVariant')}
               </label>
               <SegmentedControl
@@ -291,7 +291,7 @@ function OcrPageContent() {
 
             <div className="mt-3 flex items-center justify-between">
               {t('ocrpp.status')}
-              <span className="flex items-center gap-2 text-sm">
+              <span className="flex items-center gap-2 text-body">
                 {statusDot()}
                 {statusLabel}
               </span>
@@ -304,18 +304,18 @@ function OcrPageContent() {
                   max={100}
                   className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
                 />
-                <div className="flex justify-between text-xs text-text-tertiary mt-1">
+                <div className="flex justify-between text-caption text-text-tertiary mt-1">
                   <span>{progress.step}</span>
                   <span>{progress.percent}%</span>
                 </div>
               </div>
             )}
-            {status === 'error' && <div className="mt-2 text-sm text-red-500">❌ {error}</div>}
+            {status === 'error' && <div className="mt-2 text-body text-red-500">❌ {error}</div>}
           </div>
 
           {!IS_WEBGPU_AVAILABLE && (
             <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800/50 shrink-0">
-              <p className="text-xs font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+              <p className="text-caption font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                 <AlertTriangle size={12} /> {t('ocrpp.webgpuMissing')}
               </p>
               <p className="text-caption text-amber-600/80 dark:text-amber-500/80 mt-1 leading-relaxed">
@@ -327,7 +327,7 @@ function OcrPageContent() {
           {/* OCR 进度（运行时） */}
           {isRunning && (
             <div className="surface-card border border-[var(--color-border)] rounded-lg p-4 shrink-0">
-              <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
+              <div className="text-caption font-semibold text-text-tertiary uppercase tracking-wider">
                 {t('ocrpp.progress')}
               </div>
               <div className="mt-2">
@@ -337,7 +337,7 @@ function OcrPageContent() {
                   max={100}
                   className="w-full max-w-none! h-1.5! rounded-full! bg-zinc-200! dark:bg-zinc-700/60! [&_.lg-progress-fill]:bg-gradient-to-r! [&_.lg-progress-fill]:from-[var(--color-blue-500)]! [&_.lg-progress-fill]:to-green-500! [&_.lg-progress-fill]:transition-all! [&_.lg-progress-fill]:duration-300!"
                 />
-                <div className="flex justify-between text-xs text-text-tertiary mt-1">
+                <div className="flex justify-between text-caption text-text-tertiary mt-1">
                   <span>{progress.step}</span>
                   <span>{progress.percent}%</span>
                 </div>
@@ -364,16 +364,16 @@ function OcrPageContent() {
           {/* 识别结果 */}
           <div className="surface-card border border-[var(--color-border)] rounded-lg flex-1 min-h-0 overflow-hidden flex flex-col">
             <div className="flex justify-between items-center px-4 py-2 border-b border-[var(--color-border)] shrink-0">
-              <span className="text-xs font-semibold text-text-tertiary uppercase tracking-wider">
+              <span className="text-caption font-semibold text-text-tertiary uppercase tracking-wider">
                 {t('ocrpp.results')}
               </span>
-              <span className="text-xs text-[var(--color-blue-500)]">
+              <span className="text-caption text-[var(--color-blue-500)]">
                 {results.length > 0 ? t('ocrpp.blocks', { n: results.length }) : t('ocrpp.waiting')}
               </span>
             </div>
-            <div className="p-4 overflow-y-auto font-mono text-sm space-y-2 flex-1">
+            <div className="p-4 overflow-y-auto font-mono text-body space-y-2 flex-1">
               {results.length === 0 ? (
-                <div className="text-text-tertiary text-sm">
+                <div className="text-text-tertiary text-body">
                   {status === 'idle' ? t('ocrpp.idleHint') : t('ocrpp.uploadHint')}
                 </div>
               ) : (
@@ -386,11 +386,11 @@ function OcrPageContent() {
                       className="pl-3 border-l-4 rounded-r bg-[var(--color-surface-inset)]"
                       style={{ borderLeftColor: color }}
                     >
-                      <div className="text-xs text-text-tertiary">
+                      <div className="text-caption text-text-tertiary">
                         #{i + 1} conf {formatPercent(conf, { digits: 2 })}{' '}
                         {t('ocrpp.blockMeta', { n: r.charCount })}
                       </div>
-                      <div className="text-sm" style={{ color }}>
+                      <div className="text-body" style={{ color }}>
                         {r.text}
                       </div>
                     </div>
@@ -399,8 +399,8 @@ function OcrPageContent() {
               )}
               {results.length > 0 && (
                 <div className="border-t border-[var(--color-border)] mt-2 pt-2">
-                  <div className="text-xs text-text-tertiary mb-1">{t('ocrpp.fullText')}</div>
-                  <div className="text-sm text-text whitespace-pre-wrap">
+                  <div className="text-caption text-text-tertiary mb-1">{t('ocrpp.fullText')}</div>
+                  <div className="text-body text-text whitespace-pre-wrap">
                     {results.map((r) => r.text).join('\n')}
                   </div>
                 </div>
@@ -411,7 +411,7 @@ function OcrPageContent() {
       </div>
 
       {/* 底部状态栏 */}
-      <div className="text-xs text-text-tertiary text-center py-2 border-t border-[var(--color-border)] surface-card shrink-0">
+      <div className="text-caption text-text-tertiary text-center py-2 border-t border-[var(--color-border)] surface-card shrink-0">
         {backend
           ? t('ocrpp.backend', { backend: backend.toUpperCase() })
           : IS_WEBGPU_AVAILABLE

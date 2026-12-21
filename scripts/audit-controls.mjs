@@ -64,6 +64,11 @@ const RULES = {
     title: '硬编码字号（text-[Npx]）',
     hint: '改用字号档位：text-caption(11) / text-body(13) / text-lead(15) / text-title(17)；text-micro(10) 只给 kbd 与日历角标',
   },
+  defaultTailwindFontSize: {
+    strict: true,
+    title: '未映射语义档位的默认字号（text-xs / text-sm）',
+    hint: 'text-xs → text-caption(11)、text-sm → text-body(13)；h1-h6 内的 text-sm → text-lead(15)。阶梯见 index.css @theme 与 DESIGN.md §4.4',
+  },
   formControlNoName: {
     strict: false,
     title: '表单控件缺少可访问名称（无 aria-label / id / label）',
@@ -284,6 +289,13 @@ function audit() {
     let tinyMatch;
     while ((tinyMatch = tinyRe.exec(src))) {
       hits.arbitraryFontSize.push(`${rel}:${lineOf(src, tinyMatch.index)}`);
+    }
+
+    // 7b. 默认 Tailwind 字号（text-xs / text-sm）未映射到语义档位
+    const defaultSizeRe = /\btext-(?:xs|sm)\b/g;
+    let defaultSizeMatch;
+    while ((defaultSizeMatch = defaultSizeRe.exec(src))) {
+      hits.defaultTailwindFontSize.push(`${rel}:${lineOf(src, defaultSizeMatch.index)}`);
     }
 
     // 8. 表单控件没有名称

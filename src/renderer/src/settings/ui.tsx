@@ -15,8 +15,8 @@ export function SettingsCard({
 }): ReactNode {
   return (
     <section className={`surface-card p-5 ${className}`}>
-      <h2 className="text-sm font-semibold text-text mb-1">{title}</h2>
-      {description ? <p className="text-xs text-text-tertiary mb-3">{description}</p> : null}
+      <h2 className="text-lead font-semibold text-text mb-1">{title}</h2>
+      {description ? <p className="text-caption text-text-tertiary mb-3">{description}</p> : null}
       <div className="h-px bg-zinc-200/50 dark:bg-zinc-700/50 mb-4" />
       {children}
     </section>
@@ -39,7 +39,7 @@ export function SettingField({
   children: ReactNode;
   className?: string;
 }): ReactNode {
-  const labelClass = 'block text-sm font-medium text-text';
+  const labelClass = 'block text-body font-medium text-text';
   return (
     <div className={className}>
       <div className="flex items-center justify-between gap-2 mb-1">
@@ -53,7 +53,7 @@ export function SettingField({
         )}
         {action}
       </div>
-      {help ? <p className="text-xs text-text-tertiary mb-2">{help}</p> : null}
+      {help ? <p className="text-caption text-text-tertiary mb-2">{help}</p> : null}
       {children}
     </div>
   );
@@ -74,8 +74,8 @@ export function SettingRow({
   return (
     <div className={`flex items-center justify-between gap-4 ${className}`}>
       <div className="min-w-0">
-        <p className="text-sm text-text">{title}</p>
-        {help ? <p className="text-xs text-text-tertiary mt-0.5">{help}</p> : null}
+        <p className="text-body text-text">{title}</p>
+        {help ? <p className="text-caption text-text-tertiary mt-0.5">{help}</p> : null}
       </div>
       <div className="shrink-0">{control}</div>
     </div>

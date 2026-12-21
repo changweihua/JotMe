@@ -140,7 +140,7 @@ const StreamingMessage = memo(function StreamingMessage({
       </div>
       <div className="max-w-[75%] space-y-2 items-start">
         {reasoning && <ThinkingPanel reasoning={reasoning} />}
-        <div className="surface-card rounded-[var(--radius-lg)] rounded-bl-[var(--radius-sm)] px-4 py-3 text-sm leading-relaxed text-text">
+        <div className="surface-card rounded-[var(--radius-lg)] rounded-bl-[var(--radius-sm)] px-4 py-3 text-body leading-relaxed text-text">
           {revealed ? <Message role="assistant" content={revealed} /> : <LoadingDots />}
         </div>
         {revealed && (
@@ -170,15 +170,15 @@ function ThinkingPanel({ reasoning }: { reasoning: string }) {
         aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
       >
-        <span className="text-sm">🧠</span>
+        <span className="text-body">🧠</span>
         <span>{t('chat.thinking')}</span>
         <span className="text-text-tertiary">
           {t('chat.thinkingChars', { n: reasoning.length })}
         </span>
-        <span className="ml-auto text-xs">{expanded ? '▼' : '▶'}</span>
+        <span className="ml-auto text-caption">{expanded ? '▼' : '▶'}</span>
       </Button>
       {expanded && (
-        <div className="px-3 py-2 surface-inset text-xs text-text-secondary dark:text-text-tertiary whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
+        <div className="px-3 py-2 surface-inset text-caption text-text-secondary dark:text-text-tertiary whitespace-pre-wrap font-mono max-h-48 overflow-y-auto leading-relaxed">
           {reasoning}
         </div>
       )}
@@ -210,7 +210,7 @@ function ConversationSidebar({
       </div>
       <ScrollArea className="flex-1 py-2 [&_.lg-scroll-view]:space-y-1.5 [&_.lg-scroll-view]:scrollbar-thin">
         {conversations.length === 0 && (
-          <div className="px-4 py-8 text-center text-text-tertiary text-sm">
+          <div className="px-4 py-8 text-center text-text-tertiary text-body">
             <MessageSquare size={32} className="mx-auto mb-2 opacity-40" />
             {t('chat.emptyConversations')}
           </div>
@@ -227,7 +227,7 @@ function ConversationSidebar({
           >
             <MessageSquare size={15} className="shrink-0 opacity-50" />
             <div className="flex-1 min-w-0">
-              <div className="text-sm truncate">{conv.title}</div>
+              <div className="text-body truncate">{conv.title}</div>
               <div className="text-caption text-text-tertiary mt-0.5">
                 {t('chat.messageCount', { n: conv.messages.length })} ·{' '}
                 {formatRelativeTime(conv.updatedAt, t, resolvedLanguage)}
@@ -282,7 +282,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
     <div className="flex flex-col h-full">
       <div className="shrink-0 px-4 py-3 border-b border-[var(--color-border)]">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-text flex items-center gap-2">
+          <h3 className="text-lead font-semibold text-text flex items-center gap-2">
             <BarChart3 size={15} className="text-[var(--color-blue-500)]" />
             {t('chat.tokenStats')}
           </h3>
@@ -322,7 +322,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
 
         {/* 会话信息 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-          <h4 className="text-xs font-medium text-text-tertiary uppercase tracking-wider">
+          <h4 className="text-caption font-medium text-text-tertiary uppercase tracking-wider">
             {t('chat.sessionInfo')}
           </h4>
           <div className="space-y-1.5">
@@ -333,23 +333,23 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
 
         {/* 费用估算 */}
         <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-          <h4 className="text-xs font-medium text-text-tertiary uppercase tracking-wider">
+          <h4 className="text-caption font-medium text-text-tertiary uppercase tracking-wider">
             {t('chat.costEstimate')}
           </h4>
           <div className="surface-card p-3 space-y-1.5">
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-caption">
               <span className="text-text-tertiary">{t('chat.costInput')}</span>
               <span className="font-mono text-text">
                 {formatUsd(costEstimate.inputCost, 4, resolvedLanguage)}
               </span>
             </div>
-            <div className="flex justify-between text-xs">
+            <div className="flex justify-between text-caption">
               <span className="text-text-tertiary">{t('chat.costOutput')}</span>
               <span className="font-mono text-text">
                 {formatUsd(costEstimate.outputCost, 4, resolvedLanguage)}
               </span>
             </div>
-            <div className="flex justify-between text-xs font-medium pt-1 border-t border-[var(--color-border)]">
+            <div className="flex justify-between text-caption font-medium pt-1 border-t border-[var(--color-border)]">
               <span className="text-text">{t('chat.costTotal')}</span>
               <span className="font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                 {formatUsd(costEstimate.totalCost, 4, resolvedLanguage)}
@@ -362,7 +362,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
         {/* 每条消息的 Token 使用 */}
         {messages.filter((m) => m.tokenUsage).length > 0 && (
           <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
-            <h4 className="text-xs font-medium text-text-tertiary uppercase tracking-wider">
+            <h4 className="text-caption font-medium text-text-tertiary uppercase tracking-wider">
               {t('chat.perMessage')}
             </h4>
             <div className="space-y-1 max-h-48 overflow-y-auto">
@@ -418,7 +418,7 @@ function StatCard({
     >
       <div className="flex items-center gap-2 mb-1">
         <span className={iconTone[color] || iconTone.blue}>{icon}</span>
-        <span className="text-xs text-text-tertiary">{label}</span>
+        <span className="text-caption text-text-tertiary">{label}</span>
       </div>
       <div className="text-lg font-bold text-text font-mono">{value}</div>
     </div>
@@ -427,7 +427,7 @@ function StatCard({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between text-xs">
+    <div className="flex justify-between text-caption">
       <span className="text-text-tertiary">{label}</span>
       <span className="font-mono text-text">{value}</span>
     </div>
@@ -953,7 +953,7 @@ export default function ChatPage() {
                       <h2 className="text-lg font-semibold text-text mb-2">
                         {t('chat.assistantTitle')}
                       </h2>
-                      <p className="text-sm text-text-tertiary max-w-md">{t('chat.emptyHint')}</p>
+                      <p className="text-body text-text-tertiary max-w-md">{t('chat.emptyHint')}</p>
                     </div>
                   )}
 
@@ -984,7 +984,7 @@ export default function ChatPage() {
                               <ThinkingPanel reasoning={msg.reasoning} />
                             )}
                             <div
-                              className={`rounded-[var(--radius-lg)] px-4 py-2.5 text-sm leading-relaxed break-words [overflow-wrap:anywhere] ${
+                              className={`rounded-[var(--radius-lg)] px-4 py-2.5 text-body leading-relaxed break-words [overflow-wrap:anywhere] ${
                                 isUser
                                   ? 'bg-[var(--color-blue-500)] text-white rounded-br-[var(--radius-sm)]'
                                   : msg.isError
@@ -1030,7 +1030,7 @@ export default function ChatPage() {
 
               {/* 输入区：与 AI 面板同一套输入卡（圆角、内边距、发送钮位置一致） */}
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">
-                <div className="max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/20 focus-within:border-[var(--color-blue-400)]/40 transition-all duration-300">
+                <div className="max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
                   <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -1044,7 +1044,7 @@ export default function ChatPage() {
                     placeholder={t('chat.placeholder')}
                     disabled={isStreaming}
                     rows={1}
-                    className="flex-1 min-w-0 bg-transparent text-sm text-text resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
+                    className="flex-1 min-w-0 bg-transparent text-body text-text resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
                     onInput={(e) => {
                       const target = e.target as HTMLTextAreaElement;
                       target.style.height = 'auto';

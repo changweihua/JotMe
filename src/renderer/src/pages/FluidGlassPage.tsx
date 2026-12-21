@@ -43,7 +43,7 @@ export default function FluidGlassPage() {
           >
             {t('nav.fluidGlass')}
           </MouseReactiveTitle>
-          <p className="text-sm text-text-tertiary mt-1">
+          <p className="text-body text-text-tertiary mt-1">
             Liquid Glass — Three.js + R3F + MeshTransmissionMaterial
           </p>
 
@@ -55,7 +55,7 @@ export default function FluidGlassPage() {
             value={mode}
             onValueChange={(next) => setMode(next as Mode)}
           />
-          <p className="text-xs text-text-tertiary mt-1.5">
+          <p className="text-caption text-text-tertiary mt-1.5">
             {t(MODES.find((m) => m.key === mode)?.descKey ?? 'fluid.desc.lens')}
           </p>
         </div>
@@ -76,7 +76,7 @@ export default function FluidGlassPage() {
           {/* 提示覆盖层 */}
           <div
             className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10
-                        px-3 py-1.5 rounded-full text-xs
+                        px-3 py-1.5 rounded-full text-caption
                         bg-black/50 text-white/70 backdrop-blur-sm pointer-events-none"
           >
             {t('fluid.hint')}

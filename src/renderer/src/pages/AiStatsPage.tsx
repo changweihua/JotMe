@@ -96,9 +96,9 @@ function StatCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-text-tertiary uppercase tracking-wider">{label}</p>
+        <p className="text-caption text-text-tertiary uppercase tracking-wider">{label}</p>
         <p className="text-xl font-semibold text-text font-mono truncate">{value}</p>
-        {sub && <p className="text-xs text-text-tertiary mt-0.5">{sub}</p>}
+        {sub && <p className="text-caption text-text-tertiary mt-0.5">{sub}</p>}
       </div>
     </div>
   );
@@ -575,26 +575,25 @@ export default function AiStatsPage() {
       {/* 顶部栏 */}
       <FadeIn>
         <Toolbar
+          aria-label={t('nav.aiStats')}
           items={[
             <h1 key="title" className="text-lg font-semibold text-text">
               {t('nav.aiStats')}
             </h1>,
             'spacer',
             <div key="controls" className="flex items-center gap-2">
-              <div className="flg-seg-fill--plain">
-                <SegmentedControl
-                  aria-label={t('stats.rangeAria')}
-                  items={daysOptions.map((d) => ({
-                    value: String(d),
-                    label: t('stats.daysSuffix', { n: d }),
-                  }))}
-                  value={String(days)}
-                  onValueChange={(next) => {
-                    setDays(Number(next));
-                    setLoading(true);
-                  }}
-                />
-              </div>
+              <SegmentedControl
+                aria-label={t('stats.rangeAria')}
+                items={daysOptions.map((d) => ({
+                  value: String(d),
+                  label: t('stats.daysSuffix', { n: d }),
+                }))}
+                value={String(days)}
+                onValueChange={(next) => {
+                  setDays(Number(next));
+                  setLoading(true);
+                }}
+              />
               <Button
                 variant="glass"
                 icon={<Download />}
@@ -659,7 +658,7 @@ export default function AiStatsPage() {
       {/* 趋势折线图 */}
       <FadeIn delay={0.1}>
         <div className="surface-card p-5">
-          <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.tokenTrend')}</h3>
+          <h3 className="text-lead font-medium text-text-tertiary mb-3">{t('stats.tokenTrend')}</h3>
           <div ref={trendRef} className="w-full h-[280px]" />
         </div>
       </FadeIn>
@@ -668,13 +667,15 @@ export default function AiStatsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <FadeIn delay={0.15}>
           <div className="surface-card p-5">
-            <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.modelDist')}</h3>
+            <h3 className="text-lead font-medium text-text-tertiary mb-3">
+              {t('stats.modelDist')}
+            </h3>
             <div ref={modelPieRef} className="w-full h-[240px]" />
           </div>
         </FadeIn>
         <FadeIn delay={0.2}>
           <div className="surface-card p-5">
-            <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.typeDist')}</h3>
+            <h3 className="text-lead font-medium text-text-tertiary mb-3">{t('stats.typeDist')}</h3>
             <div ref={typeBarRef} className="w-full h-[240px]" />
           </div>
         </FadeIn>
@@ -683,9 +684,9 @@ export default function AiStatsPage() {
       {/* 费用明细表 */}
       <FadeIn delay={0.25}>
         <div className="surface-card p-5">
-          <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.costDetail')}</h3>
+          <h3 className="text-lead font-medium text-text-tertiary mb-3">{t('stats.costDetail')}</h3>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-body">
               <thead>
                 <tr className="border-b border-[var(--color-border)]">
                   <th className="text-left py-2.5 text-text-tertiary font-medium">
@@ -722,7 +723,7 @@ export default function AiStatsPage() {
                 ))}
                 {modelStats.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-text-tertiary text-xs">
+                    <td colSpan={4} className="py-8 text-center text-text-tertiary text-caption">
                       {t('stats.empty')}
                     </td>
                   </tr>
@@ -737,15 +738,15 @@ export default function AiStatsPage() {
       <FadeIn delay={0.3}>
         <div className="surface-card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-text-tertiary">{t('stats.recent')}</h3>
+            <h3 className="text-lead font-medium text-text-tertiary">{t('stats.recent')}</h3>
             {recentLogs.length > 0 && (
-              <span className="text-xs text-text-tertiary">
+              <span className="text-caption text-text-tertiary">
                 {t('stats.records', { n: recentLogs.length })}
               </span>
             )}
           </div>
           <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-body">
               <thead className="sticky top-0 bg-[var(--color-surface-elevated)] backdrop-blur-sm z-10">
                 <tr className="border-b border-[var(--color-border)]">
                   <th className="text-left py-2.5 text-text-tertiary font-medium">
@@ -775,24 +776,24 @@ export default function AiStatsPage() {
                     key={log.id}
                     className={`border-b border-zinc-100 dark:border-zinc-800 hover:bg-[var(--color-surface-inset)]/50 transition-colors ${idx % 2 === 1 ? 'bg-[var(--color-surface-inset)]' : ''}`}
                   >
-                    <td className="py-2 text-text-tertiary text-xs whitespace-nowrap">
+                    <td className="py-2 text-text-tertiary text-caption whitespace-nowrap">
                       {log.created_at}
                     </td>
-                    <td className="py-2 text-text text-xs">{log.model_name}</td>
-                    <td className="py-2 text-xs">
+                    <td className="py-2 text-text text-caption">{log.model_name}</td>
+                    <td className="py-2 text-caption">
                       <span className="inline-flex items-center px-1.5 py-0.5 rounded text-caption font-medium bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30 text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)]">
                         {USAGE_TYPE_KEYS[log.usage_type]
                           ? t(USAGE_TYPE_KEYS[log.usage_type] as Parameters<typeof t>[0])
                           : log.usage_type}
                       </span>
                     </td>
-                    <td className="py-2 text-right font-mono text-text-secondary text-xs">
+                    <td className="py-2 text-right font-mono text-text-secondary text-caption">
                       {formatNumber(log.total_tokens, resolvedLanguage)}
                     </td>
-                    <td className="py-2 text-right font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] text-xs">
+                    <td className="py-2 text-right font-mono text-[var(--color-blue-600)] dark:text-[var(--color-blue-400)] text-caption">
                       {formatUsd(log.cost_usd, 6, resolvedLanguage)}
                     </td>
-                    <td className="py-2 text-right font-mono text-text-tertiary text-xs">
+                    <td className="py-2 text-right font-mono text-text-tertiary text-caption">
                       {log.latency_ms}ms
                     </td>
                     <td className="py-2 text-center">
@@ -809,7 +810,7 @@ export default function AiStatsPage() {
                 ))}
                 {recentLogs.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-text-tertiary text-xs">
+                    <td colSpan={7} className="py-8 text-center text-text-tertiary text-caption">
                       {t('stats.noCalls')}
                     </td>
                   </tr>

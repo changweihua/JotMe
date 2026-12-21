@@ -60,7 +60,7 @@ export function EmptyState({
         <p
           className={cx(
             'text-caption text-text-tertiary leading-relaxed max-w-[34ch]',
-            compact ? 'text-xs' : 'text-sm',
+            compact ? 'text-caption' : 'text-body',
           )}
         >
           {description}

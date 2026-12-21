@@ -30,6 +30,19 @@ interface OverlayMenuProps {
  * glisse 自带的 Menu 是触发钮旁的绝对定位卡片，会被祖先的 overflow 裁剪、
  * 或被后绘制的兄弟节点盖住（日志列表就是这种结构）。挂到 body 后菜单不再
  * 受页面布局影响，永远绘制在内容之上。定位与关闭行为由 `usePopover` 统一。
+ *
+ * ⚠️ glisse 内部类耦合清单（P1-3，升级 glisse 时逐项核对，见 docs/CONTROL-AUDIT.md §7.4）
+ * 以下类名均未在 `glisse/dist/index.d.ts` 导出，属私有 DOM/样式，改版可能改名或删除：
+ *   - `lg-menu`            外层容器（:110，data-trigger 形态标记的挂载点）
+ *   - `lg-menu-card`       菜单卡片（:118，20px 圆角与阴影的来源）
+ *   - `lg-glass` / `lg-menu-surface` 玻璃底层（:129，毛玻璃高光面）
+ *   - `lg-menu-content`    内容行容器（:130）
+ *   - `lg-menu-item`       选项行（:139；同时是键盘导航与 focusFirst 的选择器依赖 :51/:58）
+ *   - `lg-menu-icon`       选项图标槽（:148）
+ *   - `lg-menu-separator`  分隔线（:133）
+ *   - `lg-menu-trigger`    触发钮形态（data-trigger="label" 时的胶囊内边距来自该类的样式约定）
+ * 核对方式：升级后在 `node_modules/glisse/dist/styles.css` 与 `index.d.ts` 中 grep 上述类名，
+ * 任一缺失即需在本组件内补本地样式或改用上游导出的 API。
  */
 export function OverlayMenu({
   items,

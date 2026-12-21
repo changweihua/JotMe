@@ -162,7 +162,7 @@ function StatCard({
         >
           {displayValue}
           {suffix && (
-            <span className="text-sm font-semibold text-text-tertiary ml-0.5">{suffix}</span>
+            <span className="text-body font-semibold text-text-tertiary ml-0.5">{suffix}</span>
           )}
         </p>
         {delta && (
@@ -315,7 +315,7 @@ function DonutChart({
       ) : (
         <div className="w-40 h-40 animate-pulse bg-zinc-100 dark:bg-zinc-800 rounded" />
       )}
-      <div className="flex items-center gap-5 mt-4 text-xs">
+      <div className="flex items-center gap-5 mt-4 text-caption">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#2dd4bf]" />
           <span className="text-text-secondary">{t('stats.logLegend')}</span>
@@ -362,7 +362,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
 
   return (
     <FadeIn className="surface-card p-5" delay={0.12}>
-      <h3 className="text-sm font-semibold text-text mb-4">{t('stats.weeklySummary')}</h3>
+      <h3 className="text-lead font-semibold text-text mb-4">{t('stats.weeklySummary')}</h3>
       <div className="grid grid-cols-2 gap-2.5">
         {rows.map((row, idx) => (
           <div
@@ -376,7 +376,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
             </p>
             <p
               className={`font-semibold text-text  tabular-nums ${
-                idx === 3 ? 'text-sm ml-2 truncate' : 'text-base'
+                idx === 3 ? 'text-body ml-2 truncate' : 'text-base'
               }`}
             >
               {row.value}
@@ -523,7 +523,7 @@ function CategoryBreakdown({ range, enabled }: { range: number; enabled: boolean
 
   return (
     <FadeIn className="surface-card p-5 relative" delay={0.24}>
-      <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
+      <h3 className="text-lead font-semibold text-text mb-4 flex items-center gap-1.5">
         <Tag size={14} className="text-[var(--color-blue-500)]" />
         {t('stats.categoryDist')}
       </h3>
@@ -533,12 +533,12 @@ function CategoryBreakdown({ range, enabled }: { range: number; enabled: boolean
         <div className="h-52 w-full animate-pulse bg-zinc-100 dark:bg-zinc-800 rounded" />
       )}
       {loading && (
-        <div className="flex items-center justify-center py-8 text-text-tertiary text-xs absolute inset-0">
+        <div className="flex items-center justify-center py-8 text-text-tertiary text-caption absolute inset-0">
           {t('common.loading')}
         </div>
       )}
       {!loading && !hasData && (
-        <div className="flex items-center justify-center py-8 text-text-tertiary text-xs absolute inset-0">
+        <div className="flex items-center justify-center py-8 text-text-tertiary text-caption absolute inset-0">
           {t('stats.noData')}
         </div>
       )}
@@ -575,13 +575,13 @@ function AISummary({ stats }: { stats: Stats }): ReactNode {
 
   return (
     <FadeIn className="surface-card p-5" delay={0.28}>
-      <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
+      <h3 className="text-lead font-semibold text-text mb-4 flex items-center gap-1.5">
         <Sparkles className="w-4 h-4 text-sky-500" />
         {t('stats.aiSummary')}
       </h3>
       <ul className="space-y-2.5">
         {lines.map((line, idx) => (
-          <li key={idx} className="flex items-start gap-2.5 text-sm text-text-secondary">
+          <li key={idx} className="flex items-start gap-2.5 text-body text-text-secondary">
             <span className="w-1.5 h-1.5 rounded-full bg-sky-400 mt-2 shrink-0" />
             <span>{line}</span>
           </li>
@@ -718,7 +718,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
 
   return (
     <FadeIn className="surface-card p-5" delay={0.2}>
-      <h3 className="text-sm font-semibold text-text mb-4">{t('stats.dailyActivity')}</h3>
+      <h3 className="text-lead font-semibold text-text mb-4">{t('stats.dailyActivity')}</h3>
       {enabled ? (
         <div ref={chartRef} className="h-52 w-full" />
       ) : (
@@ -855,17 +855,16 @@ function StatsPage(): ReactNode {
                   subtitle={t('stats.subtitle')}
                 />,
                 'spacer',
-                <div key="range" className="flg-seg-fill--plain">
-                  <SegmentedControl
-                    aria-label={t('stats.aria.range')}
-                    items={RANGE_OPTIONS.map((r) => ({
-                      value: String(r),
-                      label: t(RANGE_LABELS[r]),
-                    }))}
-                    value={String(range)}
-                    onValueChange={(next) => setRange(Number(next))}
-                  />
-                </div>,
+                <SegmentedControl
+                  key="range"
+                  aria-label={t('stats.aria.range')}
+                  items={RANGE_OPTIONS.map((r) => ({
+                    value: String(r),
+                    label: t(RANGE_LABELS[r]),
+                  }))}
+                  value={String(range)}
+                  onValueChange={(next) => setRange(Number(next))}
+                />,
               ]}
             />
           </div>
@@ -918,7 +917,7 @@ function StatsPage(): ReactNode {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
           <FadeIn className="lg:col-span-3 surface-card p-5" delay={0.1}>
-            <h3 className="text-sm font-semibold text-text mb-3 flex items-center gap-1.5">
+            <h3 className="text-lead font-semibold text-text mb-3 flex items-center gap-1.5">
               <Calendar size={14} className="text-violet-500" />
               {t('stats.contributionGraph')}
             </h3>
@@ -927,7 +926,7 @@ function StatsPage(): ReactNode {
 
           <div className="lg:col-span-2 space-y-5">
             <FadeIn className="surface-card p-5 flex flex-col" delay={0.16}>
-              <h3 className="text-sm font-semibold text-text mb-4 flex items-center gap-1.5">
+              <h3 className="text-lead font-semibold text-text mb-4 flex items-center gap-1.5">
                 <TrendingUp size={14} className="text-teal-500" />
                 {t('stats.logsVsTasks')}
               </h3>

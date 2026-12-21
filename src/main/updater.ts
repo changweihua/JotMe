@@ -145,7 +145,7 @@ async function checkLatestReleaseVersion(): Promise<AppUpdateState> {
     });
 
     if (!response.ok) {
-      throw new Error(`GitHub release check failed: ${response.status}`);
+      throw new Error(`GitHub 版本检查失败: ${response.status}`);
     }
 
     const release = (await response.json()) as GitHubRelease;

@@ -82,7 +82,7 @@ export const useTaskStore = create<TaskStore>()((set, get) => ({
 
   reorderTasks: async (taskIds, status) => {
     await window.api.task.reorder(taskIds, status);
-    // Refetch to get updated positions
+    // 重新获取以得到更新后的位置
     await get().fetchTasks();
   },
 

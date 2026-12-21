@@ -44,12 +44,12 @@ interface Article {
 }
 
 interface RssState {
-  // Data
+  // 数据
   feeds: Feed[];
   categories: FeedCategory[];
   articles: Article[];
 
-  // UI state
+  // UI 状态
   selectedFeedId: number | null; // null = show all
   selectedArticleId: number | null;
   filter: 'all' | 'unread' | 'starred';
@@ -60,7 +60,7 @@ interface RssState {
   searchQuery: string;
   error: string | null;
 
-  // Actions
+  // 操作
   loadFeeds: () => Promise<void>;
   loadCategories: () => Promise<void>;
   loadArticles: (feedId?: number) => Promise<void>;

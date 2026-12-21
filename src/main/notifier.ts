@@ -40,6 +40,6 @@ export function sendNotification(opts: NotifyOptions): void {
     });
     void pushBark(opts.title, opts.body);
   } catch (err) {
-    log.error('[notifier] sendNotification failed:', err);
+    log.error('[notifier] 发送通知失败:', err);
   }
 }

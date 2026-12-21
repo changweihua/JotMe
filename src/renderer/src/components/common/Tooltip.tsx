@@ -23,9 +23,11 @@ export function Tooltip({
 }) {
   const hostRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | undefined>(undefined);
-  const [position, setPosition] = useState<{ left: number; top: number; side: 'top' | 'bottom' } | null>(
-    null
-  );
+  const [position, setPosition] = useState<{
+    left: number;
+    top: number;
+    side: 'top' | 'bottom';
+  } | null>(null);
 
   const show = useCallback(() => {
     window.clearTimeout(timerRef.current);
@@ -79,7 +81,7 @@ export function Tooltip({
           >
             {label}
           </span>,
-          document.body
+          document.body,
         )}
     </span>
   );

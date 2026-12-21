@@ -31,13 +31,13 @@ import { easing } from 'maath';
 import { useWindowSize } from '@reactuses/core';
 
 /* ───────────────────────────────────────────────────────────────
- *  Types
+ *  类型
  * ─────────────────────────────────────────────────────────────── */
 
 type Mode = 'lens' | 'bar' | 'cube';
 
 export interface FluidGlassProps {
-  /** Glass shape mode — 'lens' (cylinder), 'cube', or 'bar' (fixed bottom bar) */
+  /** 玻璃形状模式 —— 'lens'（圆柱）、'cube' 或 'bar'（固定底部玻璃条） */
   mode?: Mode;
   /** 第三层材质覆盖（作用于 lens 模式） */
   lensProps?: GlassMaterialOverrides;
@@ -55,7 +55,7 @@ export interface FluidGlassProps {
 }
 
 /* ───────────────────────────────────────────────────────────────
- *  Constants
+ *  常量
  * ─────────────────────────────────────────────────────────────── */
 
 /** 演示图片已本地化到 public/assets/demo/（离线可用，避免 Unsplash 拉取黑图） */
@@ -132,7 +132,7 @@ function buildGlassMaterialProps(
 }
 
 /* ───────────────────────────────────────────────────────────────
- *  Helpers
+ *  辅助函数
  * ─────────────────────────────────────────────────────────────── */
 
 /** 提取 GLB 场景中的首个 mesh 几何体 */
@@ -246,7 +246,7 @@ const NavItems = memo(function NavItems({
 });
 
 /* ───────────────────────────────────────────────────────────────
- *  Content — scrollable image grid (rendered to FBO)
+ *  内容 —— 可滚动图片网格（渲染进 FBO）
  * ─────────────────────────────────────────────────────────────── */
 
 /** drei 的 imageMaterial 带一个可动态写入的 `zoom` uniform */
@@ -285,10 +285,10 @@ function Content() {
 }
 
 /* ───────────────────────────────────────────────────────────────
- *  GlassMesh — GLB geometry + MeshTransmissionMaterial
+ *  GlassMesh —— GLB geometry + MeshTransmissionMaterial
  * ─────────────────────────────────────────────────────────────── */
 
-/** Fallback geometry when GLB is still loading or unavailable */
+/** GLB 尚在加载或不可用时的兜底几何体 */
 function GlassFallbackGeometry({ mode }: { mode: Mode }) {
   if (mode === 'lens') return <cylinderGeometry args={[1.2, 1.2, 0.5, 64]} />;
   if (mode === 'cube') return <boxGeometry args={[2, 2, 2]} />;
@@ -321,8 +321,8 @@ function GlassGLBInner({
 }
 
 /**
- * GlassMesh — follows pointer (lens / cube) or stays fixed (bar).
- * Wraps GLB loading in Suspense so the component works while models load.
+ * GlassMesh —— 跟随指针（lens / cube）或保持固定（bar）。
+ * 用 Suspense 包裹 GLB 加载，模型加载期间组件仍可用。
  */
 const GlassMesh = memo(function GlassMesh({
   mode,
@@ -370,7 +370,7 @@ const GlassMesh = memo(function GlassMesh({
 });
 
 /* ───────────────────────────────────────────────────────────────
- *  ModeWrapper — FBO rendering + glass overlay (memo'd)
+ *  ModeWrapper —— FBO 渲染 + 玻璃覆盖层（memo 化）
  * ─────────────────────────────────────────────────────────────── */
 
 /**
@@ -457,24 +457,24 @@ const ModeWrapper = memo(function ModeWrapper({
 });
 
 /* ───────────────────────────────────────────────────────────────
- *  FluidGlass — default export
+ *  FluidGlass —— 默认导出
  * ─────────────────────────────────────────────────────────────── */
 
 /**
- * FluidGlass — adapted from react-bits for JotMe (Electron desktop).
+ * FluidGlass —— 为 JotMe（Electron 桌面端）改编自 react-bits。
  *
- * Renders scrollable content through a refractive glass overlay.
- * Three modes available:
- * - `lens`: cylinder GLB that follows the pointer
- * - `cube`: cube GLB that follows the pointer
- * - `bar`: fixed bottom bar
+ * 通过折射玻璃覆盖层渲染可滚动内容。
+ * 提供三种模式：
+ * - `lens`：跟随指针的圆柱体 GLB
+ * - `cube`：跟随指针的立方体 GLB
+ * - `bar`：固定的底部玻璃条
  *
- * GLB models expected at:
+ * GLB 模型位于：
  * - `/assets/3d/lens.glb`
  * - `/assets/3d/cube.glb`
  * - `/assets/3d/bar.glb`
  *
- * (relative to Vite public root — `public/` in dev, `out/renderer/` in production)
+ * （相对于 Vite public 根目录 —— dev 下为 `public/`，生产为 `out/renderer/`）
  */
 export default function FluidGlass({
   mode = 'lens',

@@ -201,7 +201,7 @@ export default function FeedSidebar() {
         </div>
 
         <div className="px-3 pb-3">
-          {/* Search */}
+          {/* 搜索 */}
           <SearchField
             placeholder={t('rss.searchFeeds')}
             value={searchQuery}
@@ -209,7 +209,7 @@ export default function FeedSidebar() {
           />
         </div>
 
-        {/* Quick filters */}
+        {/* 快速筛选 */}
         <div className="px-2 py-2 space-y-0.5">
           <button
             onClick={() => setSelectedFeed(null)}
@@ -228,7 +228,7 @@ export default function FeedSidebar() {
             )}
           </button>
 
-          {/* Filter tabs */}
+          {/* 筛选标签页 */}
           {(['all', 'unread', 'starred'] as const).map((f) => (
             <button
               key={f}
@@ -253,9 +253,9 @@ export default function FeedSidebar() {
 
         <div className="mx-2 border-t border-[var(--color-border-subtle)]" />
 
-        {/* Feed list */}
+        {/* 订阅列表 */}
         <div className="flex-1 overflow-y-auto px-2 py-2 space-y-1">
-          {/* Uncategorized feeds */}
+          {/* 未分类订阅 */}
           {filteredFeeds(feedsByCategory.get(null) ?? []).map((feed) => (
             <ContextMenu
               key={feed.id}
@@ -288,7 +288,7 @@ export default function FeedSidebar() {
             </ContextMenu>
           ))}
 
-          {/* Categories */}
+          {/* 分类 */}
           {categories.map((cat) => {
             const catFeeds = filteredFeeds(feedsByCategory.get(cat.id) ?? []);
             const expanded = expandedCategories.has(cat.id);
@@ -351,7 +351,7 @@ export default function FeedSidebar() {
         </div>
       </div>
 
-      {/* Edit Feed Dialog — rendered outside overflow-hidden container */}
+      {/* 编辑订阅对话框 —— 渲染在 overflow-hidden 容器之外 */}
       <Modal
         open={!!editingFeed}
         onOpenChange={(next) => {

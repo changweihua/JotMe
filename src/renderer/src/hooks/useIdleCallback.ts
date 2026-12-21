@@ -16,7 +16,7 @@ import { useEffect, useRef } from 'react';
 
 // ---------- polyfill ----------
 const _ric: typeof requestIdleCallback | undefined =
-  typeof window !== 'undefined' ? (window as any).requestIdleCallback : undefined;
+  typeof window !== 'undefined' ? window.requestIdleCallback : undefined;
 
 const requestIdle: (cb: (deadline: IdleDeadline) => void, opts?: { timeout?: number }) => number =
   _ric
@@ -32,7 +32,7 @@ const requestIdle: (cb: (deadline: IdleDeadline) => void, opts?: { timeout?: num
       };
 
 const _cid: typeof cancelIdleCallback | undefined =
-  typeof window !== 'undefined' ? (window as any).cancelIdleCallback : undefined;
+  typeof window !== 'undefined' ? window.cancelIdleCallback : undefined;
 
 const cancelIdle: (id: number) => void = _cid ? _cid.bind(window) : (id) => clearTimeout(id);
 

@@ -19,7 +19,7 @@ export function saveLLMToken(modelId: string, token: string): void {
   if (safeStorage.isEncryptionAvailable() && token) {
     setSetting(`llm_token_${modelId}`, safeStorage.encryptString(token).toString('base64'));
   } else if (token) {
-    // Fallback: store plaintext when encryption unavailable (e.g. Linux without keyring)
+    // 回退：加密不可用时以明文存储（例如无 keyring 的 Linux）
     setSetting(`llm_token_${modelId}`, token);
   } else {
     deleteSetting(`llm_token_${modelId}`);
@@ -35,7 +35,7 @@ export function getLLMToken(modelId: string): string | null {
     try {
       return safeStorage.decryptString(Buffer.from(encrypted, 'base64'));
     } catch {
-      // Might be plaintext from fallback — return as-is
+      // 可能是回退分支写入的明文 —— 原样返回
       return encrypted;
     }
   }

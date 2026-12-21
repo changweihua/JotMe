@@ -416,12 +416,12 @@ export async function streamChat(
 
       if (!response.ok) {
         const error = await response.text();
-        // Don't retry on client errors (4xx except 429)
+        // 客户端错误（4xx，429 除外）不重试
         if (response.status >= 400 && response.status < 500 && response.status !== 429) {
           onError(`${response.status}: ${error}`);
           return;
         }
-        // Retry on server errors (5xx) and rate limits (429)
+        // 服务端错误（5xx）与限流（429）才重试
         if (attempt < maxRetries) {
           const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 500;
           await new Promise((r) => setTimeout(r, delay));
@@ -458,7 +458,7 @@ export async function streamChat(
             return;
           }
 
-          // Check if aborted
+          // 检查是否已中止
           if (signal?.aborted) {
             return;
           }
@@ -475,11 +475,11 @@ export async function streamChat(
         }
       }
     } catch (err) {
-      // Don't retry if aborted
+      // 已中止则不重试
       if (signal?.aborted) {
         return;
       }
-      // Retry on network errors
+      // 网络错误才重试
       if (attempt < maxRetries) {
         const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 500;
         await new Promise((r) => setTimeout(r, delay));

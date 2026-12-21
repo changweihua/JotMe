@@ -45,6 +45,9 @@ jobs:
         run: npx electron-builder --win --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Windows 代码签名：配置 secret 后 electron-builder 自动签名；未配置时跳过（与 macOS 同模式，仅告警不阻断）
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
 
       - name: Build Electron (Linux)
         if: matrix.platform == 'linux'
@@ -64,6 +67,10 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      # 打包完成后生成完整性清单（app.asar + native DLL），随产物一起上传
+      - name: Generate integrity manifest
+        run: npx tsx scripts/generate-integrity.ts
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

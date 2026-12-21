@@ -1,8 +1,8 @@
 /**
- * LiquidGlassSurface — A lightweight accent layer combining CSS glassmorphism
- * with a small animated canvas for dynamic light effects (caustics/refractions).
- * This is NOT a full WebGL FBO component like FluidGlass.tsx — it wraps any
- * DOM content and adds a "liquid glass" feel without heavy GPU cost.
+ * LiquidGlassSurface —— 轻量强调层，将 CSS 玻璃拟态与小尺寸动画画布
+ * 结合，实现动态光效（焦散/折射）。
+ * 它**不是**像 FluidGlass.tsx 那样完整的 WebGL FBO 组件 —— 它包裹任意
+ * DOM 内容，在不承担沉重 GPU 开销的前提下提供“液态玻璃”质感。
  *
  * 阶段三（L2 导航层）性能纪律：
  * - 每个挂载的 <Canvas> = 1 个 WebGL context，全局常驻实例预算 ≤2（侧栏 + 命令面板）。
@@ -26,19 +26,19 @@ import type { CSSProperties, ReactNode } from 'react';
 /* ─── Props ──────────────────────────────────────────────────── */
 
 export interface LiquidGlassSurfaceProps {
-  /** Content to render inside the glass surface */
+  /** 玻璃表面内部渲染的内容 */
   children: ReactNode;
-  /** Additional CSS classes */
+  /** 追加的 CSS class */
   className?: string;
-  /** Additional inline styles */
+  /** 追加的内联样式 */
   style?: CSSProperties;
-  /** Light intensity 0-1 (default: 0.5) */
+  /** 光强 0-1（默认 0.5） */
   intensity?: number;
-  /** Tint color (default: 'rgba(180,210,255,0.08)') */
+  /** 着色颜色（默认 'rgba(180,210,255,0.08)'） */
   tintColor?: string;
-  /** Whether to animate the caustic pattern (default: true) */
+  /** 是否让焦散图案动起来（默认 true） */
   animated?: boolean;
-  /** Whether to show the CSS frosted glass background (default: true) */
+  /** 是否显示 CSS 毛玻璃背景（默认 true） */
   frosted?: boolean;
 }
 
@@ -62,7 +62,7 @@ function useInView(ref: { current: HTMLElement | null }): boolean {
   return inView;
 }
 
-/* ─── Caustic shader ──────────────────────────────────────────── */
+/* ─── 焦散着色器 ──────────────────────────────────────────────── */
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -81,11 +81,11 @@ const fragmentShader = /* glsl */ `
 
   float caustic(vec2 uv, float t) {
     float c = 0.0;
-    // Layer 1: large waves
+    // 第 1 层：大波浪
     c += sin(uv.x * 3.0 + t * 0.7) * sin(uv.y * 2.5 - t * 0.5) * 0.5;
-    // Layer 2: medium waves
+    // 第 2 层：中波浪
     c += sin(uv.x * 5.5 - t * 1.1 + 1.3) * sin(uv.y * 4.8 + t * 0.8) * 0.3;
-    // Layer 3: fine detail
+    // 第 3 层：细节
     c += sin(uv.x * 8.2 + t * 1.5 + 2.7) * sin(uv.y * 7.1 - t * 1.2 + 0.5) * 0.2;
     return c;
   }
@@ -95,23 +95,23 @@ const fragmentShader = /* glsl */ `
     float t = uTime * 0.3;
 
     float c = caustic(uv, t);
-    c = c * 0.5 + 0.5; // remap to 0-1
+    c = c * 0.5 + 0.5; // 重映射到 0-1
 
-    // Soft white-blue caustic color
+    // 柔和的白蓝色焦散色
     vec3 color = mix(
       vec3(0.95, 0.97, 1.0),
       vec3(0.85, 0.90, 1.0),
       c
     );
 
-    // Alpha: very subtle — just enough to create shimmer
+    // 透明度：非常克制 —— 刚好够营造微光
     float alpha = c * uIntensity * 0.15;
 
     gl_FragColor = vec4(color, alpha);
   }
 `;
 
-/* ─── Inner R3F scene ─────────────────────────────────────────── */
+/* ─── 内部 R3F 场景 ──────────────────────────────────────────── */
 
 function CausticPlane({ intensity }: { intensity: number }) {
   const matRef = useRef<THREE.ShaderMaterial>(null!);
@@ -147,7 +147,7 @@ function CausticPlane({ intensity }: { intensity: number }) {
   );
 }
 
-/* ─── Main component ──────────────────────────────────────────── */
+/* ─── 主组件 ──────────────────────────────────────────────────── */
 
 export const LiquidGlassSurface = memo(function LiquidGlassSurface({
   children,
@@ -176,7 +176,7 @@ export const LiquidGlassSurface = memo(function LiquidGlassSurface({
 
   return (
     <div ref={rootRef} className={`relative overflow-hidden ${className}`} style={style}>
-      {/* Layer 1: Children (DOM content) */}
+      {/* 第 1 层：children（DOM 内容） */}
       <div className="relative z-[1]">{children}</div>
 
       {/* Layer 2: CSS 毛玻璃背景；减少透明度时退化为不透明实心底（C6 降级） */}

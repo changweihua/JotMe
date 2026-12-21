@@ -90,7 +90,8 @@ export function usePopover(options: UsePopoverOptions): PopoverHandle {
           : rect.left;
     const below = rect.bottom + gap;
     const above = rect.top - gap - panelHeight;
-    const flip = panelHeight > 0 && below + panelHeight > window.innerHeight - margin && above > margin;
+    const flip =
+      panelHeight > 0 && below + panelHeight > window.innerHeight - margin && above > margin;
     const maxLeft = Math.max(margin, window.innerWidth - panelWidth - margin);
     setPlacement({
       top: Math.max(margin, flip ? above : below),

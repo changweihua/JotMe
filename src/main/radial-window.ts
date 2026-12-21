@@ -1,6 +1,8 @@
-import { BrowserWindow, screen, ipcMain } from 'electron';
+import { BrowserWindow, screen, ipcMain, shell, session } from 'electron';
 import { join } from 'path';
 import { is } from '@electron-toolkit/utils';
+import { safeOpenExternal } from './urlWhitelist';
+import { applyCsp } from './csp';
 import { getSetting, setSetting } from './db';
 import {
   appBus,
@@ -17,9 +19,11 @@ import {
   floatingScaleFactor,
   normalizeFloatingScale,
 } from '../shared/floating-scale';
+import log from 'electron-log/main';
 import { setMoveCursor, restoreCursor } from './cursor';
 import { startHwStats, stopHwStats } from './hw-stats';
-import { launchProgramPath, getFileIconBase64 } from './program-utils';
+import { launchProgramPath, getFileIconBase64, isRegisteredProgramPath } from './program-utils';
+import { assertValidSender } from './ipc-guard';
 
 let radialWindow: BrowserWindow | null = null;
 let mainWin: BrowserWindow | null = null;
@@ -87,7 +91,7 @@ export function getMainWindow(): BrowserWindow | null {
 }
 
 // ─── 混合方案：Meel 原则 + DOM 交互 ───
-// Meel 原则：窗口创建一次复用、focusable:false、alwaysOnTop re-assert、光标轮询
+// Meel 原则：窗口创建一次复用、focusable:false、show/blur 时重新断言 alwaysOnTop、光标轮询
 // 区别：show:true（默认显示）、setShape 点击穿透、DOM 点击/拖拽
 let expanded = false;
 
@@ -116,7 +120,7 @@ function startCursorPolling(win: BrowserWindow): void {
     const isOverCenter = dist <= centerHitR;
     // 收起态不再按悬停带改 shape：状态环收起态是纯展示层（读数条与悬停变暗均已移除），
     // 可见区域恒为半径 collapsedHitR() 的圆；轮询只负责把光标坐标发给渲染层（展开态扇区 hover / 中心判定用）。
-    // Skip IPC send when window is hidden and not expanded (no cursor tracking needed)
+    // 窗口隐藏且未展开时跳过 IPC 发送（无需光标跟踪）
     if (!win.isVisible() && !expanded) return;
     win.webContents.send('radial:cursor', { x: localX, y: localY, dist, isOverCenter });
   }, POLL_INTERVAL_MS);
@@ -213,8 +217,12 @@ function collapseRadial(): void {
 }
 
 function fireRadialAction(key: string, item?: any): void {
-  // Program-type items: launch via shell
+  // 程序类型条目：通过 shell 启动（仅允许已登记在配置白名单中的程序）
   if (item?.type === 'program' && item?.programPath) {
+    if (!isRegisteredProgramPath(item.programPath)) {
+      log.warn(`[Radial] 🚫 拒绝启动未登记的程序路径: ${String(item.programPath)}`);
+      return;
+    }
     void launchProgramPath(item.programPath);
     return;
   }
@@ -261,7 +269,7 @@ function getSavedPosition(): { x: number; y: number } | null {
     const pos = JSON.parse(raw) as { x: number; y: number };
     if (typeof pos.x === 'number' && typeof pos.y === 'number') return pos;
   } catch {
-    /* ignore */
+    /* 忽略 */
   }
   return null;
 }
@@ -317,6 +325,24 @@ export function createRadialWindow(_parent: BrowserWindow): BrowserWindow {
     },
   });
 
+  // ── 导航锁：防止页面被劫持跳转到外部 URL（与主窗口同策略）──
+  radialWindow.webContents.setWindowOpenHandler((details) => {
+    void safeOpenExternal(details.url, shell);
+    return { action: 'deny' as const };
+  });
+  radialWindow.webContents.on('will-navigate', (event, url) => {
+    // 开发模式允许 Vite HMR
+    if (is.dev && url.startsWith(process.env['ELECTRON_RENDERER_URL'] ?? '')) return;
+    // file: 协议允许（本地构建产物）
+    if (url.startsWith('file:')) return;
+    // 其他一律阻止，白名单内的外链交给系统浏览器
+    event.preventDefault();
+    if (/^https?:/.test(url)) void safeOpenExternal(url, shell);
+  });
+
+  // ── CSP：radial-isolated 独立 session 不继承 defaultSession 的 CSP，需单独注入（仅生产） ──
+  if (!is.dev) applyCsp(session.fromPartition('radial-isolated'));
+
   // 页面级缩放：收起态 zoomFactor = currentZoom()，CSS 视口恒 206；创建时即设，保证首帧几何正确。
   // 独立 partition 下 zoom 按该 session 存储，只影响悬浮窗自身，不碰主窗口。
   radialWindow.webContents.setZoomFactor(currentZoom());
@@ -327,7 +353,7 @@ export function createRadialWindow(_parent: BrowserWindow): BrowserWindow {
     radialWindow.loadFile(join(__dirname, '../renderer/radial.html'));
   }
 
-  // Meel 原则：alwaysOnTop + re-assert on show/blur
+  // Meel 原则：show/blur 时重新断言 alwaysOnTop
   radialWindow.setAlwaysOnTop(true, 'screen-saver');
   radialWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
 
@@ -337,7 +363,7 @@ export function createRadialWindow(_parent: BrowserWindow): BrowserWindow {
   // 硬件状态采样推送（CPU/内存/电池，每秒一次）
   startHwStats(radialWindow);
 
-  // Re-assert alwaysOnTop（Meel 原则 + 周期性强制置顶）
+  // 重新断言 alwaysOnTop（Meel 原则 + 周期性强制置顶）
   // 主窗口可见时隐藏悬浮窗，主窗口隐藏时才置顶
   let lastMainVisible: boolean | null = null;
   const enforceOnTop = (): void => {
@@ -417,7 +443,8 @@ export function isRadialEnabled(): boolean {
 // ─── IPC: renderer → main ───
 
 // 中心按钮点击：展开 / 收起
-ipcMain.on('radial:center-click', () => {
+ipcMain.on('radial:center-click', (event) => {
+  if (!assertValidSender(event, 'radial:center-click')) return;
   if (!expanded) {
     expandRadial();
   } else {
@@ -426,7 +453,8 @@ ipcMain.on('radial:center-click', () => {
 });
 
 // 扇区点击：执行动作 + 收起
-ipcMain.on('radial:segment-click', (_event, key: string, item?: any) => {
+ipcMain.on('radial:segment-click', (event, key: string, item?: any) => {
+  if (!assertValidSender(event, 'radial:segment-click')) return;
   collapseRadial();
   fireRadialAction(key, item);
 });
@@ -439,7 +467,8 @@ let isDragging = false;
 let dragStartCursor: { x: number; y: number } | null = null;
 let dragStartWindow: { x: number; y: number } | null = null;
 
-ipcMain.on('radial:drag-start', () => {
+ipcMain.on('radial:drag-start', (event) => {
+  if (!assertValidSender(event, 'radial:drag-start')) return;
   isDragging = true;
   const cursor = screen.getCursorScreenPoint();
   dragStartCursor = { x: cursor.x, y: cursor.y };
@@ -451,7 +480,8 @@ ipcMain.on('radial:drag-start', () => {
   }
 });
 
-ipcMain.on('radial:drag-move', () => {
+ipcMain.on('radial:drag-move', (event) => {
+  if (!assertValidSender(event, 'radial:drag-move')) return;
   if (
     !isDragging ||
     !radialWindow ||
@@ -481,7 +511,8 @@ ipcMain.on('radial:drag-move', () => {
   radialWindow.setPosition(clampedX, clampedY);
 });
 
-ipcMain.on('radial:drag-end', () => {
+ipcMain.on('radial:drag-end', (event) => {
+  if (!assertValidSender(event, 'radial:drag-end')) return;
   isDragging = false;
   // 恢复 setShape 并重新启用 mouse events
   if (radialWindow && !radialWindow.isDestroyed()) {
@@ -491,7 +522,7 @@ ipcMain.on('radial:drag-end', () => {
 });
 
 import { guardedHandle, guardedQuery } from './ipc-guard';
-import { ok } from '../shared/ipc-result';
+import { ok, fail } from '../shared/ipc-result';
 import {
   RadialSetConfigSchema,
   RadialSetEnabledSchema,
@@ -578,6 +609,11 @@ guardedHandle('radial:get-file-icon', RadialGetFileIconSchema, async (data) => {
 });
 
 guardedHandle('radial:launch-program', RadialLaunchProgramSchema, async (data) => {
+  // 仅允许启动已登记在径向/TouchBar 配置白名单中的程序，防止任意路径执行
+  if (!isRegisteredProgramPath(data.programPath)) {
+    log.warn(`[Radial] 🚫 拒绝启动未登记的程序路径: ${data.programPath}`);
+    return fail('VALIDATION_FAILED', '程序路径未登记，已拒绝启动');
+  }
   await launchProgramPath(data.programPath);
   return ok(true);
 });

@@ -238,7 +238,7 @@ async function initSessions(
     try {
       detSession.release();
     } catch {
-      /* ignore */
+      // 忽略
     }
     detSession = null;
   }
@@ -246,7 +246,7 @@ async function initSessions(
     try {
       recSession.release();
     } catch {
-      /* ignore */
+      // 忽略
     }
     recSession = null;
   }
@@ -412,7 +412,7 @@ ctx.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   try {
     if (msg.type === 'init') {
       await initSessions(msg.detBuffer, msg.recBuffer, msg.charList);
-      // ready message is posted inside initSessions with backend info
+      // ready 消息在 initSessions 内连同 backend 信息一起发出
     } else if (msg.type === 'run') {
       // 新任务到来：递增版本号，标记当前 taskId
       currentVersion++;

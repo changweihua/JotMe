@@ -1,15 +1,17 @@
 import {
-  forwardRef,
   useEffect,
   useImperativeHandle,
   useRef,
   type ComponentPropsWithoutRef,
   type KeyboardEvent,
+  type Ref,
 } from 'react';
 
 interface AutoGrowTextareaProps extends ComponentPropsWithoutRef<'textarea'> {
   /** 内容高度上限，超过后显示内部滚动条（默认 160px） */
   maxHeight?: number;
+  /** React 19 ref-as-prop：转发到底层 textarea（forwardRef 已弃用） */
+  ref?: Ref<HTMLTextAreaElement>;
 }
 
 /**
@@ -18,36 +20,40 @@ interface AutoGrowTextareaProps extends ComponentPropsWithoutRef<'textarea'> {
  * 初始只有一行高度，随内容自动增高；超过 maxHeight 后转为内部滚动，
  * 避免长日志把页面卡片撑得过高。对外透传原生 textarea 的全部属性与 ref。
  */
-export const AutoGrowTextarea = forwardRef<HTMLTextAreaElement, AutoGrowTextareaProps>(
-  function AutoGrowTextarea({ maxHeight = 160, value, className = '', ...rest }, ref) {
-    const innerRef = useRef<HTMLTextAreaElement | null>(null);
+export function AutoGrowTextarea({
+  maxHeight = 160,
+  value,
+  className = '',
+  ref,
+  ...rest
+}: AutoGrowTextareaProps) {
+  const innerRef = useRef<HTMLTextAreaElement | null>(null);
 
-    useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement, []);
+  useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement, []);
 
-    useEffect(() => {
-      const el = innerRef.current;
-      if (!el) return;
-      // 先归零再读 scrollHeight，才能在处理内容变少时正确收缩
-      el.style.height = 'auto';
-      // scrollHeight 不含边框，补回上下边框，否则单行时内容被裁掉 2px
-      const borders = el.offsetHeight - el.clientHeight;
-      const height = el.scrollHeight + borders;
-      el.style.height = `${Math.min(height, maxHeight)}px`;
-      el.style.overflowY = height > maxHeight ? 'auto' : 'hidden';
-    }, [value, maxHeight]);
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    // 先归零再读 scrollHeight，才能在处理内容变少时正确收缩
+    el.style.height = 'auto';
+    // scrollHeight 不含边框，补回上下边框，否则单行时内容被裁掉 2px
+    const borders = el.offsetHeight - el.clientHeight;
+    const height = el.scrollHeight + borders;
+    el.style.height = `${Math.min(height, maxHeight)}px`;
+    el.style.overflowY = height > maxHeight ? 'auto' : 'hidden';
+  }, [value, maxHeight]);
 
-    return (
-      <textarea
-        {...rest}
-        aria-label={rest['aria-label']}
-        ref={innerRef}
-        rows={1}
-        value={value}
-        className={`block min-h-[var(--lg-control-size)] resize-none ${className}`}
-      />
-    );
-  },
-);
+  return (
+    <textarea
+      {...rest}
+      aria-label={rest['aria-label']}
+      ref={innerRef}
+      rows={1}
+      value={value}
+      className={`block min-h-[var(--lg-control-size)] resize-none ${className}`}
+    />
+  );
+}
 
 /**
  * 在光标处显式插入换行。

@@ -49,6 +49,6 @@ function checkMeetings(getMainWindow: () => BrowserWindow | null): void {
       });
     }
   } catch (err) {
-    log.error('[scheduler] checkMeetings failed:', err);
+    log.error('[scheduler] checkMeetings 会议检查失败:', err);
   }
 }

@@ -51,7 +51,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
   onCancel,
 }) => {
   const { t } = useI18n();
-  // ---------- Refs ----------
+  // ---------- Refs（引用）----------
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null); // 主显示画布
   const offscreenCanvasRef = useRef<HTMLCanvasElement>(null); // 离屏缓存
@@ -342,7 +342,11 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
               label: t('xray.selectMaterial'),
             })}
           >
-            <img src={mat.image.src} alt={t('xray.materialAlt')} className="w-16 h-16 object-contain" />
+            <img
+              src={mat.image.src}
+              alt={t('xray.materialAlt')}
+              className="w-16 h-16 object-contain"
+            />
             <Button
               destructive
               aria-label={t('xray.deleteMaterial')}
@@ -384,7 +388,7 @@ function ProcessorCore() {
   const wasmModule = use(wasmPromise);
   const { t } = useI18n();
 
-  // ---- DOM Refs ----
+  // ---------- DOM Refs（DOM 引用）----------
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   const brightPreviewRef = useRef<HTMLCanvasElement>(null);
   const darkPreviewRef = useRef<HTMLCanvasElement>(null);
@@ -675,7 +679,8 @@ function ProcessorCore() {
         <div className="mt-2 pt-2 border-t border-[var(--color-border)] flex gap-4 shrink-0">
           <label className="flex-1 text-xs">
             <span className="flex justify-between text-[var(--color-text-muted)]">
-              {t('xray.saturation')} <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
+              {t('xray.saturation')}{' '}
+              <span className="font-mono">{Math.round(saturationBoost * 100)}%</span>
             </span>
             <Slider
               min={0}
@@ -728,7 +733,8 @@ function ProcessorCore() {
             <div className="w-full max-w-md mt-1.5">
               <label className="block text-xs">
                 <span className="flex justify-between text-[var(--color-text-muted)]">
-                  {t('xray.brightStrength')} <span className="font-mono">{Math.round(brightStrength * 100)}%</span>
+                  {t('xray.brightStrength')}{' '}
+                  <span className="font-mono">{Math.round(brightStrength * 100)}%</span>
                 </span>
                 <Slider
                   min={0}
@@ -765,7 +771,8 @@ function ProcessorCore() {
             <div className="w-full max-w-md mt-1.5">
               <label className="block text-xs">
                 <span className="flex justify-between text-[var(--color-text-muted)]">
-                  {t('xray.darkStrength')} <span className="font-mono">{Math.round(darkStrength * 100)}%</span>
+                  {t('xray.darkStrength')}{' '}
+                  <span className="font-mono">{Math.round(darkStrength * 100)}%</span>
                 </span>
                 <Slider
                   min={0}
@@ -824,7 +831,9 @@ export default function XrayProcessor() {
   return (
     <ErrorBoundary>
       <Suspense
-        fallback={<div className="p-10 text-center text-text-tertiary">⏳ {t('xray.loadingWasm')}</div>}
+        fallback={
+          <div className="p-10 text-center text-text-tertiary">⏳ {t('xray.loadingWasm')}</div>
+        }
       >
         <ProcessorCore />
       </Suspense>

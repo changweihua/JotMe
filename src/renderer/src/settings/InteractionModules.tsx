@@ -250,9 +250,7 @@ export function WidgetModule({ c }: { c: SettingsController }): ReactNode {
             <span className="flex items-center justify-between w-full">
               <span>{t('settings.widgetScale')}</span>
               <span className="flex items-center gap-2">
-                <span className="text-xs tabular-nums text-text-tertiary">
-                  {c.floatingScale}%
-                </span>
+                <span className="text-xs tabular-nums text-text-tertiary">{c.floatingScale}%</span>
                 {c.floatingScale !== FLOATING_SCALE_RANGE.default && (
                   <TextAction
                     onClick={() => void c.changeFloatingScale(FLOATING_SCALE_RANGE.default)}

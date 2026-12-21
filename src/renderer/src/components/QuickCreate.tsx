@@ -75,7 +75,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
       handleSubmit();
     }
     if (e.key === 'Escape') onClose();
-    // Tab switches mode
+    // Tab 切换模式
     if (e.key === 'Tab') {
       e.preventDefault();
       setMode((m) => (m === 'log' ? 'task' : 'log'));
@@ -98,10 +98,10 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
       onClick={onClose}
       data-pointer-only="true"
     >
-      {/* Backdrop */}
+      {/* 遮罩层 */}
       <Fade className="absolute inset-0 bg-black/20 dark:bg-black/55 backdrop-blur-[2px]" />
 
-      {/* Panel */}
+      {/* 面板 */}
       <motion.div
         className="relative w-full max-w-lg mx-4 surface-elevated rounded-[var(--radius-popover)] shadow-2xl border border-[var(--color-border)] overflow-hidden"
         initial={{ opacity: 0, y: -8 }}
@@ -109,7 +109,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
         transition={{ duration: 0.25, ease: MOTION_EASE }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Mode toggle */}
+        {/* 模式切换 */}
         <SegmentedControlFill
           aria-label={t('quickCreate.typeAria')}
           items={[
@@ -139,7 +139,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
           }}
         />
 
-        {/* Input */}
+        {/* 输入区 */}
         <div className="p-4">
           {mode === 'log' ? (
             <div className="relative">

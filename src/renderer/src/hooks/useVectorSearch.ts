@@ -39,10 +39,10 @@ export function useVectorSearch(): UseVectorSearchReturn {
     let cancelled = false;
     const init = async () => {
       try {
-        await (window as any).api.vector.initialize();
+        await window.api.vector.initialize();
         if (!cancelled) {
           setInitialized(true);
-          const s = await (window as any).api.vector.stats();
+          const s = await window.api.vector.stats();
           if (!cancelled) setStats(s);
         }
       } catch (err) {
@@ -61,7 +61,7 @@ export function useVectorSearch(): UseVectorSearchReturn {
     setLoading(true);
     setError(null);
     try {
-      const res = await (window as any).api.vector.search(query, options);
+      const res = await window.api.vector.search(query, options);
       setResults(res);
       return res;
     } catch (err) {
@@ -75,7 +75,7 @@ export function useVectorSearch(): UseVectorSearchReturn {
 
   const indexWorklog = useCallback(async (id: number, content: string) => {
     try {
-      await (window as any).api.vector.indexWorklog(id, content);
+      await window.api.vector.indexWorklog(id, content);
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -85,7 +85,7 @@ export function useVectorSearch(): UseVectorSearchReturn {
 
   const removeDocument = useCallback(async (uri: string) => {
     try {
-      await (window as any).api.vector.remove(uri);
+      await window.api.vector.remove(uri);
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -95,7 +95,7 @@ export function useVectorSearch(): UseVectorSearchReturn {
 
   const refreshStats = useCallback(async () => {
     try {
-      const s = await (window as any).api.vector.stats();
+      const s = await window.api.vector.stats();
       setStats(s);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -104,7 +104,7 @@ export function useVectorSearch(): UseVectorSearchReturn {
 
   const rebuildIndex = useCallback(async () => {
     try {
-      await (window as any).api.vector.rebuild();
+      await window.api.vector.rebuild();
       await refreshStats();
       return true;
     } catch (err) {
@@ -115,7 +115,7 @@ export function useVectorSearch(): UseVectorSearchReturn {
 
   const autoIndex = useCallback(async () => {
     try {
-      const result = await (window as any).api.vector.autoIndex();
+      const result = await window.api.vector.autoIndex();
       await refreshStats();
       return result;
     } catch (err) {

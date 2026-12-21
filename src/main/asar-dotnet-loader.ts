@@ -74,7 +74,7 @@ function validateRequiredFiles(nativePath: string) {
   ];
   for (const f of files) {
     if (!fs.existsSync(f)) {
-      throw new Error(`Missing required file: ${f}`);
+      throw new Error(`缺少必需文件: ${f}`);
     }
     log(`✅ 文件存在: ${f}`);
   }

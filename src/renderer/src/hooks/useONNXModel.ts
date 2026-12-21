@@ -45,7 +45,7 @@ export const AVAILABLE_MODELS: (ModelOption & {
 export const getModelsByGroup = (groupId: ModelGroupId) =>
   AVAILABLE_MODELS.filter((m) => m.groupId === groupId);
 
-// ---------- Hook ----------
+// ---------- Hook（钩子）----------
 export function useONNXModel(initialModelId?: string) {
   return useHuggingFaceModel({
     task: 'text-generation',

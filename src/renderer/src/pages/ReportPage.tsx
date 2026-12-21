@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
+import { translations, type TranslationKey } from '../lib/i18n';
 import { Button, Input, SegmentedControl, SidebarMenuButton, Toolbar, ToolbarTitle } from 'glisse';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
@@ -57,6 +58,33 @@ function filterTasksForRange<T extends RangeTask>(tasks: T[], from: string, to: 
 }
 
 type Availability = 'checking' | 'invalid' | { logs: number; tasks: number };
+
+/** 报告风格的稳定标识：与 report_style 的持久化解耦，勾选判断只比较 id */
+type StyleId = 'concise' | 'detailed' | 'bullets';
+
+/**
+ * 把持久化的 report_style 归一为稳定 id。
+ * 该设置存的是显示文本（历史版本按当时语言持久化，中英混存），
+ * 因此用两个语言的词典原文做子串匹配，替代原先对显示文本的硬编码中文 includes。
+ */
+function resolveStyleId(value: string): StyleId | null {
+  const v = value.trim().toLowerCase();
+  if (!v) return null;
+  const candidates: Array<[StyleId, TranslationKey]> = [
+    ['concise', 'report.styleConcise'],
+    ['detailed', 'report.styleDetailed'],
+    ['bullets', 'report.styleBullets'],
+  ];
+  for (const [id, key] of candidates) {
+    if (
+      v.includes(translations.zh[key].toLowerCase()) ||
+      v.includes(translations.en[key].toLowerCase())
+    ) {
+      return id;
+    }
+  }
+  return null;
+}
 
 function ReportPage(): ReactNode {
   const [preset, setPreset] = useState<DatePreset | 'custom'>('this_week');
@@ -292,7 +320,14 @@ function ReportPage(): ReactNode {
       setStatus('streaming');
     } catch (err) {
       const msg = err instanceof Error ? err.message : t('report.generatedFallback');
-      if (msg.includes('没有工作记录') || msg.includes('No work logs')) {
+      // 无数据错误的识别改用词典原文比较（原为硬编码中英文案）：
+      // zh 取 noRecordsNeedle（主进程 zh 文案「所选时间段内没有工作记录」的公共子串），
+      // en 同时比对 noRecordsNeedle 与 noDataTitle 两条词典原文
+      if (
+        msg.includes(translations.zh['report.noRecordsNeedle']) ||
+        msg.includes(translations.en['report.noRecordsNeedle']) ||
+        msg.includes(translations.en['report.noDataTitle'])
+      ) {
         setStatus('no_data');
       } else {
         setErrorMsg(msg);
@@ -368,6 +403,8 @@ function ReportPage(): ReactNode {
 
   const isViewingHistory = viewingReport !== null;
   const activeId = viewingReport?.id ?? activeReport?.id;
+  // 风格勾选：先归一为稳定 id（不再对显示文本做中文匹配）
+  const activeStyleId = resolveStyleId(style);
 
   return (
     <div className="h-full overflow-hidden px-6 py-4">
@@ -416,20 +453,17 @@ function ReportPage(): ReactNode {
                     items={[
                       {
                         label: t('report.styleConcise'),
-                        icon:
-                          style.includes('简洁') || /concise/i.test(style) ? <Check /> : undefined,
+                        icon: activeStyleId === 'concise' ? <Check /> : undefined,
                         onSelect: () => applyStyle(t('report.styleConcise')),
                       },
                       {
                         label: t('report.styleDetailed'),
-                        icon:
-                          style.includes('详细') || /detailed/i.test(style) ? <Check /> : undefined,
+                        icon: activeStyleId === 'detailed' ? <Check /> : undefined,
                         onSelect: () => applyStyle(t('report.styleDetailed')),
                       },
                       {
                         label: t('report.styleBullets'),
-                        icon:
-                          style.includes('清单') || /bullet/i.test(style) ? <Check /> : undefined,
+                        icon: activeStyleId === 'bullets' ? <Check /> : undefined,
                         onSelect: () => applyStyle(t('report.styleBullets')),
                       },
                     ]}
@@ -705,7 +739,9 @@ function ReportPage(): ReactNode {
                 <Button
                   variant="glass"
                   className="ml-auto"
-                  aria-label={historyOpen ? t('report.aria.collapseHistory') : t('report.aria.expandHistory')}
+                  aria-label={
+                    historyOpen ? t('report.aria.collapseHistory') : t('report.aria.expandHistory')
+                  }
                   onClick={() => setHistoryOpen(!historyOpen)}
                   icon={historyOpen ? <ChevronUp /> : <ChevronDown />}
                 />

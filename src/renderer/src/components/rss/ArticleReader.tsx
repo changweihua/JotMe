@@ -9,6 +9,7 @@ import rehypeHighlight from 'rehype-highlight';
 import 'highlight.js/styles/github.css';
 import { useI18n, translate, useLanguageStore } from '@/stores/languageStore';
 import { formatDateTime } from '@/lib/format';
+import { openExternalUrl } from '@/lib/openExternal';
 import type { ResolvedLanguage } from '@/lib/i18n';
 
 function formatDate(dateStr: string | null, lang?: ResolvedLanguage): string {
@@ -53,6 +54,12 @@ async function loadMermaid(isDark: boolean): Promise<MermaidModule> {
 function MermaidDiagram({ code }: { code: string }) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
+  // tRef 模式（DESIGN.md §7 禁令）：t 不进 effect 依赖，渲染失败时经 tRef 读最新语言的错误文案
+  const tRef = useRef(t);
+  // 在 effect 中维护 latest-ref，避免 render 期间访问 ref（声明在渲染 effect 之前，同一次提交内先执行）
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -71,13 +78,13 @@ function MermaidDiagram({ code }: { code: string }) {
       } catch (err) {
         console.error('[ArticleReader] Mermaid 渲染失败', err);
         if (containerRef.current) {
-          containerRef.current.innerHTML = `<pre style="color: var(--color-error); padding: 12px; background: var(--color-error-subtle); border-radius: 6px;">${t('rss.mermaidError')}</pre>`;
+          containerRef.current.innerHTML = `<pre style="color: var(--color-error); padding: 12px; background: var(--color-error-subtle); border-radius: 6px;">${tRef.current('rss.mermaidError')}</pre>`;
         }
       }
     };
 
     renderDiagram();
-  }, [code, t]);
+  }, [code]);
 
   return <div ref={containerRef} className="github-mermaid" />;
 }
@@ -449,8 +456,9 @@ export default function ArticleReader() {
             <Button
               icon={<ExternalLink />}
               onClick={() => {
-                // article.url 为 string | null，箭头回调内不会保留外层 JSX 的收窄，此处再判空
-                if (article.url) window.open(article.url, '_blank');
+                // article.url 为 string | null，箭头回调内不会保留外层 JSX 的收窄，此处再判空；
+                // 打开前校验 scheme，拒绝 javascript: 等危险链接
+                if (article.url) openExternalUrl(article.url);
               }}
             >
               {t('rss.openInBrowser')}

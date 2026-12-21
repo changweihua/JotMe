@@ -26,13 +26,13 @@ export function setTray(tray: Tray): void {
   trayRef = tray;
   // 注册 balloon 事件
   tray.on('balloon-click', () => {
-    log.info('[Notification] Balloon clicked');
+    log.info('[Notification] 气泡通知被点击');
     onProtocolAction?.(`${APP_PROTOCOL}://notify?action=balloon-click`);
   });
   tray.on('balloon-closed', () => {
-    log.info('[Notification] Balloon closed');
+    log.info('[Notification] 气泡通知已关闭');
   });
-  log.info('[Notification] Tray reference set for balloon notifications');
+  log.info('[Notification] 已设置托盘引用，用于气泡通知');
 }
 
 /**
@@ -50,7 +50,7 @@ export function registerProtocol(): void {
   } else {
     app.setAsDefaultProtocolClient(APP_PROTOCOL);
   }
-  log.info('[Notification] Protocol registered:', APP_PROTOCOL);
+  log.info('[Notification] 协议已注册:', APP_PROTOCOL);
 }
 
 /**
@@ -67,10 +67,10 @@ function handleProtocolUrl(url: string): void {
   try {
     const u = new URL(url);
     const action = u.searchParams.get('action');
-    log.info('[Notification] Protocol activation:', { url, action });
+    log.info('[Notification] 协议激活:', { url, action });
     onProtocolAction?.(url);
   } catch (e) {
-    log.warn('[Notification] Invalid protocol URL:', url, e);
+    log.warn('[Notification] 无效的协议 URL:', url, e);
   }
 }
 
@@ -144,7 +144,7 @@ export function showNotification(options: NotifyOptions): Notification | null {
   if (process.platform === 'win32') {
     // 有 Tray 引用 → 气泡通知
     if (trayRef) {
-      log.info(`[Notification] Balloon: ${title} / ${body}`);
+      log.info(`[Notification] 气泡通知: ${title} / ${body}`);
       trayRef.displayBalloon({
         iconType: 'info',
         title,
@@ -213,7 +213,7 @@ export function initNotifications(): void {
   // Windows AppUserModelId（必须匹配 electron-builder appId）
   if (process.platform === 'win32') {
     app.setAppUserModelId('cmono.workpulse.app');
-    log.info('[Notification] AppUserModelId set: cmono.workpulse.app');
+    log.info('[Notification] 已设置 AppUserModelId: cmono.workpulse.app');
   }
 
   registerProtocol();

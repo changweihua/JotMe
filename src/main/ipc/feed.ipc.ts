@@ -53,7 +53,7 @@ export function registerFeedIpc(): void {
   });
 
   guardedHandle('feed:update', FeedUpdateSchema, (data) => {
-    return ok(updateFeed(data.id, data.updates as any));
+    return ok(updateFeed(data.id, data.updates));
   });
 
   guardedHandle('feed:delete', FeedDeleteSchema, (data) => {
@@ -122,9 +122,7 @@ export function registerFeedIpc(): void {
   });
 
   guardedHandle('feed:articles:list', FeedArticlesListSchema, (data) => {
-    return ok(
-      getArticles(data.feedId, (data.filter as any) ?? 'all', data.limit ?? 100, data.offset ?? 0),
-    );
+    return ok(getArticles(data.feedId, data.filter ?? 'all', data.limit ?? 100, data.offset ?? 0));
   });
 
   guardedHandle('feed:articles:read', FeedArticleActionSchema, (data) => {
@@ -182,8 +180,13 @@ export function registerFeedIpc(): void {
     const metaHtml =
       metaParts.length > 0 ? `<div class="article-meta">${metaParts.join('')}</div>` : '';
 
+    // 远程文章 HTML 未转义直接拼进 data: URL，恶意文章可携带 <script>/内联事件处理器。
+    // 防御：在 <head> 起始处（charset 之后、不可信内容之前）注入 CSP meta——
+    //   script-src 'none' 阻断一切脚本（外部/内联/事件处理器/javascript: URL）；
+    //   style-src/img-src/font-src/media-src 放行样式与图片，保证 PDF 排版不退化。
+    // CSP 多条策略只取交集，文章内再注入 meta CSP 也无法放宽本策略。
     const wrappedHtml = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>${data.title}</title>
+<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https: http:; img-src data: blob: https: http:; font-src data: https: http:; media-src data: blob: https: http:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>${data.title}</title>
 <style>
   @page { size: A4; margin: 2cm 2.5cm; }
   @media print {
@@ -253,6 +256,11 @@ export function registerFeedIpc(): void {
       webPreferences: { offscreen: true },
     });
 
+    // 防御纵深：CSP meta 只约束当前 data: 文档，文章若用 <meta http-equiv="refresh"> 跳到远程页面，
+    // 新文档不再受该 CSP 保护（会被打印进 PDF）。这里禁止一切渲染层发起的导航；
+    // 程序化 loadURL 不触发 will-navigate，正常导出不受影响。
+    win.webContents.on('will-navigate', (event) => event.preventDefault());
+
     await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(wrappedHtml)}`);
     sendProgress('rendering', 50);
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -262,7 +270,7 @@ export function registerFeedIpc(): void {
       printBackground: true,
       pageSize: 'A4',
       margins: { top: 0, bottom: 0, left: 0, right: 0 },
-    } as any);
+    });
 
     sendProgress('saving', 90);
     writeFileSync(filePath, pdfData);

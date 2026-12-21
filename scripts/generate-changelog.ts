@@ -212,7 +212,9 @@ function generate(): void {
   }
 
   // 替换或插入 [未发布] 区块
-  const unreleasedPattern = /^## \[未发布\][\s\S]*?(?=\n## \[|\n# |\z)/m;
+  // JS 正则没有 \z 锚（在 JS 里会被当作字面量字母 z，导致在首个 z 处截断），
+  // 用 $(?![\s\S]) 表示「字符串绝对结尾」（$ 受 m 标志影响只匹配行尾，需加负向断言排除）
+  const unreleasedPattern = /^## \[未发布\][\s\S]*?(?=\n## \[|\n# |$(?![\s\S]))/m;
   if (unreleasedPattern.test(changelog)) {
     changelog = changelog.replace(unreleasedPattern, block.trimEnd());
   } else {

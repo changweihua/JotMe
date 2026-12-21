@@ -60,7 +60,7 @@ function ensureInit(): boolean {
     );
     return true;
   } catch (err) {
-    log.warn('[wallpaper-luma] koffi/user32 load failed:', err);
+    log.warn('[wallpaper-luma] koffi/user32 加载失败:', err);
     return false;
   }
 }
@@ -84,7 +84,7 @@ function getWallpaperPath(): string | null {
     const path = out.toString('utf16le', 0, end);
     return path || '';
   } catch (err) {
-    log.warn('[wallpaper-luma] SystemParametersInfoW failed:', err);
+    log.warn('[wallpaper-luma] SystemParametersInfoW 调用失败:', err);
     return null;
   }
 }
@@ -118,7 +118,7 @@ function computeWallpaperLuma(path: string): number | null {
     }
     return sum / pixelCount / 255;
   } catch (err) {
-    log.warn('[wallpaper-luma] compute luma failed:', err);
+    log.warn('[wallpaper-luma] 亮度计算失败:', err);
     return null;
   }
 }

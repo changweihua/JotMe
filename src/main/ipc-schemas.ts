@@ -1,6 +1,6 @@
 /**
- * IPC Input Validation Schemas
- * Validates all renderer→main IPC parameters at the boundary.
+ * IPC 入参校验 Schema
+ * 在边界处校验所有 渲染进程 → 主进程 的 IPC 参数。
  */
 import path from 'path';
 import { z } from 'zod';
@@ -20,12 +20,19 @@ export function validate(schema: z.ZodTypeAny, data: unknown): any {
 
 // ─── Error Extraction ──────────────────────────────────────────────────────
 
+// 部分 AI SDK / HTTP 客户端会在 Error 实例上挂载 error、response 等嵌套错误结构（库类型缺口，
+// 无官方类型声明），此处用最小局部类型描述该结构后再读取
+type AiErrorWithNesting = Error & {
+  error?: { message?: unknown };
+  response?: { data?: { error?: { message?: unknown } } };
+};
+
 export function extractAiErrorMessage(error: unknown): string {
   if (error instanceof Error) {
-    const anyErr = error as any;
-    if (anyErr?.error?.message) return String(anyErr.error.message);
-    if (anyErr?.response?.data?.error?.message) return String(anyErr.response.data.error.message);
-    if (typeof anyErr.message === 'string') return anyErr.message;
+    const nested = error as AiErrorWithNesting;
+    if (nested?.error?.message) return String(nested.error.message);
+    if (nested?.response?.data?.error?.message) return String(nested.response.data.error.message);
+    if (typeof nested.message === 'string') return nested.message;
   }
   if (typeof error === 'string') return error;
   return '未知错误';
@@ -312,7 +319,18 @@ export const FeedAddSchema = z.object({
 
 export const FeedUpdateSchema = z.object({
   id: z.number().int().positive(),
-  updates: z.record(z.string(), z.unknown()),
+  // 白名单字段（与 db.ts 的 FEED_UPDATABLE_COLUMNS 保持一致），strict 拒绝任意键名
+  updates: z.strictObject({
+    url: z.string().url().optional(),
+    title: z.string().nullable().optional(),
+    description: z.string().nullable().optional(),
+    site_url: z.string().nullable().optional(),
+    favicon_url: z.string().nullable().optional(),
+    category_id: z.number().int().nullable().optional(),
+    refresh_interval: z.number().int().positive().optional(),
+    is_muted: z.number().int().min(0).max(1).optional(),
+    last_fetched_at: z.string().nullable().optional(),
+  }),
 });
 
 export const FeedDeleteSchema = z.object({
@@ -428,7 +446,7 @@ export const RadialGetFileIconSchema = z.object({
 });
 
 export const RadialLaunchProgramSchema = z.object({
-  programPath: z.string().min(1),
+  programPath: z.string().min(1).max(1024),
 });
 
 // ─── Model Files ─────────────────────────────────────────────────────────────
@@ -451,6 +469,8 @@ export const AppLanguageUpdateSchema = z.object({
 });
 
 // 与 index.ts 的 DOTNET_ALLOWED_METHODS 保持一致：仅允许 Bridge.cs [JSExport] 暴露的方法
+// 注意：computeFileHash 的 args 只传算法，文件路径由主进程系统对话框收集（见 index.ts 的 registerDotnetIpc），
+// 渲染层不可指定任意路径，否则会成为任意文件指纹 oracle
 export const DotnetInvokeSchema = z.object({
   method: z.enum([
     'sayHello',

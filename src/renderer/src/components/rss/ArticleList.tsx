@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { Star, Clock } from 'lucide-react';
 import { Button, ScrollArea, Spinner, Toolbar, ToolbarTitle } from 'glisse';
 import { useI18n } from '@/stores/languageStore';
+import { openExternalUrl } from '@/lib/openExternal';
 import { EmptyState } from '../common/EmptyState';
 
 function timeAgo(
@@ -71,7 +72,8 @@ export default function ArticleList() {
         case 'Enter': {
           const article = articles[currentIndex];
           if (article?.url) {
-            window.open(article.url, '_blank');
+            // 打开前校验 scheme，拒绝 javascript: 等危险链接
+            openExternalUrl(article.url);
             markRead(article.id);
           }
           break;
@@ -85,7 +87,7 @@ export default function ArticleList() {
           const article = articles[currentIndex];
           if (article) {
             if (article.is_read) {
-              // mark unread not available via markRead, just refresh
+              // markRead 不提供标为未读，直接刷新即可
             } else {
               markRead(article.id);
             }
@@ -102,7 +104,7 @@ export default function ArticleList() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  // Mark as read when selected
+  // 选中时标记为已读
   useEffect(() => {
     if (selectedArticleId) {
       const article = articles.find((a) => a.id === selectedArticleId);
@@ -135,7 +137,7 @@ export default function ArticleList() {
         />
       </div>
 
-      {/* Article list */}
+      {/* 文章列表 */}
       <ScrollArea className="flex-1">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">

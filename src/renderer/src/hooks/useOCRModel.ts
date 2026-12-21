@@ -67,7 +67,7 @@ export const AVAILABLE_OCR_MODELS: (ModelOption & {
 export const getOCRModelsByGroup = (groupId: OCRModelGroupId) =>
   AVAILABLE_OCR_MODELS.filter((m) => m.groupId === groupId);
 
-// ---------- Hook ----------
+// ---------- Hook（钩子）----------
 export function useOCRModel(initialModelId?: string) {
   return useHuggingFaceModel({
     task: 'image-to-text',

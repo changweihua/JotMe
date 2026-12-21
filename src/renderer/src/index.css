@@ -36,14 +36,14 @@ body {
   --text-display: 2rem;
   --text-display-lg: 5.375rem;
 
-  /* Fluent Design shadows */
+  /* Fluent Design 阴影 */
   --shadow-fluent: 0 2px 4px rgb(0 0 0 / 4%), 0 8px 16px rgb(0 0 0 / 6%);
   --shadow-fluent-lg: 0 8px 16px rgb(0 0 0 / 8%), 0 20px 40px rgb(0 0 0 / 10%);
   --shadow-fluent-xl: 0 16px 32px rgb(0 0 0 / 10%), 0 32px 64px rgb(0 0 0 / 12%);
   --shadow-fluent-accent:
     0 2px 4px rgb(0 0 0 / 4%), 0 8px 16px rgb(0 0 0 / 6%), 0 0 0 1px rgb(0 0 0 / 2%);
 
-  /* Design tokens: Surface */
+  /* 设计令牌：表面色 */
   --color-surface: transparent;
   --color-surface-card: rgb(255 255 255 / 0.55);
   --color-surface-elevated: rgb(255 255 255 / 0.6);
@@ -54,7 +54,7 @@ body {
   --color-panel-dark: #0d0d14;
   --color-surface-subtle-dark: #28282b;
 
-  /* Design tokens: Radius（全局唯一圆角阶梯）
+  /* 设计令牌：圆角（全局唯一圆角阶梯）
      xs 4 / sm 6 / md 12 / lg 16 / xl 20 / 2xl 24 / 3xl 32。
      Tailwind 的 rounded-sm/md/lg/xl/2xl 直接读取这些 token，
      此前 xl/2xl 未定义走了默认值，导致 rounded-lg(16) > rounded-xl(12) 的倒挂；
@@ -69,11 +69,11 @@ body {
   --radius-popover: 20px;
   --radius-pill: 9999px;
 
-  /* Design tokens: Glass (frosted surface treatment) */
+  /* 设计令牌：玻璃（毛玻璃表面处理） */
   --glass-border: rgb(255 255 255 / 0.45);
   --glass-shadow: 0 4px 30px rgb(0 0 0 / 0.1);
 
-  /* Design tokens: Border */
+  /* 设计令牌：边框 */
   /* --color-border 仅作装饰分隔线（浅色 6% 黑 ≈1.14:1）；
      控件边界单独一档，避免「输入框看不见」——浅色 24% ≈1.8:1，
      配合焦点环使用。追求 WCAG 1.4.11 的 3:1 需 ~40% 黑，与玻璃观感冲突，见 CONTROL-AUDIT.md §7。 */
@@ -82,14 +82,14 @@ body {
   --color-border-strong: rgb(0 0 0 / 12%);
   --color-border-control: rgb(0 0 0 / 24%);
 
-  /* Design tokens: Text（浅色下 tertiary 由 #a1a1aa 压深到 #71717a：
+  /* 设计令牌：文字（浅色下 tertiary 由 #a1a1aa 压深到 #71717a：
      #a1a1aa 在白底仅 2.56:1，低于正文 4.5:1；#71717a 为 4.83:1，是可达下限） */
   --color-text: rgb(9 9 11);
   --color-text-secondary: rgb(82 82 91);
   --color-text-tertiary: rgb(113 113 122);
   --color-text-inverse: rgb(250 250 250);
 
-  /* Design tokens: Accent */
+  /* 设计令牌：强调色 */
   --color-accent: rgb(24 24 27);
   --color-accent-hover: rgb(39 39 42);
   --color-accent-text: rgb(250 250 250);
@@ -188,7 +188,7 @@ select:not(.lg-select):focus-visible,
   scroll-margin-block: 88px 24px;
 }
 
-/* ===== Accent themes（用户可选主题色）===== */
+/* ===== 主题色（用户可选）===== */
 /* 重映射 Tailwind 的 blue/sky 色阶变量：全应用所有 blue/sky 工具类随 data-accent 即时切换，
    组件零改动。默认 blue 不需要覆盖。 */
 [data-accent='indigo'] {
@@ -692,7 +692,7 @@ body,
   }
 }
 
-/* Liquid glass shimmer — animated light streak across surfaces */
+/* 液态玻璃微光 —— 扫过表面的动态光带 */
 @keyframes glass-shimmer {
   0% {
     transform: translateX(-100%) rotate(25deg);
@@ -747,7 +747,7 @@ body,
 
 /* ===== Micro-interactions ===== */
 
-/* Buttons: subtle hover lift + press down */
+/* 按钮：悬停轻微抬起 + 按下下沉 */
 .btn-bounce {
   transition:
     transform 0.15s ease,
@@ -762,7 +762,7 @@ body,
   box-shadow: none;
 }
 
-/* Nav tab indicator animation */
+/* 导航标签指示条动画 */
 .tab-active {
   position: relative;
 }
@@ -778,7 +778,7 @@ body,
   animation: scaleIn 0.2s ease-out;
 }
 
-/* Hover card lift effect */
+/* 卡片悬停抬起效果 */
 .card-hover {
   transition:
     transform 0.2s ease,
@@ -789,7 +789,7 @@ body,
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-/* Settings icon spin on hover */
+/* 设置图标悬停旋转 */
 .settings-spin {
   transition: transform 0.4s ease;
 }
@@ -797,12 +797,12 @@ body,
   transform: rotate(90deg);
 }
 
-/* Smooth page transition wrapper */
+/* 平滑页面过渡包裹层 */
 .page-enter {
   animation: slideUp 0.3s ease-out both;
 }
 
-/* Confetti particle */
+/* 彩纸碎片粒子 */
 .confetti-particle {
   position: absolute;
   width: 6px;
@@ -812,12 +812,12 @@ body,
   pointer-events: none;
 }
 
-/* Streak fire glow */
+/* 连胜火焰光效 */
 .streak-glow {
   text-shadow: 0 0 8px rgba(234, 88, 12, 0.4);
 }
 
-/* Stat card: 与 glisse Glass / 左侧菜单同一材质 */
+/* 统计卡片：与 glisse Glass / 左侧菜单同一材质 */
 .stat-card {
   position: relative;
   overflow: hidden;
@@ -863,9 +863,9 @@ body,
     inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
-/* ===== GitHub-style Markdown (ArticleReader) ===== */
+/* ===== GitHub 风格 Markdown（ArticleReader）===== */
 
-/* ── Container ── */
+/* ── 容器 ── */
 .github-markdown-body {
   font-family: var(--font-sans);
   font-size: 14px;
@@ -874,7 +874,7 @@ body,
   word-wrap: break-word;
 }
 
-/* ── Headings with bottom border ── */
+/* ── 带下边框的标题 ── */
 .github-heading {
   position: relative;
   padding-bottom: 0.3em;
@@ -905,7 +905,7 @@ body,
   color: var(--color-text-tertiary);
 }
 
-/* Anchor link on hover */
+/* 悬停时的锚点链接 */
 .github-anchor {
   margin-left: 0.4em;
   opacity: 0;
@@ -925,7 +925,7 @@ body,
   height: 0.8em;
 }
 
-/* ── Code Blocks (GitHub style) ── */
+/* ── 代码块（GitHub 风格）── */
 .github-code-block {
   margin: 1em 0;
   border-radius: var(--radius-md);
@@ -992,7 +992,7 @@ body,
   line-height: 1.45;
 }
 
-/* ── Inline Code ── */
+/* ── 行内代码 ── */
 .github-inline-code {
   padding: 0.2em 0.4em;
   margin: 0;
@@ -1006,7 +1006,7 @@ body,
   background: rgba(110, 118, 129, 0.4);
 }
 
-/* ── Tables (GitHub style) ── */
+/* ── 表格（GitHub 风格）── */
 .github-table-wrapper {
   overflow-x: auto;
   margin: 1em 0;
@@ -1052,7 +1052,7 @@ body,
   background: rgba(255, 255, 255, 0.04);
 }
 
-/* ── Blockquotes (GitHub style) ── */
+/* ── 引用块（GitHub 风格）── */
 .github-blockquote {
   margin: 1em 0;
   padding: 12px 16px;
@@ -1072,7 +1072,7 @@ body,
   margin-top: 0.5em;
 }
 
-/* ── Links (GitHub style) ── */
+/* ── 链接（GitHub 风格）── */
 .github-link {
   color: #0969da;
   text-decoration: none;
@@ -1093,7 +1093,7 @@ body,
   display: inline;
 }
 
-/* ── Images (GitHub style) ── */
+/* ── 图片（GitHub 风格）── */
 .github-image {
   max-width: 100%;
   height: auto;
@@ -1105,7 +1105,7 @@ body,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-/* ── Horizontal Rules (GitHub style) ── */
+/* ── 分割线（GitHub 风格）── */
 .github-hr {
   height: 4px;
   padding: 0;
@@ -1115,7 +1115,7 @@ body,
   border-radius: 2px;
 }
 
-/* ── Mermaid Diagrams ── */
+/* ── Mermaid 图表 ── */
 .github-mermaid {
   margin: 1em 0;
   padding: 16px;
@@ -1130,7 +1130,7 @@ body,
   height: auto;
 }
 
-/* ── Lists (GitHub style) ── */
+/* ── 列表（GitHub 风格）── */
 .github-list {
   padding-left: 2em;
   margin: 1em 0;
@@ -1150,7 +1150,7 @@ body,
   margin: 0.25em 0;
 }
 
-/* ── Task List Checkboxes (GitHub style) ── */
+/* ── 任务列表复选框（GitHub 风格）── */
 /* 复选框尺寸随全站控件基线派生（基线 32px → 16px 方框） */
 .github-task-checkbox {
   appearance: none;
@@ -1187,12 +1187,12 @@ body,
   transform: rotate(45deg);
 }
 
-/* ── Paragraphs & Spacing ── */
+/* ── 段落与间距 ── */
 .github-markdown-body > p {
   margin: 0 0 1em;
 }
 
-/* ── Strong / Emphasis ── */
+/* ── 粗体 / 强调 ── */
 .github-markdown-body strong {
   font-weight: 600;
   color: var(--color-text);
@@ -1201,7 +1201,7 @@ body,
   font-style: italic;
 }
 
-/* ── Definition Lists ── */
+/* ── 定义列表 ── */
 .github-markdown-body dl {
   padding: 0;
   margin: 1em 0;
@@ -1215,7 +1215,7 @@ body,
   padding: 0 0 0 0;
 }
 
-/* ── Keyboard Input ── */
+/* ── 键盘输入 ── */
 .github-markdown-body kbd {
   display: inline-block;
   padding: 3px 5px;
@@ -1230,12 +1230,12 @@ body,
   box-shadow: inset 0 -1px 0 var(--color-border);
 }
 
-/* ── Strikethrough ── */
+/* ── 删除线 ── */
 .github-markdown-body del {
   color: var(--color-text-tertiary);
 }
 
-/* ===== Hide scrollbar but allow scrolling ===== */
+/* ===== 隐藏滚动条但保留滚动 ===== */
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -1252,10 +1252,10 @@ body,
   scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
 }
 
-/* ===== Component Tokens ===== */
+/* ===== 组件令牌 ===== */
 
-/* Card: liquid glass surface. Built-in radius keeps legacy
-   usages that omit a Tailwind rounded-* utility rounded. */
+/* 卡片：液态玻璃表面。内置圆角，让未写 Tailwind rounded-* 工具类的
+   旧用例也保持圆角。 */
 .surface-card {
   position: relative;
   overflow: hidden;
@@ -1271,7 +1271,7 @@ body,
   /* glisse 表面阴影：内描边 + 一片轻投影，不再自绘高光层 */
   box-shadow: 0 1px 3px var(--lg-drop, var(--glass-shadow));
 }
-/* Calendar: iOS 27 Liquid Glass。
+/* 日历：iOS 27 液态玻璃。
    iOS 27 的液态玻璃强调「折射更均匀、对比度更高、层次更立体」，不是把底层
    灰色 Mica 直接透出来，也不是给容器描一圈彩虹。做法：容器一层浅冷色渐变
    玻璃底 + 单处 blur；日期格是内部独立的小玻璃片，靠留白和柔和边缘区分。
@@ -1472,7 +1472,7 @@ body,
     0 12px 24px rgb(0 0 0 / 6%);
 }
 
-/* Popover material: 弹层专用，比 surface-elevated 更不透明，避免下层内容透出干扰阅读 */
+/* 弹出层材质：弹层专用，比 surface-elevated 更不透明，避免下层内容透出干扰阅读 */
 .popover-material {
   background: rgb(255 255 255 / 0.86);
   border: 1px solid var(--color-border);
@@ -1513,7 +1513,7 @@ body,
   text-overflow: ellipsis;
 }
 
-/* Input: liquid glass field */
+/* 输入框：液态玻璃字段 */
 .surface-input {
   position: relative;
   overflow: hidden;
@@ -1594,7 +1594,8 @@ body,
   --worklog-action-gap: 8px;
   --worklog-action-inset: 4px;
   --worklog-reserve: calc(
-    var(--worklog-action-size) * 2 + var(--worklog-action-gap) + var(--worklog-action-inset) * 2 + 10px
+    var(--worklog-action-size) * 2 + var(--worklog-action-gap) + var(--worklog-action-inset) * 2 +
+      10px
   );
 }
 
@@ -1647,7 +1648,7 @@ body,
   }
 }
 
-/* Active/focused glass border — rotating gradient */
+/* 激活 / 聚焦的玻璃边框 —— 旋转渐变 */
 .glass-border-active {
   position: relative;
   z-index: 0;
@@ -1683,13 +1684,13 @@ body,
   }
 }
 
-/* Inset: recessed areas like code blocks, result panels */
+/* Inset：内凹区域，如代码块、结果面板 */
 .surface-inset {
   background: var(--color-surface-inset);
   border-radius: var(--radius-md);
 }
 
-/* Mica: persistent frosted panels (legacy support) */
+/* Mica：常驻毛玻璃面板（旧版兼容） */
 .bg-mica {
   background-color: rgb(249 251 253 / 0.86);
   border: 1px solid rgb(225 230 234 / 0.6);
@@ -1699,7 +1700,7 @@ body,
   border-color: rgb(255 255 255 / 0.06);
 }
 
-/* Reveal border: Fluent hover highlight */
+/* Reveal 边框：Fluent 悬停高亮 */
 .reveal-border {
   position: relative;
 }
@@ -1720,7 +1721,7 @@ body,
   border-color: rgb(255 255 255 / 0.15);
 }
 
-/* Streaming report: live emerald border glow */
+/* 流式报告：实时翡翠绿边框辉光 */
 @keyframes stream-border {
   0%,
   100% {
@@ -1736,7 +1737,7 @@ body,
   animation: stream-border 2.2s ease-in-out infinite;
 }
 
-/* Subtle divider (Fluent layer stroke) */
+/* 细分隔线（Fluent 层描边） */
 .divider-fluent {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgb(0 0 0 / 8%), transparent);
@@ -1754,7 +1755,7 @@ body,
   display: none;
 }
 
-/* ===== Modern CSS: @property for animated custom properties ===== */
+/* ===== 现代 CSS：用 @property 实现可动画自定义属性 ===== */
 @property --gradient-angle {
   syntax: '<angle>';
   initial-value: 0deg;
@@ -1816,7 +1817,7 @@ html.theme-reveal::view-transition-image-pair(root) {
   }
 }
 
-/* ===== Modern CSS: Scroll-driven progress bar ===== */
+/* ===== 现代 CSS：滚动驱动的进度条 ===== */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -1849,7 +1850,7 @@ html.theme-reveal::view-transition-image-pair(root) {
   }
 }
 
-/* ===== Modern CSS: Container Queries for dashboard cards ===== */
+/* ===== 现代 CSS：仪表盘卡片的容器查询 ===== */
 .dashboard-grid {
   container-type: inline-size;
   container-name: dashboard;
@@ -1867,8 +1868,8 @@ html.theme-reveal::view-transition-image-pair(root) {
   }
 }
 
-/* ===== Modern CSS: :has() parent state styling ===== */
-/* Form groups that highlight based on child state */
+/* ===== 现代 CSS：用 :has() 做父级状态样式 ===== */
+/* 根据子元素状态高亮的表单组 */
 .form-group:has(:focus-visible) {
   border-color: var(--color-blue-500, #3b82f6);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
@@ -1881,7 +1882,7 @@ html.theme-reveal::view-transition-image-pair(root) {
 
 /* 卡片内控件聚焦时不再给整卡套蓝色光晕——焦点环交给控件自身（glisse --lg-ring） */
 
-/* ===== Modern CSS: Rotating gradient border via @property ===== */
+/* ===== 现代 CSS：用 @property 实现旋转渐变边框 ===== */
 .animated-gradient-border {
   --gradient-angle: 0deg;
   position: relative;
@@ -1924,7 +1925,7 @@ html.theme-reveal::view-transition-image-pair(root) {
   }
 }
 
-/* Fallback for browsers without @property support */
+/* 不支持 @property 的浏览器的兜底方案 */
 @supports not (animation-timeline: scroll()) {
   .scroll-progress {
     display: none;

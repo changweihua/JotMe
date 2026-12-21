@@ -86,7 +86,7 @@ function ensureInit(): boolean {
     );
     return true;
   } catch (err) {
-    log.warn('[battery] koffi/powrprof load failed:', err);
+    log.warn('[battery] koffi/powrprof 加载失败:', err);
     return false;
   }
 }
@@ -103,7 +103,7 @@ function ensurePowerStatusApi(): boolean {
     getSystemPowerStatus = kernel32.func('int GetSystemPowerStatus(void *lpSystemPowerStatus)');
     return true;
   } catch (err) {
-    log.warn('[battery] koffi/kernel32 load failed:', err);
+    log.warn('[battery] koffi/kernel32 加载失败:', err);
     return false;
   }
 }
@@ -121,7 +121,7 @@ export function readPowerSaving(): boolean | null {
     if (!getSystemPowerStatus(out)) return null;
     return (out.readUInt8(SPS_OFF_SYSTEM_STATUS_FLAG) & SPS_SYSTEM_STATUS_FLAG_BATTERY_SAVER) !== 0;
   } catch (err) {
-    log.warn('[battery] readPowerSaving failed:', err);
+    log.warn('[battery] readPowerSaving 读取失败:', err);
     return null;
   }
 }
@@ -165,7 +165,7 @@ export function readBatteryState(): {
     const powerSaving = readPowerSaving();
     return { acOnline, charging, percent, powerSaving };
   } catch (err) {
-    log.warn('[battery] readBatteryState failed:', err);
+    log.warn('[battery] readBatteryState 读取失败:', err);
     return null;
   }
 }

@@ -427,9 +427,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
       {/* 头部：左「年 月」标题 + 右侧今天与翻页（参考 Calendr 的紧凑单行标题） */}
       <div className="relative z-[1] px-4 pt-3.5 pb-1.5 shrink-0">
         <div className="flex h-[var(--app-ctl-h)] items-center justify-between gap-3">
-          <span className="text-lead font-semibold tracking-[-0.01em] text-text">
-            {monthTitle}
-          </span>
+          <span className="text-lead font-semibold tracking-[-0.01em] text-text">{monthTitle}</span>
           <div className="flex items-center gap-1">
             <Button variant="glass" onClick={goToday}>
               {t('cal.today')}

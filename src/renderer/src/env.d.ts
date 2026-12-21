@@ -136,6 +136,8 @@ interface ScreenshotOverlayApi {
     full?: boolean,
   ) => Promise<{ ok: boolean; file?: string; width?: number; height?: number; error?: string }>;
   cancel: () => Promise<boolean>;
+  /** 语言：浮层独立窗口无 window.api 桥，直查设置通道（app_language，可为 system） */
+  getLanguage: () => Promise<string | null>;
 }
 
 declare global {

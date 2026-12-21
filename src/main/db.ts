@@ -493,7 +493,7 @@ export function getStats(days = 30): {
   `)
     .all() as DailyStats[];
 
-  // Merge completed tasks per day
+  // 按天合并已完成任务数
   const taskDone = getDatabase()
     .prepare(`
     SELECT date(completed_at) as date, COUNT(*) as cnt
@@ -507,7 +507,7 @@ export function getStats(days = 30): {
   for (const d of daily) {
     d.task_completed = doneMap.get(d.date) || 0;
   }
-  // Add days that only have completed tasks but no logs
+  // 补上只有完成任务、没有日志的日期
   doneMap.forEach((cnt, date) => {
     if (!daily.find((d) => d.date === date)) {
       daily.push({ date, log_count: 0, task_completed: cnt });
@@ -531,7 +531,7 @@ export function getStats(days = 30): {
     }
   ).c;
 
-  // Calculate streak (consecutive days with logs ending today or yesterday)
+  // 计算连续天数（截至今天或昨天的连续有日志天数）
   let streak = 0;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -543,7 +543,7 @@ export function getStats(days = 30): {
     if (logDates.has(dateStr)) {
       streak++;
     } else if (i === 0) {
-      // Today has no logs yet, that's ok, check from yesterday
+      // 今天还没有日志，没关系，从昨天接着查
       continue;
     } else {
       break;
@@ -569,7 +569,7 @@ export interface WeeklyReport {
     meetings: number;
     topCategories: Array<{ category: string; count: number }>;
   }>;
-  highlights: string[]; // top 3 most productive days
+  highlights: string[]; // 活跃度最高的 3 天
 }
 
 export function generateWeeklyReport(startDate: string, endDate: string): WeeklyReport {
@@ -578,7 +578,7 @@ export function generateWeeklyReport(startDate: string, endDate: string): Weekly
   const events = getEventsByRange(startDate, endDate);
   const meetings = events.filter((e) => e.type === 'meeting');
 
-  // Group logs by date
+  // 按日期分组日志
   const logsByDate = new Map<string, WorkLog[]>();
   for (const log of logs) {
     const date = log.created_at.slice(0, 10);
@@ -587,7 +587,7 @@ export function generateWeeklyReport(startDate: string, endDate: string): Weekly
     logsByDate.set(date, arr);
   }
 
-  // Group completed tasks by date (within range)
+  // 按日期分组已完成任务（限日期范围内）
   const tasksDoneByDate = new Map<string, number>();
   for (const task of allTasks) {
     if (task.status === 'done' && task.completed_at) {
@@ -598,13 +598,13 @@ export function generateWeeklyReport(startDate: string, endDate: string): Weekly
     }
   }
 
-  // Group meetings by date
+  // 按日期分组会议
   const meetingsByDate = new Map<string, number>();
   for (const m of meetings) {
     meetingsByDate.set(m.event_date, (meetingsByDate.get(m.event_date) || 0) + 1);
   }
 
-  // Build daily breakdown across the full date range
+  // 在完整日期范围内构建每日明细
   const dailyBreakdown: WeeklyReport['dailyBreakdown'] = [];
   const start = new Date(startDate);
   const end = new Date(endDate);
@@ -642,7 +642,7 @@ export function generateWeeklyReport(startDate: string, endDate: string): Weekly
   const meetingsAttended = meetings.length;
   const activeDays = dailyBreakdown.filter((d) => d.logs + d.tasksDone + d.meetings > 0).length;
 
-  // Highlights: top 3 most productive days by total activities
+  // 亮点：按总活动量排前 3 的高效日期
   const highlights = [...dailyBreakdown]
     .map((d) => ({ date: d.date, count: d.logs + d.tasksDone + d.meetings }))
     .filter((d) => d.count > 0)
@@ -892,11 +892,25 @@ export function getFeedById(id: number): Feed | null {
   return (stmt.get(id) as Feed | undefined) ?? null;
 }
 
+/** feeds 表允许被更新的列白名单：键名会拼进 SQL，必须逐列校验以防注入与改列 */
+const FEED_UPDATABLE_COLUMNS = new Set<string>([
+  'url',
+  'title',
+  'description',
+  'site_url',
+  'favicon_url',
+  'category_id',
+  'refresh_interval',
+  'is_muted',
+  'last_fetched_at',
+]);
+
 export function updateFeed(
   id: number,
   updates: Partial<
     Pick<
       Feed,
+      | 'url'
       | 'title'
       | 'description'
       | 'site_url'
@@ -911,6 +925,8 @@ export function updateFeed(
   const fields: string[] = [];
   const values: unknown[] = [];
   for (const [key, value] of Object.entries(updates)) {
+    // 白名单外的键直接忽略（防御性兜底，schema 层已先行拦截）
+    if (!FEED_UPDATABLE_COLUMNS.has(key)) continue;
     fields.push(`${key} = ?`);
     values.push(value);
   }

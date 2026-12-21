@@ -101,7 +101,7 @@ function readCatColors(count = 5): string[] {
   }
 }
 
-// --- Droppable Column Wrapper ---
+// --- 可放置的列包裹组件 ---
 function DroppableColumn({ id, children }: { id: string; children: React.ReactNode }): ReactNode {
   const { setNodeRef, isOver } = useDroppable({ id });
 
@@ -115,7 +115,7 @@ function DroppableColumn({ id, children }: { id: string; children: React.ReactNo
   );
 }
 
-// --- Sortable Task Card ---
+// --- 可排序任务卡片 ---
 function getDueDateStatus(due: string | null): 'normal' | 'soon' | 'overdue' | null {
   if (!due) return null;
   const now = new Date();
@@ -132,7 +132,7 @@ function formatDue(due: string): string {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-// Portal date picker — renders outside dnd-kit transform context so native picker positions correctly
+// Portal 日期选择器 —— 渲染在 dnd-kit transform 上下文之外，使原生选择器正确定位
 function DatePickerPortal({
   anchorRect,
   defaultValue,
@@ -147,7 +147,7 @@ function DatePickerPortal({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Auto-open the native picker after mount
+    // 挂载后自动打开原生选择器
     requestAnimationFrame(() => inputRef.current?.showPicker?.());
   }, []);
 
@@ -161,7 +161,7 @@ function DatePickerPortal({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [onClose]);
 
-  // Position below the anchor button
+  // 定位在锚点按钮下方
   const top = anchorRect.bottom + 4;
   const left = anchorRect.left;
 
@@ -423,7 +423,7 @@ function SortableTaskCard({
   );
 }
 
-// --- Overlay Card (while dragging) ---
+// --- 拖拽时的覆盖卡片 ---
 function TaskCardOverlay({ task }: { task: Task }): ReactNode {
   return (
     <div className="p-3 surface-elevated rounded-[var(--radius-md)] shadow-lg rotate-2 scale-105">
@@ -432,7 +432,7 @@ function TaskCardOverlay({ task }: { task: Task }): ReactNode {
   );
 }
 
-// --- Complete Dialog ---
+// --- 完成对话框 ---
 function CompleteDialog({
   task,
   onConfirm,
@@ -493,13 +493,13 @@ function CompleteDialog({
         onChange={(e) => setLogContent(e.target.value)}
         onKeyDown={handleKeyDown}
         rows={3}
-          className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input resize-none"
+        className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:focus:ring-zinc-700 surface-input resize-none"
       />
     </Modal>
   );
 }
 
-// --- Main Kanban Page ---
+// --- 主看板页面 ---
 function KanbanPage(): ReactNode {
   const {
     tasks,
@@ -607,13 +607,13 @@ function KanbanPage(): ReactNode {
     const activeId = active.id as number;
     const overId = over.id;
 
-    // Determine which column the "over" element belongs to
+    // 判断 "over" 元素属于哪一列
     let overColumn: DroppableId | null = null;
     if (ALL_DROPPABLE_IDS.includes(overId as DroppableId)) {
-      // Dropped over a column container directly
+      // 直接落在列容器上
       overColumn = overId as DroppableId;
     } else {
-      // Dropped over a task — find that task's column
+      // 落在任务卡片上 —— 找到该任务所属的列
       overColumn = findTaskColumn(overId as number);
     }
 
@@ -625,7 +625,7 @@ function KanbanPage(): ReactNode {
     const activeTaskItem = localTasks.find((t) => t.id === activeId);
     if (!activeTaskItem || activeTaskItem.status === overColumn) return;
 
-    // Move task to new column optimistically
+    // 乐观更新：先把任务移动到新列
     setLocalTasks((prev) =>
       prev.map((t) => (t.id === activeId ? { ...t, status: overColumn! } : t)),
     );
@@ -635,7 +635,7 @@ function KanbanPage(): ReactNode {
     setActiveTask(null);
     const { active, over } = event;
     if (!over) {
-      // Cancelled drag — revert
+      // 拖拽被取消 —— 回滚
       setLocalTasks(tasks);
       return;
     }
@@ -644,7 +644,7 @@ function KanbanPage(): ReactNode {
     const task = localTasks.find((t) => t.id === activeId);
     if (!task) return;
 
-    // Determine target column
+    // 确定目标列
     let targetColumn: DroppableId = task.status as DroppableId;
     if (ALL_DROPPABLE_IDS.includes(over.id as DroppableId)) {
       targetColumn = over.id as DroppableId;
@@ -653,7 +653,7 @@ function KanbanPage(): ReactNode {
       if (overTask) targetColumn = overTask.status as DroppableId;
     }
 
-    // If moved to done, show complete dialog
+    // 若移动到"完成"，弹出完成对话框
     const originalTask = tasks.find((t) => t.id === activeId);
     if (targetColumn === 'done' && originalTask?.status !== 'done') {
       // 只弹出对话框，不触发彩纸屑
@@ -661,7 +661,7 @@ function KanbanPage(): ReactNode {
       return;
     }
 
-    // Reorder within the column
+    // 列内重新排序
     const columnTasks = localTasks
       .filter((t) => t.status === targetColumn)
       .sort((a, b) => a.position - b.position);
@@ -848,9 +848,9 @@ function KanbanPage(): ReactNode {
         )}
 
         <div className="flex gap-4 flex-1 min-h-0 overflow-hidden">
-          {/* Main Board Area */}
+          {/* 主看板区域 */}
           <div className="flex-1 min-w-0">
-            {/* Board */}
+            {/* 看板 */}
             <div className="grid grid-cols-3 gap-4">
               {COLUMNS.map((col) => {
                 const columnTasks = getColumnTasks(col.id);
@@ -977,7 +977,7 @@ function KanbanPage(): ReactNode {
             </div>
           </div>
 
-          {/* Draft Box Sidebar */}
+          {/* 草稿箱侧栏 */}
           <div
             className={`shrink-0 border-l border-[var(--color-border)] rounded-lg transition-all flex flex-col ${
               draftOpen ? 'w-56' : 'w-10'
@@ -986,10 +986,7 @@ function KanbanPage(): ReactNode {
             {!draftOpen && (
               <div className="flex flex-col items-center gap-1 pt-3">
                 <Archive className="w-4 h-4 text-text-tertiary" />
-                <span
-                  className="text-xs text-text-tertiary"
-                  style={{ writingMode: 'vertical-rl' }}
-                >
+                <span className="text-xs text-text-tertiary" style={{ writingMode: 'vertical-rl' }}>
                   {t('kanban.draftsCollapsed', { count: draftTasks.length })}
                 </span>
               </div>
@@ -1005,11 +1002,9 @@ function KanbanPage(): ReactNode {
                   </span>
                 </div>
 
-                <p className="text-xs text-text-tertiary px-3 py-2">
-                  {t('kanban.draftHelp')}
-                </p>
+                <p className="text-xs text-text-tertiary px-3 py-2">{t('kanban.draftHelp')}</p>
 
-                {/* Draft Input */}
+                {/* 草稿输入框 */}
                 <div className="px-3 pb-3">
                   <div className="flex gap-1">
                     <Input
@@ -1028,7 +1023,7 @@ function KanbanPage(): ReactNode {
                   </div>
                 </div>
 
-                {/* Draft List */}
+                {/* 草稿列表 */}
                 <SortableContext
                   items={draftTasks.map((t) => t.id)}
                   strategy={verticalListSortingStrategy}
@@ -1060,7 +1055,7 @@ function KanbanPage(): ReactNode {
 
       <DragOverlay>{activeTask ? <TaskCardOverlay task={activeTask} /> : null}</DragOverlay>
 
-      {/* Complete Dialog */}
+      {/* 完成对话框 */}
       {pendingComplete && (
         <CompleteDialog
           task={pendingComplete}

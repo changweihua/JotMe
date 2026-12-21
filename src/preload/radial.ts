@@ -4,14 +4,14 @@ import { ACCENT_CHANGED_CHANNEL, HW_STATS_CHANNEL, type HwStats } from '../share
 contextBridge.exposeInMainWorld('radialApi', {
   // ── 状态监听（main → renderer） ──
   onState: (cb: (info: { expanded: boolean }) => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, info: unknown) => cb(info as any);
+    const handler = (_event: Electron.IpcRendererEvent, info: Parameters<typeof cb>[0]) => cb(info);
     ipcRenderer.on('radial:state', handler);
     return () => {
       ipcRenderer.removeListener('radial:state', handler);
     };
   },
   onCursor: (cb: (info: { x: number; y: number; dist: number; isOverCenter: boolean }) => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, pos: unknown) => cb(pos as any);
+    const handler = (_event: Electron.IpcRendererEvent, pos: Parameters<typeof cb>[0]) => cb(pos);
     ipcRenderer.on('radial:cursor', handler);
     return () => {
       ipcRenderer.removeListener('radial:cursor', handler);

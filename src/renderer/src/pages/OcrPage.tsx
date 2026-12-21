@@ -8,6 +8,7 @@ import {
 } from '../hooks/useOCRModel';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useI18n } from '../stores/languageStore';
+import { isAbortError } from '../lib/abortError';
 import {
   ScanText,
   Download,
@@ -26,7 +27,8 @@ import { Tooltip } from '../components/common/Tooltip';
 import { announce } from '../components/common/LiveRegion';
 import { Button, Combobox, Progress, Spinner } from 'glisse';
 
-const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
+// WebGPU 属于实验性 API，DOM lib 未声明 Navigator.gpu，按可选属性收窄后再判断
+const IS_WEBGPU_AVAILABLE = !!(navigator as Navigator & { gpu?: unknown }).gpu;
 
 // ---------- 左侧：模型面板 ----------
 function ModelPanel({
@@ -334,6 +336,8 @@ function OcrPageContent() {
         /* usage 记录失败不影响主流程 */
       }
     } catch (err) {
+      // 取消/卸载导致的中断不是失败：跳过提示与失败埋点
+      if (isAbortError(err)) return;
       setOcrResult(t('ocr.failed', { msg: (err as Error).message }));
       announce(t('ocr.failed', { msg: (err as Error).message }), 'assertive');
       try {

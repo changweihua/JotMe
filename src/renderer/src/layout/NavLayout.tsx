@@ -47,7 +47,7 @@ export default function NavLayout() {
   const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Collapsed state, persisted in localStorage
+  // 折叠状态，持久化到 localStorage
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) === 'true';
@@ -56,7 +56,7 @@ export default function NavLayout() {
     }
   });
 
-  // Track whether user has manually toggled — suppresses auto-resize after manual action
+  // 记录用户是否手动切换过 —— 手动操作后抑制自动调整大小
   const userToggledRef = useRef(false);
 
   // 响应式自动收起/展开：小屏幕（<768px）自动收起，大屏幕（≥768px）自动展开
@@ -77,12 +77,12 @@ export default function NavLayout() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Persist collapsed state
+  // 持久化折叠状态
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, String(collapsed));
     } catch {
-      // ignore
+      // 忽略
     }
   }, [collapsed]);
 
@@ -145,7 +145,7 @@ export default function NavLayout() {
     setCollapsed(!open);
   }, []);
 
-  // ---- Navigation sections（来自 config/navigation 单一数据源）----
+  // ---- 导航分区（来自 config/navigation 单一数据源）----
   const sections: NavSectionConfig[] = NAV_SECTIONS;
 
   const isActive = (path: string) =>
@@ -170,7 +170,7 @@ export default function NavLayout() {
         style={{ minHeight: 0 }}
       >
         <Sidebar collapsible="icon" className="select-none">
-          {/* -- Top: brand + trigger -- */}
+          {/* -- 顶部：品牌 + 触发按钮 -- */}
           <SidebarHeader>
             <div className="flex items-center justify-between gap-2">
               {!collapsed && (
@@ -229,7 +229,7 @@ export default function NavLayout() {
             </SidebarContent>
           </ScrollArea>
 
-          {/* -- Footer: settings -- */}
+          {/* -- 底部：设置 -- */}
           <SidebarFooter className="border-t border-[var(--color-border)]">
             <SidebarMenu>
               <SidebarMenuItem>
@@ -255,7 +255,7 @@ export default function NavLayout() {
               </ErrorBoundary>
             </div>
 
-            {/* Scroll-to-top button */}
+            {/* 回到顶部按钮 */}
             <ScrollToTopButton scrollRef={scrollRef} />
           </ScrollArea>
         </SidebarInset>

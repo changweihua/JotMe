@@ -18,7 +18,7 @@ import {
 } from './db';
 import log from 'electron-log/main';
 
-/** Max items to collect from a feed (prevents memory blowup on huge feeds). */
+/** 单个订阅最多收集的条目数（防止超大 feed 导致内存暴涨） */
 const MAX_ITEMS = 500;
 
 type FeedItem = {
@@ -32,9 +32,14 @@ type FeedItem = {
 };
 
 /**
- * Stream-parse an XML/Atom/RSS feed using feedparser.
- * Collects at most `MAX_ITEMS` items, then destroys the stream
- * so we never need to load the entire XML DOM into memory.
+ * feedparser 条目：其类型未声明 content:encoded 字段（库类型缺口），
+ * 实际由 feedparser 解析后挂在条目上，这里补一个最小局部类型
+ */
+type FeedParserItemWithEncoded = FeedParser.Item & { 'content:encoded'?: string };
+
+/**
+ * 用 feedparser 以流式方式解析 XML/Atom/RSS feed。
+ * 最多收集 `MAX_ITEMS` 条后即销毁流，避免把整个 XML DOM 加载进内存。
  */
 function streamParseFeed(
   stream: Readable,
@@ -64,8 +69,8 @@ function streamParseFeed(
         title: item.title ?? 'Untitled',
         url: item.link ?? null,
         author: item.author ?? null,
-        // feedparser merges content:encoded into summary when present
-        content: (item as any)['content:encoded'] ?? item.description ?? null,
+        // feedparser 在存在 content:encoded 时会把它合并进 summary
+        content: (item as FeedParserItemWithEncoded)['content:encoded'] ?? item.description ?? null,
         summary: item.summary ?? item.description ?? null,
         publishedAt: item.pubdate
           ? new Date(item.pubdate).toISOString()
@@ -88,12 +93,12 @@ function streamParseFeed(
       });
     });
 
-    // Pipe the fetched response body through feedparser
+    // 把抓取到的响应体以管道方式喂给 feedparser
     stream.pipe(fp);
   });
 }
 
-/** Strip YAML frontmatter (--- ... ---) from markdown content. */
+/** 去除 markdown 内容开头的 YAML frontmatter（--- ... ---）。 */
 function stripFrontmatter(raw: string | null): string | null {
   if (!raw) return raw;
   const trimmed = raw.trimStart();
@@ -103,23 +108,51 @@ function stripFrontmatter(raw: string | null): string | null {
   return trimmed.slice(end + 3).trimStart();
 }
 
-/** Coerce any value to string|null. Feedsmith may return objects like { type, value }. */
+/** 把任意值收敛为 string|null。feedsmith 可能返回 { type, value } 这类对象。 */
 function toStr(v: unknown): string | null {
   if (v === null || v === undefined) return null;
   if (typeof v === 'string') return v;
   if (typeof v === 'number' || typeof v === 'boolean') return String(v);
   if (typeof v === 'object') {
-    // feedsmith wraps some fields: { type: 'html', value: '...' }
+    // feedsmith 会包装部分字段：{ type: 'html', value: '...' }
     const obj = v as Record<string, unknown>;
     if ('value' in obj && typeof obj.value === 'string') return obj.value;
     if ('_text' in obj && typeof obj._text === 'string') return obj._text;
-    // content:encoded may be { encoded: '...' }
+    // content:encoded 可能是 { encoded: '...' }
     if ('encoded' in obj && typeof obj.encoded === 'string') return obj.encoded;
-    // Atom content may be { _: '...' } or similar
+    // Atom content 可能是 { _: '...' } 之类结构
     if ('_' in obj && typeof obj._ === 'string') return obj._;
     return null;
   }
   return String(v);
+}
+
+/**
+ * feedsmith 各格式（RSS/Atom/JSON Feed/RDF）条目的宽松结构：
+ * 同名字段在不同格式下类型不一致（如 link 可能是 { href } 或其数组、
+ * author 可能是 { name } 或字符串），这里按实际读取方式放宽为 unknown，
+ * 读取结果统一交给 toStr 收敛为 string|null
+ */
+interface LooseFeedEntry {
+  id?: unknown;
+  guid?: unknown;
+  title?: unknown;
+  url?: unknown;
+  external_url?: unknown;
+  link?: { href?: unknown } | Array<{ href?: unknown }>;
+  author?: { name?: unknown };
+  creator?: unknown;
+  content?: { value?: unknown };
+  content_html?: unknown;
+  summary?: { value?: unknown };
+  description?: unknown;
+  'content:encoded'?: unknown;
+  published?: unknown;
+  updated?: unknown;
+  date?: unknown;
+  pubDate?: unknown;
+  date_published?: unknown;
+  date_modified?: unknown;
 }
 
 // feedsmith v3：parseFeed 返回 AnyFeed<string>（TDate 默认 string），
@@ -128,7 +161,11 @@ function domParseItems(parsed: AnyFeed<string>): FeedItem[] {
   const { format, feed } = parsed;
   const items: FeedItem[] = [];
 
-  for (const item of (feed as any).items ?? []) {
+  // feedsmith 的联合类型中 Atom 用 entries 而非 items，没有统一的 items 字段（库类型缺口）；
+  // 断言目标额外声明共有字段 title，是为了避免全可选目标触发 TS 弱类型检查
+  const looseFeed = feed as { title?: unknown; items?: unknown[] };
+
+  for (const item of looseFeed.items ?? []) {
     let guid: string | null = null;
     let title = 'Untitled';
     let url: string | null = null;
@@ -138,7 +175,7 @@ function domParseItems(parsed: AnyFeed<string>): FeedItem[] {
     let publishedAt: string | null = null;
 
     if (format === 'atom') {
-      const entry = item as any;
+      const entry = item as LooseFeedEntry;
       guid = toStr(entry.id);
       title = toStr(entry.title) ?? 'Untitled';
       const link = Array.isArray(entry.link) ? entry.link[0] : entry.link;
@@ -148,7 +185,7 @@ function domParseItems(parsed: AnyFeed<string>): FeedItem[] {
       summary = toStr(entry.summary?.value ?? entry.summary);
       publishedAt = toStr(entry.published ?? entry.updated);
     } else if (format === 'json') {
-      const entry = item as any;
+      const entry = item as LooseFeedEntry;
       guid = toStr(entry.id);
       title = toStr(entry.title) ?? 'Untitled';
       url = toStr(entry.url ?? entry.external_url);
@@ -158,7 +195,7 @@ function domParseItems(parsed: AnyFeed<string>): FeedItem[] {
       publishedAt = toStr(entry.date_published ?? entry.date_modified);
     } else {
       // RSS / RDF
-      const entry = item as any;
+      const entry = item as LooseFeedEntry;
       guid = toStr(entry.guid ?? entry.id ?? entry.link);
       title = toStr(entry.title) ?? 'Untitled';
       url = toStr(entry.link);
@@ -209,10 +246,10 @@ export async function fetchAndParseFeed(url: string): Promise<{
     const isJson =
       contentType.includes('json') || url.endsWith('.json') || url.endsWith('.jsonfeed');
 
-    // Buffer the response text and parse with feedsmith (DOM-based parser).
-    // feedparser's streaming pipe has compatibility issues with Web Streams
-    // and Node.js streams (stream.push() after EOF). feedsmith handles all
-    // formats (RSS, Atom, JSON Feed) reliably in a single code path.
+    // 把响应文本缓冲下来，再用 feedsmith（基于 DOM 的解析器）解析。
+    // feedparser 的流式管道在 Web Streams 与 Node.js streams 之间存在兼容问题
+    // （stream.push() 在 EOF 之后调用）。feedsmith 能在同一条代码路径里
+    // 可靠地处理所有格式（RSS、Atom、JSON Feed）。
     const text = await res.text();
     if (isJson) {
       const json = JSON.parse(text);
@@ -229,10 +266,17 @@ export async function fetchAndParseFeed(url: string): Promise<{
 
     const parsed = parseFeed(text);
     const items = domParseItems(parsed);
+    // RSS/RDF/JSON Feed 有 description 与 link，Atom 对应字段是 subtitle/links（库类型缺口，
+    // 联合类型无法直接访问共有字段），断言目标声明共有字段 title 以避免触发 TS 弱类型检查
+    const feedMeta = parsed.feed as {
+      title?: unknown;
+      description?: string;
+      link?: string;
+    };
     return {
       title: (parsed.feed.title as string) ?? new URL(url).hostname,
-      description: (parsed.feed as any).description ?? null,
-      siteUrl: (parsed.feed as any).link ?? null,
+      description: feedMeta.description ?? null,
+      siteUrl: feedMeta.link ?? null,
       faviconUrl: null,
       items,
     };
@@ -243,7 +287,7 @@ export async function fetchAndParseFeed(url: string): Promise<{
 
 export async function subscribeFeed(url: string, categoryId?: number | null): Promise<Feed> {
   const existing = getFeedByUrl(url);
-  if (existing) throw new Error('Already subscribed');
+  if (existing) throw new Error('该订阅已存在');
 
   const info = await fetchAndParseFeed(url);
   const feed = addFeed(
@@ -272,7 +316,7 @@ export async function subscribeFeed(url: string, categoryId?: number | null): Pr
   }
 
   updateFeed(feed.id, { last_fetched_at: new Date().toISOString() });
-  log.info(`[RSS] Subscribed to "${info.title}" — ${imported} articles imported`);
+  log.info(`[RSS] 已订阅「${info.title}」，导入 ${imported} 篇文章`);
   return getFeedById(feed.id)!;
 }
 
@@ -280,7 +324,7 @@ export async function refreshFeed(
   feedId: number,
 ): Promise<{ newArticles: number; updated: number }> {
   const feed = getFeedById(feedId);
-  if (!feed) throw new Error('Feed not found');
+  if (!feed) throw new Error('未找到该订阅');
 
   const info = await fetchAndParseFeed(feed.url);
   let newArticles = 0;
@@ -320,7 +364,7 @@ export async function refreshAllFeeds(): Promise<
       const result = await refreshFeed(feed.id);
       results.push({ feedId: feed.id, result });
     } catch (e) {
-      log.warn(`[RSS] Failed to refresh feed ${feed.id}: ${e}`);
+      log.warn(`[RSS] 刷新订阅 ${feed.id} 失败: ${e}`);
     }
   }
   return results;
@@ -334,7 +378,7 @@ export function importOpmlData(xml: string): { feeds: Feed[]; categories: FeedCa
   function processOutlines(outlines: any[], parentId?: number) {
     for (const outline of outlines ?? []) {
       if (outline.xmlUrl || outline.xmlurl) {
-        // This is a feed
+        // 这是一个订阅源
         const feedUrl = outline.xmlUrl ?? outline.xmlurl;
         const existing = getFeedByUrl(feedUrl);
         if (!existing) {
@@ -350,11 +394,11 @@ export function importOpmlData(xml: string): { feeds: Feed[]; categories: FeedCa
             );
             importedFeeds.push(feed);
           } catch (e) {
-            log.warn(`[RSS] Failed to import feed ${feedUrl}: ${e}`);
+            log.warn(`[RSS] 导入订阅失败 ${feedUrl}: ${e}`);
           }
         }
       } else if (outline.outlines?.length) {
-        // This is a category
+        // 这是一个分类
         const cat = addFeedCategory(outline.title ?? outline.text ?? 'Untitled');
         importedCategories.push(cat);
         processOutlines(outline.outlines, cat.id);

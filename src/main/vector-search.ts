@@ -108,12 +108,12 @@ function getActiveEmbeddingConfig(): EmbeddingConfig | null {
     if (!active || !active.baseURL || !active.model) return null;
     return {
       id: active.id,
-      provider: (active as any).provider || 'embedding',
+      provider: active.provider || 'embedding',
       baseURL: active.baseURL,
       model: active.model,
       token: active.token,
       dimension: active.dimension,
-      quotaGroup: (active as any).quotaGroup || '',
+      quotaGroup: active.quotaGroup || '',
     };
   } catch {
     return null;

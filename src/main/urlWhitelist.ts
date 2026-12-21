@@ -1,9 +1,9 @@
 import { URL } from 'url';
 import log from 'electron-log/main';
 
-// Allowed domains for shell.openExternal.
-// Subdomains are automatically included (e.g. 'docs.github.com' matches 'github.com').
-// To add a new domain, simply append it to this array.
+// shell.openExternal 允许打开的域名白名单。
+// 子域名自动包含在内（例如 'docs.github.com' 匹配 'github.com'）。
+// 新增域名时直接追加到该数组即可。
 const ALLOWED_DOMAINS: readonly string[] = [
   'github.com',
   'github.io',
@@ -27,15 +27,15 @@ const ALLOWED_DOMAINS: readonly string[] = [
 const ALLOWED_PROTOCOLS: readonly string[] = ['https:', 'http:', 'mailto:'];
 
 /**
- * Check whether a URL is allowed to be opened externally.
+ * 判断一个 URL 是否允许被外部打开。
  *
- * Validation rules:
- * 1. Must be a parseable URL.
- * 2. Protocol must be https:, http:, or mailto:.
- * 3. Hostname must match (or be a subdomain of) an entry in ALLOWED_DOMAINS.
+ * 校验规则：
+ * 1. 必须是可解析的 URL。
+ * 2. 协议必须是 https:、http: 或 mailto:。
+ * 3. 主机名必须与 ALLOWED_DOMAINS 中的某项相等（或为其子域名）。
  *
- * @param urlString  The URL string to validate.
- * @returns `true` if the URL passes all checks, `false` otherwise.
+ * @param urlString 待校验的 URL 字符串。
+ * @returns 通过全部校验返回 `true`，否则返回 `false`。
  */
 export function isUrlAllowed(urlString: string): boolean {
   if (!urlString || typeof urlString !== 'string') {
@@ -45,31 +45,31 @@ export function isUrlAllowed(urlString: string): boolean {
   try {
     const url = new URL(urlString);
 
-    // Protocol check
+    // 协议校验
     if (!ALLOWED_PROTOCOLS.includes(url.protocol)) {
       return false;
     }
 
-    // Domain whitelist check (case-insensitive, supports subdomains)
+    // 域名白名单校验（不区分大小写，支持子域名）
     const hostname = url.hostname.toLowerCase();
     return ALLOWED_DOMAINS.some((domain) => hostname === domain || hostname.endsWith('.' + domain));
   } catch {
-    // Malformed / unparseable URL
+    // 格式错误 / 无法解析的 URL
     return false;
   }
 }
 
 /**
- * Safe wrapper around shell.openExternal.
- * Validates the URL against the whitelist before opening.
- * Logs a warning and returns false if the URL is blocked.
+ * shell.openExternal 的安全封装。
+ * 打开前先按白名单校验 URL。
+ * 若 URL 被拦截，则记录警告并返回 false。
  */
 export async function safeOpenExternal(
   url: string,
   shellModule: typeof import('electron').shell,
 ): Promise<boolean> {
   if (!isUrlAllowed(url)) {
-    log.warn(`[Security] Blocked openExternal for non-whitelisted URL: ${url}`);
+    log.warn(`[Security] 已拦截非白名单 URL 的 openExternal 调用: ${url}`);
     return false;
   }
   await shellModule.openExternal(url);

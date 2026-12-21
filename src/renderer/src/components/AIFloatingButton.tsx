@@ -125,7 +125,7 @@ function computeAvoidOffset(pos: { bottom: number; right: number }, other: DOMRe
   return pool[0].off;
 }
 
-/** Load saved position from localStorage, clamped to viewport */
+/** 从 localStorage 读取保存的位置，夹取到视口内 */
 function loadSavedPosition(): { bottom: number; right: number } | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -176,7 +176,7 @@ export default function AIFloatingButton() {
       : false,
   );
 
-  // ── Drag state ──
+  // ── 拖拽状态 ──
   const [position, setPosition] = useState<{ bottom: number; right: number }>(
     () => loadSavedPosition() || { bottom: GAP + 80, right: GAP },
   );
@@ -235,7 +235,7 @@ export default function AIFloatingButton() {
     settleRafRef.current = requestAnimationFrame(tick);
   }, [recomputeAvoidance]);
 
-  // ── Pop animation key — forces re-mount to trigger entrance animation ──
+  // ── 弹出动效键 —— 强制重新挂载以触发入场动画 ──
   const [popKey, setPopKey] = useState(0);
   const prevOpenRef = useRef(open);
   useEffect(() => {
@@ -278,7 +278,7 @@ export default function AIFloatingButton() {
     };
   }, [isMobile, scheduleAvoidance]);
 
-  // ── Drag handlers ──
+  // ── 拖拽处理 ──
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       if (e.button !== 0) return;
@@ -332,7 +332,9 @@ export default function AIFloatingButton() {
         // 只持久化用户位置（= 松手时看到的位置）
         localStorage.setItem(STORAGE_KEY, JSON.stringify(positionRef.current));
       } catch {
-        /* ignore */
+        {
+          /* 忽略 */
+        }
       }
       setTimeout(() => setIsDragging(false), 50);
     }
@@ -562,7 +564,7 @@ export default function AIFloatingButton() {
           )}
         </AnimatePresence>
 
-        {/* Glass tooltip */}
+        {/* 玻璃提示气泡 */}
         <AnimatePresence>
           {hovered && !open && !isDragging && (
             <motion.div

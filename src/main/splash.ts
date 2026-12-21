@@ -1,9 +1,10 @@
 /**
  * 启动窗口模块：Splash Screen 创建与生命周期
  */
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, shell } from 'electron';
 import { join } from 'path';
 import log from 'electron-log/main';
+import { safeOpenExternal } from './urlWhitelist';
 
 const MIN_SPLASH_DISPLAY = 1500;
 const MAX_SPLASH_DISPLAY = 5000;
@@ -45,6 +46,17 @@ export function createSplashWindow(): void {
       allowRunningInsecureContent: false,
       preload: join(__dirname, '../preload/splash.js'),
     },
+  });
+
+  // ── 导航锁：启动页只允许本地 file: 加载，防止被劫持跳转 ──
+  splashWindow.webContents.setWindowOpenHandler((details) => {
+    void safeOpenExternal(details.url, shell);
+    return { action: 'deny' as const };
+  });
+  splashWindow.webContents.on('will-navigate', (event, url) => {
+    if (url.startsWith('file:')) return;
+    event.preventDefault();
+    if (/^https?:/.test(url)) void safeOpenExternal(url, shell);
   });
 
   log.info('[Splash] ✅ 窗口已创建');

@@ -87,12 +87,30 @@ contextBridge.exposeInMainWorld('screenshotOverlayApi', {
   up: (gx: number, gy: number) => ipcRenderer.send('screenshot:up', { gx, gy }),
   dblClick: (gx: number, gy: number) => ipcRenderer.send('screenshot:dblclick', { gx, gy }),
   // crop 的 rect 同样为绝对全局 DIP（主进程入口归一化为 union 本地坐标）
-  crop: (rect: CropRect, action?: 'copy' | 'save' | 'both', full?: boolean) =>
-    ipcRenderer.invoke(
+  // 主进程 guardedHandle 返回双层 IpcResult：外层是通道级结果，内层才是 cropScreenshot 的业务结果。
+  // 此处必须解包，否则渲染层读到的恒为外层 ok:true，裁剪失败会被误报为成功。
+  crop: async (
+    rect: CropRect,
+    action?: 'copy' | 'save' | 'both',
+    full?: boolean,
+  ): Promise<CropResult> => {
+    const res = (await ipcRenderer.invoke(
       'screenshot:crop',
       rect,
       action || 'both',
       full || false,
-    ) as Promise<CropResult>,
+    )) as { ok: true; data: CropResult } | { ok: false; error: { message: string } };
+    if (!res.ok) return { ok: false, error: res.error.message };
+    return res.data;
+  },
   cancel: () => ipcRenderer.invoke('screenshot:cancel'),
+  // 语言：浮层独立窗口没有 window.api 桥，直查设置通道读取 app_language。
+  // settings:get 由 ipc-guard 做 sender 校验，app_language 在键白名单内；
+  // handler 返回双层 IpcResult（通道级），此处解包为原始设置值（'zh'|'en'|'system'|null）
+  getLanguage: async (): Promise<string | null> => {
+    const res = (await ipcRenderer.invoke('settings:get', 'app_language')) as
+      | { ok: true; data: string | null }
+      | { ok: false; error: { message: string } };
+    return res.ok ? res.data : null;
+  },
 });

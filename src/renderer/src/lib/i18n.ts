@@ -117,7 +117,7 @@ export const translations = {
     'dotnet.textHash': '文本哈希',
     'dotnet.fileHash': '文件哈希',
     'dotnet.hashTextPlaceholder': '输入要计算哈希的文本...',
-    'dotnet.hashFilePlaceholder': '输入文件路径...',
+    'dotnet.filePickHint': '点击「运行」后，在系统对话框中选择要计算哈希的文件。',
     'dotnet.run': '运行',
 
     'quick.log': '记录日志',
@@ -988,6 +988,39 @@ export const translations = {
     'date.thisMonth': '本月',
     'date.lastMonth': '上月',
     'date.thisQuarter': '本季度',
+    // date-fns 日期长格式模板：接入词典，消除 dateUtils 的中英硬编码分支
+    'date.formatLong': 'M月d日 EEEE',
+
+    // 径向菜单内置项 tooltip（radial 独立窗口按 html lang 读时渲染）
+    'radial.tip.log': '日志',
+    'radial.tip.task': '任务',
+    'radial.tip.ai': 'AI 生成',
+    'radial.tip.screenshot': '截图',
+    'radial.tip.settings': '设置',
+
+    // 截图浮层（screenshot-overlay 独立窗口）
+    'screenshot.cropFailed': '截图裁剪失败',
+    'screenshot.failed': '截图失败',
+    'screenshot.copied': '已复制到剪贴板',
+    'screenshot.saved': '已保存到文件',
+    'screenshot.copiedSaved': '已复制并保存',
+    'screenshot.toolCopy': '复制',
+    'screenshot.toolSave': '保存',
+    'screenshot.toolMark': '标记截图',
+    'screenshot.toolSearch': '视觉搜索',
+    'screenshot.markPlaceholder': '标记功能开发中',
+    'screenshot.searchPlaceholder': '视觉搜索开发中',
+    'screenshot.hintAction': 'Enter 复制并保存 · 1/C 复制 · 2/S 保存 · ESC 取消',
+    'screenshot.hintSelect': '拖拽选择截图区域 · ESC 取消 · 按住 Shift 等比缩放 · 双击全屏',
+    'screenshot.loading': '加载中…',
+
+    // 硬件状态环 SVG <title> 读屏播报
+    'hw.title.bluetooth': '蓝牙在场设备 {count} 台',
+    'hw.title.hotspotOn': '手机热点已连接',
+    'hw.title.hotspotOff': '手机热点离线',
+    'hw.title.wifiLoading': 'Wi-Fi 正在获取网络名称',
+    'hw.title.wifiConnected': 'Wi-Fi {ssid}',
+    'hw.title.wifiOff': 'Wi-Fi 未连接',
 
     // XRay 图像处理页
     'xray.fullscreenEdit': '全屏编辑',
@@ -1245,7 +1278,7 @@ export const translations = {
     'dotnet.textHash': 'Text Hash',
     'dotnet.fileHash': 'File Hash',
     'dotnet.hashTextPlaceholder': 'Enter text to hash...',
-    'dotnet.hashFilePlaceholder': 'Enter file path...',
+    'dotnet.filePickHint': 'Click Run, then choose the file to hash in the system dialog.',
     'dotnet.run': 'Run',
 
     'quick.log': 'Log work',
@@ -2136,8 +2169,42 @@ export const translations = {
     'date.thisMonth': 'This month',
     'date.lastMonth': 'Last month',
     'date.thisQuarter': 'This quarter',
+    // date-fns 日期长格式模板（与词典对账，消除 dateUtils 的中英硬编码分支）
+    'date.formatLong': 'MMM d, EEEE',
 
-    // XRay image processor
+    // 径向菜单内置项 tooltip（radial 独立窗口按 html lang 读时渲染）
+    'radial.tip.log': 'Work Log',
+    'radial.tip.task': 'Task',
+    'radial.tip.ai': 'AI Generate',
+    'radial.tip.screenshot': 'Screenshot',
+    'radial.tip.settings': 'Settings',
+
+    // 截图浮层（screenshot-overlay 独立窗口）
+    'screenshot.cropFailed': 'Screenshot crop failed',
+    'screenshot.failed': 'Screenshot failed',
+    'screenshot.copied': 'Copied to clipboard',
+    'screenshot.saved': 'Saved to file',
+    'screenshot.copiedSaved': 'Copied and saved',
+    'screenshot.toolCopy': 'Copy',
+    'screenshot.toolSave': 'Save',
+    'screenshot.toolMark': 'Mark screenshot',
+    'screenshot.toolSearch': 'Visual search',
+    'screenshot.markPlaceholder': 'Marking coming soon',
+    'screenshot.searchPlaceholder': 'Visual search coming soon',
+    'screenshot.hintAction': 'Enter Copy & Save · 1/C Copy · 2/S Save · ESC Cancel',
+    'screenshot.hintSelect':
+      'Drag to select · ESC Cancel · Hold Shift for ratio · Double-click fullscreen',
+    'screenshot.loading': 'Loading...',
+
+    // 硬件状态环 SVG <title> 读屏播报
+    'hw.title.bluetooth': '{count} Bluetooth device(s) nearby',
+    'hw.title.hotspotOn': 'Phone hotspot connected',
+    'hw.title.hotspotOff': 'Phone hotspot offline',
+    'hw.title.wifiLoading': 'Getting Wi-Fi name...',
+    'hw.title.wifiConnected': 'Wi-Fi {ssid}',
+    'hw.title.wifiOff': 'Wi-Fi not connected',
+
+    // XRay 图像处理器
     'xray.fullscreenEdit': 'Fullscreen edit',
     'xray.addMaterial': 'Add material',
     'xray.zoomIn': 'Zoom in',
@@ -2169,7 +2236,7 @@ export const translations = {
     'xray.closePreview': 'Close preview',
     'xray.loadingWasm': 'Loading WASM module...',
 
-    // Browser OCR page (PP-OCR)
+    // 浏览器 OCR 页面（PP-OCR）
     'ocrpp.title': 'Browser OCR',
     'ocrpp.selectImage': 'Select image',
     'ocrpp.dropHint': 'Click or drag an image here',
@@ -2185,7 +2252,8 @@ export const translations = {
     'ocrpp.status.error': 'Error',
     'ocrpp.loadProgress': 'Loading progress',
     'ocrpp.webgpuMissing': 'WebGPU not detected',
-    'ocrpp.webgpuFallback': 'Falling back to WASM mode, which is slower. Chrome/Edge 113+ is recommended.',
+    'ocrpp.webgpuFallback':
+      'Falling back to WASM mode, which is slower. Chrome/Edge 113+ is recommended.',
     'ocrpp.progress': 'OCR progress',
     'ocrpp.running': 'Recognizing...',
     'ocrpp.start': 'Start OCR',
@@ -2220,8 +2288,10 @@ export const translations = {
     'ocrpp.err.allBackends': 'No inference backend available (WebGPU/WebGL/WASM)',
     'ocrpp.err.notInitialized': 'Model not initialized',
     'hf.err.unknown': 'Unknown error',
-    'hf.err.missingWeights': 'This model is missing usable weight files (tried {attempts}). Please choose another model.',
-    'hf.err.network': 'Failed to load from network: {msg}. Tried local cache and the hf-mirror.com mirror.',
+    'hf.err.missingWeights':
+      'This model is missing usable weight files (tried {attempts}). Please choose another model.',
+    'hf.err.network':
+      'Failed to load from network: {msg}. Tried local cache and the hf-mirror.com mirror.',
     'hf.err.notLoaded': 'Model not loaded',
     'hf.err.unmounted': 'Component unmounted',
     'hf.loading.model': 'Loading model {model}...',
@@ -2287,7 +2357,19 @@ export function interpolate(
   values: Record<string, string | number> = {},
 ): string {
   if (typeof template !== 'string') return String(template ?? '');
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key] ?? ''));
+  // 同时支持 {{key}} 与单花括号 {key}：词条大多写的是单花括号，只认双花括号会把
+  // {error} 等占位符原样展示给用户。单花括号仅在确实传了对应值时才替换，
+  // 避免误伤正文里被花括号包住的字面内容；{{key}} 保持旧行为（缺值补空串）
+  return template.replace(
+    /\{\{(\w+)\}\}|\{(\w+)\}/g,
+    (match, doubleKey: string | undefined, singleKey: string | undefined) => {
+      if (doubleKey !== undefined) return String(values[doubleKey] ?? '');
+      if (singleKey !== undefined && Object.hasOwn(values, singleKey)) {
+        return String(values[singleKey]);
+      }
+      return match;
+    },
+  );
 }
 
 export function resolveSystemLanguage(language: string): ResolvedLanguage {

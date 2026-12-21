@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { PipelineType } from '@huggingface/transformers';
 import { useI18n } from '../stores/languageStore';
 import type { TranslationKey } from '../lib/i18n';
+import { createAbortError } from '../lib/abortError';
 
 // ---------- 类型定义 ----------
 export type ModelStatus = 'idle' | 'loading' | 'ready' | 'generating' | 'error';
@@ -150,7 +151,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
   const [currentModel, setCurrentModel] = useState<string>(defaultId);
   const [pendingModel, setPendingModel] = useState<string | null>(null);
 
-  // ---------- Refs ----------
+  // ---------- Refs（引用）----------
   const loadIdRef = useRef<number>(0); // 每次 loadModel 自增，用于丢弃过期加载
   const reqIdRef = useRef<number>(0); // worker 请求自增 id
   const pendingModelRef = useRef<string | null>(null);
@@ -159,6 +160,9 @@ export function useHuggingFaceModel<T extends PipelineType>({
   const myRidsRef = useRef<Set<number>>(new Set()); // 本 hook 实例发起的请求，卸载时清理
   const activeTaskIdRef = useRef<string | null>(null); // 当前活动任务的 taskId，用于取消
   const activeRidRef = useRef<number | null>(null); // 当前活动请求的 rid，用于取消
+  // 当前活动推理 Promise 的 reject：取消/卸载时显式 settle，避免调用方 await 永久挂起（审查问题 #15）。
+  // 仅在 activeTaskIdRef 非空（任务未结束）时才会被 cancel() 调用，与 activeRidRef 同步清空
+  const activeRejectRef = useRef<((e: Error) => void) | null>(null);
 
   useEffect(() => {
     pendingModelRef.current = pendingModel;
@@ -179,6 +183,11 @@ export function useHuggingFaceModel<T extends PipelineType>({
     }
     activeTaskIdRef.current = null;
     activeRidRef.current = null;
+    // 显式 reject 挂起中的推理 Promise，避免调用方 await 永久挂起（审查问题 #15）。
+    // worker 随后上报的 'cancelled' 因 handler 已删除而被忽略，不会二次 settle
+    const reject = activeRejectRef.current;
+    activeRejectRef.current = null;
+    reject?.(createAbortError('模型任务已取消'));
     if (mountedRef.current) {
       setStatus('ready');
     }
@@ -349,6 +358,8 @@ export function useHuggingFaceModel<T extends PipelineType>({
       activeTaskIdRef.current = taskId;
       activeRidRef.current = rid;
       return new Promise<string>((resolve, reject) => {
+        // 登记 reject，供 cancel()（含卸载清理）显式结束本 Promise
+        activeRejectRef.current = reject;
         messageHandlers.set(rid, (msg: any) => {
           if (msg.type === 'token') {
             onToken?.(msg.text);
@@ -357,6 +368,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             myRidsRef.current.delete(rid);
             activeTaskIdRef.current = null;
             activeRidRef.current = null;
+            activeRejectRef.current = null;
             if (!mountedRef.current) return;
             setStatus('ready');
             resolve('');
@@ -365,6 +377,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             myRidsRef.current.delete(rid);
             activeTaskIdRef.current = null;
             activeRidRef.current = null;
+            activeRejectRef.current = null;
             if (!mountedRef.current) return;
             setStatus('ready');
             resolve(msg.fullText || '');
@@ -373,6 +386,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             myRidsRef.current.delete(rid);
             activeTaskIdRef.current = null;
             activeRidRef.current = null;
+            activeRejectRef.current = null;
             if (!mountedRef.current) return;
             setStatus('error');
             const message = localize(msg.message);
@@ -433,6 +447,8 @@ export function useHuggingFaceModel<T extends PipelineType>({
       activeTaskIdRef.current = taskId;
       activeRidRef.current = rid;
       return new Promise<string>((resolve, reject) => {
+        // 登记 reject，供 cancel()（含卸载清理）显式结束本 Promise
+        activeRejectRef.current = reject;
         messageHandlers.set(rid, (msg: any) => {
           if (msg.type === 'token') {
             onToken?.(msg.text);
@@ -441,6 +457,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             myRidsRef.current.delete(rid);
             activeTaskIdRef.current = null;
             activeRidRef.current = null;
+            activeRejectRef.current = null;
             if (!mountedRef.current) return;
             setStatus('ready');
             resolve('');
@@ -449,6 +466,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             myRidsRef.current.delete(rid);
             activeTaskIdRef.current = null;
             activeRidRef.current = null;
+            activeRejectRef.current = null;
             if (!mountedRef.current) return;
             setStatus('ready');
             resolve(msg.data || '');
@@ -457,6 +475,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             myRidsRef.current.delete(rid);
             activeTaskIdRef.current = null;
             activeRidRef.current = null;
+            activeRejectRef.current = null;
             if (!mountedRef.current) return;
             setStatus('error');
             const message = localize(msg.message);

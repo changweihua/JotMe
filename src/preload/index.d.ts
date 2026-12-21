@@ -273,7 +273,7 @@ interface API {
       hasApiKey: boolean;
       dimension?: number;
     }>;
-    /** 获取完整全局模型配置（不含明文 token） */
+    /** 获取完整全局模型配置（结构对齐主进程 GlobalModelConfig，token 已解密） */
     getGlobalConfig: () => Promise<{
       chatConfigs: Array<{
         id: string;
@@ -285,15 +285,31 @@ interface API {
         temperature: number;
         max_tokens: number;
         top_p: number;
+        top_k: number;
+        prompt: string;
+        stream: boolean;
+        provider: string;
+        billingType: 'calls' | 'tokens' | 'none';
+        dailyLimit: number;
+        tokenQuota: number;
+        quotaGroup: string;
       }>;
       activeChatConfigId: string;
-      embedding: {
-        provider: string;
+      embeddingConfigs: Array<{
+        id: string;
+        name: string;
         baseURL: string;
         model: string;
         dimension: number;
+        headers: string;
         token: string;
-      };
+        provider: string;
+        billingType: 'calls' | 'tokens' | 'none';
+        dailyLimit: number;
+        tokenQuota: number;
+        quotaGroup: string;
+      }>;
+      activeEmbeddingConfigId: string;
     }>;
     /** 保存完整全局模型配置 */
     setGlobalConfig: (config: any) => Promise<{ ok: boolean }>;

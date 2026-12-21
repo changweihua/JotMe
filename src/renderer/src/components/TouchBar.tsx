@@ -118,6 +118,12 @@ const sysIcon = (key: string, size = 15, className?: string): React.JSX.Element 
 
 export default function TouchBar(): React.JSX.Element {
   const { t, resolvedLanguage } = useI18n();
+  // tRef 模式（DESIGN.md §7 禁令）：t 不进任何依赖数组，回调触发时经 tRef 读最新翻译
+  const tRef = useRef(t);
+  // 在 effect 中维护 latest-ref，避免 render 期间访问 ref
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   // 液态玻璃镜面高光跟随：ref 直写 CSS 变量 + rAF 节流，零重渲染
   const {
     ref: panelGlassRef,
@@ -404,12 +410,12 @@ export default function TouchBar(): React.JSX.Element {
     try {
       const next = await window.touchbarApi.setPinned(!pinned);
       setPinned(next);
-      showFeedback(next ? t('tb.pinned') : t('tb.unpinned'));
+      showFeedback(next ? tRef.current('tb.pinned') : tRef.current('tb.unpinned'));
     } catch (e: unknown) {
       console.warn('[TouchBar] 切换置顶失败', e);
-      showFeedback(t('tb.pinFailed'), 'warn');
+      showFeedback(tRef.current('tb.pinFailed'), 'warn');
     }
-  }, [pinned, showFeedback, t]);
+  }, [pinned, showFeedback]);
 
   // ── 系统项点击 ──
   const handleToggleWifi = async (): Promise<void> => {
@@ -449,10 +455,10 @@ export default function TouchBar(): React.JSX.Element {
       const r = await window.touchbarApi.brightnessStep(delta);
       setBrightnessBusy(false);
       if (!r.supported) {
-        showFeedback(t('tb.brightnessUnsupported'), 'warn');
+        showFeedback(tRef.current('tb.brightnessUnsupported'), 'warn');
       }
     },
-    [brightnessBusy, showFeedback, t],
+    [brightnessBusy, showFeedback],
   );
 
   // ── 拖拽：底栏空白处 mousedown → 全局 mousemove/mouseup ──
@@ -484,9 +490,7 @@ export default function TouchBar(): React.JSX.Element {
         return (
           <div className={common} key={key}>
             {sysIcon('clock')}
-            <span className="touchbar-clock">
-              {formatClock(now, resolvedLanguage)}
-            </span>
+            <span className="touchbar-clock">{formatClock(now, resolvedLanguage)}</span>
           </div>
         );
       case 'wifi':

@@ -59,9 +59,7 @@ function SummaryCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-caption font-medium text-text-tertiary">
-          {label}
-        </p>
+        <p className="text-caption font-medium text-text-tertiary">{label}</p>
         <p className="text-2xl font-extrabold tabular-nums text-text leading-none mt-0.5">
           {value}
         </p>
@@ -125,7 +123,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
         if (!cancelled) setLoaded({ key: `${start}|${end}`, report: data });
       })
       .catch((err) => {
-        console.error('Failed to load weekly overview:', err);
+        console.error('加载周概览失败：', err);
       });
     return () => {
       cancelled = true;

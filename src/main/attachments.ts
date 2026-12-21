@@ -10,7 +10,7 @@ import { AttachmentAddSchema, AttachmentListSchema, AttachmentDeleteSchema } fro
 
 const ATTACHMENTS_DIR = join(app.getPath('userData'), 'attachments');
 
-// Ensure base directory exists
+// 确保基础目录存在
 if (!existsSync(ATTACHMENTS_DIR)) {
   mkdirSync(ATTACHMENTS_DIR, { recursive: true });
 }
@@ -28,7 +28,7 @@ export interface Attachment {
   created_at: string;
 }
 
-// CRUD functions — 使用 getDatabase() 获取底层 better-sqlite3 实例执行原始 SQL
+// CRUD 函数 —— 使用 getDatabase() 获取底层 better-sqlite3 实例执行原始 SQL
 
 export function addAttachment(params: {
   workLogId: number;
@@ -74,7 +74,7 @@ export function deleteAttachment(id: number): boolean {
     | undefined;
   if (!attachment) return false;
 
-  // Delete file from disk if exists
+  // 若磁盘上存在文件则一并删除
   if (attachment.stored_path) {
     const fullPath = join(ATTACHMENTS_DIR, attachment.stored_path);
     if (existsSync(fullPath)) {
@@ -100,7 +100,7 @@ export function deleteAttachmentsByLogId(workLogId: number): void {
   db.prepare('DELETE FROM attachments WHERE work_log_id = ?').run(workLogId);
 }
 
-// Register custom protocol for serving attachment files
+// 注册用于提供附件文件的自定义协议
 export function registerAttachmentProtocol(): void {
   protocol.registerFileProtocol('appattachment', (request, callback) => {
     const filePath = join(
@@ -116,7 +116,7 @@ export function registerAttachmentProtocol(): void {
   });
 }
 
-// Register IPC handlers (call from main init)
+// 注册 IPC 处理器（在主进程初始化时调用）
 export function registerAttachmentIPC(): void {
   guardedHandle('attachment:add', AttachmentAddSchema, async (data) => {
     let storedPath: string | undefined;

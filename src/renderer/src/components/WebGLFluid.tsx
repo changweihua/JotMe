@@ -6,7 +6,7 @@ interface WebGLFluidProps {
   speed?: number;
 }
 
-// ── Vertex Shader ───────────────────────────────────────────────────────────
+// ── 顶点着色器 ───────────────────────────────────────────────────────────
 const VERT = `
 attribute vec2 a_position;
 void main() {
@@ -14,25 +14,25 @@ void main() {
 }
 `;
 
-// ── Fragment Shader ─────────────────────────────────────────────────────────
-// Noise-based fluid: hash → value noise → FBM → organic slow flow
+// ── 片元着色器 ─────────────────────────────────────────────────────────
+// 基于噪声的流体：hash → 值噪声 → FBM → 有机缓慢流动
 const FRAG = `
 precision mediump float;
 
 uniform vec2 u_resolution;
 uniform float u_time;
-uniform float u_hover;       // 0–1 hover intensity
+uniform float u_hover;       // 0–1 悬停强度
 uniform float u_opacity;
 uniform float u_speed;
 
-// ── Hash: pseudo-random per-cell ──
+// ── Hash：逐格伪随机 ──
 vec2 hash(vec2 p) {
   p = vec2(dot(p, vec2(127.1, 311.7)),
            dot(p, vec2(269.5, 183.3)));
   return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
 }
 
-// ── Gradient noise with smooth interpolation ──
+// ── 梯度噪声 + 平滑插值 ──
 float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
@@ -44,12 +44,12 @@ float noise(vec2 p) {
                  dot(hash(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0)), u.x), u.y);
 }
 
-// ── FBM: layered noise for organic flow ──
+// ── FBM：分层噪声营造有机流动 ──
 float fbm(vec2 p) {
   float value = 0.0;
   float amplitude = 0.5;
   float frequency = 1.0;
-  // 5 octaves — enough detail without GPU strain
+  // 5 个倍频程 —— 细节足够且不给 GPU 增加负担
   for (int i = 0; i < 5; i++) {
     value += amplitude * noise(p * frequency);
     frequency *= 2.0;
@@ -62,43 +62,43 @@ void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
   float aspect = u_resolution.x / u_resolution.y;
 
-  // Normalised coordinates (aspect-corrected)
+  // 归一化坐标（已按宽高比校正）
   vec2 p = uv;
   p.x *= aspect;
 
   float t = u_time * u_speed;
 
-  // Domain warp: offset UVs through FBM for fluid distortion
+  // 域扭曲：让 UV 经过 FBM 偏移，产生流体形变
   float n1 = fbm(p * 2.0 + vec2(t * 0.17, t * 0.09));
   float n2 = fbm(p * 2.4 + vec2(-t * 0.12, t * 0.14) + n1 * 1.6);
 
-  // Third warp layer — subtle organic curl
+  // 第三层扭曲 —— 细微的有机卷曲
   float n3 = fbm(p * 1.8 + vec2(t * 0.08, -t * 0.06) + n2 * 1.2);
 
-  // Map noise to a subtle colour palette (blue/purple tones)
-  float v = n3 * 0.5 + 0.5;  // remap to 0–1
+  // 将噪声映射为柔和的冷色调（蓝 / 紫）
+  float v = n3 * 0.5 + 0.5;  // 重映射到 0–1
 
-  // Blue → purple gradient based on noise
+  // 蓝 → 紫渐变，随噪声变化
   // 注：GLSL 无法读取 CSS 变量，且 index.css 中没有与 #6382FF / #A864FF 对应的
   // 主题 token（blue-500 为 #3b82f6，且无紫色阶），故此装饰性渐变保留字面色值。
-  vec3 colA = vec3(0.38, 0.51, 1.0);  // blue  (#6382FF)
-  vec3 colB = vec3(0.66, 0.39, 1.0);  // purple (#A864FF)
+  vec3 colA = vec3(0.38, 0.51, 1.0);  // 蓝色 (#6382FF)
+  vec3 colB = vec3(0.66, 0.39, 1.0);  // 紫色 (#A864FF)
   vec3 col  = mix(colA, colB, smoothstep(0.2, 0.8, v));
 
-  // Brightness pulse from noise
+  // 亮度随噪声脉动
   float brightness = 0.6 + 0.4 * v;
 
-  // Hover activation: intensify when hovered
+  // 悬停激活：悬停时增强
   float hoverBoost = 1.0 + u_hover * 1.5;
 
-  // Final alpha: very low for ambient-only effect
+  // 最终 alpha：极低，仅作环境氛围效果
   float alpha = u_opacity * hoverBoost * brightness;
 
   gl_FragColor = vec4(col * brightness, alpha);
 }
 `;
 
-// ── Helpers ─────────────────────────────────────────────────────────────────
+// ── 辅助函数 ─────────────────────────────────────────────────────────────────
 
 function compileShader(
   gl: WebGLRenderingContext,
@@ -110,7 +110,7 @@ function compileShader(
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.error('WebGLFluid: shader compile error', gl.getShaderInfoLog(shader));
+    console.error('WebGLFluid: 着色器编译失败', gl.getShaderInfoLog(shader));
     gl.deleteShader(shader);
     return null;
   }
@@ -133,18 +133,18 @@ function createProgram(
   gl.linkProgram(prog);
 
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    console.error('WebGLFluid: link error', gl.getProgramInfoLog(prog));
+    console.error('WebGLFluid: 程序链接失败', gl.getProgramInfoLog(prog));
     gl.deleteProgram(prog);
     return null;
   }
 
-  // Shaders are linked into the program; originals can be released
+  // 着色器已链接进程序，原始着色器对象可以释放
   gl.deleteShader(vs);
   gl.deleteShader(fs);
   return prog;
 }
 
-// ── Component ───────────────────────────────────────────────────────────────
+// ── 组件 ───────────────────────────────────────────────────────────────────────
 
 export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: WebGLFluidProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -159,15 +159,15 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
       u_opacity: null as WebGLUniformLocation | null,
       u_speed: null as WebGLUniformLocation | null,
     },
-    hoverT: 0, // current hover intensity 0→1
-    hoverDir: 0, // +1 entering, -1 leaving
+    hoverT: 0, // 当前悬停强度 0→1
+    hoverDir: 0, // +1 进入，-1 离开
     running: false,
     rafId: 0,
     startTime: 0,
     propsRef: { opacity, speed },
   });
 
-  // Keep props accessible inside the rAF loop without re-creating it
+  // 让 rAF 循环内能读到最新 props，而无需重建循环
   // 渲染期间禁止写 ref，改为在提交后的 effect 中同步
   useEffect(() => {
     stateRef.current.propsRef = { opacity, speed };
@@ -179,7 +179,7 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
     const gl = s.gl;
     if (!canvas || !gl) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1); // cap at 1× for perf
+    const dpr = Math.min(window.devicePixelRatio || 1, 1); // 为性能封顶 1×
     const w = window.innerWidth;
     const h = window.innerHeight;
 
@@ -194,14 +194,14 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // ── WebGL init ──
+    // ── WebGL 初始化 ──
     const gl = canvas.getContext('webgl', {
       alpha: true,
       premultipliedAlpha: false,
-      // preserveDrawingBuffer intentionally omitted (false = default, better perf)
+      // 故意不设 preserveDrawingBuffer（默认 false，性能更好）
     });
     if (!gl) {
-      console.warn('WebGLFluid: WebGL not available');
+      console.warn('WebGLFluid: 当前环境不可用 WebGL');
       return;
     }
 
@@ -210,10 +210,10 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
 
     gl.useProgram(program);
 
-    // Full-screen quad (two triangles)
+    // 全屏四边形（两个三角形）
     const posBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
-    // Two triangles covering clip space
+    // 两个三角形覆盖整个裁剪空间
     gl.bufferData(
       gl.ARRAY_BUFFER,
       new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
@@ -223,7 +223,7 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-    // Uniforms
+    // Uniform 变量
     const uniforms = {
       u_resolution: gl.getUniformLocation(program, 'u_resolution'),
       u_time: gl.getUniformLocation(program, 'u_time'),
@@ -241,25 +241,13 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
     resize();
     window.addEventListener('resize', resize);
 
-    // ── Hover tracking ──
-    const onEnter = () => {
-      s.hoverDir = 1;
-    };
-    const onLeave = () => {
-      s.hoverDir = -1;
-    };
-
-    // Attach to window so we don't need a wrapper div capturing events
-    window.addEventListener('mouseenter', onEnter);
-    window.addEventListener('mouseleave', onLeave);
-
-    // ── Render loop (only runs when hovered or easing out) ──
+    // ── 渲染循环（仅在悬停或淡出期间运行）──
     const tick = () => {
       const now = performance.now() / 1000;
       const { gl: g, uniforms: u, propsRef } = s;
       if (!g) return;
 
-      // Ease hoverT toward target
+      // 让 hoverT 向目标值缓动
       const target = s.hoverDir > 0 ? 1 : 0;
       s.hoverT += (target - s.hoverT) * 0.04;
       if (s.hoverT < 0.001) s.hoverT = 0;
@@ -275,7 +263,7 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
 
       g.drawArrays(g.TRIANGLES, 0, 6);
 
-      // Keep rAF alive while hoverT > 0 (entering, fully in, or easing out)
+      // hoverT > 0（进入中、完全悬停或淡出中）期间保持 rAF 存活
       if (s.hoverT > 0.001) {
         s.rafId = requestAnimationFrame(tick);
         s.running = true;
@@ -284,13 +272,33 @@ export default function WebGLFluid({ className, opacity = 0.05, speed = 0.3 }: W
       }
     };
 
-    // Start idle — no rAF yet. Kick off on first hover.
-    // But render one frame so there's a baseline image ready.
+    // rAF 停机（hoverT 衰减到 0）后的重启入口：再次 hover 时重新拉起循环
+    const ensureRunning = () => {
+      if (s.running) return;
+      s.running = true;
+      s.rafId = requestAnimationFrame(tick);
+    };
+
+    // ── 悬停跟踪 ──
+    const onEnter = () => {
+      s.hoverDir = 1;
+      ensureRunning();
+    };
+    const onLeave = () => {
+      s.hoverDir = -1;
+    };
+
+    // 挂在 window 上，无需额外的包裹 div 来捕获事件
+    window.addEventListener('mouseenter', onEnter);
+    window.addEventListener('mouseleave', onLeave);
+
+    // 初始保持空闲 —— 尚未启动 rAF，首次悬停时才拉起。
+    // 但先渲染一帧，准备一张基线图像。
     s.running = true;
     s.hoverT = 0;
     s.rafId = requestAnimationFrame(tick);
 
-    // ── Cleanup ──
+    // ── 清理 ──
     return () => {
       cancelAnimationFrame(s.rafId);
       s.running = false;

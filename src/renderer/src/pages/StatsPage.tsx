@@ -25,7 +25,7 @@ import type { ECharts } from 'echarts/core';
 import { useI18n } from '../stores/languageStore';
 import { useIdleCallback } from '../hooks/useIdleCallback';
 
-// Register only the echarts modules actually used (tree-shaking)
+// 仅注册实际用到的 echarts 模块（tree-shaking）
 echarts.use([
   EChartsBarChart,
   PieChart,
@@ -345,7 +345,9 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
     { date: '', count: 0 },
   );
   const avgPerActiveDay =
-    activeDays > 0 ? formatDecimal((periodLogs + periodTasks) / activeDays, 1, resolvedLanguage) : '0';
+    activeDays > 0
+      ? formatDecimal((periodLogs + periodTasks) / activeDays, 1, resolvedLanguage)
+      : '0';
 
   const rows = [
     { label: t('stats.activeDays'), value: `${activeDays} / ${data.length}` },
@@ -369,9 +371,7 @@ function WeeklySummary({ data }: { data: DailyStats[] }): ReactNode {
               idx === 3 ? 'col-span-2 flex items-center justify-between' : ''
             }`}
           >
-            <p
-              className={`text-caption text-text-tertiary ${idx === 3 ? '' : 'mb-1'}`}
-            >
+            <p className={`text-caption text-text-tertiary ${idx === 3 ? '' : 'mb-1'}`}>
               {row.label}
             </p>
             <p
@@ -603,7 +603,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
   }, [t]);
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
 
-  // Theme observer
+  // 主题观察器
   useEffect(() => {
     const obs = new MutationObserver(() =>
       setIsDark(document.documentElement.classList.contains('dark')),
@@ -612,7 +612,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
     return () => obs.disconnect();
   }, []);
 
-  // Init chart ONCE
+  // 只初始化一次图表
   useEffect(() => {
     if (!enabled || !chartRef.current) return;
     chartInstance.current = echarts.init(chartRef.current, CHART_THEME);
@@ -622,7 +622,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
     };
   }, [enabled]);
 
-  // Update options only on data/theme change (NOT t)
+  // 仅在数据/主题变化时更新配置（不含 t）
   useEffect(() => {
     if (!enabled) return;
     const chart = chartInstance.current;
@@ -709,7 +709,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
     });
   }, [data, isDark, enabled]);
 
-  // Resize
+  // 尺寸变化
   useEffect(() => {
     const handleResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', handleResize);
@@ -728,7 +728,7 @@ function BarChart({ data, enabled }: { data: DailyStats[]; enabled: boolean }): 
   );
 }
 
-/** Compare current period vs previous period of the same length for delta */
+/** 将当前周期与等长的上一周期对比得出增减 */
 function computeDeltas(daily: DailyStats[]): {
   logsDelta: string | undefined;
   tasksDelta: string | undefined;
@@ -765,7 +765,7 @@ function StatsPage(): ReactNode {
   const [barReady, setBarReady] = useState(false);
   const [categoryReady, setCategoryReady] = useState(false);
 
-  // Stagger chart initialization across idle frames
+  // 跨空闲帧错开初始化各图表
   useIdleCallback(() => {
     if (!stats) return;
     if (!donutReady) setDonutReady(true);
@@ -781,7 +781,7 @@ function StatsPage(): ReactNode {
       setBarReady(false);
       setCategoryReady(false);
     } catch (err) {
-      console.error('Failed to load stats:', err);
+      console.error('加载统计失败：', err);
     }
   }, []);
 
@@ -822,7 +822,7 @@ function StatsPage(): ReactNode {
     );
   }
 
-  // Windowed totals from daily data (linked to range selector)
+  // 由日志数据计算的窗口合计（与区间选择器联动）
   const windowedLogs = stats.daily.reduce((s, d) => s + d.log_count, 0);
   const windowedTasksDone = stats.daily.reduce((s, d) => s + d.task_completed, 0);
   const { logsDelta, tasksDelta } = computeDeltas(stats.daily);

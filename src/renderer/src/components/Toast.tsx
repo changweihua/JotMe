@@ -34,9 +34,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
       clearTimeout(autoTimer);
       autoTimersRef.current.delete(id);
     }
-    // Start exit animation
+    // 开始退出动画
     setToasts((prev) => prev.map((t) => (t.id === id ? { ...t, exiting: true } : t)));
-    // Remove after animation completes
+    // 动画结束后移除
     window.setTimeout(() => {
       exitingRef.current.delete(id);
       setToasts((prev) => prev.filter((t) => t.id !== id));

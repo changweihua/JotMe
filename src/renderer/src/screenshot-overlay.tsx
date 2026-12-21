@@ -1,8 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import ReactDOM from 'react-dom/client';
+import ReactDOM, { type Root } from 'react-dom/client';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { Copy, Save, Pen, Eye } from 'lucide-react';
 import { MOTION_EASE, SPRING_TOOLBAR_FOLLOW, SPRING_TOOLBAR_POP } from './components/Motion';
+import { translate } from './stores/languageStore';
+import { resolveSystemLanguage, type ResolvedLanguage, type TranslationKey } from './lib/i18n';
 
 // 每屏一窗：ready 载荷为本屏信息 + 全部屏联合 bounds
 interface ReadyInfo {
@@ -56,6 +58,30 @@ function ScreenshotOverlay(): React.ReactNode {
   const [toast, setToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('Capturing...');
   const [tbSize, setTbSize] = useState({ w: 0, h: 0 });
+
+  // 语言：浮层是独立窗口，没有 languageStore 初始化，挂载时经 preload 查设置
+  //（app_language，可能为 'system' → 再按系统语言解析），完成后同步 html lang。
+  // 语言 effect 会更新 state 触发重渲染；键盘快捷键的长效闭包靠 deps [lang] 换新。
+  const [lang, setLang] = useState<ResolvedLanguage>(() =>
+    resolveSystemLanguage(navigator.language),
+  );
+  useEffect(() => {
+    let alive = true;
+    void window.screenshotOverlayApi.getLanguage().then((saved) => {
+      if (!alive) return;
+      const resolved: ResolvedLanguage =
+        saved === 'zh' || saved === 'en' ? saved : resolveSystemLanguage(navigator.language);
+      setLang(resolved);
+      // 同步 html lang：辅助读屏与字形回退（screenshot-overlay.html 原为静态 en）
+      document.documentElement.lang = resolved === 'zh' ? 'zh-CN' : 'en';
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  /** 浮层文案按读取时语言渲染（工具栏标签、快捷提示、toast 结果） */
+  const t = (key: TranslationKey, values?: Record<string, string | number>): string =>
+    translate(lang, key, values);
 
   const infoRef = useRef<ReadyInfo | null>(null);
   const commitRef = useRef<CommitInfo | null>(null);
@@ -160,12 +186,12 @@ function ScreenshotOverlay(): React.ReactNode {
       if (!ok && res?.error) errorMsg = res.error;
     } catch (err) {
       ok = false;
-      errorMsg = err instanceof Error ? err.message : '截图裁剪失败';
+      errorMsg = err instanceof Error ? err.message : t('screenshot.cropFailed');
     }
 
     if (!ok) {
       // 显示错误提示后自动关闭，而非静默消失
-      setToastMsg(`✗ ${errorMsg || '截图失败'}`);
+      setToastMsg(`✗ ${errorMsg || t('screenshot.failed')}`);
       setToast(true);
       clearTimers();
       toastTimerRef.current = window.setTimeout(() => {
@@ -177,10 +203,10 @@ function ScreenshotOverlay(): React.ReactNode {
     // 裁剪完成：显示操作结果 toast 后自动关闭
     const msg =
       action === 'copy'
-        ? '✓ 已复制到剪贴板'
+        ? `✓ ${t('screenshot.copied')}`
         : action === 'save'
-          ? '✓ 已保存到文件'
-          : '✓ 已复制并保存';
+          ? `✓ ${t('screenshot.saved')}`
+          : `✓ ${t('screenshot.copiedSaved')}`;
     setToastMsg(msg);
     setToast(true);
     clearTimers();
@@ -198,6 +224,11 @@ function ScreenshotOverlay(): React.ReactNode {
     if (!c || capturedRef.current) return;
     triggerCrop({ x: c.rect.x, y: c.rect.y, width: c.rect.w, height: c.rect.h }, action);
   };
+  // runAction 每渲染更新，经 ref 同步给长效 keydown 监听（tRef 同款模式，避免依赖数组反复重挂载）
+  const runActionRef = useRef(runAction);
+  useEffect(() => {
+    runActionRef.current = runAction;
+  });
 
   // 占位功能（开发中）
   const runPlaceholder = (msg: string) => {
@@ -259,18 +290,20 @@ function ScreenshotOverlay(): React.ReactNode {
 
       if (e.key === 'Enter') {
         e.preventDefault();
-        runAction('both');
+        runActionRef.current('both');
       } else if (e.key === '1' || e.key === 'c' || e.key === 'C') {
         e.preventDefault();
-        runAction('copy');
+        runActionRef.current('copy');
       } else if (e.key === '2' || e.key === 's' || e.key === 'S') {
         e.preventDefault();
-        runAction('save');
+        runActionRef.current('save');
       }
     };
     window.addEventListener('keydown', onKey);
+    // 依赖 lang：语言加载后换用新闭包，快捷键触发的 toast 文案跟随读取时语言；
+    // runAction 经 ref 读取最新值，无需进依赖
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [lang]);
 
   // 测量工具栏尺寸，用于精确计算位置（避免溢出屏幕）
   useLayoutEffect(() => {
@@ -308,7 +341,7 @@ function ScreenshotOverlay(): React.ReactNode {
             opacity: 0.8,
           }}
         >
-          Loading...
+          {t('screenshot.loading')}
         </div>
       </motion.div>
     );
@@ -367,10 +400,32 @@ function ScreenshotOverlay(): React.ReactNode {
   }
 
   const TOOLS: ToolDef[] = [
-    { key: 'copy', label: '复制', hint: '1', Icon: Copy, run: () => runAction('copy') },
-    { key: 'save', label: '保存', hint: '2', Icon: Save, run: () => runAction('save') },
-    { key: 'mark', label: '标记截图', Icon: Pen, run: () => runPlaceholder('标记功能开发中') },
-    { key: 'search', label: '视觉搜索', Icon: Eye, run: () => runPlaceholder('视觉搜索开发中') },
+    {
+      key: 'copy',
+      label: t('screenshot.toolCopy'),
+      hint: '1',
+      Icon: Copy,
+      run: () => runAction('copy'),
+    },
+    {
+      key: 'save',
+      label: t('screenshot.toolSave'),
+      hint: '2',
+      Icon: Save,
+      run: () => runAction('save'),
+    },
+    {
+      key: 'mark',
+      label: t('screenshot.toolMark'),
+      Icon: Pen,
+      run: () => runPlaceholder(t('screenshot.markPlaceholder')),
+    },
+    {
+      key: 'search',
+      label: t('screenshot.toolSearch'),
+      Icon: Eye,
+      run: () => runPlaceholder(t('screenshot.searchPlaceholder')),
+    },
   ];
 
   return (
@@ -501,9 +556,7 @@ function ScreenshotOverlay(): React.ReactNode {
               textShadow: '0 1px 3px rgba(0,0,0,0.6)',
             }}
           >
-            {showToolbar
-              ? 'Enter 复制并保存 · 1/C 复制 · 2/S 保存 · ESC 取消'
-              : '拖拽选择截图区域 · ESC 取消 · 按住 Shift 等比缩放 · 双击全屏'}
+            {showToolbar ? t('screenshot.hintAction') : t('screenshot.hintSelect')}
           </div>
         )}
       </motion.div>
@@ -651,10 +704,14 @@ function ToolButton({ def }: { def: ToolDef }): React.ReactNode {
 }
 
 // Guard against HMR re-execution creating a duplicate root
-const overlayContainer = document.getElementById('overlay-root')!;
-if (!(overlayContainer as any).__reactRoot) {
+/** overlay-root 容器：HMR 防重入标记以具名类型声明（替代原两处 `as any`） */
+interface OverlayRootContainer extends HTMLElement {
+  __reactRoot?: Root;
+}
+const overlayContainer = document.getElementById('overlay-root') as OverlayRootContainer | null;
+if (overlayContainer && !overlayContainer.__reactRoot) {
   const root = ReactDOM.createRoot(overlayContainer);
-  (overlayContainer as any).__reactRoot = root;
+  overlayContainer.__reactRoot = root;
   root.render(
     <MotionConfig reducedMotion="user">
       <ScreenshotOverlay />

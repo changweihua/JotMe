@@ -1,34 +1,34 @@
 /**
- * Log Sanitizer — masks sensitive fields before they reach electron-log output.
+ * 日志脱敏器 —— 在日志写入 electron-log 输出前屏蔽敏感字段。
  *
- * Two layers of protection:
- * 1. Pattern-based: regex replaces tokens/keys that appear inline in log strings.
- * 2. Object-level: known sensitive field names are masked in structured log data.
+ * 两层保护：
+ * 1. 模式匹配层：用正则替换日志字符串中内联出现的令牌 / 密钥。
+ * 2. 对象层：在结构化日志数据中屏蔽已知的敏感字段名。
  */
 
-// ── Pattern-based redaction for inline sensitive data ────────────────────────
+// ── 内联敏感数据的模式匹配脱敏 ──────────────────────────────────────────────
 
 const SENSITIVE_PATTERNS: Array<{ pattern: RegExp; replacement: string }> = [
-  // Bearer tokens: Bearer <token>
+  // Bearer 令牌：Bearer <token>
   { pattern: /(Bearer\s+)([A-Za-z0-9._-]{8,})/gi, replacement: '$1***REDACTED***' },
-  // Authorization header values: Authorization: <value> or "authorization": "<value>"
+  // Authorization 请求头的值：Authorization: <value> 或 "authorization": "<value>"
   {
     pattern: /(authorization['"]?\s*[:=]\s*['"]?)([^'"}\s,;]+)/gi,
     replacement: '$1***REDACTED***',
   },
-  // API keys / tokens / passwords assigned via = or : (key=value or key:value)
+  // 通过 = 或 : 赋值的 API 密钥 / 令牌 / 密码（key=value 或 key:value 形式）
   {
     pattern:
       /(api[_-]?key|apikey|token|password|passwd|secret|access_token|refresh_token|private_key|bark_key)\s*[=:]\s*['"]?([^\s'"',;}\])]+)/gi,
     replacement: '$1=***REDACTED***',
   },
-  // JWT tokens (eyJ....)
+  // JWT 令牌（eyJ.... 开头）
   { pattern: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, replacement: '***JWT_REDACTED***' },
-  // Hex-encoded API keys that look like long random strings (32+ hex chars)
+  // 形似长随机串的十六进制 API 密钥（32 位以上十六进制字符）
   { pattern: /\b([a-f0-9]{32,})\b/gi, replacement: '***REDACTED***' },
 ];
 
-// ── Object-level field masking ──────────────────────────────────────────────
+// ── 对象层字段屏蔽 ─────────────────────────────────────────────────────────
 
 const SENSITIVE_FIELDS = new Set([
   'api_key',
@@ -55,16 +55,16 @@ const SENSITIVE_FIELDS = new Set([
   'x-api-key',
 ]);
 
-// ── Public API ──────────────────────────────────────────────────────────────
+// ── 公开 API ───────────────────────────────────────────────────────────────
 
 /**
- * Sanitize a log message string by redacting inline sensitive patterns.
- * Safe to call with any string — returns the same string if no patterns match.
+ * 对日志消息字符串做模式匹配脱敏。
+ * 可安全传入任意字符串 —— 未命中任何模式时原样返回。
  */
 export function sanitizeLogMessage(message: string): string {
   let sanitized = message;
   for (const { pattern, replacement } of SENSITIVE_PATTERNS) {
-    // Reset lastIndex for global regexes reused across calls
+    // 重置全局正则的 lastIndex，避免跨调用复用时状态残留
     pattern.lastIndex = 0;
     sanitized = sanitized.replace(pattern, replacement);
   }
@@ -72,14 +72,14 @@ export function sanitizeLogMessage(message: string): string {
 }
 
 /**
- * Sanitize an object's string values by applying pattern-based redaction,
- * and mask values for known sensitive field names entirely.
+ * 对对象的字符串值做模式匹配脱敏，
+ * 并对已知敏感字段名的值做整体屏蔽。
  */
 export function sanitizeObject(obj: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(obj)) {
     if (SENSITIVE_FIELDS.has(key)) {
-      // Completely mask known sensitive fields
+      // 完全屏蔽已知的敏感字段
       result[key] = typeof value === 'string' ? '***REDACTED***' : '[REDACTED]';
     } else if (typeof value === 'string') {
       result[key] = sanitizeLogMessage(value);
@@ -91,22 +91,22 @@ export function sanitizeObject(obj: Record<string, unknown>): Record<string, unk
 }
 
 /**
- * Process an electron-log message, sanitizing both text and variables.
- * Designed to be used as a `log.transports.*.processor`.
+ * 处理一条 electron-log 消息，对文本与变量分别脱敏。
+ * 设计为 `log.transports.*.processor` 使用。
  *
- * electron-log v5 processor signature: (message: LogMessage) => LogMessage
- * LogMessage has: { date, level, variables, text }
+ * electron-log v5 processor 签名：(message: LogMessage) => LogMessage
+ * LogMessage 结构：{ date, level, variables, text }
  */
 export function createSanitizingProcessor(
   originalProcessor?: (msg: any) => any,
 ): (msg: any) => any {
   return (message: { date: Date; level: string; variables: unknown[]; text: string }) => {
-    // Sanitize the text portion
+    // 对文本部分做脱敏
     if (typeof message.text === 'string') {
       message.text = sanitizeLogMessage(message.text);
     }
 
-    // Sanitize structured variables (objects passed as extra args to log calls)
+    // 对结构化变量做脱敏（log 调用中作为额外参数传入的对象）
     if (Array.isArray(message.variables)) {
       message.variables = message.variables.map((v) => {
         if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
@@ -119,7 +119,7 @@ export function createSanitizingProcessor(
       });
     }
 
-    // Chain to original processor if one was already set
+    // 若之前已设置 processor，则串联调用原 processor
     if (typeof originalProcessor === 'function') {
       return originalProcessor(message);
     }

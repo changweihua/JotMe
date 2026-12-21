@@ -57,9 +57,7 @@ function SummaryCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-caption font-medium text-text-tertiary">
-          {label}
-        </p>
+        <p className="text-caption font-medium text-text-tertiary">{label}</p>
         <p className="text-2xl font-extrabold tabular-nums text-text leading-none mt-0.5">
           {value}
         </p>
@@ -136,7 +134,7 @@ function ReportsPage(): ReactNode {
         if (!cancelled) setLoaded({ key: `${start}|${end}|${refreshTick}`, report: data });
       })
       .catch((err) => {
-        console.error('Failed to load weekly report:', err);
+        console.error('加载周报失败：', err);
       });
     return () => {
       cancelled = true;

@@ -140,7 +140,7 @@ export function useStreamChat(): StreamChatState & {
     setState({ content: '', isStreaming: true, error: null, modelInfo: null });
 
     try {
-      const api = (window.api as any).ai.streamChat(prompt, options);
+      const api = window.api.ai.streamChat(prompt, options);
 
       const cleanupChunk = api.onChunk((text: string) => {
         bufferRef.current += text;

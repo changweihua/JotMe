@@ -27,7 +27,7 @@ import {
   addWorkLog,
   workLogExists,
 } from '../db';
-import { guardedHandle, guardedQuery } from '../ipc-guard';
+import { assertValidSender, guardedHandle, guardedQuery } from '../ipc-guard';
 import { ok } from '../../shared/ipc-result';
 import {
   SettingsSetSchema,
@@ -399,6 +399,7 @@ export function registerSettingsIpc(): void {
   // 注意：navigate 用 ipcMain.on（非 invoke），保留原样
   const { ipcMain, BrowserWindow } = require('electron');
   ipcMain.on('navigate', (event: Electron.IpcMainEvent, page: string) => {
+    if (!assertValidSender(event, 'navigate')) return;
     const win = BrowserWindow.fromWebContents(event.sender);
     if (win) win.webContents.send('navigate', page);
   });

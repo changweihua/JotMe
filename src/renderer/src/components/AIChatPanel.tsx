@@ -1,7 +1,7 @@
 /**
- * AIChatPanel — Slide-in drawer panel for AI conversation.
- * Renders as a right-side overlay (z-40) that slides in over the current page content.
- * Uses useAIPanelStore for open/close state, and persists chat data via IndexedDB.
+ * AIChatPanel —— AI 对话的侧滑抽屉面板。
+ * 以右侧覆盖层（z-40）形式滑入，盖在当前页面内容之上。
+ * 使用 useAIPanelStore 管理开合状态，并通过 IndexedDB 持久化聊天数据。
  *
  * Liquid Glass Design — 亮色基底 + 多色渐变点缀 + 轻量层次，
  * 参考 ChatGPT / Claude / Gemini 2025-2026 设计趋势。
@@ -31,8 +31,10 @@ import { useI18n } from '../stores/languageStore';
 import { estimateTokens } from '../lib/tokenizer';
 import { Combobox } from 'glisse';
 
-// ─── Constants ────────────────────────────────────────────────────────────
+// ─── 常量 ────────────────────────────────────────────────────────────────────
 const INITIAL_MESSAGE_COUNT = 50;
+/** 流式期间持久化的最小落盘间隔（ms）：固定间隔最多写一次 IndexedDB */
+const SAVE_THROTTLE_MS = 500;
 
 // ─── 会话时间分组走 lib/conversationTime（与 ChatPage 共用一份实现） ──────────
 interface ModelConfig {
@@ -67,9 +69,9 @@ interface Conversation {
   updatedAt: number;
 }
 
-// ─── Constants ────────────────────────────────────────────────────────────
+// ─── 常量 ────────────────────────────────────────────────────────────────────
 
-// ─── Sub-components ───────────────────────────────────────────────────────
+// ─── 子组件 ─────────────────────────────────────────────────────────────────
 
 /** 动画渐变打字点 */
 function LoadingDots() {
@@ -154,7 +156,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
 
 // ─── 消息操作栏由 ChatMessageActions 统一提供（glisse Toolbar + 更多菜单） ──────────────
 
-// ─── Main Component ───────────────────────────────────────────────────────
+// ─── 主组件 ─────────────────────────────────────────────────────────────────
 
 export default function AIChatPanel() {
   const { t, resolvedLanguage } = useI18n();
@@ -162,7 +164,7 @@ export default function AIChatPanel() {
     useShallow((s) => ({ open: s.open, closePanel: s.closePanel })),
   );
 
-  // ── State ──
+  // ── 状态 ──
   const [configs, setConfigs] = useState<ModelConfig[]>([]);
   const [currentConfigId, setCurrentConfigId] = useState<string>('');
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -185,7 +187,7 @@ export default function AIChatPanel() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // ── Dark mode detection ──
+  // ── 暗色模式检测 ──
   const [isDark, setIsDark] = useState(
     () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
   );
@@ -197,10 +199,10 @@ export default function AIChatPanel() {
     return () => classObs.disconnect();
   }, []);
 
-  // ── Infinite scroll state ──
+  // ── 无限滚动状态 ──
   const [visibleCount, setVisibleCount] = useState(INITIAL_MESSAGE_COUNT);
 
-  // Hydrate: 全局配置 → 旧 localStorage 兜底 → 自动迁移
+  // 水合：全局配置 → 旧 localStorage 兜底 → 自动迁移
   useEffect(() => {
     (async () => {
       try {
@@ -275,45 +277,74 @@ export default function AIChatPanel() {
         const savedConvId = localStorage.getItem('chatPanelCurrentConvId') || '';
         setCurrentConvId(savedConvId);
       } catch (err) {
-        console.warn('Config hydration failed:', err);
+        console.warn('配置水合失败：', err);
       } finally {
         setIsHydrated(true);
       }
     })();
   }, []);
 
-  // Derived
+  // 派生值
   const currentConfig = configs.find((c) => c.id === currentConfigId) || configs[0];
   const currentConv = conversations.find((c) => c.id === currentConvId);
   const allMessages = currentConv?.messages || [];
-  // ── Infinite scroll: only show the latest `visibleCount` messages ──
+  // ── 无限滚动：仅显示最新 `visibleCount` 条消息 ──
   const visibleMessages = allMessages.slice(Math.max(0, allMessages.length - visibleCount));
   const hasMoreMessages = visibleCount < allMessages.length;
 
-  // ── Persistence — conversations only via IndexedDB ──
+  // ── 持久化 —— 会话仅走 IndexedDB ──
   useEffect(() => {
     if (!isHydrated) return;
-    // Save tokens to encrypted storage via IPC
+    // 通过 IPC 把 token 存入加密存储
     configs.forEach((config) => {
       if (config.token && window.ai?.saveLLMToken) {
         window.ai.saveLLMToken(config.id, config.token);
       }
     });
   }, [configs, isHydrated]);
+  // ── 节流落盘：流式响应期间每个 token 都会更新 conversations，
+  // 若每次变更都全量写 IndexedDB，1000 token 就是 1000 次写库。
+  // 固定 500ms 最多写一次；尾部定时器与组件卸载时 flush 最终数据，保证不丢。──
+  const dirtyConversationsRef = useRef<Conversation[]>([]);
+  const saveTimerRef = useRef<number | null>(null);
+  const lastSaveAtRef = useRef(0);
+
+  const flushConversations = useCallback(() => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    const pending = dirtyConversationsRef.current;
+    dirtyConversationsRef.current = [];
+    if (pending.length === 0) return;
+    lastSaveAtRef.current = Date.now();
+    pending.forEach((conv) => saveConversation(conv).catch(console.error));
+  }, []);
+
   useEffect(() => {
     if (!isHydrated) return;
-    conversations
-      .filter((conv) => conv.messages.length > 0)
-      .forEach((conv) => {
-        saveConversation(conv).catch(console.error);
-      });
-  }, [conversations, isHydrated]);
+    dirtyConversationsRef.current = conversations.filter((conv) => conv.messages.length > 0);
+    const elapsed = Date.now() - lastSaveAtRef.current;
+    if (elapsed >= SAVE_THROTTLE_MS) {
+      // 距上次落盘已超过间隔：立即写，并丢弃可能残留的尾部定时器，避免重复写入
+      flushConversations();
+    } else if (saveTimerRef.current === null) {
+      // 间隔内只排一次尾部定时器，期间的多次变更合并为一次写入
+      saveTimerRef.current = window.setTimeout(() => {
+        saveTimerRef.current = null;
+        flushConversations();
+      }, SAVE_THROTTLE_MS - elapsed);
+    }
+  }, [conversations, isHydrated, flushConversations]);
+
+  // 卸载时 flush 尚未落盘的最终数据并清理定时器，避免流式中途卸载丢数据/泄漏定时器
+  useEffect(() => flushConversations, [flushConversations]);
   useEffect(() => {
     if (!isHydrated) return;
     localStorage.setItem('chatPanelCurrentConvId', currentConvId);
   }, [currentConvId, isHydrated]);
 
-  // ── Reset visible count when conversation changes ──
+  // ── 会话切换时重置可见条数 ──
   // 在 render 期间根据会话变化派生重置，避免 effect 内同步 setState 触发级联渲染
   const [prevCountConvId, setPrevCountConvId] = useState(currentConvId);
   if (prevCountConvId !== currentConvId) {
@@ -343,7 +374,7 @@ export default function AIChatPanel() {
     });
   }, [open, currentConvId]);
 
-  // ── Infinite scroll: load older messages when scrolling to top ──
+  // ── 无限滚动：滚动到顶部时加载更早的消息 ──
   useInfiniteScroll(
     scrollContainerRef,
     async () => {
@@ -357,7 +388,7 @@ export default function AIChatPanel() {
     },
   );
 
-  // ── Close on Escape ──
+  // ── Escape 关闭面板 ──
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -367,7 +398,7 @@ export default function AIChatPanel() {
     return () => window.removeEventListener('keydown', handler);
   }, [open, closePanel]);
 
-  // ── Cross-tab sync: reload from IndexedDB when another tab updates data ──
+  // ── 跨标签同步：其他标签更新数据时从 IndexedDB 重新加载 ──
   useEffect(() => {
     const unsubscribe = onSyncEvent((event) => {
       if (event.type === 'conversation-updated' || event.type === 'conversation-deleted') {
@@ -377,7 +408,13 @@ export default function AIChatPanel() {
     return unsubscribe;
   }, []);
 
-  // ── IPC streaming listeners ──
+  const tRef = useRef(t);
+  // 在 effect 中维护 latest-ref，避免 render 期间访问 ref
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+
+  // ── IPC 流式监听 ──
   useEffect(() => {
     if (!window.ai || !open) return;
 
@@ -463,7 +500,7 @@ export default function AIChatPanel() {
               {
                 id: crypto.randomUUID(),
                 role: 'assistant',
-                content: t('chat.error', { message: error }),
+                content: tRef.current('chat.error', { message: error }),
                 timestamp: Date.now(),
                 isError: true,
               },
@@ -495,9 +532,9 @@ export default function AIChatPanel() {
       // 依次取消本 effect 注册的监听，与其他组件的同通道监听互不影响
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
-  }, [currentConvId, open, t]);
+  }, [currentConvId, open]);
 
-  // ── Actions ──
+  // ── 操作 ──
   const newConversation = useCallback(() => {
     setCurrentConvId(crypto.randomUUID());
   }, []);
@@ -505,6 +542,8 @@ export default function AIChatPanel() {
   const deleteConversation = useCallback(
     (id: string) => {
       setConversations((prev) => prev.filter((c) => c.id !== id));
+      // 同步从待落盘列表剔除，避免挂起的尾部 flush 把刚删除的会话写回 IndexedDB
+      dirtyConversationsRef.current = dirtyConversationsRef.current.filter((c) => c.id !== id);
       if (currentConvId === id) {
         setCurrentConvId('');
       }
@@ -599,7 +638,7 @@ export default function AIChatPanel() {
     }
   };
 
-  // ── Render ──
+  // ── 渲染 ──
   return (
     <AnimatePresence>
       {open && (
@@ -654,7 +693,7 @@ export default function AIChatPanel() {
               </Tooltip>
             </div>
 
-            {/* ── Left Sidebar: 会话导航（会话视图全宽显示） ── */}
+            {/* ── 左侧栏：会话导航（会话视图全宽显示） ── */}
             <div
               className={`flex flex-col min-w-0 border-r border-[var(--color-border)] bg-transparent ${
                 panelTab === 'conversations' ? 'w-full' : 'hidden'
@@ -737,7 +776,7 @@ export default function AIChatPanel() {
               </ScrollArea>
             </div>
 
-            {/* ── Right Main Area: 对话内容（对话视图全宽显示） ── */}
+            {/* ── 右侧主区：对话内容（对话视图全宽显示） ── */}
             <div
               className={`flex flex-col min-w-0 overflow-hidden ${
                 panelTab === 'chat' ? 'flex-1' : 'hidden'
@@ -760,10 +799,10 @@ export default function AIChatPanel() {
                 </div>
               </div>
 
-              {/* Messages area */}
+              {/* 消息区域 */}
               <ScrollArea ref={scrollContainerRef} className="flex-1 min-h-0">
                 <div className="px-5 py-4 space-y-4">
-                  {/* Load more indicator — 向上滚动自动加载，也可手动点击 */}
+                  {/* 加载更多指示器 — 向上滚动自动加载，也可手动点击 */}
                   {hasMoreMessages && (
                     <div className="flex justify-center py-2">
                       <Button
@@ -881,7 +920,7 @@ export default function AIChatPanel() {
                       );
                     })}
 
-                  {/* Streaming indicator — 独立组件，避免 IIFE diff 抖动 */}
+                  {/* 流式指示器 — 独立组件，避免 IIFE diff 抖动 */}
                   {isStreaming && allMessages[allMessages.length - 1]?.id === 'streaming' && (
                     <PanelStreamingMessage
                       content={allMessages[allMessages.length - 1].content}
@@ -920,7 +959,7 @@ export default function AIChatPanel() {
                     className="shrink-0"
                     onClick={() => {
                       if (isStreaming && currentRequestIdRef.current) {
-                        (window.ai as any).cancel?.(currentRequestIdRef.current);
+                        window.ai.cancel?.(currentRequestIdRef.current);
                       } else {
                         handleSend();
                       }

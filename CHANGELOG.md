@@ -51,6 +51,7 @@
 - ✨ feat: 看板支持纯键盘换列 —— 卡片新增「移动到」菜单（glisse Menu），拖拽注册 KeyboardSensor：聚焦手柄用方向键换列、空格拾起放下；移动到「已完成」复用原有完成对话框，不再只有鼠标可用
 - ✨ feat: 高对比与强制颜色适配 —— prefers-contrast: more 下加深边框、tertiary 文字回退 secondary；forced-colors: active 下表单与按钮改用 CanvasText 边框、焦点改 Highlight outline，Windows 高对比模式不再丢边界
 - ✨ feat: 命令面板标注快捷键与焦点净空 —— 入口按钮补 aria-keyshortcuts（Mac ⌘K / Windows Ctrl+K）；全局 :focus-visible 加 scroll-margin，键盘跳转后控件不被吸顶/悬浮层遮住（SC 2.4.11）
+- 📃 docs: 新增 `docs/CODE-REVIEW-2026-12-17.md` 全项目代码审查报告 — 覆盖主进程、渲染层、样式与测试/工程配置，含 6 个模块健康评分、23 项严重问题（P0–P3）、跨模块共性问题与修复路线图
 
 ### 变更
 
@@ -144,6 +145,26 @@
 - 🐞 fix: 键盘操作下表单与自定义输入框没有焦点提示 — 全局 `:focus-visible` 覆盖 `input/textarea/select/[role=combobox]`，`.surface-input` 补 2px 焦点环（浅色/深色各一条，排除 glisse 自带环的控件避免双环）
 - 🐞 fix: 键盘 Tab 会停在看不见的按钮上 — 15 处 `group-hover:opacity-100` 补 `focus-visible:opacity-100`
 - 🐞 fix: Toast 提示读屏器感知不到 — 容器加 `role="status" aria-live="polite" aria-atomic="false"`，并改 `pointer-events-none/auto` 避免遮挡点击
+- 🐞 fix: RSS 频道更新字段可注入 SQL — updateFeed 改为字段白名单过滤，FeedUpdateSchema 收紧为 strictObject 逐字段校验，非法字段直接拒绝
+- 🐞 fix: 多处 IPC 通道缺少来源校验 — 径向菜单、Touch Bar、设置页共 12 个裸 ipcMain.on 通道补 assertValidSender，其入参放宽兼容 on 事件
+- 🐞 fix: 径向菜单可启动任意程序 — 新增 isRegisteredProgramPath，radial:launch-program 与两处 fireAction 均要求程序路径已登记于 radial_items/touchbar_items
+- 🐞 fix: 副窗口未加导航锁 — 径向菜单、Touch Bar、截图覆盖层、启动页补 window.open 拦截与 will-navigate 拦截，外链统一走 safeOpenExternal
+- 🐞 fix: 径向菜单独立 session 无 CSP — 抽出 applyCsp 公共工具，主窗口与 radial-isolated session 在生产环境统一注入 CSP
+- 🐞 fix: 截图裁剪失败误报成功 — preload 解包 crop 双层 IpcResult，内层失败时返回真实错误
+- 🐞 fix: 截图失败后功能永久卡死 — 裁剪/剪贴板/写文件抛错时复位 screenshotBusy 并返回真实错误，不再等到重启才恢复
+- 🐞 fix: i18n 单花括号占位符原样展示 — interpolate 同时识别 `{key}`（确实传值才替换，避免误伤字面内容）与 `{{key}}`
+- 🐞 fix: 应用退出时数据库未初始化崩溃 — will-quit 对 getDatabase().close() 加可选链与异常兜底
+- 🐞 fix: 主窗口导航锁放行任意 file: 并裸调 openExternal — file: 收紧到应用渲染产物目录，外链改走 safeOpenExternal 白名单校验
+- 🐞 fix: CHANGELOG 生成正则 `\z` 无效 — JS 无该锚点会在首个字母 z 处截断区块，改用绝对结尾断言并已实测
+- 🐞 fix: release.ts 发布脚本无预检无回滚 — 发布前强制预检（工作区干净、在分支上、本地/远端 tag 无冲突、版本号只增不降），预检失败零改动直接退出；主流程按 files→commit→tag→pushed 阶段推进，失败自动回滚（已推送只给手动指引），版本同步不匹配由警告改为抛错，.env 用内存原文恢复
+- 🐞 fix: .NET 文件哈希可探测任意磁盘文件 — computeFileHash 不再采信渲染层传入的路径，改由主进程弹系统文件对话框向用户当场索取（取消即拒绝），渲染层只传算法，入口不再是指纹 oracle
+- 🐞 fix: RSS 导出 PDF 未消毒远程文章 HTML — data: 文档在 head 资始注入 CSP meta（script-src 'none' 阻断脚本与内联事件，放行样式与图片保排版），并拦截 will-navigate 防文章 meta refresh 跳到无 CSP 的远程页被一并打印
+- 🐞 fix: 外链跳转未校验协议 — 新增 openExternal 白名单工具（仅 http/https），正文链接与阅读器外链统一走它，javascript:/file: 等伪协议不再裸调 shell.openExternal
+- 🐞 fix: WebGL 液态玻璃页持续空转耗电 — 上下文丢失后 rAF 循环照跑但无画面，新增 ensureRunning（进入页面或数据恢复时按需重启），已销毁/未就绪不重启
+- 🐞 fix: AI 聊天每 token 写一次数据库 — 流式回复改为 500ms 节流落盘（尾部定时器保证最终写入），卸载时 flush，删除会话从待写列表剔除防删后写回
+- 🐞 fix: OCR 语言切换后向未就绪 Worker 发任务 — 重建时重置 ready 标记与状态，runOCR 增加 readyWorkerRef 实例校验，消息只发给已上报 ready 的 Worker
+- 🐞 fix: OCR/HF 模型任务取消后 Promise 永不 settle — 新增 abortError 工具（createAbortError/isAbortError），Worker 销毁与取消路径先 reject 再置空引用，三个调用页把取消当静默结束不当失败
+- 🐞 fix: 日志列表预取缓存与实时数据脱节 — 预取页缓存升级为带代数与游标，写入/消费双向校验（代数不符或游标不等于当前列表长度即丢弃），fetch/search 入口失效缓存
 
 ### 变更
 
@@ -166,10 +187,19 @@
 - 📦 deps: 移除 react-use 依赖并升级 @reactuses/core — `react-use` ^17.6.1 在源码中已零引用（CHANGELOG 早有移除记录、依赖却残留），从 dependencies 移除并连带卸载 25 个传递包；既有依赖 `@reactuses/core`（`AIChatPanel` 已用 `useInfiniteScroll`）6.6.1→6.7.0，作为本次手写 hooks 替换的统一底座
 - 🦄 refactor: 手写通用 hooks 换用 @reactuses/core — `LiquidGlassSurface` 删除本地 `useMediaQuery`/`useReducedMotion`/`usePageVisible`/`useInView` 实现，改用 core 的 `useMediaQuery`/`useReducedMotion`/`useDocumentVisibility`/`useIntersectionObserver`（保留「未回调前 inView=true 不误杀渲染」与 `prefers-reduced-transparency` 降级语义，调用点与性能门控逻辑不变）；`FluidGlass` 的 `useViewportClass` 改由 `useWindowSize` 驱动，删除手写 resize 监听，视口档位纯函数化为 `getViewportClass(width)`
 - ✨ feat: NavLayout 接入 glisse ScrollArea 统一滚动 — 主内容区原生 `overflow-auto` 容器改用 `ScrollArea`（ref 仍指向滚动视图，`ScrollToTopButton` 返回顶部行为不变），获得 glisse 自定义滚动条与内容滚动时的顶部玻璃渐隐；侧栏 `SidebarContent` 外包 `ScrollArea` 并给定 `bar`/`foot` 深度（`bar = calc(62px + var(--lg-control-size))`、`foot = 51`），header/footer 按 glisse 官方侧栏组合覆叠在滚动区上，展开与 icon 折叠两态实测高度恒定（94px / 50.8px），ghost 渐隐外观与官方文档站逐点一致
+- 🔧 build: CI 接入单测与规范审计 — ci.yml 在构建前新增 `npm test`（vitest 12 例）与 `audit:controls`/`audit:glass` 审计步骤，回归与规范破坏在合并前拦截
+- 🔧 build: 发布工作流接通签名与完整性清单 — release.yml Windows 步骤透传 `WIN_CSC_LINK`/`WIN_CSC_KEY_PASSWORD`（未配置时按现状跳过，保持告警不阻断），产物上传前生成含 app.asar 与 native DLL 哈希的 integrity.txt
+- 🔧 build: 类型检查覆盖 scripts 与 tests — 新增 `typecheck:scripts`/`typecheck:tests` 并串入 `typecheck` 总链；`tsconfig.scripts.json` 纳入 drizzle.config.ts，新建 `tsconfig.tests.json` 补齐 renderer d.ts 声明
+- 🦄 refactor: 完整性清单时序修正并覆盖 native DLL — 移除在打包前执行却读取打包产物的死 `postbuild` 挂钩，改为 `dist*` 打包命令完成后调用；清单改为 JSON 且纳入 `native/*.dll`，运行时校验同步比对 DLL 哈希、旧格式基准自动刷新
+- 🦄 refactor: 全仓 `as any` 批量消除 — 主进程（ipc-schemas/vector-search/feed.ipc/feedService/model-files/index 日志 transport）与渲染层 9 个文件（StreamedMarkdown/ChatPage/OcrPagePP/OnnxPage/OcrPage/ModelConfigPage/useVectorSearch/useIdleCallback/usePPOCR）改用最小结构类型、局部接口与标准 DOM 类型断言，hf-pipeline 按 transformers 实际导出收窄 `PipelineType`/`DataType`/`DeviceType`；preload 回调补全精确签名去掉断言
+- 🌈 style: 主进程与渲染层英文注释/日志批量中文化 — 覆盖 logSanitizer、urlWhitelist、integrityCheck 等主进程文件约 115 条，及渲染层 39 个文件约 345 条（index.css、chat-storage、WebGLFluid、AIChatPanel、KanbanPage 等）；eslint-disable 指令、路径头注释、代码示例、第三方原始错误与产品英文提示词有意保留
+- 🐞 fix: i18n 最后一公里 — 截图浮层 14 处、径向菜单提示、dateUtils 格式化、硬件状态环 6 条、报告风格名等改为 i18n 键（新增 26 键，中英对账一致）；`ReportPage` 风格判断改查翻译表而非中文文本匹配；径向菜单配置加 `normalizeConfig` 类型守卫替代 `as any`
+- 🦄 refactor: React 19 ref-as-prop 与 t 依赖规范化 — `AutoGrowTextarea` 去掉 `forwardRef` 改传 `ref` prop（3 个调用方零改动）；`AIChatPanel`/`TouchBar`/`ArticleReader` 按仓库 tRef 模式把 `t` 移出 useCallback/useEffect 依赖，语言切换后已渲染的 mermaid 错误文案不回刷为既定取舍
 
 ### 移除
 
 - 🗑️ remove: 移除 AGENTS.md 的 Git Worktree 规范与 worktree-manage.ps1 管理脚本 — 「AI Agent 并行开发」章节（命名规范、操作流程、禁止事项、强制规则、Orchestrator 职责）整体删除，配套的 worktree 管理脚本一并移除（无任何引用）
+- 🗑️ remove: 移除死代码 scripts/win-sign.js — 全仓零引用的独立签名脚本，Windows 签名链路由 electron-builder 的 CSC 环境变量接管（release.yml 已接线）
 
 ## [1.0.0] - 2026-11-27
 

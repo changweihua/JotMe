@@ -304,7 +304,7 @@ function closeWlanHandle(fns: WlanFns): void {
     try {
       fns.close(wlanHandle, null);
     } catch {
-      /* ignore */
+      /* 忽略 */
     }
     wlanHandle = 0;
   }

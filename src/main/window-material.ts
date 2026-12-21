@@ -64,7 +64,7 @@ export function defaultWindowMaterial(): WindowMaterial {
     const build = Number(process.getSystemVersion().split('.')[2] ?? '0');
     return build >= 22631 ? 'mica' : 'tabbed';
   } catch (err) {
-    log.warn('[Main] getSystemVersion failed, fallback to tabbed:', err);
+    log.warn('[Main] getSystemVersion 失败，回退为 tabbed:', err);
     return 'tabbed';
   }
 }
@@ -111,7 +111,7 @@ export function applyAccentColor(win: BrowserWindow): void {
       win.setAccentColor(accent);
     }
   } catch (err) {
-    log.error('[Main] applyAccentColor failed:', err);
+    log.error('[Main] applyAccentColor 失败:', err);
   }
 }
 
@@ -165,6 +165,6 @@ export function applyWindowMaterial(win: BrowserWindow, material: WindowMaterial
     }
     applyAccentColor(win);
   } catch (err) {
-    log.error('[Main] applyWindowMaterial failed:', err);
+    log.error('[Main] applyWindowMaterial 失败:', err);
   }
 }

@@ -96,9 +96,7 @@ function StatCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xs text-text-tertiary uppercase tracking-wider">
-          {label}
-        </p>
+        <p className="text-xs text-text-tertiary uppercase tracking-wider">{label}</p>
         <p className="text-xl font-semibold text-text font-mono truncate">{value}</p>
         {sub && <p className="text-xs text-text-tertiary mt-0.5">{sub}</p>}
       </div>
@@ -347,7 +345,9 @@ export default function AiStatsPage() {
             ];
             for (const p of params) {
               if (p.value === null || p.value === undefined) continue;
-              lines.push(`${p.marker} ${p.seriesName}: ${formatNumber(Number(p.value), resolvedLanguage)} tokens`);
+              lines.push(
+                `${p.marker} ${p.seriesName}: ${formatNumber(Number(p.value), resolvedLanguage)} tokens`,
+              );
             }
             return lines.join('<br/>');
           },
@@ -659,9 +659,7 @@ export default function AiStatsPage() {
       {/* 趋势折线图 */}
       <FadeIn delay={0.1}>
         <div className="surface-card p-5">
-          <h3 className="text-sm font-medium text-text-tertiary mb-3">
-            {t('stats.tokenTrend')}
-          </h3>
+          <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.tokenTrend')}</h3>
           <div ref={trendRef} className="w-full h-[280px]" />
         </div>
       </FadeIn>
@@ -670,17 +668,13 @@ export default function AiStatsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <FadeIn delay={0.15}>
           <div className="surface-card p-5">
-            <h3 className="text-sm font-medium text-text-tertiary mb-3">
-              {t('stats.modelDist')}
-            </h3>
+            <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.modelDist')}</h3>
             <div ref={modelPieRef} className="w-full h-[240px]" />
           </div>
         </FadeIn>
         <FadeIn delay={0.2}>
           <div className="surface-card p-5">
-            <h3 className="text-sm font-medium text-text-tertiary mb-3">
-              {t('stats.typeDist')}
-            </h3>
+            <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.typeDist')}</h3>
             <div ref={typeBarRef} className="w-full h-[240px]" />
           </div>
         </FadeIn>
@@ -689,9 +683,7 @@ export default function AiStatsPage() {
       {/* 费用明细表 */}
       <FadeIn delay={0.25}>
         <div className="surface-card p-5">
-          <h3 className="text-sm font-medium text-text-tertiary mb-3">
-            {t('stats.costDetail')}
-          </h3>
+          <h3 className="text-sm font-medium text-text-tertiary mb-3">{t('stats.costDetail')}</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -745,9 +737,7 @@ export default function AiStatsPage() {
       <FadeIn delay={0.3}>
         <div className="surface-card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-text-tertiary">
-              {t('stats.recent')}
-            </h3>
+            <h3 className="text-sm font-medium text-text-tertiary">{t('stats.recent')}</h3>
             {recentLogs.length > 0 && (
               <span className="text-xs text-text-tertiary">
                 {t('stats.records', { n: recentLogs.length })}
@@ -767,9 +757,7 @@ export default function AiStatsPage() {
                   <th className="text-left py-2.5 text-text-tertiary font-medium">
                     {t('stats.purpose')}
                   </th>
-                  <th className="text-right py-2.5 text-text-tertiary font-medium">
-                    Tokens
-                  </th>
+                  <th className="text-right py-2.5 text-text-tertiary font-medium">Tokens</th>
                   <th className="text-right py-2.5 text-text-tertiary font-medium">
                     {t('stats.cost')}
                   </th>

@@ -24,7 +24,7 @@ function applyMaterialToMainWindow(material: WindowMaterial): void {
     try {
       win.setIcon(appIconPath);
     } catch (err) {
-      log.error('[Main] setIcon failed:', err);
+      log.error('[Main] setIcon 设置失败:', err);
     }
   }
   // 预览与保存都广播：Touch Bar 不落盘但读取同一套材质预设，保持与设置页一致

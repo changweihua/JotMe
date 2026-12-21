@@ -3,7 +3,7 @@ import { createHash } from 'crypto';
 // 普通 fs 会把以 .asar 结尾的路径当作归档内部路径解析，
 // 直接读 .../app.asar 本身会抛「ENOENT, <空> not found in ...app.asar」。
 // 类型声明来自 Electron 自带的 electron.d.ts（declare module 'original-fs'），无需额外处理。
-import { readFileSync, writeFileSync, existsSync } from 'original-fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'original-fs';
 import { join } from 'path';
 import { app, dialog } from 'electron';
 import log from 'electron-log/main';
@@ -12,20 +12,21 @@ import log from 'electron-log/main';
  * 启动时校验打包产物 app.asar 的完整性（检测运行文件是否被篡改）。
  *
  * 基准记录存储在 `app.getPath('userData')/app.integrity`，JSON 格式：
- *   { "version": "<app.getVersion()>", "buildId": "<构建期注入的 __BUILD_ID__>", "hash": "<app.asar 的 SHA-256>" }
+ *   { "version": "<app.getVersion()>", "buildId": "<构建期注入的 __BUILD_ID__>",
+ *     "hash": "<app.asar 的 SHA-256>", "native": { "native/<DLL 名>": "<SHA-256>" } }
  * 兼容旧格式：旧版 JSON 无 buildId 字段、更早版本只存纯哈希文本（两者均按「无构建 ID」处理）。
  *
  * 流程：
  *  1. dev 模式（!app.isPackaged）静默跳过。
- *  2. 用 original-fs 读取 app.asar，计算当前 SHA-256。
+ *  2. 用 original-fs 读取 app.asar，计算当前 SHA-256，并计算 native/ 目录下各 DLL 的哈希。
  *  3. 读取存储的基准记录并按以下顺序判定：
  *     - 无记录（首次运行 / 记录被清除）→ 写入「当前版本 + 当前构建 ID + 当前哈希」，info 日志。
  *     - 记录的 buildId 与当前 __BUILD_ID__ 不一致 → 源码改动后重新构建（每次构建都会生成
  *       新的构建 ID），视为重新构建/升级，刷新基准记录，info 日志，不弹窗。
  *     - 记录无 buildId（旧格式）或存储版本 ≠ 当前 app.getVersion() → 同样视为升级/重装，
  *       刷新基准记录，info 日志，不弹窗。
- *     - buildId 与版本均一致但哈希不同 → 才判定为篡改，error 日志 + 非阻塞中文警告弹窗
- *       （应用继续运行）。
+ *     - buildId 与版本均一致但 asar 或 native DLL 哈希不同 → 才判定为篡改，error 日志
+ *       （列出具体不一致的文件）+ 非阻塞中文警告弹窗（应用继续运行）。
  *     - 三者均一致 → 校验通过，info 日志。
  *
  * 说明：
@@ -33,7 +34,7 @@ import log from 'electron-log/main';
  *    （如 scripts/generate-integrity.ts 写出的 dist/integrity.txt）——安装包内文件
  *    不随运行环境分发，因此以「构建 ID/版本变动 = 重新构建或升级、同一次构建产物
  *    哈希变动 = 篡改」区分语义。
- *  - 基准记录存在 userData（用户可写目录）里，攻击者可同时改写 app.asar 与该记录，
+ *  - 基准记录存在 userData（用户可写目录）里，攻击者可同时改写 app.asar/native DLL 与该记录，
  *    因此只能防「有限对抗」（误改/半吊子篡改），防不住能写 userData 的强对抗攻击者。
  */
 
@@ -45,6 +46,8 @@ interface IntegrityRecord {
   buildId: string;
   /** 记录时 app.asar 的 SHA-256 十六进制哈希 */
   hash: string;
+  /** 记录时 native/ 目录下各 DLL 的哈希清单（键形如 native/Bridge.dll）；旧记录无此字段 */
+  native?: Record<string, string>;
 }
 
 /**
@@ -88,11 +91,28 @@ function readStoredRecord(hashFile: string): IntegrityRecord | null {
   }
 }
 
+/**
+ * 计算 `process.resourcesPath/native` 下所有 DLL 的 SHA-256 清单。
+ * 目录不存在（该平台未附带原生组件）时返回空表，视为「无 native 需要校验」。
+ */
+function hashNativeDlls(): Record<string, string> {
+  const nativeDir = join(process.resourcesPath, 'native');
+  const result: Record<string, string> = {};
+  if (!existsSync(nativeDir)) return result;
+  for (const name of readdirSync(nativeDir)) {
+    if (name.toLowerCase().endsWith('.dll')) {
+      const data = readFileSync(join(nativeDir, name));
+      result[`native/${name}`] = createHash('sha256').update(data).digest('hex');
+    }
+  }
+  return result;
+}
+
 export function verifyIntegrity(): void {
   try {
     // dev 模式下没有 app.asar —— 静默跳过
     if (!app.isPackaged) {
-      log.info('[Integrity] Development mode — skipping check');
+      log.info('[Integrity] 开发模式 — 跳过校验');
       return;
     }
 
@@ -100,7 +120,7 @@ export function verifyIntegrity(): void {
 
     // 存在性判断同样必须走 original-fs（patched existsSync 对该路径返回 true 才没走到 skip 分支）
     if (!existsSync(asarPath)) {
-      log.warn('[Integrity] app.asar not found, skipping check');
+      log.warn('[Integrity] 未找到 app.asar，跳过校验');
       return;
     }
 
@@ -109,6 +129,7 @@ export function verifyIntegrity(): void {
     const currentHash = createHash('sha256').update(data).digest('hex');
     const currentVersion = app.getVersion();
     const currentBuildId = getBuildId();
+    const currentNative = hashNativeDlls();
 
     const hashFile = join(app.getPath('userData'), 'app.integrity');
     const stored = readStoredRecord(hashFile);
@@ -119,9 +140,10 @@ export function verifyIntegrity(): void {
         version: currentVersion,
         buildId: currentBuildId,
         hash: currentHash,
+        native: currentNative,
       });
       log.info(
-        `[Integrity] Initial hash stored: ${currentHash.slice(0, 16)}… (v${currentVersion}, build ${currentBuildId || '无'})`,
+        `[Integrity] 已写入初始基准哈希: ${currentHash.slice(0, 16)}… (v${currentVersion}, 构建 ${currentBuildId || '无'})`,
       );
       return;
     }
@@ -137,25 +159,48 @@ export function verifyIntegrity(): void {
         );
       } else {
         log.info(
-          `[Integrity] Version changed (${stored.version || '未知'} → ${currentVersion}) — 视为升级/重装，刷新基准哈希`,
+          `[Integrity] 版本变化（${stored.version || '未知'} → ${currentVersion}）— 视为升级/重装，刷新基准哈希`,
         );
       }
       writeStoredRecord(hashFile, {
         version: currentVersion,
         buildId: currentBuildId,
         hash: currentHash,
+        native: currentNative,
       });
       log.info(
-        `[Integrity] Initial hash stored: ${currentHash.slice(0, 16)}… (v${currentVersion}, build ${currentBuildId || '无'})`,
+        `[Integrity] 已写入初始基准哈希: ${currentHash.slice(0, 16)}… (v${currentVersion}, 构建 ${currentBuildId || '无'})`,
       );
       return;
     }
 
-    // 构建 ID 与版本均一致 → 同一次构建产物，才进入篡改判定
-    if (stored.hash !== currentHash) {
-      log.error('[Integrity] Hash mismatch — app may be tampered with');
-      log.error(`[Integrity] Expected : ${stored.hash}`);
-      log.error(`[Integrity] Actual   : ${currentHash}`);
+    // 旧格式基准记录没有 native 清单 → 视为基线缺失，刷新基准（不判篡改）
+    if (stored.native === undefined) {
+      log.info('[Integrity] 基准记录缺少 native DLL 清单，刷新基准');
+      writeStoredRecord(hashFile, {
+        version: currentVersion,
+        buildId: currentBuildId,
+        hash: currentHash,
+        native: currentNative,
+      });
+      return;
+    }
+
+    // 构建 ID 与版本均一致 → 同一次构建产物，才进入篡改判定（覆盖 app.asar + native DLL）
+    const tampered: string[] = [];
+    if (stored.hash !== currentHash) tampered.push('app.asar');
+    for (const [key, value] of Object.entries(currentNative)) {
+      if (stored.native[key] !== value) tampered.push(key);
+    }
+    // 基准中有、当前缺失的 DLL（文件被删除）
+    for (const key of Object.keys(stored.native)) {
+      if (!(key in currentNative)) tampered.push(`${key}（已删除）`);
+    }
+
+    if (tampered.length > 0) {
+      log.error(`[Integrity] 哈希不一致 — 以下文件与基准不一致：${tampered.join('、')}`);
+      log.error(`[Integrity] 基准 (asar): ${stored.hash}`);
+      log.error(`[Integrity] 当前 (asar): ${currentHash}`);
 
       // 非阻塞警告 —— 应用继续运行
       // 改为异步弹窗：不阻塞启动关键路径（主进程不再同步冻结等待用户点击），日志与语义不变
@@ -164,15 +209,15 @@ export function verifyIntegrity(): void {
           type: 'warning',
           title: '安全警告',
           message: '应用完整性校验失败，文件可能被篡改。',
-          detail: `Expected: ${stored.hash.slice(0, 16)}…\nGot:      ${currentHash.slice(0, 16)}…`,
+          detail: `不一致的文件：${tampered.join('、')}\n基准: ${stored.hash.slice(0, 16)}…\n当前: ${currentHash.slice(0, 16)}…`,
         })
         .catch((err) => {
           log.error('[Integrity] 警告弹窗显示失败:', err);
         });
     } else {
-      log.info('[Integrity] Hash verified OK');
+      log.info('[Integrity] 哈希校验通过');
     }
   } catch (error) {
-    log.error('[Integrity] Check failed:', error);
+    log.error('[Integrity] 校验失败:', error);
   }
 }

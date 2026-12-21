@@ -3,6 +3,7 @@ import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useONNXModel, getModelsByGroup, MODEL_GROUPS, ModelGroupId } from '../hooks/useONNXModel';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useI18n } from '../stores/languageStore';
+import { isAbortError } from '../lib/abortError';
 import {
   Cpu,
   Download,
@@ -20,7 +21,8 @@ import { Tooltip } from '../components/common/Tooltip';
 import { announce } from '../components/common/LiveRegion';
 import { Button, Combobox, Progress, Spinner } from 'glisse';
 
-const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
+// WebGPU 属于实验性 API，DOM lib 未声明 Navigator.gpu，按可选属性收窄后再判断
+const IS_WEBGPU_AVAILABLE = !!(navigator as Navigator & { gpu?: unknown }).gpu;
 
 interface ChatMsg {
   id: string;
@@ -346,6 +348,8 @@ function OnnxPageContent() {
         /* usage 记录失败不影响主流程 */
       }
     } catch (err) {
+      // 取消/卸载导致的中断不是失败：跳过失败提示与失败埋点
+      if (isAbortError(err)) return;
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId

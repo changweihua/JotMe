@@ -13,6 +13,18 @@ import type { BluetoothStatus, HwStats, WifiStatus } from '../../../shared/hw-st
 import type { CenterScene } from './hw-scene';
 import { BATTERY_INACTIVE_ALPHA, batteryRole, type BatteryRole } from './hw-colors';
 import { buildCarouselScenes, buildCenterScene } from './hw-scene';
+import { translate } from '../stores/languageStore';
+import type { ResolvedLanguage, TranslationKey } from '../lib/i18n';
+
+/**
+ * SVG <title> 读屏文案：走 i18n 词典按读取时语言渲染（原为硬编码中文）。
+ * radial 是独立窗口，没有 languageStore 初始化，沿用 RadialMenu tooltip 的
+ * document.documentElement.lang 判定（radial.html 的 lang 静态为 zh-CN）。
+ */
+function ringTitle(key: TranslationKey, values?: Record<string, string | number>): string {
+  const lang: ResolvedLanguage = document.documentElement.lang?.startsWith('zh') ? 'zh' : 'en';
+  return translate(lang, key, values);
+}
 
 /**
  * 硬件状态显示环 —— 围绕中心圆圈的内环状态层（位于 CENTER_R 24 ~ INNER_R 38 环带内）
@@ -1385,7 +1397,7 @@ function BluetoothDots({ count, size }: { count: number; size: number }): ReactN
   const rowY = iconTop + iconSize + dotOffsetY + dotR;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-      <title>{`蓝牙在场设备 ${count} 台`}</title>
+      <title>{ringTitle('hw.title.bluetooth', { count })}</title>
       <defs>
         {/* 蓝牙符文渐变（蓝 深→亮），与 Wi-Fi 青渐变同一手法、呼应外环线性渐变弧 */}
         <linearGradient id="hwBtGrad" x1="0" y1="1" x2="1" y2="0">
@@ -1458,7 +1470,7 @@ function HotspotIcon({
 
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <title>{online ? '手机热点已连接' : '手机热点离线'}</title>
+      <title>{ringTitle(online ? 'hw.title.hotspotOn' : 'hw.title.hotspotOff')}</title>
       <defs>
         <linearGradient id={g.id} x1="0" y1="1" x2="1" y2="0">
           <stop offset="0%" stopColor={g.deep} />
@@ -1643,7 +1655,11 @@ function WifiCenterBadge({
   const CHIP_PAD_X = 2; // 左右内边距
   const CHIP_H = fontSize + 2; // 11：字高 9 上下各留 1
   const chipW = (cappedTextLength ?? estimatedTextW) + CHIP_PAD_X * 2;
-  const title = loading ? 'Wi-Fi 正在获取网络名称' : ssid ? `Wi-Fi ${ssid}` : 'Wi-Fi 未连接';
+  const title = loading
+    ? ringTitle('hw.title.wifiLoading')
+    : ssid
+      ? ringTitle('hw.title.wifiConnected', { ssid })
+      : ringTitle('hw.title.wifiOff');
 
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0">

@@ -118,9 +118,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
             label={
               <span className="flex items-center justify-between w-full">
                 <span>{t('settings.ttsVolume')}</span>
-                <span className="text-xs tabular-nums text-text-tertiary">
-                  {c.ttsVolume}%
-                </span>
+                <span className="text-xs tabular-nums text-text-tertiary">{c.ttsVolume}%</span>
               </span>
             }
           >

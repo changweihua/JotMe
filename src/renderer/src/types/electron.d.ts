@@ -1,6 +1,6 @@
 /**
- * Augment Window.ai with cancel method added in streaming resilience improvements.
- * This supplements the preload/index.d.ts declaration for the renderer tsconfig.
+ * 为 Window.ai 补充 cancel 方法（流式健壮性改进中新增）。
+ * 该声明补充 preload/index.d.ts，供渲染进程 tsconfig 使用。
  */
 export {};
 

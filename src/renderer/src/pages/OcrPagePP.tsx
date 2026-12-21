@@ -8,8 +8,10 @@ import { AlertTriangle } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 import { Button, SegmentedControl, Progress } from 'glisse';
 import { useI18n } from '../stores/languageStore';
+import { isAbortError } from '../lib/abortError';
 
-const IS_WEBGPU_AVAILABLE = !!(navigator as any).gpu;
+// WebGPU 属于实验性 API，DOM lib 未声明 Navigator.gpu，按可选属性收窄后再判断
+const IS_WEBGPU_AVAILABLE = !!(navigator as Navigator & { gpu?: unknown }).gpu;
 
 function OcrPageContent() {
   const {
@@ -124,6 +126,8 @@ function OcrPageContent() {
         /* usage 记录失败不影响主流程 */
       }
     } catch (err) {
+      // 取消/卸载导致的中断不是失败：跳过错误日志与失败埋点
+      if (isAbortError(err)) return;
       console.error(err);
       try {
         window.api.aiUsage.log({
@@ -231,9 +235,7 @@ function OcrPageContent() {
             onDrop={handleDrop}
           >
             <div className="text-4xl mb-2 opacity-60">📷</div>
-            <div className="text-sm text-text-tertiary">
-              {t('ocrpp.dropHint')}
-            </div>
+            <div className="text-sm text-text-tertiary">{t('ocrpp.dropHint')}</div>
             {t('ocrpp.formats')}
             <input
               ref={fileInputRef}
@@ -385,7 +387,8 @@ function OcrPageContent() {
                       style={{ borderLeftColor: color }}
                     >
                       <div className="text-xs text-text-tertiary">
-                        #{i + 1} conf {formatPercent(conf, { digits: 2 })} {t('ocrpp.blockMeta', { n: r.charCount })}
+                        #{i + 1} conf {formatPercent(conf, { digits: 2 })}{' '}
+                        {t('ocrpp.blockMeta', { n: r.charCount })}
                       </div>
                       <div className="text-sm" style={{ color }}>
                         {r.text}
@@ -396,9 +399,7 @@ function OcrPageContent() {
               )}
               {results.length > 0 && (
                 <div className="border-t border-[var(--color-border)] mt-2 pt-2">
-                  <div className="text-xs text-text-tertiary mb-1">
-                    {t('ocrpp.fullText')}
-                  </div>
+                  <div className="text-xs text-text-tertiary mb-1">{t('ocrpp.fullText')}</div>
                   <div className="text-sm text-text whitespace-pre-wrap">
                     {results.map((r) => r.text).join('\n')}
                   </div>

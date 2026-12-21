@@ -18,6 +18,7 @@ import {
   clipboard,
   ClipboardItem,
   ipcMain,
+  shell,
 } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { join } from 'path';
@@ -33,6 +34,7 @@ import { showNotification } from './notification';
 import { guardedHandle, guardedQuery, assertValidSender } from './ipc-guard';
 import { ok } from '../shared/ipc-result';
 import { ScreenshotCropSchema } from './ipc-schemas';
+import { safeOpenExternal } from './urlWhitelist';
 
 // ─── 会话状态 ──
 
@@ -96,6 +98,21 @@ function createOverlayWindow(display: Electron.Display): {
   });
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setIgnoreMouseEvents(false);
+
+  // ── 导航锁：截图覆盖层只允许本地页面，防止被劫持跳转 ──
+  win.webContents.setWindowOpenHandler((details) => {
+    void safeOpenExternal(details.url, shell);
+    return { action: 'deny' as const };
+  });
+  win.webContents.on('will-navigate', (event, url) => {
+    // 开发模式允许 Vite HMR
+    if (is.dev && url.startsWith(process.env['ELECTRON_RENDERER_URL'] ?? '')) return;
+    // file: 协议允许（本地构建产物）
+    if (url.startsWith('file:')) return;
+    // 其他一律阻止，白名单内的外链交给系统浏览器
+    event.preventDefault();
+    if (/^https?:/.test(url)) void safeOpenExternal(url, shell);
+  });
 
   const loaded = new Promise<void>((resolve, reject) => {
     win.webContents.once('did-finish-load', () => resolve());
@@ -203,7 +220,7 @@ async function startScreenshotCapture(): Promise<{ ok: boolean; error?: string }
     for (const win of overlayWindows.values()) {
       if (!win.isDestroyed()) win.hide();
     }
-    log.error('[Screenshot] startScreenshotCapture failed:', err);
+    log.error('[Screenshot] startScreenshotCapture 截图捕获失败:', err);
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
@@ -494,7 +511,7 @@ async function cropScreenshot(
     ]);
   } catch (err) {
     screenshotBusy = false;
-    log.error('[Screenshot] desktopCapturer.getSources failed:', err);
+    log.error('[Screenshot] desktopCapturer.getSources 获取屏幕源失败:', err);
     return { ok: false, error: err instanceof Error ? err.message : '屏幕捕获失败' };
   }
   if (!sources || sources.length === 0) {
@@ -582,6 +599,11 @@ async function cropScreenshot(
     w = cropped.getSize().width;
     h = cropped.getSize().height;
     destroyNativeImage(cropped);
+  } catch (err) {
+    // clipboard.write / writeFile 等失败也必须复位 busy，否则截图功能直到重启前永久卡死
+    screenshotBusy = false;
+    log.error('[Screenshot] 裁剪或写入失败:', err);
+    return { ok: false, error: err instanceof Error ? err.message : '截图处理失败' };
   } finally {
     destroyAllSources(sources);
   }

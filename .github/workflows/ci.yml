@@ -30,5 +30,15 @@ jobs:
       - name: Format check (oxfmt)
         run: npm run format:check
 
+      # 单元测试（jsdom 环境，渲染层纯逻辑；失败即 CI 红）
+      - name: Test (vitest 单元测试)
+        run: npm test
+
+      # 设计规范审计：控件可访问性 + 玻璃性能预算（脚本自带退出码门控）
+      - name: Audit (控件规范 + 玻璃预算)
+        run: |
+          npm run audit:controls
+          npm run audit:glass
+
       - name: Build
         run: npm run build

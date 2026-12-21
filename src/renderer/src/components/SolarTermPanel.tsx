@@ -68,9 +68,7 @@ export function SolarTermPanel({ date }: SolarTermPanelProps) {
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-caption leading-relaxed text-text-tertiary">
-              {hou.desc}
-            </p>
+            <p className="mt-0.5 text-caption leading-relaxed text-text-tertiary">{hou.desc}</p>
           </div>
         ))}
       </div>

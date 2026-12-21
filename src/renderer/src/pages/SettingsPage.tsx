@@ -499,7 +499,7 @@ function SettingsPage(): ReactNode {
     } catch (error) {
       setAutoLaunch(!next);
       toast.error(t('settings.toastOperationFailed'));
-      console.error('Toggle auto-launch error:', error);
+      console.error('切换开机自启失败：', error);
     }
   };
 
@@ -514,7 +514,7 @@ function SettingsPage(): ReactNode {
     } catch (error) {
       setCloseAction(previous);
       toast.error(t('settings.toastOperationFailed'));
-      console.error('Change close action error:', error);
+      console.error('修改关闭行为失败：', error);
     }
   };
 
@@ -527,7 +527,7 @@ function SettingsPage(): ReactNode {
     } catch (error) {
       setReminderEnabled(!next);
       toast.error(t('settings.toastOperationFailed'));
-      console.error('Toggle reminder error:', error);
+      console.error('切换提醒开关失败：', error);
     }
   };
 
@@ -539,7 +539,7 @@ function SettingsPage(): ReactNode {
     } catch (error) {
       setReminderLead(previous);
       toast.error(t('settings.toastOperationFailed'));
-      console.error('Change reminder lead error:', error);
+      console.error('修改提醒提前量失败：', error);
     }
   };
 
@@ -552,7 +552,7 @@ function SettingsPage(): ReactNode {
     } catch (error) {
       setDailySummaryEnabled(!next);
       toast.error(t('settings.toastOperationFailed'));
-      console.error('Toggle daily summary error:', error);
+      console.error('切换每日总结失败：', error);
     }
   };
 
@@ -567,7 +567,7 @@ function SettingsPage(): ReactNode {
     } catch (error) {
       setAiFabEnabled(!next);
       toast.error(t('settings.toastOperationFailed'));
-      console.error('Toggle AI fab error:', error);
+      console.error('切换 AI 悬浮按钮失败：', error);
     }
   };
 
@@ -584,7 +584,7 @@ function SettingsPage(): ReactNode {
       // 再通知主进程即时切换并广播
       await window.api.touchbar?.setMode?.(mode);
     } catch (error) {
-      console.error('Failed to switch widget mode:', error);
+      console.error('切换挂件模式失败：', error);
     }
   };
 
@@ -604,7 +604,7 @@ function SettingsPage(): ReactNode {
       setRadialItems(items);
       await window.api.radial?.setConfig?.(items);
     } catch (error) {
-      console.error('Failed to save radial items:', error);
+      console.error('保存径向菜单项失败：', error);
     }
   };
 
@@ -614,7 +614,7 @@ function SettingsPage(): ReactNode {
       setTouchbarItems(items);
       await window.api.touchbar?.setConfig?.(items);
     } catch (error) {
-      console.error('Failed to save Touch Bar items:', error);
+      console.error('保存触控栏项目失败：', error);
     }
   };
 

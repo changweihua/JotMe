@@ -169,7 +169,7 @@ export const useThemeStore = create<ThemeStore>()((set) => ({
     applyAccent(accent);
     set({ accent });
 
-    // Listen for OS theme changes when using 'system'
+    // 使用 'system' 时监听操作系统主题变化
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       const current = useThemeStore.getState().theme;
       if (current === 'system') {

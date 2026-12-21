@@ -7,7 +7,7 @@
  * 3. guardedQuery — 无入参查询的快捷注册（仅 sender + try/catch）
  */
 import { ipcMain, BrowserWindow } from 'electron';
-import type { IpcMainInvokeEvent } from 'electron';
+import type { IpcMainInvokeEvent, IpcMainEvent } from 'electron';
 import { z } from 'zod';
 import log from 'electron-log/main';
 import { ok, fail, type IpcResult } from '../shared/ipc-result';
@@ -15,10 +15,14 @@ import { ok, fail, type IpcResult } from '../shared/ipc-result';
 // ─── Sender 校验 ─────────────────────────────────────────────────────────────
 
 /**
- * 校验 IPC invoke 事件发送方是否为合法的本地窗口。
+ * 校验 IPC 事件发送方是否为合法的本地窗口。
+ * 同时接受 invoke（IpcMainInvokeEvent）与 on（IpcMainEvent）事件。
  * 返回 true 表示通过，false 表示拒绝。
  */
-export function assertValidSender(event: IpcMainInvokeEvent, channel: string): boolean {
+export function assertValidSender(
+  event: IpcMainInvokeEvent | IpcMainEvent,
+  channel: string,
+): boolean {
   const sender = event.sender;
   if (sender.isDestroyed()) {
     log.warn(`[IPC Guard] 🚫 ${channel}: sender 已销毁`);

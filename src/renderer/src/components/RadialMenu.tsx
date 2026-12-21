@@ -4,6 +4,8 @@ import { SPRING_SPRING } from './Motion';
 import { HardwareStatusRing } from './HardwareStatusRing';
 import WidgetIcon from './WidgetIcon';
 import { writeLiquidSpotLocal, fadeLiquidSpot } from '../hooks/useLiquidGlass';
+import { translate } from '../stores/languageStore';
+import type { ResolvedLanguage, TranslationKey } from '../lib/i18n';
 // 径向 overlay 专用 token 层：本组件跑在独立透明窗口（radial.html → radial-entry.tsx），
 // 该窗口只加载 radial-only.css、不加载 index.css，也没有 .dark / data-accent，
 // 因此由 RadialTheme.css 提供同名语义 token；HardwareStatusRing 也在首帧 getComputedStyle 读取它。
@@ -33,13 +35,27 @@ const ANIM_GATE_CAP_MS = 900;
 // JotMe program icon (base64 encoded SVG)
 const ICON_SVG = `data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBzdGFuZGFsb25lPSJubyI/PjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+PHN2ZyB0PSIxNzg0MDg1MDIzMjc1IiBjbGFzcz0iaWNvbiIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHAtaWQ9IjI0Mzk3IiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiPjxwYXRoIGQ9Ik02NTEuNjEwOTA5IDEwMjMuOTkySDI3OS4yNzc4MThsOS4yNTU5MjgtNC42Mzk5NjRhMTg2LjE1ODU0NiAxODYuMTU4NTQ2IDAgMCAwIDEwMC4wOTUyMTgtMTM0LjIwNjk1MWwxOC44NzE4NTItMTA3LjAzOTE2NGE5My4wOTUyNzMgOTMuMDk1MjczIDAgMCAxIDkyLjE1OTI4LTc5LjkzNTM3NUg2MTcuNDM1MTc2YzQ2LjMxOTYzOCAwIDg1LjU5OTMzMSAzNC4wNzk3MzQgOTIuMTU5MjggNzkuOTM1Mzc1bDM0LjE1OTczMyAxMzkuNjMwOTA5YzcuMjc5OTQzIDUwLjg5NTYwMi0yOC4wODc3ODEgOTguMDQ3MjM0LTc4Ljk4MzM4MyAxMDUuMzE5MTc3LTQuMzU5OTY2IDAuNjIzOTk1LTguNzU5OTMyIDAuOTM1OTkzLTEzLjE2Nzg5NyAwLjkzNTk5M3oiIGZpbGw9IiM5OTlBQUMiIHAtaWQ9IjI0Mzk4Ij48L3BhdGg+PHBhdGggZD0iTTc0Mi4yOTgyMDEgOTExLjczNjg3N2wtMy44NjM5Ny0xNS44MTU4NzYtNS40Nzk5NTctMjIuMzY3ODI2LTYuMjcxOTUxLTI1LjYzMTc5OS02LjI3MTk1MS0yNS42Mzk4LTUuNDc5OTU3LTIyLjM2NzgyNS0zLjg2Mzk3LTE1LjgwNzg3Ny0xLjQ3MTk4OS01Ljk5OTk1M2E5My4wOTUyNzMgOTMuMDk1MjczIDAgMCAwLTkyLjE1OTI4LTc5LjkzNTM3NWgtMi41NTk5OGEyMy4yNzk4MTggMjMuMjc5ODE4IDAgMCAwIDAgNDYuNTUxNjM2aDIuNTU5OThhNDYuNzY3NjM1IDQ2Ljc2NzYzNSAwIDAgMSA0Ni4wNzk2NCAzOS45NTk2ODhjMC4yMTU5OTggMS41MDM5ODggMC41MDM5OTYgMi45OTk5NzcgMC44NzE5OTMgNC40Nzk5NjVsMzMuNTM1NzM4IDEzNy4wNDY5MjlhNDYuNTU5NjM2IDQ2LjU1OTYzNiAwIDAgMS00Ni4zMTE2MzggNTEuMjM5NkgyNTUuOTk4QTIzLjI3OTgxOCAyMy4yNzk4MTggMCAwIDAgMjU1Ljk5OCAxMDIzLjk5MmgzOTUuNjEyOTA5YzUxLjM4MzU5OSAwLjAzMiA5My4wNzEyNzMtNDEuNTk5Njc1IDkzLjEwMzI3My05Mi45NzUyNzQgMC00LjQ0Nzk2NS0wLjMxOTk5OC04Ljg3OTkzMS0wLjk0Mzk5My0xMy4yNzk4OTZsLTEuNDcxOTg4LTUuOTk5OTUzeiIgZmlsbD0iIzdDN0Y5NSIgcC1pZD0iMjQzOTkiPjwvcGF0aD48cGF0aCBkPSJNNDg4LjcxNjE4MiA3NDQuNzE0MTgyaDkzLjEwMzI3M2E2OS44MjM0NTUgNjkuODIzNDU1IDAgMCAxIDAgMTM5LjYzODkwOUg0ODguNzE2MTgyYTY5LjgyMzQ1NSA2OS44MjM0NTUgMCAwIDEgMC0xMzkuNjMwOTA5eiIgZmlsbD0iIzdDN0Y5NSIgcC1pZD0iMjQ0MDAiPjwvcGF0aD48cGF0aCBkPSJNOTMuMDk1MjczIDBoODM3LjgwMTQ1NEM5ODIuMzEyMzI2IDAgMTAyMy45OTIgNDEuNjc5Njc0IDEwMjMuOTkyIDkzLjA5NTI3M3Y2MDUuMDc1MjczYzAgNTEuNDE1NTk4LTQxLjY3OTY3NCA5My4wOTUyNzMtOTMuMDk1MjczIDkzLjA5NTI3Mkg5My4wOTUyNzNDNDEuNjc5Njc0IDc5MS4yNzM4MTggMCA3NDkuNTk0MTQ0IDAgNjk4LjE3MDU0NlY5My4wOTUyNzNDMCA0MS42Nzk2NzQgNDEuNjc5Njc0IDAgOTMuMDk1MjczIDB6IiBmaWxsPSIjOTk5QUFDIiBwLWlkPSIyNDQwMSI+PC9wYXRoPjxwYXRoIGQ9Ik05My4wOTUyNzMgMGg2OTguMTcwNTQ1YzUxLjQxNTU5OCAwIDkzLjA4NzI3MyA0MS42Nzk2NzQgOTMuMDg3MjczIDkzLjA5NTI3M3Y2MDUuMDc1MjczYzAgNTEuNDE1NTk4LTQxLjY3OTY3NCA5My4wOTUyNzMtOTMuMDg3MjczIDkzLjA5NTI3Mkg5My4wOTUyNzNDNDEuNjc5Njc0IDc5MS4yNzM4MTggMCA3NDkuNTk0MTQ0IDAgNjk4LjE3MDU0NlY5My4wOTUyNzNDMCA0MS42Nzk2NzQgNDEuNjc5Njc0IDAgOTMuMDk1MjczIDB6IiBmaWxsPSIjQ0FDQUQ0IiBwLWlkPSIyNDQwMiI+PC9wYXRoPjxwYXRoIGQ9Ik05MjkuNTkyNzM4IDIyLjkxOTgyMWE0Ny43NTk2MjcgNDcuNzU5NjI3IDAgMCAwLTcuODM5OTM5IDAuNjYzOTk1IDQ3LjMzNTYzIDQ3LjMzNTYzIDAgMCAwLTM4LjYyMzY5OCA1NC4zMTk1NzV2MC4wMzJsMC4wMTU5OTkgMC4wOCAwLjI4Nzk5OCAxLjg5NTk4NSAwLjE3NTk5OSAxLjA3OTk5MWMwLjA0IDAuNDYzOTk2IDAuMDc5OTk5IDAuOTI3OTkzIDAuMTQzOTk5IDEuMzk5OTg5IDAuMjU1OTk4IDIuMzExOTgyIDAuNDMxOTk3IDQuNjM5OTY0IDAuNTI3OTk2IDcuMDA3OTQ2bDAuMDA3OTk5IDAuMTU5OTk4djAuMDA4bDAuMDA4IDAuMTUxOTk5djAuMDI0bDAuMDA4IDAuMTQzOTk5djAuMDE2bDAuMDE2IDAuNjU1OTk1djAuMDE1OTk5bDAuMDA4IDAuMTUxOTk5djAuMTk5OTk5bDAuMDA4IDAuMTE5OTk5djAuNjk1OTk0bDAuMDE2IDAuMDMydjYwNy42MjcyNTNsLTAuMDA4IDAuMTAzOTk5djAuMzM1OTk3bC0wLjAwOCAwLjEyNzk5OVY3MDAuMjkwNTI5bC0wLjAwOCAwLjEzNTk5OXYwLjE2Nzk5OWwtMC4wMDggMC4yNzE5OTd2MC4wMjRsLTAuMDA4IDAuMTM1OTk5VjcwMS4zMzA1MjFsLTAuMDI0IDAuMjg3OTk4djAuMzExOTk3bC0wLjAxNTk5OSAwLjE0Mzk5OXYwLjI5NTk5OGEzLjU4Mzk3MiAzLjU4Mzk3MiAwIDAgMC0wLjAyNCAwLjI5NTk5N3YwLjAwOGMtMC4zNDM5OTcgNy4zNTk5NDMtMS41Njc5ODggMTQuNjQ3ODg2LTMuNjM5OTcyIDIxLjcxOTgzMWE0Ni41NTE2MzYgNDYuNTUxNjM2IDAgMCAwIDg5LjMzNTMwMiAyNi4xNjc3OTVjNC45ODM5NjEtMTcuMDE1ODY3IDcuNTExOTQxLTM0LjY1NTcyOSA3LjUwMzk0Mi01Mi4zOTE1OVY5My4wOTUyNzNjMC03LjA3OTk0NS0wLjM5OTk5Ny0xNC4xNTE4ODktMS4xOTk5OTEtMjEuMTc1ODM1YTU0LjQ3OTU3NCA1NC40Nzk1NzQgMCAwIDAtMC4yNzE5OTgtMi4wMTU5ODQgNTEuOTU5NTk0IDUxLjk1OTU5NCAwIDAgMC0wLjM3NTk5Ny0zLjA2Mzk3NmwtMC43ODM5OTQtNS4wNTU5NjFhNDUuNzc1NjQyIDQ1Ljc3NTY0MiAwIDAgMC00NS4yMzE2NDYtMzguODYzNjk2eiIgZmlsbD0iIzdDN0Y5NSIgcC1pZD0iMjQ0MDMiPjwvcGF0aD48cGF0aCBkPSJNNzkxLjI3MzgxOCAwSDkzLjA4NzI3M0M0MS42Nzk2NzQgMCAwIDQxLjY3OTY3NCAwIDkzLjA4NzI3M3Y1MTEuOTk2aDg4NC4zNjEwOTF2LTUxMS45OTZDODg0LjM2MTA5MSA0MS42Nzk2NzQgODQyLjY4MTQxNyAwIDc5MS4yNjU4MTggMHoiIGZpbGw9IiMyQzJGNTMiIHAtaWQ9IjI0NDA0Ij48L3BhdGg+PHBhdGggZD0iTTQ2NS40NTIzNjQgNjk4LjE3MDU0NmE0Ni41NDM2MzYgNDYuNTQzNjM2IDAgMSAxLTkzLjA4NzI3MyAwIDQ2LjU0MzYzNiA0Ni41NDM2MzYgMCAxIDEgOTMuMDg3MjczIDB6IiBmaWxsPSIjNEM0RjZFIiBwLWlkPSIyNDQwNSI+PC9wYXRoPjxwYXRoIGQ9Ik05NTQuMTY4NTQ2IDEzOS42MzA5MDlhMjMuMjc5ODE4IDIzLjI3OTgxOCAwIDAgMSAyMy4yNzk4MTggMjMuMjc5ODE4djIzMi43MTgxODJhMjMuMjcxODE4IDIzLjI3MTgxOCAwIDEgMS00Ni41NTE2MzcgMHYtMjMyLjcxODE4MmEyMy4yNzk4MTggMjMuMjc5ODE4IDAgMCAxIDIzLjI3OTgxOC0yMy4yNzk4MTh6IiBmaWxsPSIjMkMyRjUzIiBwLWlkPSIyNDQwNiI+PC9wYXRoPjxwYXRoIGQ9Ik02OS44MjM0NTUgNjA1LjA5MTI3M2g3NDQuNzE0MTgxYTIzLjI3MTgxOCAyMy4yNzE4MTggMCAxIDEgMCA0Ni41MzU2MzZINjkuODIzNDU1YTIzLjI3MTgxOCAyMy4yNzE4MTggMCAxIDEgMC00Ni41MzU2MzZ6IiBmaWxsPSIjRUFFQUVFIiBwLWlkPSIyNDQwNyI+PC9wYXRoPjxwYXRoIGQ9Ik05My4wOTUyNzMgNDY1LjQ1MjM2NGg2OTguMTcwNTQ1YTQ2LjU1MTYzNiA0Ni41NTE2MzYgMCAwIDEgMCA5My4wODcyNzJIOTMuMDk1MjczYTQ2LjU0MzYzNiA0Ni41NDM2MzYgMCAwIDEgMC05My4wODcyNzJ6IiBmaWxsPSIjNEM0RjZFIiBwLWlkPSIyNDQwOCI+PC9wYXRoPjxwYXRoIGQ9Ik0xMzkuNjMwOTA5IDQxOC45MDA3MjdhNDYuNTQzNjM2IDQ2LjU0MzYzNiAwIDEgMSAwIDkzLjA5NTI3MyA0Ni41NDM2MzYgNDYuNTQzNjM2IDAgMCAxIDAtOTMuMDk1MjczeiIgZmlsbD0iIzExQ0JFNSIgcC1pZD0iMjQ0MDkiPjwvcGF0aD48cGF0aCBkPSJNMTE2LjM2NzA5MSA0MTguOTAwNzI3YTIzLjI3MTgxOCAyMy4yNzE4MTggMCAxIDEtMC4wMDggNDYuNTQzNjM3IDIzLjI3MTgxOCAyMy4yNzE4MTggMCAwIDEgMC00Ni41NDM2Mzd6IiBmaWxsPSIjQkNGNEY1IiBwLWlkPSIyNDQxMCI+PC9wYXRoPjxwYXRoIGQ9Ik0zMjUuODIxNDU1IDQxOC45MDA3MjdhNDYuNTUxNjM2IDQ2LjU1MTYzNiAwIDEgMS0wLjAxNiA5My4xMDMyNzMgNDYuNTUxNjM2IDQ2LjU1MTYzNiAwIDAgMSAwLjAxNi05My4xMDMyNzN6IiBmaWxsPSIjOTFFREY4IiBwLWlkPSIyNDQxMSI+PC9wYXRoPjxwYXRoIGQ9Ik01MTEuOTk2IDQxOC45MDA3MjdhNDYuNTUxNjM2IDQ2LjU1MTYzNiAwIDEgMS0wLjAwOCA5My4xMDMyNzNBNDYuNTUxNjM2IDQ2LjU1MTYzNiAwIDAgMSA1MTEuOTk2IDQxOC45MDA3Mjd6IiBmaWxsPSIjRkRCOEJGIiBwLWlkPSIyNDQxMiI+PC9wYXRoPjxwYXRoIGQ9Ik02OTguMTcwNTQ2IDQxOC45MDA3MjdhNDYuNTQzNjM2IDQ2LjU0MzYzNiAwIDEgMSAwIDkzLjA5NTI3MyA0Ni41NDM2MzYgNDYuNTQzNjM2IDAgMCAxIDAtOTMuMDk1MjczeiIgZmlsbD0iI0ZBNDY1OSIgcC1pZD0iMjQ0MTMiPjwvcGF0aD48cGF0aCBkPSJNNDg4LjcxNjE4MiA0MTguOTAwNzI3YTIzLjI3OTgxOCAyMy4yNzk4MTggMCAxIDEgMCA0Ni41NTk2MzcgMjMuMjc5ODE4IDIzLjI3OTgxOCAwIDAgMSAwLTQ2LjU1OTYzN3pNNjc0Ljg5ODcyNyA0MTguOTAwNzI3YTIzLjI3MTgxOCAyMy4yNzE4MTggMCAxIDEgMCA0Ni41NDM2MzcgMjMuMjcxODE4IDIzLjI3MTgxOCAwIDAgMSAwLTQ2LjU0MzYzN3oiIGZpbGw9IiNGRURFRTEiIHAtaWQ9IjI0NDE0Ij48L3BhdGg+PHBhdGggZD0iTTMwMi41NDE2MzYgNDE4LjkwMDcyN2EyMy4yNzk4MTggMjMuMjc5ODE4IDAgMSAxIDAgNDYuNTU5NjM3IDIzLjI3OTgxOCAyMy4yNzk4MTggMCAwIDEgMC00Ni41NTk2Mzd6IiBmaWxsPSIjRTlGRkY1IiBwLWlkPSIyNDQxNSI+PC9wYXRoPjxwYXRoIGQ9Ik0yMDkuNDU0MzY0IDk3Ny40NDgzNjRoMjMyLjcxODE4MmEyMy4yNzk4MTggMjMuMjc5ODE4IDAgMCAxIDAgNDYuNTQzNjM2aC0yMzIuNzE4MTgyYTIzLjI3OTgxOCAyMy4yNzk4MTggMCAwIDEgMC00Ni41NDM2MzZ6IiBmaWxsPSIjQ0FDQUQ0IiBwLWlkPSIyNDQxNiI+PC9wYXRoPjwvc3ZnPg==`;
 
-const TOOLTIP_LABELS: Record<string, { zh: string; en: string }> = {
-  log: { zh: '日志', en: 'Work Log' },
-  task: { zh: '任务', en: 'Task' },
-  ai: { zh: 'AI 生成', en: 'AI Generate' },
-  screenshot: { zh: '截图', en: 'Screenshot' },
-  settings: { zh: '设置', en: 'Settings' },
+/** 内置项 tooltip 的 i18n 键（与 BUILTIN_ITEMS.key 对齐）；程序项无词条 → 用持久化 label 兜底 */
+const TIP_KEYS: Partial<Record<string, TranslationKey>> = {
+  log: 'radial.tip.log',
+  task: 'radial.tip.task',
+  ai: 'radial.tip.ai',
+  screenshot: 'radial.tip.screenshot',
+  settings: 'radial.tip.settings',
 };
+
+/**
+ * 内置项 tooltip 文案：走 i18n 词典按读取时语言渲染（不再依赖本地中英对照表，
+ * 也不消费 radial_items 里持久化的显示文本）。
+ * radial 是独立窗口，没有 languageStore 初始化，沿用本组件原有的
+ * document.documentElement.lang 判定（radial.html 的 lang 静态为 zh-CN）。
+ */
+function tipLabel(key: string, fallback: string): string {
+  const tipKey = TIP_KEYS[key];
+  if (!tipKey) return fallback;
+  const lang: ResolvedLanguage = document.documentElement.lang?.startsWith('zh') ? 'zh' : 'en';
+  return translate(lang, tipKey);
+}
 
 const CENTER_SIZE = CENTER_R * 2;
 
@@ -80,6 +96,92 @@ const BUILTIN_ITEMS: RadialItem[] = [
     type: 'builtin',
   },
 ];
+
+/**
+ * 配置条目的原始形状：radial:get-config / radial:config-changed 回传的是未校验 JSON
+ * （设置页保存的 RadialMenuItem，或历史格式），逐字段收窄后再消费，杜绝 `as any`。
+ */
+interface RawConfigEntry {
+  key?: unknown;
+  label?: unknown;
+  emoji?: unknown;
+  icon?: unknown;
+  enabled?: unknown;
+  type?: unknown;
+  programPath?: unknown;
+}
+
+/** 归一化后的两种合法形态：条目数组（可见性 + 程序项）或历史布尔映射 */
+type NormalizedConfig =
+  | { kind: 'items'; vis: Record<string, boolean>; items: RadialItem[] }
+  | { kind: 'map'; map: Record<string, boolean> };
+
+/**
+ * 收窄主进程回传的未校验配置 JSON。
+ * - 形态 1：条目数组（设置页 radial_items）→ 可见性映射 + 合并后的菜单项
+ * - 形态 2：历史布尔映射 { key: boolean } → 仅可见性
+ * 非法输入返回 null，消费方直接忽略（与旧实现 `if (!cfg) return` 行为一致）。
+ */
+function normalizeConfig(raw: unknown): NormalizedConfig | null {
+  if (!raw) return null;
+
+  // 形态 1：条目数组
+  if (Array.isArray(raw)) {
+    const vis: Record<string, boolean> = {};
+    const programs: RadialItem[] = [];
+    const builtinOverrides: Partial<Record<string, { emoji?: string }>> = {};
+    const builtinKeys = new Set(BUILTIN_ITEMS.map((b) => b.key));
+
+    for (const value of raw) {
+      if (typeof value !== 'object' || value === null) continue;
+      const entry = value as RawConfigEntry;
+      const key = typeof entry.key === 'string' ? entry.key : '';
+      if (key && typeof entry.enabled === 'boolean') {
+        vis[key] = entry.enabled;
+        // 内置项文案不再被持久化显示文本覆盖（radial_items 存的是历史语言的 label），
+        // 由 tipLabel 走 i18n 词典按读取时语言渲染；emoji 属用户自定义，保留覆盖
+        if (builtinKeys.has(key) && typeof entry.emoji === 'string' && entry.emoji) {
+          builtinOverrides[key] = { emoji: entry.emoji };
+        }
+      }
+      if (
+        entry.type === 'program' &&
+        key &&
+        typeof entry.programPath === 'string' &&
+        entry.programPath
+      ) {
+        programs.push({
+          key,
+          label: typeof entry.label === 'string' && entry.label ? entry.label : key,
+          emoji: typeof entry.emoji === 'string' ? entry.emoji : undefined,
+          icon: typeof entry.icon === 'string' ? entry.icon : undefined,
+          angle: 0,
+          type: 'program',
+          programPath: entry.programPath,
+        });
+      }
+    }
+
+    const merged = BUILTIN_ITEMS.map((b) => ({ ...b, ...builtinOverrides[b.key] })).concat(
+      programs,
+    );
+    merged.forEach((item, i) => {
+      item.angle = (360 / merged.length) * i - 90;
+    });
+    return { kind: 'items', vis, items: merged };
+  }
+
+  // 形态 2：历史布尔映射（只保留布尔值，其余键忽略）
+  if (typeof raw === 'object') {
+    const map: Record<string, boolean> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (typeof v === 'boolean') map[k] = v;
+    }
+    return { kind: 'map', map };
+  }
+
+  return null;
+}
 
 /**
  * 混合方案：Meel 原则 + DOM 交互
@@ -154,55 +256,15 @@ export function RadialMenu(): ReactNode {
   // ─── 加载配置（控制扇区可见性 + 合并自定义程序项目） ───
   useEffect(() => {
     window.radialApi.getConfig().then((cfg) => {
-      if (!cfg) return;
-
-      const c = cfg as any;
-      const BUILTIN_KEYS = new Set(BUILTIN_ITEMS.map((b) => b.key));
-
-      // Format 1: Array of RadialMenuItem objects (from Settings page)
-      if (Array.isArray(c)) {
-        const vis: Record<string, boolean> = {};
-        const programs: RadialItem[] = [];
-        const builtinOverrides: Partial<Record<string, { label?: string; emoji?: string }>> = {};
-
-        for (const entry of c) {
-          if (entry.key && typeof entry.enabled === 'boolean') {
-            vis[entry.key] = entry.enabled;
-            if (BUILTIN_KEYS.has(entry.key) && entry.label) {
-              builtinOverrides[entry.key] = { label: entry.label, emoji: entry.emoji };
-            }
-          }
-          if (entry.type === 'program' && entry.programPath) {
-            programs.push({
-              key: entry.key,
-              label: entry.label ?? entry.key,
-              emoji: entry.emoji,
-              icon: entry.icon,
-              angle: 0,
-              type: 'program',
-              programPath: entry.programPath,
-            });
-          }
-        }
-
-        const merged = BUILTIN_ITEMS.map((b) => ({
-          ...b,
-          ...builtinOverrides[b.key],
-        })).concat(programs);
-
-        merged.forEach((item, i) => {
-          item.angle = (360 / merged.length) * i - 90;
-        });
-
-        setAllItems(merged);
-        setConfig(vis);
-        return;
-      }
-
-      // Format 2: Plain boolean map (legacy { key: boolean })
-      if (typeof c === 'object') {
+      // 主进程回传未校验 JSON，先经 normalizeConfig 运行时收窄（原为 `cfg as any`）
+      const normalized = normalizeConfig(cfg);
+      if (!normalized) return;
+      if (normalized.kind === 'items') {
+        setAllItems(normalized.items);
+        setConfig(normalized.vis);
+      } else {
         setAllItems(BUILTIN_ITEMS);
-        setConfig(c as Record<string, boolean>);
+        setConfig(normalized.map);
       }
     });
   }, []);
@@ -212,46 +274,15 @@ export function RadialMenu(): ReactNode {
     const cleanup = window.radialApi.onConfigChanged?.((inlineData?: unknown) => {
       // 优先使用事件携带的内联数据，避免重新 fetch 的竞态
       const processConfig = (cfg: unknown): void => {
-        if (!cfg) return;
-        const c = cfg as any;
-        const BUILTIN_KEYS = new Set(BUILTIN_ITEMS.map((b) => b.key));
-
-        if (Array.isArray(c)) {
-          const vis: Record<string, boolean> = {};
-          const programs: RadialItem[] = [];
-          const builtinOverrides: Partial<Record<string, { label?: string; emoji?: string }>> = {};
-
-          for (const entry of c) {
-            if (entry.key && typeof entry.enabled === 'boolean') {
-              vis[entry.key] = entry.enabled;
-              if (BUILTIN_KEYS.has(entry.key) && entry.label) {
-                builtinOverrides[entry.key] = { label: entry.label, emoji: entry.emoji };
-              }
-            }
-            if (entry.type === 'program' && entry.programPath) {
-              programs.push({
-                key: entry.key,
-                label: entry.label ?? entry.key,
-                emoji: entry.emoji,
-                icon: entry.icon,
-                angle: 0,
-                type: 'program',
-                programPath: entry.programPath,
-              });
-            }
-          }
-
-          const merged = BUILTIN_ITEMS.map((b) => ({
-            ...b,
-            ...builtinOverrides[b.key],
-          })).concat(programs);
-
-          merged.forEach((item, i) => {
-            item.angle = (360 / merged.length) * i - 90;
-          });
-
-          setAllItems(merged);
-          setConfig(vis);
+        // 与加载通道共用归一化收窄（原为 `cfg as any`）
+        const normalized = normalizeConfig(cfg);
+        if (!normalized) return;
+        if (normalized.kind === 'items') {
+          setAllItems(normalized.items);
+          setConfig(normalized.vis);
+        } else {
+          setAllItems(BUILTIN_ITEMS);
+          setConfig(normalized.map);
         }
       };
 
@@ -647,9 +678,7 @@ export function RadialMenu(): ReactNode {
                   border: '1px solid var(--color-radial-tooltip-border)',
                 }}
               >
-                {TOOLTIP_LABELS[item.key]?.[
-                  document.documentElement.lang?.startsWith('zh') ? 'zh' : 'en'
-                ] ?? item.label}
+                {tipLabel(item.key, item.label)}
               </motion.div>
             );
           })()}

@@ -12,10 +12,11 @@
  * 因此渲染层打开卡片时通过 touchbar:set-popover 让主进程把窗口向上扩
  * TOUCHBAR_POPOVER_H 像素，底栏屏幕位置保持不变（底边对齐）。
  */
-import { BrowserWindow, screen, ipcMain } from 'electron';
+import { BrowserWindow, screen, ipcMain, shell } from 'electron';
 import { join } from 'path';
 import { is } from '@electron-toolkit/utils';
 import log from 'electron-log/main';
+import { safeOpenExternal } from './urlWhitelist';
 import { getSetting, setSetting } from './db';
 import {
   appBus,
@@ -29,9 +30,9 @@ import { getWidgetMode, setWidgetMode } from './widget-mode';
 import { resolveWindowMaterial } from './window-material';
 import { getDeviceDetails, onDeviceDetailsChanged, refreshDeviceDetails } from './device-details';
 import { startHwStats, stopHwStats } from './hw-stats';
-import { launchProgramPath } from './program-utils';
+import { launchProgramPath, isRegisteredProgramPath } from './program-utils';
 import { setMoveCursor, restoreCursor } from './cursor';
-import { guardedHandle, guardedQuery } from './ipc-guard';
+import { assertValidSender, guardedHandle, guardedQuery } from './ipc-guard';
 import { ok } from '../shared/ipc-result';
 import {
   TOUCHBAR_BAR_H,
@@ -180,8 +181,12 @@ function collapseTouchbar(): void {
 // ─── 动作分发 ───
 
 function fireTouchbarAction(key: string, item?: any): void {
-  // 自定义程序
+  // 自定义程序（仅允许已登记在配置白名单中的程序）
   if (item?.type === 'program' && item?.programPath) {
+    if (!isRegisteredProgramPath(item.programPath)) {
+      log.warn(`[TouchBar] 🚫 拒绝启动未登记的程序路径: ${String(item.programPath)}`);
+      return;
+    }
     void launchProgramPath(item.programPath);
     return;
   }
@@ -224,7 +229,7 @@ function getSavedPosition(): { x: number; y: number } | null {
     const pos = JSON.parse(raw) as { x: number; y: number };
     if (typeof pos.x === 'number' && typeof pos.y === 'number') return pos;
   } catch {
-    /* ignore */
+    /* 忽略 */
   }
   return null;
 }
@@ -284,6 +289,21 @@ export function createTouchbarWindow(_parent: BrowserWindow): BrowserWindow {
     },
   });
 
+  // ── 导航锁：防止页面被劫持跳转到外部 URL（与主窗口同策略）──
+  touchbarWindow.webContents.setWindowOpenHandler((details) => {
+    void safeOpenExternal(details.url, shell);
+    return { action: 'deny' as const };
+  });
+  touchbarWindow.webContents.on('will-navigate', (event, url) => {
+    // 开发模式允许 Vite HMR
+    if (is.dev && url.startsWith(process.env['ELECTRON_RENDERER_URL'] ?? '')) return;
+    // file: 协议允许（本地构建产物）
+    if (url.startsWith('file:')) return;
+    // 其他一律阻止，白名单内的外链交给系统浏览器
+    event.preventDefault();
+    if (/^https?:/.test(url)) void safeOpenExternal(url, shell);
+  });
+
   log.info(
     `[TouchBar] 窗口已创建 bounds=${JSON.stringify(touchbarWindow.getBounds())} isDev=${is.dev} rendererUrl=${process.env['ELECTRON_RENDERER_URL'] ?? '(none)'}`,
   );
@@ -336,7 +356,7 @@ export function createTouchbarWindow(_parent: BrowserWindow): BrowserWindow {
 
   touchbarWindow.webContents.on('did-finish-load', () => {
     if (touchbarWindow && !touchbarWindow.isDestroyed()) {
-      log.info(`[TouchBar] did-finish-load url=${touchbarWindow.webContents.getURL()}`);
+      log.info(`[TouchBar] 页面加载完成 url=${touchbarWindow.webContents.getURL()}`);
       touchbarWindow.webContents.send('touchbar:state', { expanded: false });
       // 首帧同步材质与置顶状态，避免渲染层早于广播订阅时拿到默认值
       touchbarWindow.webContents.send('touchbar:material', currentWindowMaterial());
@@ -352,7 +372,7 @@ export function createTouchbarWindow(_parent: BrowserWindow): BrowserWindow {
 
   // 渲染层加载失败 / 崩溃 / 控制台错误 → 打印到主进程日志，便于定位透明窗口问题
   touchbarWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
-    log.error(`[TouchBar] did-fail-load code=${code} desc=${desc} url=${url}`);
+    log.error(`[TouchBar] 页面加载失败 code=${code} desc=${desc} url=${url}`);
   });
   touchbarWindow.webContents.on('render-process-gone', (_e, details) => {
     log.error(
@@ -387,7 +407,7 @@ export function showTouchbarWindow(): void {
 
 export function hideTouchbarWindow(): void {
   if (touchbarWindow && !touchbarWindow.isDestroyed()) {
-    log.info(`[TouchBar] hideTouchbarWindow visible=${touchbarWindow.isVisible()}`);
+    log.info(`[TouchBar] 隐藏触控栏窗口 visible=${touchbarWindow.isVisible()}`);
     // 隐藏时一并收起卡片，否则下次显示会多出一段没有内容的透明扩窗区域
     if (popoverOpen) {
       popoverOpen = false;
@@ -404,12 +424,14 @@ export function getTouchbarWindow(): BrowserWindow | null {
 
 // ─── IPC: 交互 ───
 
-ipcMain.on('touchbar:item-click', (_event, key: string, item?: any) => {
+ipcMain.on('touchbar:item-click', (event, key: string, item?: any) => {
+  if (!assertValidSender(event, 'touchbar:item-click')) return;
   collapseTouchbar();
   fireTouchbarAction(key, item);
 });
 
-ipcMain.on('touchbar:toggle-expand', () => {
+ipcMain.on('touchbar:toggle-expand', (event) => {
+  if (!assertValidSender(event, 'touchbar:toggle-expand')) return;
   if (!touchbarWindow || touchbarWindow.isDestroyed()) return;
   if (expanded) {
     collapseTouchbar();
@@ -419,7 +441,8 @@ ipcMain.on('touchbar:toggle-expand', () => {
 });
 
 // 拖拽（与径向菜单同策略：主进程绝对差分）
-ipcMain.on('touchbar:drag-start', () => {
+ipcMain.on('touchbar:drag-start', (event) => {
+  if (!assertValidSender(event, 'touchbar:drag-start')) return;
   isDragging = true;
   const cursor = screen.getCursorScreenPoint();
   dragStartCursor = { x: cursor.x, y: cursor.y };
@@ -430,7 +453,8 @@ ipcMain.on('touchbar:drag-start', () => {
   }
 });
 
-ipcMain.on('touchbar:drag-move', () => {
+ipcMain.on('touchbar:drag-move', (event) => {
+  if (!assertValidSender(event, 'touchbar:drag-move')) return;
   if (
     !isDragging ||
     !touchbarWindow ||
@@ -460,7 +484,8 @@ ipcMain.on('touchbar:drag-move', () => {
   touchbarWindow.setPosition(clampedX, clampedY);
 });
 
-ipcMain.on('touchbar:drag-end', () => {
+ipcMain.on('touchbar:drag-end', (event) => {
+  if (!assertValidSender(event, 'touchbar:drag-end')) return;
   isDragging = false;
   if (touchbarWindow && !touchbarWindow.isDestroyed()) {
     restoreCursor();
@@ -514,12 +539,12 @@ guardedQuery('touchbar:get-programs', () => {
 // ─── IPC: 形态切换 ───
 
 guardedQuery('touchbar:get-mode', () => {
-  log.info(`[TouchBar] get-mode called -> ${getWidgetMode()}`);
+  log.info(`[TouchBar] 收到 get-mode 查询 -> ${getWidgetMode()}`);
   return ok(getWidgetMode());
 });
 
 guardedHandle('touchbar:set-mode', TouchbarSetModeSchema, (data) => {
-  log.info(`[TouchBar] set-mode called mode=${data.mode}`);
+  log.info(`[TouchBar] 收到 set-mode 调用 mode=${data.mode}`);
   setWidgetMode(data.mode);
   appBus.emit(WIDGET_MODE_CHANGED);
   return ok(true);
@@ -579,7 +604,8 @@ guardedHandle('touchbar:volume-step', TouchbarVolumeStepSchema, (data) => {
   return ok({ level: volumeStep(data.delta) });
 });
 
-ipcMain.on('touchbar:volume-mute', () => {
+ipcMain.on('touchbar:volume-mute', (event) => {
+  if (!assertValidSender(event, 'touchbar:volume-mute')) return;
   sendVirtualKey(VK_VOLUME_MUTE);
 });
 

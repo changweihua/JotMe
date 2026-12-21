@@ -50,7 +50,7 @@ interface Props {
   onClose: () => void;
 }
 
-// ── Hooks ──
+// ── 钩子 ──
 
 function useCountUp(target: number, duration = 1200): number {
   const [value, setValue] = useState(0);

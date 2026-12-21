@@ -2,7 +2,7 @@ import { EventEmitter } from 'events';
 
 export const appBus = new EventEmitter();
 
-// Event names
+// 事件名
 export const SHOW_MAIN = 'app:show-main';
 export const SHOW_RADIAL = 'app:show-radial';
 export const RADIAL_SCREENSHOT = 'app:radial-screenshot';

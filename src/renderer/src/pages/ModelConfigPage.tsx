@@ -704,7 +704,7 @@ export default function ModelConfigPage(): ReactNode {
   const loadData = async () => {
     let dbChatCount = 0;
     try {
-      const cfg = await (window as any).api?.models?.getGlobalConfig?.();
+      const cfg = await window.api?.models?.getGlobalConfig?.();
       if (cfg?.chatConfigs?.length) {
         dbChatCount = cfg.chatConfigs.length;
         setChatConfigs(cfg.chatConfigs);
@@ -733,9 +733,9 @@ export default function ModelConfigPage(): ReactNode {
         }
 
         const [oldEmbProvider, oldEmbUrl, oldEmbModel] = await Promise.all([
-          (window as any).api?.settings?.get?.('ai_embedding_provider'),
-          (window as any).api?.settings?.get?.('ai_embedding_baseUrl'),
-          (window as any).api?.settings?.get?.('ai_embedding_model'),
+          window.api?.settings?.get?.('ai_embedding_provider'),
+          window.api?.settings?.get?.('ai_embedding_baseUrl'),
+          window.api?.settings?.get?.('ai_embedding_model'),
         ]);
 
         const withTokens =
@@ -743,7 +743,7 @@ export default function ModelConfigPage(): ReactNode {
             ? await Promise.all(
                 allSaved.map(async (c: any) => {
                   try {
-                    const token = await (window as any).ai?.getLLMToken?.(c.id);
+                    const token = await window.ai?.getLLMToken?.(c.id);
                     return { ...c, token: token || '' };
                   } catch {
                     return { ...c, token: '' };
@@ -790,7 +790,7 @@ export default function ModelConfigPage(): ReactNode {
           setActiveChatId(withTokens[0].id);
           setEmbedConfigs(embList);
           setActiveEmbedId(embList[0].id);
-          await (window as any).api?.models?.setGlobalConfig?.({
+          await window.api?.models?.setGlobalConfig?.({
             chatConfigs: withTokens,
             activeChatConfigId: withTokens[0].id,
             embeddingConfigs: embList,
@@ -817,7 +817,7 @@ export default function ModelConfigPage(): ReactNode {
     embeds: EmbeddingModel[],
     embedActive: string,
   ) => {
-    await (window as any).api?.models?.setGlobalConfig?.({
+    await window.api?.models?.setGlobalConfig?.({
       chatConfigs: chats,
       activeChatConfigId: chatActive,
       embeddingConfigs: embeds,
@@ -841,7 +841,7 @@ export default function ModelConfigPage(): ReactNode {
     // 在 editingChat 为 null 时仍成立，表单会拿到 null 崩溃
     setChatIsNew(false);
     await saveGlobal(next, active, embedConfigs, activeEmbedId);
-    await (window as any).api?.models?.setActiveChat?.(active);
+    await window.api?.models?.setActiveChat?.(active);
     toast.success(t(chatIsNew ? 'model.chatAdded' : 'model.chatSaved'));
   };
   const deleteChat = async (id: string) => {
@@ -858,8 +858,8 @@ export default function ModelConfigPage(): ReactNode {
     setActiveChatId(active);
     await saveGlobal(next, active, embedConfigs, activeEmbedId);
     // 合并式保存不会删除未传入的行，删除必须显式调用
-    await (window as any).api?.models?.deleteConfigs?.([id]);
-    await (window as any).api?.models?.setActiveChat?.(active);
+    await window.api?.models?.deleteConfigs?.([id]);
+    await window.api?.models?.setActiveChat?.(active);
     toast.success(t('model.deleted'));
   };
 
@@ -898,7 +898,7 @@ export default function ModelConfigPage(): ReactNode {
     setEmbedConfigs(next);
     setActiveEmbedId(active);
     await saveGlobal(chatConfigs, activeChatId, next, active);
-    await (window as any).api?.models?.deleteConfigs?.([id]);
+    await window.api?.models?.deleteConfigs?.([id]);
     toast.success(t('model.deleted'));
   };
 
@@ -1049,7 +1049,7 @@ export default function ModelConfigPage(): ReactNode {
                             : pressable(
                                 () => {
                                   setActiveChatId(c.id);
-                                  (window as any).api?.models?.setActiveChat?.(c.id);
+                                  window.api?.models?.setActiveChat?.(c.id);
                                 },
                                 {
                                   pressed: activeChatId === c.id,

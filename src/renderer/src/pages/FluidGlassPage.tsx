@@ -34,7 +34,7 @@ export default function FluidGlassPage() {
   return (
     <div className="flex flex-col h-full px-8 py-4">
       <div className="flex flex-col flex-1 surface-card overflow-hidden">
-        {/* Header */}
+        {/* 页头 */}
         <div className="shrink-0 px-6 py-4 border-b border-zinc-200/40 dark:border-zinc-700/40">
           <MouseReactiveTitle
             spotlightRadius={140}
@@ -60,7 +60,7 @@ export default function FluidGlassPage() {
           </p>
         </div>
 
-        {/* FluidGlass canvas — fills remaining space */}
+        {/* FluidGlass 画布 —— 占据剩余空间 */}
         <div className="flex-1 min-h-0 relative">
           {/* 画布底色用恒定深色面板 token（原 #0a0a12，token 为 #0d0d14，同为近黑深底）；
               textColor 已接入组件内的 3D 标题与 bar 导航文字，需恒定浅色（画布始终深底），无对应 token，保留 hex。
@@ -73,7 +73,7 @@ export default function FluidGlassPage() {
             navItems={navItems}
           />
 
-          {/* Hint overlay */}
+          {/* 提示覆盖层 */}
           <div
             className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10
                         px-3 py-1.5 rounded-full text-xs

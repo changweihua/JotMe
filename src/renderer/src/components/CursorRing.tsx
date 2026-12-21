@@ -8,15 +8,15 @@ interface CursorRingProps {
 }
 
 /**
- * Custom cursor ring that follows the mouse with smooth easing.
- * Uses mix-blend-mode: difference for adaptive contrast.
- * Only renders on devices with fine pointer (no touch).
- * All DOM updates are direct via refs — zero React re-renders.
+ * 跟随鼠标、带平滑缓动的自定义光标环。
+ * 使用 mix-blend-mode: difference 实现自适应对比度。
+ * 仅在细指针设备（非触摸）上渲染。
+ * 所有 DOM 更新均直接通过 ref 完成 —— 零 React 重渲染。
  */
 export default function CursorRing({ size = 32, borderWidth = 1.5, className }: CursorRingProps) {
   const ringRef = useRef<HTMLDivElement>(null);
 
-  // ─── Mutable state — all in refs, never triggers React re-render ──
+  // ─── 可变状态 —— 全部存于 ref，绝不触发 React 重渲染 ──
   const pos = useRef({ x: 0, y: 0 });
   const target = useRef({ x: 0, y: 0 });
   const currentScale = useRef(1);
@@ -24,19 +24,19 @@ export default function CursorRing({ size = 32, borderWidth = 1.5, className }: 
   const currentOpacity = useRef(0);
   const rafId = useRef(0);
 
-  // ─── Pointer position tracking ────────────────────────────────
+  // ─── 指针位置跟踪 ───────────────────────────────────────────
   const handleMouseMove = useCallback((e: MouseEvent) => {
     target.current.x = e.clientX;
     target.current.y = e.clientY;
 
-    // Snap immediately on first move so the ring doesn't drift from (0,0)
+    // 首次移动立即吸附，避免光标环从 (0,0) 漂移过来
     if (currentOpacity.current === 0) {
       pos.current.x = e.clientX;
       pos.current.y = e.clientY;
     }
   }, []);
 
-  // ─── Interactive element detection ────────────────────────────
+  // ─── 可交互元素检测 ─────────────────────────────────────────
   const INTERACTIVE_SEL =
     'a, button, [role="button"], input, select, textarea, label, [data-cursor-hover]';
 
@@ -52,10 +52,10 @@ export default function CursorRing({ size = 32, borderWidth = 1.5, className }: 
     }
   }, []);
 
-  // ─── Animation loop — exponential easing ─────────────────────
-  const EASE_POS = 0.12; // position lag (lower = more trailing)
-  const EASE_SCALE = 0.18; // scale lag (slightly snappier than position)
-  const EASE_FADE = 0.08; // opacity fade-in speed
+  // ─── 动画循环 —— 指数缓动 ───────────────────────────────────
+  const EASE_POS = 0.12; // 位置滞后（越小拖尾越长）
+  const EASE_SCALE = 0.18; // 缩放滞后（比位置略灵敏）
+  const EASE_FADE = 0.08; // 不透明度淡入速度
 
   // 命名函数表达式：避免回调在初始化时自捕获 `tick`
   const tick = useCallback(
@@ -66,24 +66,24 @@ export default function CursorRing({ size = 32, borderWidth = 1.5, className }: 
         return;
       }
 
-      // ── Position lerp ──
+      // ── 位置插值 ──
       pos.current.x += (target.current.x - pos.current.x) * EASE_POS;
       pos.current.y += (target.current.y - pos.current.y) * EASE_POS;
 
-      // ── Scale lerp ──
+      // ── 缩放插值 ──
       currentScale.current += (targetScale.current - currentScale.current) * EASE_SCALE;
-      // Snap to avoid sub-pixel drift
+      // 吸附避免亚像素漂移
       if (Math.abs(currentScale.current - targetScale.current) < 0.005) {
         currentScale.current = targetScale.current;
       }
 
-      // ── Opacity fade-in ──
+      // ── 不透明度淡入 ──
       if (currentOpacity.current < 1) {
         currentOpacity.current = Math.min(1, currentOpacity.current + EASE_FADE);
         ring.style.opacity = String(currentOpacity.current);
       }
 
-      // ── Compose transform ──
+      // ── 组合 transform ──
       const tx = pos.current.x - size / 2;
       const ty = pos.current.y - size / 2;
       ring.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${currentScale.current.toFixed(3)})`;
@@ -93,7 +93,7 @@ export default function CursorRing({ size = 32, borderWidth = 1.5, className }: 
     [size],
   );
 
-  // ─── Mount / unmount ─────────────────────────────────────────
+  // ─── 挂载 / 卸载 ────────────────────────────────────────────
   useEffect(() => {
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('mouseover', handleMouseOver, { passive: true });
@@ -108,13 +108,13 @@ export default function CursorRing({ size = 32, borderWidth = 1.5, className }: 
     };
   }, [handleMouseMove, handleMouseOver, handleMouseOut, tick]);
 
-  // ─── Render ──────────────────────────────────────────────────
-  // Inline <style> is required for @media queries (can't be set inline).
-  // Everything else uses inline styles for zero-class-toggle overhead.
+  // ─── 渲染 ───────────────────────────────────────────────────
+  // 必须用内联 <style> 才能写 @media 查询（无法通过 style 属性设置）。
+  // 其余部分使用内联样式，避免 class 增删的开销。
   return (
     <>
       <style>{`
-        /* Hide on touch / pen devices */
+        /* 触摸 / 手写笔设备上隐藏 */
         @media (hover: none) {
           .cursor-ring-global { display: none !important; }
         }

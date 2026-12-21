@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Liquid glass dynamic background layer.
- * Soft, slow-moving ambient blobs that create subtle depth
- * behind frosted-glass card surfaces.
+ * 液态玻璃动态背景层。
+ * 柔和、缓慢游走的环境光斑，在毛玻璃卡片表面之后
+ * 营造微妙的纵深感。
  *
  * 性能说明：鼠标跟随状态保存在 useRef 中，rAF 循环直接写 DOM transform，
  * 不再每帧 setState 触发 React 重渲染；blur 模糊静态放在内层元素上，

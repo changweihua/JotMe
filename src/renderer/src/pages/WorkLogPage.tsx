@@ -721,7 +721,7 @@ function WorkLogPage(): ReactNode {
     };
   }, [fetchLogs]);
 
-  // Prefetch next page during browser idle time
+  // 页内空闲时段预取下一页
   useEffect(() => {
     if (!hasMore || searchKeyword || loading || logs.length === 0) return;
     const cancel = runWhenIdle(
@@ -750,7 +750,7 @@ function WorkLogPage(): ReactNode {
     return () => observer.disconnect();
   }, [hasMore, searchKeyword, loading, loadMore]);
 
-  // Load attachment lists for all visible logs so counts/indicators are available.
+  // 加载所有可见日志的附件列表，以便显示数量/指示器
   useEffect(() => {
     const ids = logs.map((l) => l.id);
     const toFetch = ids.filter((id) => !fetchedIdsRef.current.has(id));
@@ -850,7 +850,7 @@ function WorkLogPage(): ReactNode {
         ]);
         added = true;
       } catch {
-        // ignore unreadable clipboard image
+        // 忽略无法读取的剪贴板图片
       }
     }
     if (added) toast.success(t('worklog.attachmentAdded'));
@@ -884,7 +884,7 @@ function WorkLogPage(): ReactNode {
         setAttachmentsByLog((prev) => ({ ...prev, [id]: atts }));
         fetchedIdsRef.current.add(id);
       } catch {
-        // ignore
+        // 忽略
       }
     }
   }, []);
@@ -1117,10 +1117,10 @@ function WorkLogPage(): ReactNode {
         </div>
       </div>
 
-      {/* Error */}
+      {/* 错误 */}
       {error && <p className="mb-2 text-sm text-red-500">{error}</p>}
 
-      {/* Pending Attachments */}
+      {/* 待处理附件 */}
       {pendingAttachments.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2">
           {pendingAttachments.map((a, i) => (
@@ -1153,7 +1153,7 @@ function WorkLogPage(): ReactNode {
         </div>
       )}
 
-      {/* Search info */}
+      {/* 搜索信息 */}
       {searchKeyword && (
         <div className="mb-3 mx-auto max-w-3xl text-sm text-text-tertiary">
           <Highlight
@@ -1171,7 +1171,7 @@ function WorkLogPage(): ReactNode {
         </div>
       )}
 
-      {/* Log list */}
+      {/* 日志列表 */}
       {loading && logs.length === 0 ? (
         <div className="space-y-6">
           {Array.from({ length: 3 }, (_, gi) => (
@@ -1266,7 +1266,7 @@ function WorkLogPage(): ReactNode {
         </>
       )}
 
-      {/* Undo bar */}
+      {/* 撤销栏 */}
       {lastDeleted && (
         <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-sm animate-undo-slide-up">
           <span>{t('worklog.deletedOne')}</span>

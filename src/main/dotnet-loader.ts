@@ -72,7 +72,7 @@ export async function loadDotNet() {
   const depsPath = path.join(nativePath, 'Bridge.deps.json');
 
   for (const f of [dllPath, configPath, depsPath]) {
-    if (!fs.existsSync(f)) throw new Error(`Missing required file: ${f}`);
+    if (!fs.existsSync(f)) throw new Error(`缺少必需文件: ${f}`);
     log(`✅ 文件存在: ${f}`);
   }
 

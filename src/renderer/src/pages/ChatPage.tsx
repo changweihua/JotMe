@@ -338,16 +338,16 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
           </h4>
           <div className="surface-card p-3 space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-text-tertiary">
-                {t('chat.costInput')}
+              <span className="text-text-tertiary">{t('chat.costInput')}</span>
+              <span className="font-mono text-text">
+                {formatUsd(costEstimate.inputCost, 4, resolvedLanguage)}
               </span>
-              <span className="font-mono text-text">{formatUsd(costEstimate.inputCost, 4, resolvedLanguage)}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-text-tertiary">
-                {t('chat.costOutput')}
+              <span className="text-text-tertiary">{t('chat.costOutput')}</span>
+              <span className="font-mono text-text">
+                {formatUsd(costEstimate.outputCost, 4, resolvedLanguage)}
               </span>
-              <span className="font-mono text-text">{formatUsd(costEstimate.outputCost, 4, resolvedLanguage)}</span>
             </div>
             <div className="flex justify-between text-xs font-medium pt-1 border-t border-[var(--color-border)]">
               <span className="text-text">{t('chat.costTotal')}</span>
@@ -953,9 +953,7 @@ export default function ChatPage() {
                       <h2 className="text-lg font-semibold text-text mb-2">
                         {t('chat.assistantTitle')}
                       </h2>
-                      <p className="text-sm text-text-tertiary max-w-md">
-                        {t('chat.emptyHint')}
-                      </p>
+                      <p className="text-sm text-text-tertiary max-w-md">{t('chat.emptyHint')}</p>
                     </div>
                   )}
 
@@ -1060,7 +1058,7 @@ export default function ChatPage() {
                       className="shrink-0"
                       onClick={() => {
                         if (isStreaming && currentRequestIdRef.current) {
-                          (window.ai as any).cancel?.(currentRequestIdRef.current);
+                          window.ai.cancel?.(currentRequestIdRef.current);
                         } else {
                           handleSend();
                         }

@@ -31,7 +31,11 @@ const AiStatsPage = lazy(() => import('./pages/AiStatsPage'));
 function PageLoader() {
   const { t } = useI18n();
   return (
-    <div className="h-full w-full p-6 flex flex-col gap-5" aria-busy="true" aria-label={t('router.loading')}>
+    <div
+      className="h-full w-full p-6 flex flex-col gap-5"
+      aria-busy="true"
+      aria-label={t('router.loading')}
+    >
       <div className="flex flex-col gap-2.5">
         <SkeletonLine width="220px" height="1.5rem" rounded="0.5rem" />
         <SkeletonLine width="360px" height="0.75rem" />

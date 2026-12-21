@@ -86,7 +86,7 @@ export function DotnetFAB(): ReactNode {
         <Cpu className="w-6 h-6" />
       </motion.div>
 
-      {/* Hover tooltip */}
+      {/* 悬停提示 */}
       <AnimatePresence>
         {hint && (
           <motion.div

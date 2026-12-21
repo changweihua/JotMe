@@ -50,7 +50,7 @@ export function ScrollToTopButton({
         >
           <ArrowUp className="w-6 h-6" />
 
-          {/* Tooltip */}
+          {/* 提示气泡 */}
           <AnimatePresence>
             {hovered && (
               <motion.div

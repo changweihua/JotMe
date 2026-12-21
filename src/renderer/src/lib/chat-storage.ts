@@ -1,10 +1,10 @@
 import { formatBytes } from './format';
 
 /**
- * ChatStorage - IndexedDB persistence layer for chat conversations.
- * Replaces localStorage for chat data with structured storage.
+ * ChatStorage —— 聊天会话的 IndexedDB 持久化层。
+ * 以结构化存储替代 localStorage 承载聊天数据。
  *
- * Features:
+ * 特性：
  * - Async API (non-blocking)
  * - Structured object storage
  * - Larger capacity (~50MB+ vs 5MB localStorage limit)
@@ -13,7 +13,7 @@ import { formatBytes } from './format';
  * - Read-only cache degradation
  */
 
-// ─── Types ────────────────────────────────────────────────────────────────
+// ─── 类型 ────────────────────────────────────────────────────────────────────
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -55,19 +55,19 @@ export interface Snapshot {
   version: number;
 }
 
-// ─── Stable Snapshot Filtering ─────────────────────────────────────────────
-// Only store completed messages (not streaming/pending ones)
+// ─── 稳定快照过滤 ─────────────────────────────────────────────────────────────
+// 仅保存已完成的消息（不含 streaming/pending）
 function filterCompletedMessages(messages: ChatMessage[]): ChatMessage[] {
   return messages.filter((msg) => {
-    // Exclude streaming messages (id === 'streaming')
+    // 排除 streaming 消息（id === 'streaming'）
     if (msg.id === 'streaming') return false;
-    // Exclude empty assistant messages
+    // 排除空的助手消息
     if (msg.role === 'assistant' && !msg.content?.trim()) return false;
     return true;
   });
 }
 
-// ─── Capacity Limits ──────────────────────────────────────────────────────
+// ─── 容量限制 ────────────────────────────────────────────────────────────────
 const MAX_MESSAGES_PER_CONVERSATION = 200;
 const MAX_CONVERSATIONS = 50;
 
@@ -78,7 +78,7 @@ function trimMessages(messages: ChatMessage[]): ChatMessage[] {
   return messages;
 }
 
-// ─── Multi-Tab Sync (BroadcastChannel) ────────────────────────────────────
+// ─── 多标签同步（BroadcastChannel）──────────────────────────────────────────
 type SyncEvent = {
   type: 'conversation-updated' | 'conversation-deleted' | 'config-updated';
   id: string;
@@ -100,7 +100,7 @@ function broadcastSync(event: SyncEvent): void {
   try {
     getSyncChannel().postMessage(event);
   } catch {
-    /* BroadcastChannel not supported */
+    /* 不支持 BroadcastChannel */
   }
 }
 
@@ -112,7 +112,7 @@ export function onSyncEvent(listener: (event: SyncEvent) => void): () => void {
   };
 }
 
-// ─── Database Setup ────────────────────────────────────────────────────────
+// ─── 数据库建立 ──────────────────────────────────────────────────────────────
 const DB_NAME = 'workpulse-chat';
 const DB_VERSION = 1;
 const STORE_SNAPSHOTS = 'snapshots';
@@ -136,14 +136,14 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result;
 
-      // Snapshots store - for conversations and configs
+      // snapshots 存储 —— 存放会话与配置
       if (!db.objectStoreNames.contains(STORE_SNAPSHOTS)) {
         const snapshotStore = db.createObjectStore(STORE_SNAPSHOTS, { keyPath: 'id' });
         snapshotStore.createIndex('type', 'type', { unique: false });
         snapshotStore.createIndex('updatedAt', 'updatedAt', { unique: false });
       }
 
-      // Conversations store - for full conversation data
+      // conversations 存储 —— 存放完整会话数据
       if (!db.objectStoreNames.contains(STORE_CONVERSATIONS)) {
         const convStore = db.createObjectStore(STORE_CONVERSATIONS, { keyPath: 'id' });
         convStore.createIndex('updatedAt', 'updatedAt', { unique: false });
@@ -177,12 +177,12 @@ function openDatabase(): Promise<IDBDatabase> {
   return dbPromise;
 }
 
-// ─── Conversation CRUD ─────────────────────────────────────────────────────
+// ─── 会话增删改查 ───────────────────────────────────────────────────────────
 
 /**
- * Save a conversation to IndexedDB (stable snapshot).
- * Only stores completed messages, filters out streaming ones.
- * Applies capacity trimming to keep storage bounded.
+ * 将会话保存到 IndexedDB（稳定快照）。
+ * 仅保存已完成的消息，过滤掉 streaming 消息。
+ * 应用容量裁剪以保证存储有界。
  */
 export async function saveConversation(conversation: Conversation): Promise<void> {
   const db = await openDatabase();
@@ -207,9 +207,9 @@ export async function saveConversation(conversation: Conversation): Promise<void
 }
 
 /**
- * Save a conversation with revision check (optimistic locking).
- * Won't overwrite a newer revision written by another tab.
- * Returns true if saved, false if rejected (another tab is newer).
+ * 带版本号检查保存会话（乐观锁）。
+ * 不会覆盖其他标签页写入的更新版本。
+ * 保存成功返回 true，被拒绝（其他标签页更新）返回 false。
  */
 export async function saveConversationSafe(conversation: Conversation): Promise<boolean> {
   const db = await openDatabase();
@@ -222,7 +222,7 @@ export async function saveConversationSafe(conversation: Conversation): Promise<
       const existing = getRequest.result as Conversation | undefined;
       const currentRevision = existing?.revision ?? 0;
 
-      // Reject if existing is newer (another tab wrote first)
+      // 若已有版本更新则拒绝（其他标签页先写入了）
       if (
         existing &&
         existing.revision !== undefined &&
@@ -253,7 +253,7 @@ export async function saveConversationSafe(conversation: Conversation): Promise<
 }
 
 /**
- * Get a conversation from IndexedDB.
+ * 从 IndexedDB 读取一个会话。
  */
 export async function getConversation(id: string): Promise<Conversation | null> {
   const db = await openDatabase();
@@ -268,8 +268,8 @@ export async function getConversation(id: string): Promise<Conversation | null> 
 }
 
 /**
- * Get all conversations from IndexedDB.
- * Sorted by updatedAt descending (most recent first).
+ * 从 IndexedDB 读取全部会话。
+ * 按 updatedAt 降序排列（最新的在前）。
  */
 export async function getAllConversations(): Promise<Conversation[]> {
   const db = await openDatabase();
@@ -296,7 +296,7 @@ export async function getAllConversations(): Promise<Conversation[]> {
 }
 
 /**
- * Delete a conversation from IndexedDB.
+ * 从 IndexedDB 删除一个会话。
  */
 export async function deleteConversation(id: string): Promise<void> {
   const db = await openDatabase();
@@ -314,9 +314,9 @@ export async function deleteConversation(id: string): Promise<void> {
 }
 
 /**
- * Get messages from a conversation with pagination (for infinite scrolling).
- * Returns messages in reverse chronological order (newest first for top-scroll loading).
- * offset=0 means the latest `limit` messages; increasing offset reveals older messages.
+ * 分页读取会话中的消息（用于无限滚动）。
+ * 按时间倒序返回（最新的在前，便于顶部加载）。
+ * offset=0 表示最新 `limit` 条消息；增大 offset 会露出更早的消息。
  */
 export async function getConversationMessages(
   conversationId: string,
@@ -339,8 +339,8 @@ export async function getConversationMessages(
 }
 
 /**
- * Batch save multiple conversations (for migration/sync).
- * Enforces capacity limits on both message count and conversation count.
+ * 批量保存多个会话（用于迁移/同步）。
+ * 对消息数与会话数都强制执行容量限制。
  */
 export async function saveConversationsBatch(conversations: Conversation[]): Promise<void> {
   const db = await openDatabase();
@@ -366,23 +366,23 @@ export async function saveConversationsBatch(conversations: Conversation[]): Pro
   });
 }
 
-// ─── Local-First Recovery ──────────────────────────────────────────────────
+// ─── 本地优先恢复 ────────────────────────────────────────────────────────────
 
 /**
- * Recover chat data using local-first strategy:
+ * 使用 local-first 策略恢复聊天数据：
  * 1. Read from IndexedDB (fast, offline)
  * 2. If empty, attempt to migrate from localStorage
  * 3. Return recovered data
  */
 export async function recoverConversations(prefix: string = 'chat'): Promise<Conversation[]> {
-  // Step 1: Try IndexedDB first
+  // 第 1 步：先尝试 IndexedDB
   const indexedDBConversations = await getAllConversations();
 
   if (indexedDBConversations.length > 0) {
     return indexedDBConversations;
   }
 
-  // Step 2: Migrate from localStorage if IndexedDB is empty
+  // 第 2 步：IndexedDB 为空时从 localStorage 迁移
   try {
     const localStorageKey = prefix === 'chatPanel' ? 'chatPanelConversations' : 'chatConversations';
     const saved = localStorage.getItem(localStorageKey);
@@ -390,21 +390,21 @@ export async function recoverConversations(prefix: string = 'chat'): Promise<Con
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        // Migrate to IndexedDB
+        // 迁移到 IndexedDB
         await saveConversationsBatch(parsed);
         return parsed;
       }
     }
   } catch (error) {
-    console.warn('localStorage migration failed:', error);
+    console.warn('localStorage 迁移失败：', error);
   }
 
   return [];
 }
 
 /**
- * Recover model configs using local-first strategy.
- * Tokens are not stored locally (security).
+ * 使用 local-first 策略恢复模型配置。
+ * token 不在本地保存（安全考虑）。
  */
 export async function recoverConfigs(prefix: string = 'chat'): Promise<ModelConfig[]> {
   // 从 localStorage 恢复旧配置
@@ -419,29 +419,29 @@ export async function recoverConfigs(prefix: string = 'chat'): Promise<ModelConf
       }
     }
   } catch (error) {
-    console.warn('recoverConfigs failed:', error);
+    console.warn('recoverConfigs 失败：', error);
   }
 
   return [];
 }
 
-// ─── Read-Only Cache Degradation ───────────────────────────────────────────
+// ─── 只读缓存降级 ───────────────────────────────────────────────────────────
 
 /**
- * Cache status tracker for read-only degradation.
+ * 用于只读降级的缓存状态跟踪器。
  */
 let isOnline = true;
 let lastSyncTime = 0;
 
 /**
- * Mark the cache as read-only (server unavailable).
+ * 将缓存标记为只读（服务不可用）。
  */
 export function markReadOnly(): void {
   isOnline = false;
 }
 
 /**
- * Mark the cache as writable (server available).
+ * 将缓存标记为可写（服务可用）。
  */
 export function markWritable(): void {
   isOnline = true;
@@ -449,14 +449,14 @@ export function markWritable(): void {
 }
 
 /**
- * Check if writes are allowed.
+ * 检查是否允许写入。
  */
 export function canWrite(): boolean {
   return isOnline;
 }
 
 /**
- * Get cache status for UI display.
+ * 获取缓存状态供 UI 展示。
  */
 export function getCacheStatus(): {
   isOnline: boolean;
@@ -470,10 +470,10 @@ export function getCacheStatus(): {
   };
 }
 
-// ─── Migration Helpers ─────────────────────────────────────────────────────
+// ─── 迁移辅助 ────────────────────────────────────────────────────────────────
 
 /**
- * Clear all IndexedDB data (for debugging/reset).
+ * 清空所有 IndexedDB 数据（用于调试/重置）。
  */
 export async function clearAll(): Promise<void> {
   const db = await openDatabase();
@@ -488,7 +488,7 @@ export async function clearAll(): Promise<void> {
 }
 
 /**
- * Get storage stats for debugging.
+ * 获取存储统计信息（用于调试）。
  */
 export async function getStorageStats(): Promise<{
   conversations: number;

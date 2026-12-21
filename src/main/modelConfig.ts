@@ -554,7 +554,7 @@ export function incrementDailyCallCount(modelId: string, quotaGroup: string): vo
       const { date, count: c } = JSON.parse(raw) as { date: string; count: number };
       if (date === today) count = c;
     } catch {
-      /* ignore */
+      /* 忽略 */
     }
   }
   setSetting(countKey, JSON.stringify({ date: today, count: count + 1 }));
@@ -613,7 +613,7 @@ export function incrementMonthlyTokenCount(
       const { month: m, tokens: t } = JSON.parse(raw) as { month: string; tokens: number };
       if (m === month) current = t;
     } catch {
-      /* ignore */
+      /* 忽略 */
     }
   }
   setSetting(key, JSON.stringify({ month, tokens: current + tokens }));
@@ -673,7 +673,7 @@ export function getActiveProviderInfo(): {
     try {
       customHeaders = JSON.parse(active.headers);
     } catch {
-      /* ignore */
+      /* 忽略 */
     }
   }
   return {

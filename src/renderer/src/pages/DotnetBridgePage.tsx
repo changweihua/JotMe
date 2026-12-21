@@ -49,14 +49,15 @@ function DotnetBridgePage(): ReactNode {
         invoke('getPerformanceInfo');
         break;
       case 'hash':
-        if (!hashInput.trim()) {
-          toast.error('Please enter input');
-          return;
-        }
         if (hashMode === 'text') {
+          if (!hashInput.trim()) {
+            toast.error('Please enter input');
+            return;
+          }
           invoke('computeHash', hashInput, hashAlgo);
         } else {
-          invoke('computeFileHash', hashInput, hashAlgo);
+          // 文件哈希：路径由主进程弹系统文件对话框收集，渲染层只传算法（防任意文件指纹 oracle）
+          invoke('computeFileHash', hashAlgo);
         }
         break;
     }
@@ -64,12 +65,10 @@ function DotnetBridgePage(): ReactNode {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
-      {/* Header */}
+      {/* 页头 */}
       <div>
         <h1 className="text-lg font-semibold text-text">.NET Bridge</h1>
-        <p className="text-xs text-text-tertiary mt-0.5">
-          {t('dotnet.subtitle')}
-        </p>
+        <p className="text-xs text-text-tertiary mt-0.5">{t('dotnet.subtitle')}</p>
       </div>
 
       {/* Tab bar：自研按压态按钮组 → glisse SegmentedControl（受控） */}
@@ -91,7 +90,7 @@ function DotnetBridgePage(): ReactNode {
         }}
       />
 
-      {/* Tab content */}
+      {/* 标签页内容 */}
       <div className="surface-card border border-[var(--color-border)] p-5 space-y-4">
         {/* System Info / Performance — 一键查询 */}
         {(tab === 'system' || tab === 'performance') && (
@@ -130,18 +129,18 @@ function DotnetBridgePage(): ReactNode {
               onValueChange={(next) => setHashMode(next as 'text' | 'file')}
             />
 
-            {/* 输入框 */}
-            <Input
-              type="text"
-              value={hashInput}
-              onValueChange={setHashInput}
-              onKeyDown={(e) => e.key === 'Enter' && handleRun()}
-              placeholder={
-                hashMode === 'text'
-                  ? t('dotnet.hashTextPlaceholder')
-                  : t('dotnet.hashFilePlaceholder')
-              }
-            />
+            {/* 文本哈希用输入框；文件哈希不再收路径——路径由主进程弹系统文件对话框收集（防任意文件指纹 oracle） */}
+            {hashMode === 'text' ? (
+              <Input
+                type="text"
+                value={hashInput}
+                onValueChange={setHashInput}
+                onKeyDown={(e) => e.key === 'Enter' && handleRun()}
+                placeholder={t('dotnet.hashTextPlaceholder')}
+              />
+            ) : (
+              <p className="text-sm text-text-tertiary">{t('dotnet.filePickHint')}</p>
+            )}
 
             {/* 算法选择：自研按压态按钮组 → glisse SegmentedControl */}
             <SegmentedControl

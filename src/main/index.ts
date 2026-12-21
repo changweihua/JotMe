@@ -19,8 +19,11 @@ import {
   nativeTheme,
   globalShortcut,
   powerMonitor,
+  dialog,
+  type OpenDialogOptions,
 } from 'electron';
 import path, { join } from 'path';
+import { pathToFileURL } from 'node:url';
 import { createReadStream } from 'fs';
 import fs from 'fs/promises';
 import { Readable } from 'stream';
@@ -65,6 +68,7 @@ import {
   setProtocolHandler,
 } from './notification';
 import { safeOpenExternal } from './urlWhitelist';
+import { applyCsp } from './csp';
 import { verifyIntegrity } from './integrityCheck';
 import { createSanitizingProcessor } from './logSanitizer';
 import { registerScreenshotIpc, startScreenshotCapture } from './screenshot';
@@ -94,12 +98,14 @@ const userDataMigration: UserDataMigrationResult = migrateUserData();
 log.initialize();
 log.transports.console.level = process.env.NODE_ENV === 'development' ? 'debug' : 'info';
 log.transports.file.level = 'info';
-(log.transports.file as any).processor = createSanitizingProcessor(
-  (log.transports.file as any).processor,
-);
-(log.transports.console as any).processor = createSanitizingProcessor(
-  (log.transports.console as any).processor,
-);
+// electron-log 5.x 类型未声明 transport.processor（库类型缺口，待 electron-log 后续版本补全类型后可移除）
+type LogTransportWithProcessor = {
+  processor?: (message: unknown) => unknown;
+};
+const fileTransport = log.transports.file as LogTransportWithProcessor;
+fileTransport.processor = createSanitizingProcessor(fileTransport.processor);
+const consoleTransport = log.transports.console as LogTransportWithProcessor;
+consoleTransport.processor = createSanitizingProcessor(consoleTransport.processor);
 
 // ── userData 迁移结果记录（迁移本身已在上方同步完成）──
 if (userDataMigration.status === 'migrated') {
@@ -311,18 +317,25 @@ function createWindow(): void {
     return { action: 'deny' as const };
   });
 
-  // ── 导航锁：防止页面被劫持跳转到外部 URL ──
+  // ── 导航锁：防止页面被劫持跳转到外部 URL 或任意本地文件 ──
+  // 生产环境渲染产物目录的 file:// 前缀（末尾补 /，避免 renderer 与 rendererEvil 这类前缀撞车）
+  const rendererDirUrl = pathToFileURL(join(__dirname, '../renderer')).href.replace(/\/?$/, '/');
   mainWindow.webContents.on('will-navigate', (event, url) => {
     // 开发模式允许 Vite HMR
     if (is.dev && url.startsWith(process.env['ELECTRON_RENDERER_URL'] ?? '')) return;
-    // file: 协议允许（本地构建产物）
-    if (url.startsWith('file:')) return;
-    // 其他一律阻止，在外部浏览器打开
+    // file: 仅放行应用自身渲染产物目录；放行任意本地文件会让被诱导打开的
+    // 本地 HTML 继承 preload 里的全量 window.api 提权
+    if (url.startsWith('file:')) {
+      if (url.startsWith(rendererDirUrl)) return;
+      event.preventDefault();
+      return;
+    }
+    // 其他一律阻止，经白名单校验后在外部浏览器打开
     event.preventDefault();
-    if (/^https?:/.test(url)) void shell.openExternal(url);
+    if (/^https?:/.test(url)) void safeOpenExternal(url, shell);
   });
 
-  log.info('[Main] 📋 Loading URL...');
+  log.info('[Main] 📋 正在加载 URL...');
   const whenLoaded =
     is.dev && process.env['ELECTRON_RENDERER_URL']
       ? mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
@@ -342,6 +355,7 @@ function createWindow(): void {
 // ── .NET Bridge（单例加载逻辑在 dotnet-bridge.ts，与网络采集共用实例）──
 
 // Bridge.cs 通过 [JSExport] 暴露的方法白名单（camelCase），与 ipc-schemas 的 DotnetInvokeSchema 一致
+// 注意：白名单只解决「能不能调」，computeFileHash 这类带副作用的方法另有入参约束（见 registerDotnetIpc）
 const DOTNET_ALLOWED_METHODS: ReadonlySet<string> = new Set([
   'sayHello',
   'getSystemInfo',
@@ -352,11 +366,37 @@ const DOTNET_ALLOWED_METHODS: ReadonlySet<string> = new Set([
   'getChinaHolidays',
 ]);
 
+/**
+ * 弹系统文件对话框，让用户当场指定待计算哈希的文件；取消或未选中返回 null。
+ * computeFileHash 的路径参数只能来自这里——渲染层传入的路径一律不采信，
+ * 否则入口会变成任意文件的存在性/内容指纹 oracle。
+ */
+async function pickFileForHash(): Promise<string | null> {
+  const options: OpenDialogOptions = { title: '选择要计算哈希的文件', properties: ['openFile'] };
+  const win = BrowserWindow.getFocusedWindow();
+  const result = win
+    ? await dialog.showOpenDialog(win, options)
+    : await dialog.showOpenDialog(options);
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths[0];
+}
+
 function registerDotnetIpc(): void {
   guardedHandle('dotnet:invoke', DotnetInvokeSchema, async (data) => {
     // 显式白名单：禁止渲染进程枚举/调用 NativeBridge 上的任意方法
     if (!DOTNET_ALLOWED_METHODS.has(data.method)) {
       return fail('PERMISSION_DENIED', `方法不在白名单: ${data.method}`);
+    }
+    let args = data.args || [];
+    // computeFileHash 会读取任意磁盘文件并回传哈希，是文件存在性/内容指纹 oracle：
+    // 不接受渲染层传入的路径，改由主进程弹系统文件对话框向用户当场索取，
+    // 只有用户亲手选中的文件才计算哈希（新契约：args 只传算法，路径由本进程补入）
+    if (data.method === 'computeFileHash') {
+      const filePath = await pickFileForHash();
+      if (!filePath) return fail('BUSINESS_ERROR', '已取消，未选择文件');
+      // Bridge 签名为 computeFileHash(filePath, algorithm)，算法缺省/非法时回落 SHA256
+      const algorithm = typeof args[0] === 'string' && args[0] ? args[0] : 'SHA256';
+      args = [filePath, algorithm];
     }
     await ensureDotNet();
     const dotnetLib = peekDotNet();
@@ -364,7 +404,7 @@ function registerDotnetIpc(): void {
     const fn = dotnetLib.NativeBridge[data.method];
     if (typeof fn !== 'function') return fail('NOT_FOUND', `Unknown method: ${data.method}`);
     // 统一 await：同步返回值行为不变；若 Bridge 方法返回 Promise，await 可避免结构化克隆失败，且 async reject 能走 fail 通道
-    return ok(await Promise.resolve(fn(...(data.args || []))));
+    return ok(await Promise.resolve(fn(...args)));
   });
 }
 
@@ -440,11 +480,11 @@ if (!gotTheLock) {
 }
 
 // ══════════════════════════════════════════
-//  Bootstrap — 渐进式流水线
+//  启动引导 — 渐进式流水线
 // ══════════════════════════════════════════
 
 app.whenReady().then(async () => {
-  // Phase 1: 完整性校验 + 安全
+  // 阶段 1: 完整性校验 + 安全
   verifyIntegrity();
   registerAttachmentProtocol();
 
@@ -467,19 +507,10 @@ app.whenReady().then(async () => {
     }
   });
 
-  // Phase 2: 核心基础设施
+  // 阶段 2: 核心基础设施
   registerDotnetIpc();
   if (!is.dev) {
-    session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-      callback({
-        responseHeaders: {
-          ...details.responseHeaders,
-          'Content-Security-Policy': [
-            "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' http://localhost:* https://* ws://localhost:*; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'",
-          ],
-        },
-      });
-    });
+    applyCsp(session.defaultSession);
   }
 
   // 模型本地缓存协议
@@ -526,7 +557,7 @@ app.whenReady().then(async () => {
 
   registerModelFileIpc();
 
-  // Phase 3: 数据库 + 调度 + IPC
+  // 阶段 3: 数据库 + 调度 + IPC
   initDatabase();
   // 全局字体：注册 web-contents-created 钩子，必须早于 Phase 7 创建任何窗口
   registerFontPreferences();
@@ -555,7 +586,7 @@ app.whenReady().then(async () => {
   registerNotificationIpc();
   registerScreenshotIpc();
 
-  // Phase 4: WCO 深色模式适配
+  // 阶段 4: WCO 深色模式适配
   nativeTheme.on('updated', () => {
     const main = getMainWindow();
     if (main && !main.isDestroyed() && process.platform === 'win32') {
@@ -565,12 +596,12 @@ app.whenReady().then(async () => {
           symbolColor: nativeTheme.shouldUseDarkColors ? '#ffffff' : '#000000',
         });
       } catch (err) {
-        log.error('[Main] setTitleBarOverlay failed:', err);
+        log.error('[Main] setTitleBarOverlay 设置失败:', err);
       }
     }
   });
 
-  // Phase 5: UI 层
+  // 阶段 5: UI 层
   const onQuit = () => {
     isQuitting = true;
     app.quit();
@@ -596,7 +627,7 @@ app.whenReady().then(async () => {
     }, 2000);
   });
 
-  // Phase 6: 事件驱动 — 主窗口 ↔ 悬浮窗（径向菜单 / Touch Bar）互斥显示
+  // 阶段 6: 事件驱动 — 主窗口 ↔ 悬浮窗（径向菜单 / Touch Bar）互斥显示
   appBus.on(SHOW_MAIN, () => {
     hideRadialWindow();
     hideTouchbarWindow();
@@ -671,7 +702,7 @@ app.whenReady().then(async () => {
     startScreenshotCapture();
   });
 
-  // Phase 7: 窗口创建 + 启动检查
+  // 阶段 7: 窗口创建 + 启动检查
   createSplashWindow();
   createWindow();
   if (isE2E) {
@@ -686,7 +717,7 @@ app.whenReady().then(async () => {
 
   const results = reregisterGlobalShortcuts();
   if (!results.log || !results.task) {
-    log.warn('One or more global shortcuts could not be registered');
+    log.warn('部分全局快捷键注册失败');
   }
 });
 
@@ -696,7 +727,12 @@ app.on('before-quit', () => {
 
 app.on('will-quit', async () => {
   stopScheduler();
-  getDatabase().close();
+  // 启动早期退出时数据库可能尚未初始化（sqlite 为 undefined），直接 .close() 会抛 TypeError
+  try {
+    getDatabase()?.close();
+  } catch (err) {
+    log.warn('[App] 关闭数据库失败:', err);
+  }
   globalShortcut.unregisterAll();
 });
 

@@ -1,5 +1,5 @@
 /**
- * Windows OS cursor control via user32.dll (koffi FFI)
+ * 通过 user32.dll 控制 Windows 系统光标（koffi FFI）
  *
  * 解决透明 Electron 窗口拖拽时光标不跟随的问题。
  * setShape 定义了 OS 级点击穿透区域，CSS cursor 无法生效。
@@ -30,7 +30,7 @@ function ensureInit(): boolean {
     hMove = loadCursorW(null, IDC_SIZEALL);
     return true;
   } catch (err) {
-    log.warn('[cursor] koffi/user32 load failed:', err);
+    log.warn('[cursor] koffi/user32 加载失败:', err);
     return false;
   }
 }
@@ -41,7 +41,7 @@ export function setMoveCursor(): boolean {
     setCursorFn(hMove);
     return true;
   } catch (err) {
-    log.warn('[cursor] setMoveCursor failed:', err);
+    log.warn('[cursor] setMoveCursor 设置失败:', err);
     return false;
   }
 }
@@ -52,7 +52,7 @@ export function restoreCursor(): boolean {
     setCursorFn(hArrow);
     return true;
   } catch (err) {
-    log.warn('[cursor] restoreCursor failed:', err);
+    log.warn('[cursor] restoreCursor 恢复失败:', err);
     return false;
   }
 }

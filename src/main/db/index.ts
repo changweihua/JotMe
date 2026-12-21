@@ -433,12 +433,12 @@ function runDeferredStartupChecks(): void {
     const ok = runIntegrityCheck();
     const elapsed = Date.now() - start;
     if (ok) {
-      log.info(`Database integrity check ok in ${elapsed}ms`);
+      log.info(`数据库完整性校验通过，耗时 ${elapsed}ms`);
       // 仅成功才记录门控时间：失败时下次启动重跑，保持与原“每次启动都校验”一致的失败语义
       writeSettingValue('integrity_check_last_run', String(now));
     } else {
       // 保持原有失败语义
-      log.error('Database integrity check failed!');
+      log.error('数据库完整性校验失败！');
     }
   }
 

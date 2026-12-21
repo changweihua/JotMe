@@ -3,6 +3,7 @@
 // 渲染进程（useHuggingFaceModel）通过 postMessage 下发「加载 / 生成 / 识别」指令，
 // 本 worker 回传「进度 / 流式 token / 结果」消息。
 import { pipeline, env, TextStreamer } from '@huggingface/transformers';
+import type { PipelineType, DataType, DeviceType } from '@huggingface/transformers';
 
 // ---------- 环境配置（与渲染进程保持一致） ----------
 // 禁止尝试本地模型路径，避免先请求 localhost 失败浪费时间
@@ -108,9 +109,11 @@ async function handleLoad(msg: LoadMsg) {
   env.remoteHost = host || REMOTE_HOST;
 
   try {
-    const pipe = await pipeline(task as any, modelId, {
-      dtype: dtype as any,
-      device: device as any,
+    // task/dtype/device 由渲染层消息以 string 下发，收窄成 transformers.js 导出的
+    // 联合类型（PipelineType / DataType / DeviceType）后再调用，避免 any 断言
+    const pipe = await pipeline(task as PipelineType, modelId, {
+      dtype: dtype as DataType,
+      device: device as DeviceType,
       progress_callback: (info: any) => {
         if (info.status === 'progress_total') {
           ctx.postMessage({

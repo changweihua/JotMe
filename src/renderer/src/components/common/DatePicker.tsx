@@ -228,9 +228,7 @@ export function DatePicker({
                 <div
                   key={weekday + i}
                   className={`h-[var(--lg-control-size)] flex items-center justify-center text-caption font-medium ${
-                    i === 0 || i === 6
-                      ? 'text-text-tertiary'
-                      : 'text-text-tertiary'
+                    i === 0 || i === 6 ? 'text-text-tertiary' : 'text-text-tertiary'
                   }`}
                 >
                   {weekday}

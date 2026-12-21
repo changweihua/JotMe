@@ -1,35 +1,34 @@
 /**
- * MouseReactiveTitle — A spotlight-effect title component where a flowing
- * rainbow gradient follows the cursor. Uses CSS mask-image for soft-edge
- * spotlight masking and requestAnimationFrame for smooth animation.
+ * MouseReactiveTitle —— 聚光灯效果的标题组件：流动的彩虹渐变跟随光标。
+ * 使用 CSS mask-image 做柔边聚光灯遮罩，并用 requestAnimationFrame 驱动平滑动画。
  *
- * Based on the "MouseReactiveTitle" pattern: HSL rainbow gradient + radial
- * gradient mask driven by mouse position + hue rotation over time.
+ * 基于 "MouseReactiveTitle" 模式：HSL 彩虹渐变 + 由鼠标位置驱动的径向渐变遮罩
+ * + 随时间旋转色相。
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-/* ─── Props ──────────────────────────────────────────────────── */
+/* ─── 属性 ──────────────────────────────────────────────────── */
 
 export interface MouseReactiveTitleProps {
-  /** Text or elements to render as the title */
+  /** 作为标题渲染的文本或元素 */
   children: ReactNode;
-  /** Rainbow hue rotation speed multiplier (default: 1) */
+  /** 彩虹色相旋转速度倍率（默认：1） */
   timeScale?: number;
-  /** Spotlight radius in px (default: 160) */
+  /** 聚光灯半径，单位 px（默认：160） */
   spotlightRadius?: number;
-  /** Rainbow gradient alpha when hovered (default: 0.88) */
+  /** 悬停时彩虹渐变的不透明度（默认：0.88） */
   rainbowAlpha?: number;
-  /** Additional CSS classes applied to the outermost container */
+  /** 应用到最外层容器的额外 CSS 类名 */
   className?: string;
-  /** Additional inline styles applied to the outermost container */
+  /** 应用到最外层容器的额外内联样式 */
   style?: CSSProperties;
 }
 
-/* ─── Helpers ─────────────────────────────────────────────────── */
+/* ─── 辅助函数 ─────────────────────────────────────────────────── */
 
-/** Build a six-stop linear-gradient rotating through the HSL hue ring. */
+/** 生成绕 HSL 色相环旋转的六段式 linear-gradient。 */
 function buildRainbowGradient(hueOffset: number, alpha: number): string {
   const stops = [0, 72, 144, 216, 288, 360]
     .map((offset) => {
@@ -40,7 +39,7 @@ function buildRainbowGradient(hueOffset: number, alpha: number): string {
   return `linear-gradient(105deg, ${stops})`;
 }
 
-/** Build a radial-gradient mask centred at (x, y) with soft falloff. */
+/** 生成以 (x, y) 为中心、带柔和衰减的 radial-gradient 遮罩。 */
 function buildSpotlightMask(x: number, y: number, radius: number): string {
   return (
     `radial-gradient(circle ${radius}px at ${x}px ${y}px, ` +
@@ -52,7 +51,7 @@ function buildSpotlightMask(x: number, y: number, radius: number): string {
   );
 }
 
-/* ─── Component ───────────────────────────────────────────────── */
+/* ─── 组件 ───────────────────────────────────────────────────────── */
 
 export function MouseReactiveTitle({
   children,
@@ -67,14 +66,14 @@ export function MouseReactiveTitle({
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
   const [hueOffset, setHueOffset] = useState(0);
 
-  /* ── Mouse position (relative to container) ── */
+  /* ── 鼠标位置（相对容器）── */
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     setMouse({ x: e.clientX - rect.left, y: e.clientY - rect.top });
   }, []);
 
-  /* ── Animation loop: rotates hue over time via rAF ── */
+  /* ── 动画循环：经 rAF 随时间旋转色相 ── */
   useEffect(() => {
     if (!isHovering) return;
     let frameId = 0;
@@ -86,7 +85,7 @@ export function MouseReactiveTitle({
     return () => cancelAnimationFrame(frameId);
   }, [isHovering, timeScale]);
 
-  /* ── Derived CSS strings (stable between renders unless deps change) ── */
+  /* ── 派生的 CSS 字符串（依赖不变则渲染间保持稳定）── */
   const rainbow = useMemo(
     () => buildRainbowGradient(hueOffset, rainbowAlpha),
     [hueOffset, rainbowAlpha],
@@ -96,7 +95,7 @@ export function MouseReactiveTitle({
     [mouse.x, mouse.y, spotlightRadius],
   );
 
-  /* ── Shared text layer style ── */
+  /* ── 共享的文字层样式 ── */
   const baseTextStyle: CSSProperties = useMemo(
     () => ({
       WebkitBackgroundClip: 'text',
@@ -116,10 +115,10 @@ export function MouseReactiveTitle({
       onMouseLeave={() => setIsHovering(false)}
       onMouseMove={handleMouseMove}
     >
-      {/* Layer 0: Baseline text (always visible, ensures layout) */}
+      {/* 第 0 层：基线文字（始终可见，保证布局）*/}
       <div className="relative z-0">{children}</div>
 
-      {/* Layer 1: Subtle ambient glow behind the text (only on hover) */}
+      {/* 第 1 层：文字背后的柔和环境光晕（仅悬停时显示）*/}
       {isHovering && (
         <div
           className="absolute inset-0 z-[1] pointer-events-none"
@@ -130,14 +129,14 @@ export function MouseReactiveTitle({
         />
       )}
 
-      {/* Layer 2: Rainbow text overlay masked by spotlight */}
+      {/* 第 2 层：被聚光灯遮罩的彩虹文字覆盖层 */}
       {isHovering && (
         <div
           className="absolute inset-0 z-[2] pointer-events-none"
           aria-hidden
           style={{ transform: 'scale(1.008)' }}
         >
-          {/* Rainbow text */}
+          {/* 彩虹文字 */}
           <div
             style={{
               ...baseTextStyle,
@@ -149,7 +148,7 @@ export function MouseReactiveTitle({
             {children}
           </div>
 
-          {/* Outer glow / shadow layer */}
+          {/* 外发光 / 阴影层 */}
           <div
             className="absolute inset-0"
             style={{

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import type { WorkerRequest, WorkerResponse, ExecutionBackend } from '../workers/ppocrTypes';
 import { useI18n } from '../stores/languageStore';
 import type { TranslationKey } from '../lib/i18n';
+import { createAbortError } from '../lib/abortError';
 
 // ---------- 类型定义 ----------
 export type OCRStatus = 'idle' | 'loading' | 'ready' | 'running' | 'error';
@@ -139,8 +140,7 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
   const { t } = useI18n();
   // Worker 只上报键名（ocrpp.*），由这里按当前语言翻译；非键名文本原样透传
   const localize = useCallback(
-    (value: string) =>
-      value.startsWith('ocrpp.') ? t(value as TranslationKey) : value,
+    (value: string) => (value.startsWith('ocrpp.') ? t(value as TranslationKey) : value),
     [t],
   );
   const [status, setStatus] = useState<OCRStatus>('idle');
@@ -161,6 +161,10 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
   // 代数计数器：每次切换变体递增，防止过期的 loadModels 向新 worker 发送 init
   const loadGenerationRef = useRef(0);
   const activeTaskIdRef = useRef<string | null>(null); // 当前活动任务的 taskId，用于取消
+  // 已上报 'ready' 的 Worker 实例：语言切换/切变体销毁重建 Worker 后置空，
+  // 只有 readyWorkerRef 与 workerRef 一致（新 Worker 已就绪）才允许发送 'run'，
+  // 避免向未初始化的 Worker 发消息（审查问题 #14）
+  const readyWorkerRef = useRef<Worker | null>(null);
 
   // 读取模型文件（返回 ArrayBuffer）：
   // 1. 渲染层模块级缓存命中 → 直接复用（key 含变体目录，不会混用 tiny/small/medium）
@@ -189,7 +193,7 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
 
       // 3. IPC 兜底：协议未注册、文件不在协议根目录、CSP 拦截等任何失败都不会白屏
       if (!buffer) {
-        const ipc = (window as any).pp?.ipcRenderer;
+        const ipc = window.pp?.ipcRenderer;
         if (!ipc) {
           throw new Error(t('ocrpp.err.noIpc'));
         }
@@ -220,65 +224,73 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
   }, []);
 
   // 处理来自 Worker 的消息
-  const handleWorkerMessage = useCallback((e: MessageEvent<WorkerResponse>) => {
-    const msg = e.data;
-    switch (msg.type) {
-      case 'ready':
-        setStatus('ready');
-        setProgress({ percent: 100, step: t('ocrpp.step.modelLoaded') });
-        setError(null);
-        setBackend(msg.backend);
-        break;
-      case 'progress':
-        setProgress({ percent: msg.percent, step: localize(msg.stage) });
-        break;
-      case 'box-recognized':
-        // 渐进式更新：每个文本框识别完成后立即追加显示
-        setResults((prev) => [
-          ...prev,
-          {
-            box: msg.box,
-            text: msg.text,
-            confidence: msg.confidence,
-            charCount: msg.charCount,
-          },
-        ]);
-        break;
-      case 'cancelled':
-        // 任务被取消，清理状态
-        activeTaskIdRef.current = null;
-        setStatus('ready');
-        setProgress({ percent: 100, step: t('ocrpp.step.cancelled') });
-        runResolveRef.current?.([]);
-        runResolveRef.current = null;
-        runRejectRef.current = null;
-        break;
-      case 'done':
-        activeTaskIdRef.current = null;
-        setResults(msg.results);
-        setStatus('ready');
-        setProgress({ percent: 100, step: t('ocrpp.step.done') });
-        runResolveRef.current?.(msg.results);
-        runResolveRef.current = null;
-        runRejectRef.current = null;
-        break;
-      case 'error': {
-        activeTaskIdRef.current = null;
-        setStatus('error');
-        const message = localize(msg.message);
-        setError(message);
-        runRejectRef.current?.(new Error(message));
-        runRejectRef.current = null;
-        runResolveRef.current = null;
-        break;
+  const handleWorkerMessage = useCallback(
+    (e: MessageEvent<WorkerResponse>) => {
+      const msg = e.data;
+      switch (msg.type) {
+        case 'ready':
+          setStatus('ready');
+          setProgress({ percent: 100, step: t('ocrpp.step.modelLoaded') });
+          setError(null);
+          setBackend(msg.backend);
+          // 记录已就绪的 Worker 实例（旧 Worker 已 terminate，收到 ready 时 workerRef 必为该实例）
+          readyWorkerRef.current = workerRef.current;
+          break;
+        case 'progress':
+          setProgress({ percent: msg.percent, step: localize(msg.stage) });
+          break;
+        case 'box-recognized':
+          // 渐进式更新：每个文本框识别完成后立即追加显示
+          setResults((prev) => [
+            ...prev,
+            {
+              box: msg.box,
+              text: msg.text,
+              confidence: msg.confidence,
+              charCount: msg.charCount,
+            },
+          ]);
+          break;
+        case 'cancelled':
+          // 任务被取消，清理状态
+          activeTaskIdRef.current = null;
+          setStatus('ready');
+          setProgress({ percent: 100, step: t('ocrpp.step.cancelled') });
+          runResolveRef.current?.([]);
+          runResolveRef.current = null;
+          runRejectRef.current = null;
+          break;
+        case 'done':
+          activeTaskIdRef.current = null;
+          setResults(msg.results);
+          setStatus('ready');
+          setProgress({ percent: 100, step: t('ocrpp.step.done') });
+          runResolveRef.current?.(msg.results);
+          runResolveRef.current = null;
+          runRejectRef.current = null;
+          break;
+        case 'error': {
+          activeTaskIdRef.current = null;
+          setStatus('error');
+          const message = localize(msg.message);
+          setError(message);
+          runRejectRef.current?.(new Error(message));
+          runRejectRef.current = null;
+          runResolveRef.current = null;
+          break;
+        }
       }
-    }
-  }, [t, localize]);
+    },
+    [t, localize],
+  );
 
-  const handleWorkerError = useCallback((e: ErrorEvent) => {
-    setStatus('error');
-    setError(e.message || t('ocrpp.err.worker'));
-  }, [t]);
+  const handleWorkerError = useCallback(
+    (e: ErrorEvent) => {
+      setStatus('error');
+      setError(e.message || t('ocrpp.err.worker'));
+    },
+    [t],
+  );
 
   // 加载模型：读取文件（优先 appmodel:// fetch + 渲染层缓存，失败回退 IPC），
   // 按 content-length 上报区间进度，随后将 buffer 以 transferable 副本转移给 Worker 创建会话
@@ -356,7 +368,12 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
   // 运行 OCR：将图像发送给 Worker，推理在 Worker 线程执行
   const runOCR = useCallback(
     async (imgData: ImageData): Promise<RecognitionResult[]> => {
-      if (status !== 'ready' || !workerRef.current) {
+      // readyWorkerRef 校验：确保消息只发给已上报 'ready' 的 Worker（重建后新 Worker 尚未初始化时拒绝）
+      if (
+        status !== 'ready' ||
+        !workerRef.current ||
+        readyWorkerRef.current !== workerRef.current
+      ) {
         throw new Error(t('ocrpp.err.modelNotReady'));
       }
 
@@ -408,6 +425,13 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
         workerRef.current = null;
       }
       activeTaskIdRef.current = null;
+      // 重建期间状态回到初始化态：新 Worker 未上报 'ready' 前不接受 'run'（审查问题 #14）
+      readyWorkerRef.current = null;
+      setStatus('loading');
+      // 显式结束挂起的 runOCR Promise，避免调用方 await 永久挂起（审查问题 #15）
+      runRejectRef.current?.(createAbortError('OCR Worker 已销毁，任务中断'));
+      runResolveRef.current = null;
+      runRejectRef.current = null;
 
       // 创建新 Worker 并加载模型
       const worker = new Worker(new URL('../workers/ppocr.worker.ts', import.meta.url), {
@@ -431,14 +455,23 @@ export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
     worker.onmessage = handleWorkerMessage;
     worker.onerror = handleWorkerError;
 
+    // 重建（语言切换等导致依赖变化会触发本 effect 重跑）：状态回到初始化态，
+    // 新 Worker 未上报 'ready' 前拒绝发送 'run'（审查问题 #14）
+    readyWorkerRef.current = null;
+    setStatus('loading');
+    setError(null);
+
     loadModels(variantRef.current);
 
     return () => {
       worker.terminate();
       workerRef.current = null;
+      readyWorkerRef.current = null;
+      activeTaskIdRef.current = null;
+      // 显式 reject 挂起的 runOCR Promise，避免调用方 await 永久挂起（审查问题 #15）
+      runRejectRef.current?.(createAbortError('OCR Worker 已销毁，任务中断'));
       runResolveRef.current = null;
       runRejectRef.current = null;
-      activeTaskIdRef.current = null;
     };
   }, [loadModels, handleWorkerMessage, handleWorkerError]);
 

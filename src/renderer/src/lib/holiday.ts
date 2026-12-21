@@ -117,7 +117,7 @@ function writeLocalStorage(year: number, data: HolidayMap): void {
     localStorage.setItem(cacheKey(year), JSON.stringify(data));
     localStorage.setItem(`${cacheKey(year)}_at`, String(Date.now()));
   } catch {
-    /* ignore */
+    // 忽略
   }
 }
 
@@ -288,7 +288,7 @@ export function getHolidayName(map: HolidayMap, dateStr: string): string {
   return info?.type === 'holiday' ? info.name : '';
 }
 
-// ---------- React Hook ----------
+// ---------- React 钩子 ----------
 /**
  * 订阅某年的节假日数据。返回 {} 表示尚未加载完成（内置 2026 数据可同步返回）。
  * 同一年份的多个组件共享同一请求（inflight 去重）。

@@ -54,6 +54,10 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// 库类型缺口：electron 的 net.fetch 选项类型（RequestInit）与 Node 全局 AbortSignal 的类型定义不一致，
+// 无法直接精确断言；此处用 Parameters 推导真实参数类型做两段断言，待 Electron/Node 类型对齐后可移除
+type NetFetchInit = NonNullable<Parameters<typeof net.fetch>[1]>;
+
 /** 带重试和超时的 fetch */
 async function fetchWithRetry(url: string, retries = MAX_RETRIES): Promise<Response> {
   let lastError: Error | null = null;
@@ -62,7 +66,7 @@ async function fetchWithRetry(url: string, retries = MAX_RETRIES): Promise<Respo
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
       try {
-        const resp = await net.fetch(url, { signal: controller.signal as any });
+        const resp = await net.fetch(url, { signal: controller.signal } as unknown as NetFetchInit);
         clearTimeout(timer);
         return resp;
       } catch (e) {
@@ -130,7 +134,7 @@ async function downloadOne(modelId: string, file: string): Promise<boolean> {
     try {
       await fs.promises.unlink(tmp);
     } catch {
-      /* ignore */
+      /* 忽略 */
     }
     return false;
   }

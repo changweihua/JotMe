@@ -321,6 +321,9 @@ export function usePopover({ align = 'end', offset = 6 }: PopoverOptions): Popov
 2. **字号体系改造**：`html` 放大最彻底，但 188 处 `text-xs` 的容器（`h-7` 16 处、`h-8` 9 处）需要同步改为 `min-h`，否则放大后裁切。先做 `--text-scale` 方案，S3 再评估是否全面转 em。
 3. **不再造轮子**：`OverlayMenu` 的存在有正当理由（glisse `Menu` 被 `overflow` 裁剪），不建议删；正确做法是把它下沉为 `usePopover` 的第一个使用者。
 4. **glisse 升级风险**：`--lg-*` 是内部 API，`index.css` 已大量覆写。收敛时应把覆写集中到 `src/renderer/src/styles/glisse-overrides.css`，升级时只对一个文件回归。
+   - **升级核对项 A（OverlayMenu 私有类，P1-3）**：`components/OverlayMenu.tsx` 依赖 `lg-menu` / `lg-menu-card` / `lg-glass` / `lg-menu-surface` / `lg-menu-content` / `lg-menu-item` / `lg-menu-icon` / `lg-menu-separator` / `lg-menu-trigger` 共 9 个未导出类（完整清单见该组件头部注释）。升级 glisse 后逐个在 `node_modules/glisse/dist/styles.css` 与 `index.d.ts` 中 grep，任一缺失需补本地样式或改用上游 API；`lg-menu-item` 还是键盘导航与 `focusFirst` 的选择器依赖，缺失会直接打断方向键导航。
+   - **升级核对项 B（CSS 覆写面）**：`index.css` 中所有 `--lg-*` / `.lg-*` 覆写规则回归一遍（`npm run audit:controls` + `npm run audit:glass` + 目视分段控件/工具栏/菜单三处）。
+   - 中期方向：推动上游提供 Popover 原语，`OverlayMenu` 改为薄封装。
 5. **判断类结论**：本报告的颜色/尺寸判断基于令牌与代码，未经真机截图核对；S1 开始前建议在浅色/深色、100%/200% 字号下各截 4 张基准图。
 
 ---

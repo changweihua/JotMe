@@ -55,6 +55,7 @@
 
 ### 变更
 
+- 🌈 style: 字号双轨制收敛到语义档位 — 40 个文件中 184 处 `text-xs` → `text-caption`（11px）、119 处 `text-sm` → `text-body`（13px，`h1-h6` 内 27 处 → `text-lead` 15px），全站不再使用默认 Tailwind 字号；`audit:controls` 新增 strict 规则 `defaultTailwindFontSize` 防回潮，DESIGN.md 补 §3.4 字号阶梯并修正 §4.4 空状态旧类名
 - 🌈 style: 日志输入区按 Glisse 规范重构 — 移除对 glisse 按钮 `--lg-control-size` 的 24px 覆写，改用原生 `size="sm"`（28px）；按钮组、右内边距与字数统计偏移统一由 CSS 变量派生，按钮与文本首行对齐；去掉输入框上零散的 Tailwind 边框/焦点环类（沿用 `.surface-input` 焦点样式）并用语义 token 表达加载态；`--lg-ring` 主题映射为全站蓝色焦点环
 - 🌈 style: 修正日志输入框表情/附件按钮实际尺寸到 24px，按钮水平间距调到 8px 并同步输入框右内边距与字数统计偏移
 - 🌈 style: 全局圆角阶梯统一（补全 xl/2xl/3xl token，修正 rounded-lg 与 rounded-xl 倒挂；18 个文件按 6/12/16/20 归一），左侧菜单排版与布局优化（13px 基准、34px 行高、加大分组间距）
@@ -72,7 +73,7 @@
 - 🐳 chore: 审计脚本新增固定高度规则 — `textInFixedBox` 严格检查「12px 文字 + `h-6/h-7/h-8` 固定盒子」的组合（文字容器须用 `min-h-*`），规则数由 18 增至 19；盘点确认现存 34 处 `h-6/h-7/h-8` 全部是图标、骨架与装饰圆环，不含文字
 - 🌈 style: 全站次级文本统一到语义色令牌 — 251 处 `text-zinc-400` 迁移为 `text-text-tertiary`，tertiary 由 #a1a1aa 压深到 #71717a（白底 4.83:1），secondary 压到 #52525b（7.3:1）；新增 `--color-border-control`（浅色 24% 黑 / 深色 22% 白）用于输入框边框
 - 🌈 style: 破坏性操作统一为红玻璃 — 7 处 `variant="filled" destructive` 去掉实心填充，删除/清空类按钮保留红色文字但不再充当页面主按钮；「重试加载」不再标记 destructive，「重置」改中性玻璃
-- 🌈 style: 工具栏控件高度收口 36px — `.lg-toolbar` 内 `.lg-button` / `.lg-select` 与搜索框同高同圆角，`--app-ctl-h` 删除重复块并拆出 `--app-ctl-h-toolbar`
+- 🌈 style: 工具栏控件高度收口 — `.lg-toolbar` 内按钮与搜索框同高同圆角，`--app-ctl-h` 删除重复块（后经审查移除被覆盖的 36px 分支，统一走 32px 基线）
 - 🌈 style: 日程日历节日与农历分行显示 — 法定假日、农历节日、节气、数九/三伏首日固定第一行，农历日期固定第二行，节日不再顶掉「正月 初一」；两行占位保证同排数字基线对齐
 - 🦄 refactor: 全站控件尺寸统一为单一 32px 基线 — 移除「紧凑 / 标准 / 宽松」三档密度机制（设置页控件尺寸 UI、`ControlSize` 状态与持久化、IPC 白名单、中英文文案、`[data-control-size]` 三档样式段全部删除），只保留 glisse 原生 `--lg-control-size: 32px` 单一基线；78 处 `size="sm"` 全部移除，弹窗与页面控件等大
 - 🦄 refactor: 40 处写死控件尺寸改为跟随 glisse 变量 — 手写 `h-[30px]` / `w-[34px]` / `gap` / 圆角等统一为 `--lg-control-size`、`--app-ctl-h`、`--radius-md` 等派生值，原生 `input` / `textarea` 补尺寸变量，CommandPalette 的行高、输入、快捷键帽与图标同步变量化
@@ -81,9 +82,18 @@
 - 🌈 style: 全站图标系统换新配色 — 21 个品牌图标主体改亮蓝紫 `#3E49B5 / #5B63D8`、结构改冷蓝灰 `#8C96B8 / #D5DBEE`、点缀改青 `#22D3EE` / 玫红 `#FF4D6D`；同步悬浮窗底座与系统状态 tint、托盘三色柱、右键菜单图标，深色主题提亮滤镜由 1.35 降到 1.12 防止洗白
 - 📦 deps: 全量依赖升级 — `electron` 45.7.0、`vite` 8.4.2、`openai` 7.72、`lucide-react` 1.89、`oxlint` 1.97、`@iconify` 系列、`koffi` 3.5、`jsdom` 31.1、`playwright-core` 1.66、`lint-staged` 17.7、`javascript-obfuscator` 5.12、`streamdown` 2.8.2、`lunar-typescript` 1.8.8、`@types/node` 26.6.12 等（含 `npm-check-updates` 检出的 16 项 minor/patch）
 - 🦄 refactor: 控件审计扩至 16 条规则 —— 新增「拖拽必须可键盘操作」strict 规则，以及 aria-keyshortcuts / aria-busy / forced-colors / prefers-contrast / scroll-margin 下限规则；CONTROL-AUDIT.md 补 §11 执行记录
+- 🌈 style: 返回顶部按钮与 AI 悬浮按钮接入液态玻璃 — 改用 `flg-glass`（鼠标跟随高光、色散与流光），按钮体加 `blur(16px) saturate(150%)` 毛玻璃，悬浮提示气泡同步玻璃化；玻璃预算审计通过
+- 🌈 style: 焦点环统一到全站规格 — 删除看板文本域、助手模块文本域的 zinc/手写灰环，以及聊天输入区 20%/40% 低浓度环，全部沿用 `.surface-input` 的 55% 边框 + 70% 焦点环
+- 🌈 style: 分段控件统一为 glisse 玻璃轨道 — 移除 4 处 `flg-seg-fill--plain` 无轨道变体（统计页、AI 统计页、日程页、聊天面板）及其 CSS 覆写，与其余 15+ 处同一形态
+- 🌈 style: 自绘输入框圆角对齐 glisse 胶囊 — `.surface-input`、全局 `input/textarea/select` 圆角从 12px 改为 `calc(var(--lg-control-size)/2)`（16px），与 `.lg-input` 同一公式，弹窗内混排无圆角接缝；QuickCreate、ONNX、助手模块文本域上重复的 `rounded-[var(--radius-md)]` 一并移除
+- 🐳 chore: 删除 `index.css` 工具栏 36px 死规则 — `.lg-toolbar .lg-button / .lg-select` 分支被同特异性规则覆盖且 `.lg-select` 无使用方，`--app-ctl-h-toolbar` 随之移除，工具栏控件统一由 `--app-ctl-h`（32px 基线）派生
+- 📃 docs: DESIGN.md 回写本批视觉规范 — 焦点环 70%/55% 唯一浓度、分段控件单一 glisse 玻璃轨道、自绘输入 16px 胶囊公式、液体玻璃悬浮按钮接入方式（`flg-glass` + `useLiquidGlass`），4.1 按钮表废弃手写配色改记 glisse `Button` 变体，文件索引补 `useLiquidGlass.ts`
+- 🐳 chore: OverlayMenu 降耦合留档（P1-3）— 组件头部注释列出所依赖的 9 个 glisse 未导出内部类及核对方式，CONTROL-AUDIT §7.4 补两条 glisse 升级核对项（私有类清单回归 + CSS 覆写面回归），中期方向为上游 Popover 原语
 
 ### 修复
 
+- 🐞 fix: AI 用量页顶部工具条补 `aria-label`，读屏器可识别工具条区域
+- 🐞 fix: 看板编辑弹窗描述文本域字号对齐基准 — `text-xs`（12px）改 `text-body`（13px），与同弹窗输入框及 glisse 正文一致
 - 🐞 fix: 修复复制到剪贴板失败：主进程权限白名单放行 clipboard-sanitized-write，日志复制按钮改为写入完成后再释放焦点
 - 🐞 fix: Tooltip 改为 portal + fixed 定位，解决提示气泡被日志卡片等 overflow 容器裁剪遮挡
 - 🐞 fix: 日志摘要与 RSS 模块切到英文后仍显示中文 — 每日摘要弹窗的标题、统计标签、鼓励语、空态与页脚，以及订阅源栏、过滤标签、右键菜单、增/改订阅弹窗、文章列表相对时间、阅读器工具栏与 PDF 进度全部接入 i18n（`summary.*` 28 条、`rss.*` 56 条）；星期缩写与日期列跟随当前语言，`timeAgo` 不再输出「3 小时前」

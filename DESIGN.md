@@ -92,8 +92,9 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 ### 3.2 强调色（Accent）
 
 - **主交互色**：`blue-500`（`#3b82f6`）/ hover `blue-600`
-- 用于：主按钮、开关开启态、焦点环（`focus:border-blue-400 focus:ring-blue-100`）、激活标签页指示条、链接
-- **中性激活态**（分段选择器、导航胶囊）：浅色 `bg-zinc-900 text-white`，暗色 `dark:bg-white/15 dark:text-zinc-50`
+- 用于：主按钮、开关开启态、焦点环、激活标签页指示条、链接
+- **焦点环统一规格**：容器 `focus-within:ring-blue-400/70`（环）+ `ring-blue-400/55`（`--color-border-focus`），控件自身走 `index.css` 全局规则 `.surface-input:focus-visible`。禁止组件自行写 `focus:ring-blue-100` / `ring-blue-400/20` 等低浓度旧值（浓度 70%/55% 是全站唯一合法值）
+- **中性激活态**（导航胶囊）：浅色 `bg-zinc-900 text-white`，暗色 `dark:bg-white/15 dark:text-zinc-50`。分段选择器不再走此态，见 4.5
 - **禁止混用** indigo / sky / violet 作为通用交互色（violet 仅限会议预约等特定语义场景）
 
 ### 3.3 分类色板（CATEGORY_COLORS）
@@ -104,27 +105,41 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 蓝 #3b82f6 → 紫 #8b5cf6 → 青 #06b6d4 → 绿 #10b981 → 琥珀 #f59e0b → 玫红 #f43f5e
 ```
 
+### 3.4 字号阶梯（`index.css` @theme）
+
+全站字号只允许使用语义档位工具类，禁止 `text-xs` / `text-sm`（默认 Tailwind 字号，与字号设置脱节）与 `text-[Npx]`（审计 strict 规则 `defaultTailwindFontSize` / `arbitraryFontSize` 防回潮）：
+
+| 工具类                                                 | px           | 用途                                                      |
+| ------------------------------------------------------ | ------------ | --------------------------------------------------------- |
+| `text-micro`                                           | 10           | 仅日历角标与 `kbd`                                        |
+| `text-caption`                                         | 11           | 次级信息、辅助说明（桌面端最小正文，Apple HIG mini 下限） |
+| `text-body`                                            | 13           | 正文（macOS 正文基准），原 `text-sm` 的去处               |
+| `text-lead`                                            | 15           | 强调正文、`h1-h6` 标题（原标题内 `text-sm` 的去处）       |
+| `text-title`                                           | 17           | 卡片标题                                                  |
+| `text-title-lg`                                        | 18           | 页面大标题                                                |
+| `text-display-sm` / `text-display` / `text-display-lg` | 26 / 32 / 86 | 装饰性大数字                                              |
+
 ---
 
 ## 4. 组件规范
 
 ### 4.1 按钮
 
-| 类型             | 样式                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 主按钮           | `bg-blue-600 hover:bg-blue-700 text-white rounded-md`                                                                  |
-| 次按钮           | `border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800` |
-| 危险按钮         | `bg-red-600 hover:bg-red-700 text-white`                                                                               |
-| 图标按钮         | `p-1.5 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700` |
-| 分段选择器激活项 | 见 3.2 中性激活态                                                                                                      |
+统一使用 glisse `Button`（`import { Button } from 'glisse'`，`variant?: "glass" | "filled"`），**禁止手写 Tailwind 按钮配色**。glisse 负责胶囊圆角、焦点环、hover 与深浅色；变体选择：
 
-所有可交互元素必须带：`transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70`。
+| 类型     | 用法                                        |
+| -------- | ------------------------------------------- |
+| 常规按钮 | `<Button>`（默认 glass，玻璃底 + 描边）     |
+| 主按钮   | `<Button variant="filled">`                 |
+| 危险操作 | glisse 玻璃破坏性按钮（destructive 红玻璃） |
+
+> 历史规格（`bg-blue-600 hover:bg-blue-700 text-white rounded-md` 等手写表格）已随 glisse 迁移废弃。
 
 ### 4.2 开关（Toggle）
 
-- 关闭态轨道：`bg-zinc-300 dark:bg-zinc-600`，旋钮白色
+- 使用 glisse `Switch`
 - 开启态：`bg-blue-500`（禁止用近白色轨道）
-- 焦点环：`focus:ring-blue-400`
+- 焦点环：随 glisse 内建，浓度遵循 3.2 统一规格
 
 ### 4.3 卡片
 
@@ -132,7 +147,27 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 
 ### 4.4 空状态
 
-居中图标 + 一句话引导（如「当天暂无待办，点击 + 添加」），文字 `text-xs text-zinc-400 dark:text-zinc-500`。
+居中图标 + 一句话引导（如「当天暂无待办，点击 + 添加」），文字用语义字号 `text-caption`（compact）/ `text-body`（常规）配 `text-text-secondary` / `text-text-tertiary`。
+
+### 4.5 分段选择器（SegmentedControl）
+
+- **全站单一形态**：一律渲染 glisse `<SegmentedControl>` 玻璃轨道（`.lg-segmented` + thumb），**禁止** `flg-seg-fill--plain` 无轨道变体（该 CSS 覆写已删除）与任何组件级轨道覆写
+- 外层不再包 plain 填充 div；需要间距时直接在 SegmentedControl 上加 class 或用外层 `flex items-center gap-2`
+- 选中态：glisse thumb + 内联 `box-shadow` 微光，无自绘
+
+### 4.6 输入框（自绘补充）
+
+- glisse `Input` / `Textarea` / `Select` 优先；无法覆盖时用 `.surface-input`
+- **胶囊圆角**：`border-radius: calc(var(--lg-control-size, 32px) / 2)`（=16px，与 glisse `.lg-input` 同一公式）——`.surface-input`、全局 `input`/`textarea`/`select` 三处统一，组件上**禁止**再写 `rounded-[var(--radius-md)]`（会被 utility 类盖过胶囊）
+- 焦点态走 3.2 统一规格，组件内禁止手写 `focus:ring-*` 浓度
+
+### 4.7 液体玻璃悬浮按钮（liquid glass）
+
+- **适用**：返回顶部按钮 `ScrollToTopButton`、AI 悬浮球 `AIFloatingButton` 等脱离文档流的悬浮控件
+- **结构**：`className` 加 `.flg-glass`（变量与 `::before/::after` 毛玻璃体，本身不含 `backdrop-filter`）+ inline `backdropFilter: 'blur(16px) saturate(150%)'`
+- **交互**：`useLiquidGlass` hook（`src/renderer/src/hooks/useLiquidGlass.ts`）提供 `ref` / `onMouseMove` / `onMouseLeave`，驱动 `--flg-mx/--flg-my/--flg-glow` 指针跟随光斑；`ref` 与其他用途共用时写合并回调（如 `setButtonRef` 同时挂 `buttonRef` 与 `glassRef`）
+- **transition 注意**：inline `transition` 会覆盖 `.flg-glass` 类的过渡，须把 `--flg-mx/--flg-my 0.12s var(--flg-follow-pos)` 与 `--flg-glow 0.32s var(--flg-follow-glow)` 一并写入 inline
+- 底色用半透明渐变（如 `rgba(59,130,246,0.62) → rgba(147,51,234,0.5)`），保证玻璃透出背景
 
 ---
 
@@ -202,10 +237,12 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 
 ## 9. 相关文件索引
 
-| 文件                                       | 职责                                                        |
-| ------------------------------------------ | ----------------------------------------------------------- |
-| `src/renderer/src/index.css`               | 全部 design tokens + 工具类 + 动画关键帧                    |
-| `src/renderer/src/layout/*.tsx`            | 三套布局（NavLayout / TitleBarLayout / Layout）与透明度层级 |
-| `src/renderer/src/components/TitleBar.tsx` | 自绘标题栏（拖拽区、红绿灯、tooltip）                       |
-| `src/main/index.ts`                        | 窗口创建、`backgroundMaterial` 材质设置                     |
-| `resources/splash.html`                    | 启动屏（浅色渐变风格，版本号由 sync-version.ts 同步）       |
+| 文件                                       | 职责                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `src/renderer/src/index.css`               | 全部 design tokens + 工具类 + 动画关键帧                                                                           |
+| `src/renderer/src/layout/*.tsx`            | 三套布局（NavLayout / TitleBarLayout / Layout）与透明度层级                                                        |
+| `src/renderer/src/components/TitleBar.tsx` | 自绘标题栏（拖拽区、红绿灯、tooltip）                                                                              |
+| `src/renderer/src/hooks/useLiquidGlass.ts` | 液体玻璃指针跟随 hook（`--flg-mx/my/glow`，供 4.7 悬浮按钮）                                                       |
+| `src/main/index.ts`                        | 窗口创建、`backgroundMaterial` 材质设置                                                                            |
+| `resources/splash.html`                    | 启动屏（浅色渐变风格，版本号由 sync-version.ts 同步）                                                              |
+| `scripts/audit-controls.mjs`               | 控件规范审计（strict 规则含 `defaultTailwindFontSize` 字号档位、`arbitraryFontSize` 等，见 docs/CONTROL-AUDIT.md） |

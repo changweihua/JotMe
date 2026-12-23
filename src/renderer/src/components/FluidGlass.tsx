@@ -29,6 +29,7 @@ import {
 } from '@react-three/drei';
 import { easing } from 'maath';
 import { useWindowSize } from '@reactuses/core';
+import { useI18n } from '../stores/languageStore';
 
 /* ───────────────────────────────────────────────────────────────
  *  类型
@@ -192,6 +193,8 @@ const TEXT_OUTLINE_PROPS = {
 
 function Typography({ textColor }: { textColor: string }) {
   const cls = useViewportClass();
+  // 3D 大标题跟随界面语言：中文环境显示「记了么」，英文环境显示 JotMe
+  const { t } = useI18n();
   return (
     <Text
       position={[0, 0, 12]}
@@ -199,7 +202,7 @@ function Typography({ textColor }: { textColor: string }) {
       color={textColor}
       {...TEXT_OUTLINE_PROPS}
     >
-      JotMe
+      {t('app.name')}
     </Text>
   );
 }

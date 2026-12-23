@@ -3,6 +3,7 @@ export type ResolvedLanguage = 'zh' | 'en';
 
 export const translations = {
   zh: {
+    'app.name': '记了么',
     'common.add': '添加',
     'common.cancel': '取消',
     'common.clear': '清除',
@@ -860,7 +861,7 @@ export const translations = {
     'settings.fontSize': '基础字号',
     'settings.fontSizeHelp':
       '主窗口正文字号（px）。悬浮工具栏保持 12px 紧凑排版，标题层级保留相对比例。',
-    'settings.fontPreview': 'JotMe 预览 Aa 中文 0123',
+    'settings.fontPreview': '记了么 预览 Aa 中文 0123',
     'settings.fontChanged': '字体已切换',
     'settings.language': '界面语言',
     'settings.languageHelp': '默认跟随系统语言。支持中文和英语，Windows 会使用系统区域语言判断。',
@@ -1164,6 +1165,7 @@ export const translations = {
     'rss.err.importOpml': '导入 OPML 失败: {error}',
   },
   en: {
+    'app.name': 'JotMe',
     'common.add': 'Add',
     'common.cancel': 'Cancel',
     'common.clear': 'Clear',

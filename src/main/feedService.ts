@@ -17,6 +17,7 @@ import {
   type FeedCategory,
 } from './db';
 import log from 'electron-log/main';
+import { tMain } from './i18n';
 
 /** 单个订阅最多收集的条目数（防止超大 feed 导致内存暴涨） */
 const MAX_ITEMS = 500;
@@ -455,7 +456,7 @@ export function generateOpmlData(): string {
   }
 
   return generateOpml({
-    head: { title: 'JotMe RSS Subscriptions', dateCreated: new Date() },
+    head: { title: tMain('opmlTitle'), dateCreated: new Date() },
     body: { outlines },
   });
 }

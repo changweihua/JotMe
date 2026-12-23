@@ -6,6 +6,7 @@ export type ResolvedLanguage = 'zh' | 'en';
 
 const translations = {
   zh: {
+    appName: '记了么',
     create: '创建',
     newLog: '新建日志',
     newTask: '新建任务',
@@ -17,7 +18,7 @@ const translations = {
     settings: '设置',
     edit: '编辑',
     window: '窗口',
-    showApp: '显示 JotMe',
+    showApp: '显示记了么',
     quit: '退出',
     closeDialogMessage: '确定要退出吗？',
     closeDialogDetail: '可以选择退出程序，或最小化到托盘区域继续在后台运行。',
@@ -26,7 +27,8 @@ const translations = {
     exportLogsTitle: '导出工作日志',
     exportReportTitle: '导出报告',
     csvHeader: '时间,分类,内容\n',
-    markdownLogsTitle: '# JotMe 工作日志',
+    markdownLogsTitle: '# 记了么 工作日志',
+    opmlTitle: '记了么 RSS 订阅',
     apiKeyMissing: 'API Key 未配置',
     openAiError: 'OpenAI API 错误',
     anthropicError: 'Anthropic API 错误',
@@ -42,6 +44,7 @@ const translations = {
     taskContextTitle: '\n\n相关任务上下文：\n{{tasks}}',
   },
   en: {
+    appName: 'JotMe',
     create: 'Create',
     newLog: 'New Log',
     newTask: 'New Task',
@@ -64,6 +67,7 @@ const translations = {
     exportReportTitle: 'Export report',
     csvHeader: 'Time,Category,Content\n',
     markdownLogsTitle: '# JotMe Work Logs',
+    opmlTitle: 'JotMe RSS Subscriptions',
     apiKeyMissing: 'API key is not configured',
     openAiError: 'OpenAI API error',
     anthropicError: 'Anthropic API error',

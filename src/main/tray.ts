@@ -81,7 +81,8 @@ export function createTray(sendToRenderer: SendFn, onQuit: () => void): void {
     icon.setTemplateImage(true);
   }
   tray = new Tray(icon);
-  tray.setToolTip('JotMe');
+  // 托盘悬停提示跟随界面语言：中文环境显示「记了么」，英文环境显示 JotMe
+  tray.setToolTip(tMain('appName'));
   tray.setContextMenu(buildTrayMenu(sendToRenderer, onQuit));
   setTray(tray);
 
@@ -91,7 +92,10 @@ export function createTray(sendToRenderer: SendFn, onQuit: () => void): void {
 }
 
 export function rebuildTrayMenu(sendToRenderer: SendFn, onQuit: () => void): void {
-  if (tray) tray.setContextMenu(buildTrayMenu(sendToRenderer, onQuit));
+  if (!tray) return;
+  // 语言切换时菜单与悬停提示一起重建，避免 tooltip 停留在旧语言
+  tray.setToolTip(tMain('appName'));
+  tray.setContextMenu(buildTrayMenu(sendToRenderer, onQuit));
 }
 
 export function getTray(): Tray | null {

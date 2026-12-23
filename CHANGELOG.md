@@ -6,6 +6,7 @@
 
 ### 新增
 
+- ✨ feat: 品牌名跟随界面语言 — 中文环境显示「记了么」，英文环境显示 JotMe：托盘悬停提示（语言切换时随菜单实时重建）、标题栏回退标题、设置页关于版本行、字体预览文案、液态玻璃页 3D 大标题、径向菜单 logo 读屏描述与导出 OPML 订阅标题；RSS User-Agent、截图目录、更新仓库等协议/路径标识保持 JotMe
 - ✨ feat: 新增图标配色优化方案设计文件 `优化图配资色方案.miora`
 - ✨ feat: 新增图标统一生成与校验脚本 `scripts/gen-brand-icons.ts` — sharp 渲染替代 ImageMagick（Windows 下渲染 SVG 会填白底，白底事故根因），主图标 / Logo / 托盘二进制收口到 `npm run icons:gen`，生成后自动校验圆角透明底、ICO 10 档与 ICNS 7 块结构；`npm run icons:check` 供 CI 拦截白底回潮；`generate-icons.ps1` 废弃转发
 - ✨ feat: 组件尺寸基线统一 — QuickCreate/ONNX 输入框、配置与日历文本域从 36–44px 收敛到 32px 基线，.surface-input 去重边框/圆角覆盖，Kanban 拖拽手柄命中区提到 24px
@@ -95,6 +96,7 @@
 
 ### 修复
 
+- 🐞 fix: 设置页「关闭窗口时」分段按钮文字贴边溢出 — glisse 分段默认每段 84px，无法容纳 6 字中文「最小化到托盘」与英文「Minimize to tray」，放宽该控件段宽至 112px
 - 🐞 fix: 主图标与 Logo 透明底修复 — `icon.png`、`icon.ico`、`icon.icns`、`logo-square.png`、`logo-horizontal.png` 圆角外不再带白色背景，渲染管线从 ImageMagick 换为 sharp（libvips 按 72 DPI 1:1 渲染 SVG），ICO 改为 10 档 PNG 条目、ICNS 保持 7 块结构
 - 🐞 fix: AI 用量页顶部工具条补 `aria-label`，读屏器可识别工具条区域
 - 🐞 fix: 看板编辑弹窗描述文本域字号对齐基准 — `text-xs`（12px）改 `text-body`（13px），与同弹窗输入框及 glisse 正文一致

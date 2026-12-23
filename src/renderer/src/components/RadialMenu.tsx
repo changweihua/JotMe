@@ -57,6 +57,12 @@ function tipLabel(key: string, fallback: string): string {
   return translate(lang, tipKey);
 }
 
+/** 径向菜单是独立窗口（无 languageStore 初始化），品牌名按 document.lang 判定 */
+function brandName(): string {
+  const lang: ResolvedLanguage = document.documentElement.lang?.startsWith('zh') ? 'zh' : 'en';
+  return translate(lang, 'app.name');
+}
+
 const CENTER_SIZE = CENTER_R * 2;
 
 /**
@@ -748,7 +754,7 @@ export function RadialMenu(): ReactNode {
                   <motion.img
                     key="logo"
                     src={ICON_SVG}
-                    alt="JotMe"
+                    alt={brandName()}
                     style={{ width: CENTER_R, height: CENTER_R, objectFit: 'contain' }}
                     initial={{ rotate: 90, scale: 0, opacity: 0 }}
                     animate={{ rotate: 0, scale: 1, opacity: 1 }}

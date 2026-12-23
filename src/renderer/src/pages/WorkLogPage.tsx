@@ -19,7 +19,7 @@ import { Button, Input, Modal, SearchField, Toolbar } from 'glisse';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { useToast } from '../components/Toast';
 import { motion, AnimatePresence } from 'motion/react';
-import { Fade } from '../components/Motion';
+import { Fade, MOTION_EASE } from '../components/Motion';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
 import { DailySummaryModal } from '../components/DailySummaryModal';
 import { useWorkLogStore, SEARCH_LIMIT } from '../stores/worklogStore';
@@ -170,9 +170,12 @@ function distributeToColumns(
 function MasonryLayout({
   entries,
   renderCard,
+  exitingDateKeys,
 }: {
   entries: DateEntry[];
   renderCard: (dateKey: string, logs: DateEntry[1], index: number) => ReactNode;
+  /** 待退场的日期分组：对应卡片移除时播放整卡塌陷动画（其余移除保持瞬时，避免列重排闪动） */
+  exitingDateKeys: Set<string>;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [columnCount, setColumnCount] = useState(1);
@@ -279,22 +282,40 @@ function MasonryLayout({
             className="flex flex-col gap-4 min-w-0"
             style={{ flex: columnCount === 1 ? 'none' : '1 1 0%' }}
           >
-            {colEntries.map(([dateKey, dateLogs], cardIdx) => (
-              <div
-                key={dateKey}
-                ref={handleCardRef}
-                data-date-key={dateKey}
-                className="surface-card p-4 break-inside-avoid"
-                style={{
-                  // 屏外日期卡片跳过渲染/布局，contain-intrinsic-size 提供占位高度
-                  // （auto 关键字会记住已渲染的真实尺寸，滚动回时无闪烁）
-                  contentVisibility: 'auto',
-                  containIntrinsicSize: `auto ${estimateCardHeight(dateLogs.length)}px`,
-                }}
-              >
-                {renderCard(dateKey, dateLogs, cardIdx)}
-              </div>
-            ))}
+            {/* AnimatePresence：最后一条日志被删导致整卡移除时，先播放整卡塌陷退场再卸载 */}
+            <AnimatePresence initial={false}>
+              {colEntries.map(([dateKey, dateLogs], cardIdx) => (
+                <motion.div
+                  key={dateKey}
+                  ref={handleCardRef}
+                  data-date-key={dateKey}
+                  // 仅删除流程标记的卡片有 exit：列重排/搜索结果变化等移除保持瞬时，
+                  // 避免卡片在新旧列同时出现的幽灵残影
+                  exit={
+                    exitingDateKeys.has(dateKey)
+                      ? {
+                          opacity: 0,
+                          height: 0,
+                          paddingTop: 0,
+                          paddingBottom: 0,
+                          marginTop: 0,
+                          overflow: 'hidden',
+                          transition: { duration: 0.3, ease: MOTION_EASE },
+                        }
+                      : undefined
+                  }
+                  className="surface-card p-4 break-inside-avoid"
+                  style={{
+                    // 屏外日期卡片跳过渲染/布局，contain-intrinsic-size 提供占位高度
+                    // （auto 关键字会记住已渲染的真实尺寸，滚动回时无闪烁）
+                    contentVisibility: 'auto',
+                    containIntrinsicSize: `auto ${estimateCardHeight(dateLogs.length)}px`,
+                  }}
+                >
+                  {renderCard(dateKey, dateLogs, cardIdx)}
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         ))}
       </div>
@@ -321,6 +342,10 @@ interface LogEntryProps {
   query: string;
   /** 键盘导航选中态：为 true 时显示明显选中样式 */
   active: boolean;
+  /** 是否为最近新增的日志：为 true 时播放插入 + 高亮动画 */
+  justAdded: boolean;
+  /** 界面语言：变化时使 memo 重新渲染（替代旧的 key 拼接方案） */
+  lang: string;
   t: (key: TranslationKey, values?: Record<string, string | number>) => string;
   onToggleExpand: (id: number) => void;
   onStartEdit: (log: DateEntry[1][number]) => void;
@@ -349,6 +374,7 @@ const LogEntry = memo(function LogEntry({
   setEditDate,
   query,
   active,
+  justAdded,
   t,
   onToggleExpand,
   onStartEdit,
@@ -372,16 +398,39 @@ const LogEntry = memo(function LogEntry({
     <>
       <motion.div
         variants={{
-          hidden: { opacity: 0, y: 8 },
-          show: { opacity: 1, y: 0, transition: { duration: 0.25 } },
+          // 新插入的日志：从上方滑入 + 淡入，落位后由高亮层承接
+          hidden: justAdded ? { opacity: 0, y: -14 } : { opacity: 0, y: 8 },
+          show: justAdded
+            ? { opacity: 1, y: 0, transition: { duration: 0.35, ease: MOTION_EASE } }
+            : { opacity: 1, y: 0, transition: { duration: 0.25 } },
+          // 删除退场：向下塌陷收起，AnimatePresence 等动画结束后才移除 DOM
+          exit: {
+            opacity: 0,
+            height: 0,
+            paddingTop: 0,
+            paddingBottom: 0,
+            marginTop: 0,
+            overflow: 'hidden',
+            transition: { duration: 0.28, ease: MOTION_EASE },
+          },
         }}
         data-log-id={log.id}
-        className={`group flex items-center justify-between py-2 px-3 rounded-[var(--radius-md)] surface-card transition-all hover:shadow-md ${
+        className={`group relative flex items-center justify-between py-2 px-3 overflow-hidden rounded-[var(--radius-md)] surface-card transition-all hover:shadow-md ${
           active
             ? 'ring-2 ring-[var(--color-blue-500)]/70 bg-[var(--color-blue-50)] dark:bg-[var(--color-blue-900)]/30'
             : ''
         }`}
       >
+        {/* 新增高亮：一层蓝色光晕从有到无地消散，提示「这条是刚写入的」 */}
+        {justAdded && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-[var(--radius-md)] bg-[var(--color-blue-500)]"
+            initial={{ opacity: 0.18 }}
+            animate={{ opacity: 0 }}
+            transition={{ duration: 1.2, ease: 'easeOut' }}
+          />
+        )}
         <>
           <div className="flex-1 mr-4 flex items-center gap-2 min-w-0">
             <span className="text-text break-all whitespace-pre-wrap leading-relaxed">
@@ -614,6 +663,15 @@ function WorkLogPage(): ReactNode {
   const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
   const [expandedLogId, setExpandedLogId] = useState<number | null>(null);
   const [attachmentsByLog, setAttachmentsByLog] = useState<Record<number, Attachment[]>>({});
+  // 新增日志插入动画：记录最近新增的日志 id，条目据此播放「上滑插入 + 高亮消散」动画，
+  // 动画结束后清空，避免高亮状态常驻
+  const [justAddedId, setJustAddedId] = useState<number | null>(null);
+  const justAddedTimerRef = useRef(0);
+  // 待退场的日期分组：整卡退场需要两阶段渲染（先标记、下一帧再移除数据），
+  // AnimatePresence 才能拿到带 exit 的卡片快照
+  const [exitingDateKeys, setExitingDateKeys] = useState<Set<string>>(new Set());
+  // 卸载时清掉高亮定时器，避免对已卸载组件 setState
+  useEffect(() => () => window.clearTimeout(justAddedTimerRef.current), []);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchTimerRef = useRef<number>(0);
@@ -807,6 +865,10 @@ function WorkLogPage(): ReactNode {
       }
       setPendingAttachments([]);
       setInput('');
+      // 标记新日志，供条目播放插入动画（上滑插入 + 高亮消散），1.6s 后清除标记
+      setJustAddedId(log.id);
+      window.clearTimeout(justAddedTimerRef.current);
+      justAddedTimerRef.current = window.setTimeout(() => setJustAddedId(null), 1600);
     } catch {
       setError(t('worklog.saveError'));
     }
@@ -964,9 +1026,31 @@ function WorkLogPage(): ReactNode {
 
   const handleDelete = useCallback(
     async (id: number): Promise<void> => {
-      await deleteLog(id);
-      setDeletingId(null);
-      toast.success(stableT('worklog.deleted'));
+      // 两阶段退场：先标记日期分组待退场（本帧卡片仍渲染），
+      // 下一帧再移除数据，AnimatePresence 才能取到带 exit 的卡片快照
+      const log = useWorkLogStore.getState().logs.find((l) => l.id === id);
+      const dateKey = log?.created_at.slice(0, 10);
+      if (dateKey) {
+        setExitingDateKeys((prev) => new Set(prev).add(dateKey));
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      }
+      try {
+        await deleteLog(id);
+        toast.success(stableT('worklog.deleted'));
+      } finally {
+        setDeletingId(null);
+        if (dateKey) {
+          // 整卡退场动画（约 0.3s）结束后清理标记
+          window.setTimeout(() => {
+            setExitingDateKeys((prev) => {
+              if (!prev.has(dateKey)) return prev;
+              const next = new Set(prev);
+              next.delete(dateKey);
+              return next;
+            });
+          }, 500);
+        }
+      }
     },
     [deleteLog, stableT, toast],
   );
@@ -1206,6 +1290,7 @@ function WorkLogPage(): ReactNode {
           <div ref={listRef}>
             <MasonryLayout
               entries={Array.from(grouped.entries())}
+              exitingDateKeys={exitingDateKeys}
               renderCard={(dateKey, dateLogs, cardIdx) => (
                 <>
                   <h3 className="text-lead font-medium text-text-tertiary mb-2">
@@ -1222,33 +1307,40 @@ function WorkLogPage(): ReactNode {
                       },
                     }}
                   >
-                    {dateLogs.map((log) => (
-                      <LogEntry
-                        key={`${log.id}-${resolvedLanguage}`}
-                        log={log}
-                        atts={attachmentsByLog[log.id] ?? EMPTY_ATTS}
-                        expanded={expandedLogId === log.id}
-                        editing={editingId === log.id}
-                        deleting={deletingId === log.id}
-                        // 仅编辑中的行传真值，其余传空串，避免每次按键使所有行 memo 失效
-                        editContent={editingId === log.id ? editContent : ''}
-                        editCategory={editingId === log.id ? editCategory : ''}
-                        editDate={editingId === log.id ? editDate : ''}
-                        setEditContent={setEditContent}
-                        setEditCategory={setEditCategory}
-                        setEditDate={setEditDate}
-                        query={searchKeyword}
-                        active={!!searchKeyword && logs[activeIndex]?.id === log.id}
-                        t={stableT}
-                        onToggleExpand={toggleExpand}
-                        onStartEdit={handleStartEdit}
-                        onSaveEdit={handleEditSave}
-                        onCancelEdit={handleEditCancel}
-                        onDelete={handleDelete}
-                        onSetDeleting={setDeletingId}
-                        onDeleteAttachment={handleDeleteAttachment}
-                      />
-                    ))}
+                    {/* AnimatePresence：日志被删除时先播放退场动画，结束才移除 DOM */}
+                    <AnimatePresence initial={false}>
+                      {dateLogs.map((log) => (
+                        <LogEntry
+                          // key 不再拼 resolvedLanguage：语言切换改由下方 lang prop 触发 memo 刷新，
+                          // 否则 key 变化会让全部行退场 + 重进，闪动严重
+                          key={log.id}
+                          log={log}
+                          atts={attachmentsByLog[log.id] ?? EMPTY_ATTS}
+                          expanded={expandedLogId === log.id}
+                          editing={editingId === log.id}
+                          deleting={deletingId === log.id}
+                          // 仅编辑中的行传真值，其余传空串，避免每次按键使所有行 memo 失效
+                          editContent={editingId === log.id ? editContent : ''}
+                          editCategory={editingId === log.id ? editCategory : ''}
+                          editDate={editingId === log.id ? editDate : ''}
+                          setEditContent={setEditContent}
+                          setEditCategory={setEditCategory}
+                          setEditDate={setEditDate}
+                          query={searchKeyword}
+                          active={!!searchKeyword && logs[activeIndex]?.id === log.id}
+                          justAdded={justAddedId === log.id}
+                          lang={resolvedLanguage}
+                          t={stableT}
+                          onToggleExpand={toggleExpand}
+                          onStartEdit={handleStartEdit}
+                          onSaveEdit={handleEditSave}
+                          onCancelEdit={handleEditCancel}
+                          onDelete={handleDelete}
+                          onSetDeleting={setDeletingId}
+                          onDeleteAttachment={handleDeleteAttachment}
+                        />
+                      ))}
+                    </AnimatePresence>
                   </motion.div>
                 </>
               )}
@@ -1266,9 +1358,18 @@ function WorkLogPage(): ReactNode {
         </>
       )}
 
-      {/* 撤销栏 */}
-      {lastDeleted && (
-        <div className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-body animate-undo-slide-up">
+      {/* 撤销栏：进入上滑淡入、消失下滑淡出 */}
+      <AnimatePresence>
+        {lastDeleted && (
+          <motion.div
+            key="undo-bar"
+            // x: -50% 承接原 CSS 的居中位移（left-1/2 + translateX(-50%)）
+            initial={{ opacity: 0, y: 24, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: 24, x: '-50%' }}
+            transition={{ duration: 0.25, ease: MOTION_EASE }}
+            className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-body"
+          >
           <span>{t('worklog.deletedOne')}</span>
           <Button variant="glass" onClick={handleUndo} icon={<Undo2 />}>
             {t('worklog.undo')}
@@ -1282,8 +1383,9 @@ function WorkLogPage(): ReactNode {
               icon={<X />}
             />
           </Tooltip>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* 每日工作摘要弹窗 */}
       {showDailySummary && <DailySummaryModal onClose={() => setShowDailySummary(false)} />}

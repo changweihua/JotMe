@@ -109,6 +109,16 @@ export default function NavLayout() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (quickCreate) return;
+      // P1-6①：焦点在输入框/可编辑元素内时，所有快捷键静默跳过，
+      // 避免打字时按 Mod+数字/Escape 被劫持跳页。
+      const target = e.target as HTMLElement | null;
+      const inEditable =
+        !!target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (inEditable) return;
       const isMod = e.metaKey || e.ctrlKey;
       if (isMod && e.key === '1') {
         e.preventDefault();
@@ -129,6 +139,11 @@ export default function NavLayout() {
         e.preventDefault();
         navigate('/settings');
       } else if (e.key === 'Escape' && location.pathname === '/settings') {
+        // P1-6②：有打开的弹层/对话框时，Escape 交给弹层关闭，不跳离设置页
+        const overlayOpen = document.querySelector(
+          '[role="dialog"], dialog[open], [aria-modal="true"], [data-overlay]',
+        );
+        if (overlayOpen) return;
         navigate('/worklog');
       }
     };

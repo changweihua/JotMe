@@ -170,14 +170,34 @@ body {
 
 /* ===== 焦点环全局基础 — DESIGN.md §4.1 ===== */
 /* 表单控件此前不在覆盖范围内：input/textarea 只剩各页面零散的 focus:border-*，
-   键盘用户看不到焦点。这里统一补上，glisse 自带的 .lg-input 有自己的环，排除避免叠加。 */
-button:focus-visible,
+   键盘用户看不到焦点。这里统一补上，glisse 自带的 .lg-input 有自己的环，排除避免叠加。
+   H3：glisse 对下列控件自带 outline 2px 焦点环（styles.css .lg-*:focus-visible），
+   必须从全局 box-shadow 环排除，否则两层环叠加成 4px 双环（同页其他控件只有 2px）。
+   注意不能用 [class*='lg-'] 前缀通配：.lg-sidebar-trigger 等控件 glisse 无焦点环，
+   误排除会导致焦点不可见——只列 styles.css 里确有 :focus-visible outline 的类。 */
+button:not(.lg-button):not(.lg-tab):not(.lg-switch):not(.lg-menu-item):not(.lg-checkbox):not(
+    .lg-toolbar-item
+  ):not(.lg-sheet-handle):not(.lg-sidebar-menu-button):not(.lg-sidebar-menu-sub-button):not(
+    .lg-sidebar-group-label
+  ):not(.lg-sidebar-group-action):not(.lg-sidebar-menu-action):not(
+    .lg-sidebar-menu-disclosure
+  ):focus-visible,
 a:focus-visible,
-[role='button']:focus-visible,
-[tabindex]:focus-visible,
-input:not(.lg-input):not(.surface-input):focus-visible,
+[role='button']:not(.lg-button):not(.lg-tab):not(.lg-switch):not(.lg-menu-item):not(
+    .lg-checkbox
+  ):not(.lg-toolbar-item):not(.lg-sidebar-menu-button):not(.lg-sidebar-menu-sub-button):not(
+    .lg-sidebar-group-label
+  ):not(.lg-sidebar-group-action):not(.lg-sidebar-menu-action):not(
+    .lg-sidebar-menu-disclosure
+  ):focus-visible,
+[tabindex]:not(.lg-button):not(.lg-tab):not(.lg-switch):not(.lg-menu-item):not(.lg-checkbox):not(
+    .lg-toolbar-item
+  ):not(.lg-sidebar-menu-button):not(.lg-sidebar-menu-sub-button):not(.lg-sidebar-group-label):not(
+    .lg-sidebar-group-action
+  ):not(.lg-sidebar-menu-action):not(.lg-sidebar-menu-disclosure):focus-visible,
+input:not(.lg-input):not(.surface-input):not(.lg-radio input):focus-visible,
 textarea:not(.lg-input):not(.surface-input):focus-visible,
-select:not(.lg-select):focus-visible,
+select:not(.lg-select):not(.lg-select select):focus-visible,
 [role='combobox']:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-blue-400) 70%, transparent);
@@ -689,16 +709,6 @@ body,
   to {
     opacity: 1;
     transform: translate(-50%, 0);
-  }
-}
-
-/* 液态玻璃微光 —— 扫过表面的动态光带 */
-@keyframes glass-shimmer {
-  0% {
-    transform: translateX(-100%) rotate(25deg);
-  }
-  100% {
-    transform: translateX(200%) rotate(25deg);
   }
 }
 
@@ -1565,7 +1575,6 @@ body,
     transparent 60%
   );
   transform: translateX(-100%) rotate(25deg);
-  animation: glass-shimmer 5s ease-in-out infinite;
   pointer-events: none;
   z-index: 1;
   border-radius: inherit;

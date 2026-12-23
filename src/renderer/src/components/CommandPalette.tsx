@@ -13,6 +13,7 @@ import {
   type NavItemConfig,
 } from '../config/navigation';
 import { MOD_KEY_HINT } from '../hooks/useCommandPalette';
+import { trapFocusKeyDown } from '../lib/focusTrap';
 import './CommandPalette.css';
 import { LiquidGlassSurface } from './LiquidGlassSurface';
 
@@ -211,6 +212,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             role="dialog"
             aria-modal="true"
             aria-label={t('commandPalette.placeholder')}
+            onKeyDown={(e) => trapFocusKeyDown(e, e.currentTarget)}
             initial={{ opacity: 0, y: -14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}

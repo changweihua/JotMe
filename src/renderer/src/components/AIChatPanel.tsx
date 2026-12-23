@@ -28,6 +28,7 @@ import {
 import { useStreamingReveal } from '../hooks/useStreamingReveal';
 import { formatRelativeTime, groupConversationsByMonth } from '../lib/conversationTime';
 import { useI18n } from '../stores/languageStore';
+import { trapFocusKeyDown } from '../lib/focusTrap';
 import { estimateTokens } from '../lib/tokenizer';
 import { Combobox } from 'glisse';
 
@@ -186,6 +187,7 @@ export default function AIChatPanel() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // ── 暗色模式检测 ──
   const [isDark, setIsDark] = useState(
@@ -658,6 +660,11 @@ export default function AIChatPanel() {
           {/* Panel — 两栏布局：左侧导航 + 右侧主内容区 */}
           <motion.div
             key="ai-panel"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('chat.viewSwitch')}
+            onKeyDown={(e) => trapFocusKeyDown(e, panelRef.current)}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}

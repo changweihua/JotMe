@@ -181,6 +181,7 @@ export function DatePicker({
         ref={triggerRef}
         type="button"
         aria-label={ariaLabel ?? t('datePicker.chooseDate')}
+        aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-caption outline-none transition-colors surface-input  hover:border-[var(--color-border-strong)] ${className}`}
@@ -253,7 +254,6 @@ export function DatePicker({
                   <button
                     key={iso}
                     type="button"
-                    title={iso}
                     aria-label={iso}
                     aria-pressed={isSelected}
                     data-iso={iso}

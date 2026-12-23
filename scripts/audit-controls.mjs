@@ -151,6 +151,16 @@ const RULES = {
     title: '空态原语（EmptyState）使用不足',
     hint: '「暂无数据 / 没有内容」统一用 components/common/EmptyState，至少 3 处页面接入',
   },
+  dialogFocusTrap: {
+    strict: true,
+    title: '自绘模态（role="dialog" + aria-modal）没有焦点陷阱',
+    hint: '容器 onKeyDown 接 lib/focusTrap 的 trapFocusKeyDown，把 Tab 循环限制在面板内（glisse Modal 自带原生 dialog 陷阱，无需标注）',
+  },
+  focusRingDouble: {
+    strict: true,
+    title: '全局焦点环未排除 glisse 自带 outline 的控件（双层焦点环）',
+    hint: 'index.css 全局 :focus-visible 规则必须用 :not(.lg-button) 等排除 styles.css 里有 :focus-visible outline 的 .lg-* 类，否则 box-shadow + outline 叠成 4px',
+  },
 };
 
 // ===== 工具：提取字符串字面量 =====
@@ -378,6 +388,16 @@ function audit() {
     while ((busyMatch = busyRe.exec(src))) {
       hits.ariaBusy.push(`${rel}:${lineOf(src, busyMatch.index)}`);
     }
+
+    // 20. 自绘模态必须有焦点陷阱：aria-modal="true" 的容器要接 trapFocusKeyDown
+    //     （只认显式 aria-modal 声明；DatePicker/EmojiPicker 等非模态 popover 不在此列）
+    if (
+      /<(?:[a-z][a-z0-9-]*\s+)*(?:[a-z][a-z0-9-]*\s+)*aria-modal=["']true["']/i.test(src) &&
+      !/trapFocusKeyDown\(/.test(src)
+    ) {
+      const idx = src.indexOf('aria-modal');
+      hits.dialogFocusTrap.push(`${rel}:${lineOf(src, idx)}`);
+    }
   }
 
   // 14~16. 全局降级分支：只看主样式表
@@ -388,6 +408,14 @@ function audit() {
     if (/forced-colors:\s*active/.test(css)) hits.forcedColorsBranch.push(`${cssRel}:1`);
     if (/prefers-contrast:\s*more/.test(css)) hits.contrastMoreBranch.push(`${cssRel}:1`);
     if (/scroll-margin-block/.test(css)) hits.focusScrollMargin.push(`${cssRel}:1`);
+    // 21. 双层焦点环：全局 :focus-visible 规则必须排除 glisse 自带 outline 的控件
+    const focusRuleRe = /button:focus-visible[^{]*\{/g;
+    let frMatch;
+    while ((frMatch = focusRuleRe.exec(css))) {
+      if (!/\.lg-button/.test(frMatch[0])) {
+        hits.focusRingDouble.push(`${cssRel}:${lineOf(css, frMatch.index)}`);
+      }
+    }
   }
 
   // 18/19. 异步状态与空态原语：挂载点 + 页面接入数

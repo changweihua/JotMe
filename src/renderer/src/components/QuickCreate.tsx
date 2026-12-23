@@ -11,6 +11,7 @@ import { useTaskStore } from '../stores/taskStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useToast } from './Toast';
 import { useI18n } from '../stores/languageStore';
+import { trapFocusKeyDown } from '../lib/focusTrap';
 
 type Mode = 'log' | 'task';
 
@@ -25,6 +26,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
   const [submitting, setSubmitting] = useState(false);
   const logInputRef = useRef<HTMLTextAreaElement>(null);
   const taskInputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const addLog = useWorkLogStore((s) => s.addLog);
   const addTask = useTaskStore((s) => s.addTask);
   const toast = useToast();
@@ -75,12 +77,8 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
       handleSubmit();
     }
     if (e.key === 'Escape') onClose();
-    // Tab 切换模式
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      setMode((m) => (m === 'log' ? 'task' : 'log'));
-      setValue('');
-    }
+    // H1：不再劫持 Tab 切换模式——Tab 必须按模态焦点契约在面板内循环，
+    // 模式切换由上方 SegmentedControl（方向键/点击）承担。
   };
 
   const handleLogKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
@@ -103,6 +101,11 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
 
       {/* 面板 */}
       <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('quickCreate.typeAria')}
+        onKeyDown={(e) => trapFocusKeyDown(e, panelRef.current)}
         className="relative w-full max-w-lg mx-4 surface-elevated rounded-[var(--radius-popover)] shadow-2xl border border-[var(--color-border)] overflow-hidden"
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}

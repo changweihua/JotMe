@@ -40,5 +40,9 @@ jobs:
           npm run audit:controls
           npm run audit:glass
 
+      # 图标资产校验：PNG 圆角透明底 + ICO/ICNS 结构，防止 ImageMagick 白底回潮入库
+      - name: Icon assets check (图标透明底与结构)
+        run: npm run icons:check
+
       - name: Build
         run: npm run build

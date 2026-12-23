@@ -37,7 +37,9 @@
     "format:check": "oxfmt --check .",
     "audit:glass": "node scripts/audit-glass-budget.mjs",
     "ai-commit": "tsx scripts/ai-commit.ts",
-    "audit:controls": "node scripts/audit-controls.mjs"
+    "audit:controls": "node scripts/audit-controls.mjs",
+    "icons:gen": "tsx scripts/gen-brand-icons.ts",
+    "icons:check": "tsx scripts/gen-brand-icons.ts --check-only"
   },
   "config": {
     "commitizen": {

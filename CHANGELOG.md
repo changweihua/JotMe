@@ -6,6 +6,7 @@
 
 ### 新增
 
+- ✨ feat: 新增图标配色优化方案设计文件 `优化图配资色方案.miora`
 - ✨ feat: 新增图标统一生成与校验脚本 `scripts/gen-brand-icons.ts` — sharp 渲染替代 ImageMagick（Windows 下渲染 SVG 会填白底，白底事故根因），主图标 / Logo / 托盘二进制收口到 `npm run icons:gen`，生成后自动校验圆角透明底、ICO 10 档与 ICNS 7 块结构；`npm run icons:check` 供 CI 拦截白底回潮；`generate-icons.ps1` 废弃转发
 - ✨ feat: 组件尺寸基线统一 — QuickCreate/ONNX 输入框、配置与日历文本域从 36–44px 收敛到 32px 基线，.surface-input 去重边框/圆角覆盖，Kanban 拖拽手柄命中区提到 24px
 - ✨ feat: RSS 错误、HF 模型状态/错误、模型分组标签与多处无障碍标签接入中英文切换 — 新增 `rss.err.*`、`hf.*`、`ocr.group.*`、`ocr.model.*`、`onnx.group.*`、`onnx.model.*`、`dotnet.aria.*`、`stats.aria.*`、`router.*` 等键组；Worker 只上报键名，由 Hook 翻译后展示

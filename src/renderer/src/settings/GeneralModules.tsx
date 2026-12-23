@@ -315,6 +315,8 @@ export function StartupModule({ c }: { c: SettingsController }): ReactNode {
             control={
               <SegmentedControl
                 aria-label={t('settings.closeAction')}
+                // glisse 每段默认 84px，中英文长标签（最小化到托盘 / Minimize to tray）会贴边溢出，放宽避免文字压到胶囊外
+                style={{ '--lg-tab-width': '112px' } as CSSProperties}
                 items={[
                   { value: 'minimize', label: t('settings.closeMinimize') },
                   { value: 'quit', label: t('settings.closeQuit') },

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { Search, CornerDownLeft } from 'lucide-react';
@@ -77,6 +78,14 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   /** 当前高亮项下标（循环切换） */
   const [activeIndex, setActiveIndex] = useState(0);
 
+  /**
+   * 挂载点（层级修复）：glisse Modal 是原生 <dialog>，showModal() 后处于浏览器 top layer，
+   * 挂在 body 里的浮层（本面板、EmojiPicker、Toast 等 z 值再高）都压不到它上面。
+   * 因此打开瞬间若已有弹窗开着，把面板挂进该 dialog（与 DatePicker/Tooltip 同法）；否则挂 body。
+   * 关闭后保留挂载点让退场动画播完，下次打开时再重判。
+   */
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
+
   // ---- 打开时重置输入与选中项（render 期同步，避免 effect 级联渲染） ----
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
@@ -85,6 +94,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       setQuery('');
       setDebouncedQuery('');
       setActiveIndex(0);
+      // 多层弹窗并存时取 DOM 序最后一个（最内层/后开者），兜底回落 body
+      const dialogs = document.querySelectorAll<HTMLElement>('dialog[open]');
+      setPortalRoot(dialogs[dialogs.length - 1] ?? document.body);
     }
   }
 
@@ -193,7 +205,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const activeId = entries[activeIndex]?.id;
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -310,7 +322,8 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    portalRoot ?? document.body,
   );
 }
 

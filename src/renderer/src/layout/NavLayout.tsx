@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useMatches, useNavigate } from 'react-router';
 import {
   Button,
@@ -92,8 +93,16 @@ export default function NavLayout() {
   const palette = useCommandPalette();
   // 快速创建（主进程全局快捷键/托盘触发）
   const [quickCreate, setQuickCreate] = useState<'log' | 'task' | null>(null);
+  /**
+   * QuickCreate 挂载点（层级修复）：全局热键触发时若已有弹窗开着，glisse Modal 是原生
+   * <dialog>（浏览器 top layer），inline 渲染的面板会被整个压住——挂进该 dialog 内即可同层显示。
+   */
+  const [quickCreateRoot, setQuickCreateRoot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const cleanup = window.api.on.quickCreate((type) => {
+      // 多层弹窗并存时取 DOM 序最后一个（最内层/后开者），兜底回落 body
+      const dialogs = document.querySelectorAll<HTMLElement>('dialog[open]');
+      setQuickCreateRoot(dialogs[dialogs.length - 1] ?? document.body);
       setQuickCreate(type);
     });
     return cleanup;
@@ -276,10 +285,12 @@ export default function NavLayout() {
         </SidebarInset>
       </SidebarProvider>
 
-      {/* 快速创建面板（全局快捷键/托盘触发） */}
-      {quickCreate && (
-        <QuickCreate initialMode={quickCreate} onClose={() => setQuickCreate(null)} />
-      )}
+      {/* 快速创建面板（全局快捷键/托盘触发；经 portal 挂载以穿透原生 dialog 的 top layer） */}
+      {quickCreate &&
+        createPortal(
+          <QuickCreate initialMode={quickCreate} onClose={() => setQuickCreate(null)} />,
+          quickCreateRoot ?? document.body,
+        )}
 
       {/* 全局命令面板（Ctrl/⌘ + K） */}
       <Suspense fallback={null}>

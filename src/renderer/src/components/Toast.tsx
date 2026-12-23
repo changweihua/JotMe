@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useRef, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { Button } from 'glisse';
 import { useI18n } from '../stores/languageStore';
@@ -58,17 +59,41 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
     error: useCallback((msg: string) => add(msg, 'error'), [add]),
   };
 
+  /**
+   * Toast 挂载点（层级修复）：glisse Modal 是原生 <dialog>（浏览器 top layer，压过一切
+   * z-index），弹窗开着时触发的 toast 挂 body 会被压在弹窗后面——改为挂进当前最内层
+   * `dialog[open]`，无弹窗时回落 body。dialog 的 open 属性变化不冒泡，用 MutationObserver
+   * 监听 open 属性与 DOM 增删（新 dialog 插入）来同步挂载点。
+   */
+  const [mountRoot, setMountRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const sync = () => {
+      const dialogs = document.querySelectorAll<HTMLElement>('dialog[open]');
+      setMountRoot(dialogs[dialogs.length - 1] ?? null);
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <ToastContext value={value}>
       {children}
       {/* Toast Container — role=status + aria-live：读屏器能播报，而此前完全静默 */}
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="false"
-        className="fixed bottom-4 right-4 z-[55] flex flex-col gap-2 pointer-events-none"
-      >
-        {toasts.map((toast) => (
+      {createPortal(
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="false"
+          className="fixed bottom-4 right-4 z-[55] flex flex-col gap-2 pointer-events-none"
+        >
+          {toasts.map((toast) => (
           <div
             key={toast.id}
             className={`pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] shadow-lg text-body ${
@@ -93,8 +118,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
               onClick={() => remove(toast.id)}
             />
           </div>
-        ))}
-      </div>
+          ))}
+        </div>,
+        mountRoot ?? document.body,
+      )}
     </ToastContext>
   );
 }

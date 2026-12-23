@@ -6,6 +6,7 @@
 
 ### 新增
 
+- ✨ feat: 新增图标统一生成与校验脚本 `scripts/gen-brand-icons.ts` — sharp 渲染替代 ImageMagick（Windows 下渲染 SVG 会填白底，白底事故根因），主图标 / Logo / 托盘二进制收口到 `npm run icons:gen`，生成后自动校验圆角透明底、ICO 10 档与 ICNS 7 块结构；`npm run icons:check` 供 CI 拦截白底回潮；`generate-icons.ps1` 废弃转发
 - ✨ feat: 组件尺寸基线统一 — QuickCreate/ONNX 输入框、配置与日历文本域从 36–44px 收敛到 32px 基线，.surface-input 去重边框/圆角覆盖，Kanban 拖拽手柄命中区提到 24px
 - ✨ feat: RSS 错误、HF 模型状态/错误、模型分组标签与多处无障碍标签接入中英文切换 — 新增 `rss.err.*`、`hf.*`、`ocr.group.*`、`ocr.model.*`、`onnx.group.*`、`onnx.model.*`、`dotnet.aria.*`、`stats.aria.*`、`router.*` 等键组；Worker 只上报键名，由 Hook 翻译后展示
 - ✨ feat: 报告页、液态玻璃页与浏览器 OCR 进度/错误接入中英文切换 — 无障碍标签与模式说明改为 i18n 键（新增 `report.aria.*` 与 `fluid.*` 键组）；OCR Worker 只上报键名，由 `usePPOCR` 按当前语言翻译进度与错误
@@ -52,6 +53,7 @@
 - ✨ feat: 高对比与强制颜色适配 —— prefers-contrast: more 下加深边框、tertiary 文字回退 secondary；forced-colors: active 下表单与按钮改用 CanvasText 边框、焦点改 Highlight outline，Windows 高对比模式不再丢边界
 - ✨ feat: 命令面板标注快捷键与焦点净空 —— 入口按钮补 aria-keyshortcuts（Mac ⌘K / Windows Ctrl+K）；全局 :focus-visible 加 scroll-margin，键盘跳转后控件不被吸顶/悬浮层遮住（SC 2.4.11）
 - 📃 docs: 新增 `docs/CODE-REVIEW-2026-12-17.md` 全项目代码审查报告 — 覆盖主进程、渲染层、样式与测试/工程配置，含 6 个模块健康评分、23 项严重问题（P0–P3）、跨模块共性问题与修复路线图
+- ✨ feat: 日志页增删交互动画 —— 新增日志时新条目下滑插入并伴随高亮消散，删除时条目高度塌陷退场、某日期最后一条被删时整张日期卡塌陷退场，撤销栏改为滑入滑出（两阶段退场标记，列重排与搜索结果变化仍保持瞬时移除，避免幽灵残影）
 
 ### 变更
 
@@ -92,6 +94,7 @@
 
 ### 修复
 
+- 🐞 fix: 主图标与 Logo 透明底修复 — `icon.png`、`icon.ico`、`icon.icns`、`logo-square.png`、`logo-horizontal.png` 圆角外不再带白色背景，渲染管线从 ImageMagick 换为 sharp（libvips 按 72 DPI 1:1 渲染 SVG），ICO 改为 10 档 PNG 条目、ICNS 保持 7 块结构
 - 🐞 fix: AI 用量页顶部工具条补 `aria-label`，读屏器可识别工具条区域
 - 🐞 fix: 看板编辑弹窗描述文本域字号对齐基准 — `text-xs`（12px）改 `text-body`（13px），与同弹窗输入框及 glisse 正文一致
 - 🐞 fix: 修复复制到剪贴板失败：主进程权限白名单放行 clipboard-sanitized-write，日志复制按钮改为写入完成后再释放焦点
@@ -175,6 +178,9 @@
 - 🐞 fix: OCR 语言切换后向未就绪 Worker 发任务 — 重建时重置 ready 标记与状态，runOCR 增加 readyWorkerRef 实例校验，消息只发给已上报 ready 的 Worker
 - 🐞 fix: OCR/HF 模型任务取消后 Promise 永不 settle — 新增 abortError 工具（createAbortError/isAbortError），Worker 销毁与取消路径先 reject 再置空引用，三个调用页把取消当静默结束不当失败
 - 🐞 fix: 日志列表预取缓存与实时数据脱节 — 预取页缓存升级为带代数与游标，写入/消费双向校验（代数不符或游标不等于当前列表长度即丢弃），fetch/search 入口失效缓存
+- 🐞 fix: 弹窗内浮层被压在底层无法操作 — glisse Modal 是原生 `<dialog>`（浏览器顶层 top layer，压过一切 z-index），DatePicker 日历与 Tooltip 气泡改为宿主在弹窗内时 portal 进所在 dialog、否则仍挂 body，日志编辑弹窗里可正常选日期
+- 🐞 fix: 全局热键类浮层在弹窗打开时被压住 — 命令面板（Ctrl/⌘+K）与快速创建（主进程全局快捷键）改为打开瞬间 portal 进当前 `dialog[open]`（兜底 body），EmojiPicker 表情面板同样从固定挂 body 改为动态挂载点；弹窗开着时这些浮层可正常盖在弹窗之上，无弹窗时行为不变
+- 🐞 fix: 弹窗内触发的 Toast 被压在弹窗后面 — Toast 容器改为经 MutationObserver 跟随当前最内层 `dialog[open]` 动态挂载（无弹窗回落 body），弹窗里保存/提交的提示能正常浮出
 
 ### 变更
 

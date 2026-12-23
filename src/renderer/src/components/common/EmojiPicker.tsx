@@ -233,6 +233,11 @@ export function EmojiPicker({
 }: EmojiPickerProps): ReactNode {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  /**
+   * 弹层挂载点（层级修复）：表情面板常在 glisse Modal（原生 dialog，浏览器 top layer）内打开，
+   * 挂 body 会被压在弹窗下面——打开瞬间挂进当前 `dialog[open]`，兜底回落 body。
+   */
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   const [category, setCategory] = useState<CategoryId>('frequent');
   const [recent, setRecent] = useState<string[]>(loadRecent);
   const { triggerRef, panelRef, placement, close } = usePopover({
@@ -272,7 +277,12 @@ export function EmojiPicker({
           ref={triggerRef}
           variant="glass"
           size={size}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            // 多层弹窗并存时取 DOM 序最后一个（最内层/后开者），兜底回落 body
+            const dialogs = document.querySelectorAll<HTMLElement>('dialog[open]');
+            setPortalRoot(dialogs[dialogs.length - 1] ?? document.body);
+            setOpen((value) => !value);
+          }}
           disabled={disabled}
           aria-label={ariaLabel}
           aria-expanded={open}
@@ -322,7 +332,7 @@ export function EmojiPicker({
               )}
             </div>
           </div>,
-          document.body,
+          portalRoot ?? document.body,
         )}
     </>
   );

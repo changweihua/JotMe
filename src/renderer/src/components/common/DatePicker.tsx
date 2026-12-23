@@ -35,8 +35,10 @@ function formatISO(date: Date): string {
  * 应用内风格的日期选择器。
  *
  * 不再使用原生 input[type=date]（其系统弹窗在 Electron 中与界面风格割裂），
- * 改为 lucide 图标按钮 + 自绘月历弹层。弹层经 portal 挂到 body，
- * 避免被瀑布流卡片的 content-visibility 裁剪或受层叠上下文影响。
+ * 改为 lucide 图标按钮 + 自绘月历弹层。弹层经 portal 挂载：不在弹窗里时挂
+ * body，避免被瀑布流卡片的 content-visibility 裁剪或受层叠上下文影响；在
+ * glisse Modal（原生 <dialog>，位于浏览器顶层 top layer）里时挂进所在的
+ * dialog，否则 body 上的浮层会被整个弹窗压在下面无法点击。
  */
 export function DatePicker({
   value,
@@ -49,6 +51,9 @@ export function DatePicker({
   // “今天”只在挂载时取一次，避免渲染期调用 Date 造成不纯渲染
   const [today] = useState(() => new Date());
   const [open, setOpen] = useState(false);
+  // 弹层挂载点：在点开时（事件处理器内）判定 —— 宿主若在 glisse Modal 的
+  // <dialog>（浏览器顶层 top layer）里就挂进 dialog，否则挂 body
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   // 网格内「当前焦点日期」：roving tabindex，整月只占一个 Tab 停靠点
   const [focusIso, setFocusIso] = useState(() => value || formatISO(today));
   const [view, setView] = useState(() => {
@@ -183,7 +188,10 @@ export function DatePicker({
         aria-label={ariaLabel ?? t('datePicker.chooseDate')}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setPortalRoot(triggerRef.current?.closest('dialog') ?? document.body);
+          setOpen((prev) => !prev);
+        }}
         className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-caption outline-none transition-colors surface-input  hover:border-[var(--color-border-strong)] ${className}`}
       >
         <CalendarDays className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
@@ -291,7 +299,9 @@ export function DatePicker({
               </button>
             </div>
           </div>,
-          document.body,
+          // 顶层 top layer 里的 dialog 压过任何 z-index：在弹窗内挂进 dialog 本体，
+          // 与 glisse 自家浮层同层；不在弹窗内时回落 body
+          portalRoot ?? document.body,
         )}
     </>
   );

@@ -1,6 +1,6 @@
 import {
-  useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   type ComponentPropsWithoutRef,
   type KeyboardEvent,
@@ -8,7 +8,9 @@ import {
 } from 'react';
 
 interface AutoGrowTextareaProps extends ComponentPropsWithoutRef<'textarea'> {
-  /** 内容高度上限，超过后显示内部滚动条（默认 160px） */
+  /** 最小显示行数（默认 1），内容不足时也保持多行高度 */
+  minRows?: number;
+  /** 内容高度上限，超过后显示内部滚动条（默认 160px）；传 Infinity 表示不限制高度 */
   maxHeight?: number;
   /** React 19 ref-as-prop：转发到底层 textarea（forwardRef 已弃用） */
   ref?: Ref<HTMLTextAreaElement>;
@@ -17,11 +19,12 @@ interface AutoGrowTextareaProps extends ComponentPropsWithoutRef<'textarea'> {
 /**
  * 自适应高度的多行文本框。
  *
- * 初始只有一行高度，随内容自动增高；超过 maxHeight 后转为内部滚动，
+ * 初始至少有 minRows 行高度，随内容自动增高；超过 maxHeight 后转为内部滚动，
  * 避免长日志把页面卡片撑得过高。对外透传原生 textarea 的全部属性与 ref。
  */
 export function AutoGrowTextarea({
   maxHeight = 160,
+  minRows = 1,
   value,
   className = '',
   ref,
@@ -31,24 +34,48 @@ export function AutoGrowTextarea({
 
   useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = innerRef.current;
     if (!el) return;
-    // 先归零再读 scrollHeight，才能在处理内容变少时正确收缩
-    el.style.height = 'auto';
-    // scrollHeight 不含边框，补回上下边框，否则单行时内容被裁掉 2px
-    const borders = el.offsetHeight - el.clientHeight;
-    const height = el.scrollHeight + borders;
-    el.style.height = `${Math.min(height, maxHeight)}px`;
-    el.style.overflowY = height > maxHeight ? 'auto' : 'hidden';
-  }, [value, maxHeight]);
+    const resize = (): void => {
+      // 先归零再读 scrollHeight，才能在处理内容变少时正确收缩
+      el.style.height = 'auto';
+      // scrollHeight 不含边框，补回上下边框，否则单行时内容被裁掉 2px
+      const borders = el.offsetHeight - el.clientHeight;
+      const height = el.scrollHeight + borders;
+      el.style.height = `${Math.min(height, maxHeight)}px`;
+      el.style.overflowY = height > maxHeight ? 'auto' : 'hidden';
+    };
+    resize();
+    // 弹窗内 textarea 在子组件 layout effect 执行时可能还未 showModal（尺寸为 0），
+    // 下一帧以及从隐藏变为可见时（ResizeObserver 宽度变化）需要重新测量。
+    const frame = requestAnimationFrame(resize);
+    let lastWidth = el.clientWidth;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver((entries) => {
+            const width = entries[0]?.contentRect.width ?? el.clientWidth;
+            if (width === lastWidth) return;
+            lastWidth = width;
+            resize();
+          });
+    observer?.observe(el);
+    // 窗口宽度变化会改变自动换行位置，同步重算高度
+    window.addEventListener('resize', resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, [value, maxHeight, minRows]);
 
   return (
     <textarea
       {...rest}
       aria-label={rest['aria-label']}
       ref={innerRef}
-      rows={1}
+      rows={minRows}
       value={value}
       className={`block min-h-[var(--lg-control-size)] resize-none ${className}`}
     />

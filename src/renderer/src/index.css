@@ -1740,17 +1740,17 @@ body,
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 30%, transparent);
 }
 
-/* 内嵌图标按钮组：与文本首行居中对齐，多行时仍停在右上角 */
+/* 内嵌图标按钮组：贴右下角，随输入框增高保持在末行旁，单行时仍垂直居中 */
 .worklog-input-wrap .worklog-input-actions {
-  top: calc((var(--app-ctl-h) - var(--worklog-action-size)) / 2 + 1px);
+  bottom: var(--worklog-action-inset);
   right: var(--worklog-action-inset);
   gap: var(--worklog-action-gap);
 }
 
-/* 字数统计：避让按钮组与输入框右内边距 */
+/* 字数统计：底部与按钮组对齐，右侧避让按钮组与输入框内边距 */
 .worklog-input-wrap .worklog-input-stats {
   right: calc(var(--worklog-reserve) - 10px);
-  bottom: 6px;
+  bottom: calc(var(--worklog-action-inset) + 4px);
 }
 
 /* Portal 菜单（OverlayMenu）：挂到 body 后从触发钮方向轻微放大浮现 */

@@ -548,7 +548,8 @@ const LogEntry = memo(function LogEntry({
                 }
                 if (e.key === 'Escape') onCancelEdit();
               }}
-              maxHeight={180}
+              minRows={3}
+              maxHeight={Number.POSITIVE_INFINITY}
               className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
               autoFocus
             />
@@ -1168,7 +1169,8 @@ function WorkLogPage(): ReactNode {
             onPaste={handlePaste}
             placeholder={t('worklog.inputPlaceholder')}
             aria-label={t('worklog.inputAria')}
-            maxHeight={120}
+            minRows={3}
+            maxHeight={180}
             data-loading={loading || undefined}
             className="worklog-input w-full text-body leading-5 outline-none transition-all surface-input"
           />

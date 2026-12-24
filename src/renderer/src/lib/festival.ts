@@ -3,7 +3,8 @@ import { Lunar } from 'lunar-typescript';
 /** 节日 / 节气信息：用于选中日期的介绍卡片与庆祝动效 */
 export interface FestivalInfo {
   name: string;
-  kind: 'solar' | 'lunar' | 'jieqi' | 'holiday';
+  /** holiday 保留给法定节假日；memorial 为宣传/纪念日，不播放庆祝粒子 */
+  kind: 'solar' | 'lunar' | 'jieqi' | 'holiday' | 'memorial';
   emoji: string;
   tagline: string;
   desc: string;
@@ -30,6 +31,13 @@ const SOLAR: Record<string, Entry> = {
     desc: '情人节是表达爱意的日子，玫瑰、巧克力与手写卡片是这一天最常见的浪漫语言。',
     gradient: 'from-rose-400 via-pink-500 to-fuchsia-500',
     colors: ['#fb7185', '#f472b6', '#e879f9', '#fde68a'],
+  },
+  '03-08': {
+    emoji: '🌷',
+    tagline: '致敬每一位女性',
+    desc: '国际劳动妇女节纪念女性争取平等权利与发展的历程，致敬每一位在生活与岗位上发光发热的女性。',
+    gradient: 'from-pink-400 via-rose-400 to-fuchsia-400',
+    colors: ['#f472b6', '#fb7185', '#e879f9', '#fde68a'],
   },
   '05-01': {
     emoji: '🛠️',
@@ -61,7 +69,7 @@ const SOLAR: Record<string, Entry> = {
   },
   '12-24': {
     emoji: '🎄',
-    tagline: '平安夜，愿平安',
+    tagline: '圣诞前夜，温暖相伴',
     desc: '平安夜是圣诞前夜，彩灯、颂歌与互赠的苹果，把冬夜点缀得温暖明亮。',
     gradient: 'from-emerald-500 via-green-600 to-teal-500',
     colors: ['#34d399', '#ef4444', '#fde68a', '#f8fafc'],
@@ -335,6 +343,423 @@ const JIEQI: Record<string, Entry> = {
   },
 };
 
+/** 公历节日名称表，与 SOLAR 的键保持一致 */
+const SOLAR_NAMES: Record<string, string> = {
+  '01-01': '元旦',
+  '03-08': '国际劳动妇女节',
+  '02-14': '情人节',
+  '05-01': '国际劳动节',
+  '06-01': '国际儿童节',
+  '09-10': '教师节',
+  '10-01': '国庆节',
+  '12-24': '平安夜',
+  '12-25': '圣诞节',
+};
+
+type MemorialEntry = Entry & { name: string };
+
+/** 公历纪念日 / 主题日：同一天可配置多个，展示时全部列出 */
+const MEMORIAL: Record<string, MemorialEntry | MemorialEntry[]> = {
+  '01-08': {
+    name: '周恩来逝世纪念日',
+    emoji: '🕯️',
+    tagline: '人民总理，永远怀念',
+    desc: '1976 年 1 月 8 日，周恩来总理在北京逝世。他一生鞠躬尽瘁、全心全意为人民服务，深受人民爱戴。',
+    gradient: 'from-slate-700 via-blue-700 to-slate-600',
+    colors: ['#334155', '#1d4ed8', '#64748b'],
+  },
+  '01-10': {
+    name: '中国人民警察节',
+    emoji: '👮',
+    tagline: '致敬人民警察',
+    desc: '中国人民警察节设在每年 1 月 10 日，与 110 报警电话呼应，向守护平安的人民警察致敬。',
+    gradient: 'from-blue-600 via-blue-500 to-sky-500',
+    colors: ['#2563eb', '#3b82f6', '#0ea5e9'],
+  },
+  '03-05': [
+    {
+      name: '学雷锋纪念日',
+      emoji: '⭐',
+      tagline: '向雷锋同志学习',
+      desc: '1963 年 3 月 5 日，毛泽东题词「向雷锋同志学习」，此后这一天成为学雷锋纪念日，弘扬助人为乐、奉献社会的精神。',
+      gradient: 'from-red-600 via-rose-500 to-amber-400',
+      colors: ['#dc2626', '#f43f5e', '#fbbf24'],
+    },
+    {
+      name: '周恩来诞辰纪念日',
+      emoji: '🌹',
+      tagline: '人民总理，风范长存',
+      desc: '1898 年 3 月 5 日，周恩来诞生于江苏淮安。他一生鞠躬尽瘁、全心全意为人民服务，深受人民爱戴。',
+      gradient: 'from-slate-700 via-blue-700 to-slate-600',
+      colors: ['#334155', '#1d4ed8', '#64748b'],
+    },
+  ],
+  '03-12': [
+    {
+      name: '植树节',
+      emoji: '🌳',
+      tagline: '植绿护绿，共建家园',
+      desc: '每年 3 月 12 日是中国植树节，倡导全民植树造林、爱护生态，让绿色铺满山川大地。',
+      gradient: 'from-emerald-500 via-green-500 to-lime-400',
+      colors: ['#10b981', '#22c55e', '#84cc16'],
+    },
+    {
+      name: '孙中山逝世纪念日',
+      emoji: '🕯️',
+      tagline: '革命先行，天下为公',
+      desc: '1925 年 3 月 12 日，孙中山先生在北京逝世。他领导辛亥革命，推翻君主专制制度，被尊为伟大的民族英雄、中国民主革命的伟大先驱。',
+      gradient: 'from-amber-700 via-red-700 to-stone-700',
+      colors: ['#b45309', '#b91c1c', '#44403c'],
+    },
+  ],
+  '03-15': {
+    name: '国际消费者权益日',
+    emoji: '🛡️',
+    tagline: '守护每一次消费',
+    desc: '3 月 15 日是世界消费者权益日，提醒人们关注消费安全，依法维护自身合法权益。',
+    gradient: 'from-sky-500 via-cyan-500 to-teal-400',
+    colors: ['#0ea5e9', '#06b6d4', '#2dd4bf'],
+  },
+  '04-15': {
+    name: '全民国家安全教育日',
+    emoji: '🛡️',
+    tagline: '国家安全，人人有责',
+    desc: '每年 4 月 15 日为全民国家安全教育日，增强国家安全意识，共同守护国家主权、安全与发展利益。',
+    gradient: 'from-indigo-600 via-blue-600 to-sky-500',
+    colors: ['#4f46e5', '#2563eb', '#0ea5e9'],
+  },
+  '04-22': {
+    name: '世界地球日',
+    emoji: '🌍',
+    tagline: '珍爱地球，人与自然和谐共生',
+    desc: '每年 4 月 22 日是世界地球日，倡导保护地球环境、珍惜自然资源，践行绿色低碳生活。',
+    gradient: 'from-emerald-500 via-teal-500 to-sky-500',
+    colors: ['#10b981', '#14b8a6', '#0ea5e9'],
+  },
+  '04-24': {
+    name: '中国航天日',
+    emoji: '🚀',
+    tagline: '逐梦星辰大海',
+    desc: '4 月 24 日是中国航天日，纪念 1970 年 4 月 24 日东方红一号卫星成功发射，弘扬航天精神。',
+    gradient: 'from-indigo-600 via-violet-600 to-sky-500',
+    colors: ['#4f46e5', '#7c3aed', '#0ea5e9'],
+  },
+  '05-04': {
+    name: '五四青年节',
+    emoji: '🔥',
+    tagline: '青春心向党，建功新时代',
+    desc: '五四青年节源于 1919 年五四运动，纪念爱国、进步、民主、科学的五四精神，激励青年担当时代责任。',
+    gradient: 'from-red-600 via-orange-500 to-amber-400',
+    colors: ['#dc2626', '#f97316', '#fbbf24'],
+  },
+  '05-12': {
+    name: '全国防灾减灾日',
+    emoji: '🚨',
+    tagline: '防灾减灾，守护生命',
+    desc: '每年 5 月 12 日为全国防灾减灾日，纪念汶川地震，提醒人们学习防灾避险知识、提升应急自救能力。',
+    gradient: 'from-orange-500 via-amber-500 to-yellow-400',
+    colors: ['#f97316', '#f59e0b', '#facc15'],
+  },
+  '05-30': [
+    {
+      name: '五卅运动纪念日',
+      emoji: '✊',
+      tagline: '铭记五卅，反帝爱国',
+      desc: '1925 年 5 月 30 日，上海爆发反帝爱国群众运动，掀起全国规模的反帝斗争高潮。',
+      gradient: 'from-red-700 via-rose-600 to-amber-500',
+      colors: ['#b91c1c', '#e11d48', '#f59e0b'],
+    },
+    {
+      name: '全国科技工作者日',
+      emoji: '🔬',
+      tagline: '致敬科技工作者',
+      desc: '每年 5 月 30 日是全国科技工作者日，致敬广大科技工作者，弘扬科学家精神，激发创新创造活力。',
+      gradient: 'from-indigo-600 via-blue-600 to-cyan-500',
+      colors: ['#4f46e5', '#2563eb', '#06b6d4'],
+    },
+  ],
+  '05-31': {
+    name: '世界无烟日',
+    emoji: '🚭',
+    tagline: '拒绝烟草，拥抱健康',
+    desc: '每年 5 月 31 日是世界无烟日，提醒人们认识烟草危害，倡导健康文明的生活方式。',
+    gradient: 'from-sky-500 via-cyan-500 to-teal-400',
+    colors: ['#0ea5e9', '#06b6d4', '#2dd4bf'],
+  },
+  '06-05': {
+    name: '世界环境日',
+    emoji: '🌍',
+    tagline: '共建清洁美丽世界',
+    desc: '6 月 5 日是世界环境日，呼吁人们关注生态环境保护，践行绿色低碳的生活方式。',
+    gradient: 'from-emerald-500 via-teal-500 to-sky-500',
+    colors: ['#10b981', '#14b8a6', '#0ea5e9'],
+  },
+  '06-26': {
+    name: '国际禁毒日',
+    emoji: '🚫',
+    tagline: '珍爱生命，远离毒品',
+    desc: '6 月 26 日是国际禁毒日，倡导远离毒品危害，共建无毒、健康、和谐的社会。',
+    gradient: 'from-slate-600 via-zinc-600 to-neutral-700',
+    colors: ['#475569', '#52525b', '#737373'],
+  },
+  '07-01': [
+    {
+      name: '建党节',
+      emoji: '🚩',
+      tagline: '不忘初心，牢记使命',
+      desc: '1921 年 7 月，中国共产党诞生。7 月 1 日被确定为中国共产党诞生纪念日。',
+      gradient: 'from-red-700 via-red-600 to-red-500',
+      colors: ['#b91c1c', '#dc2626', '#fbbf24'],
+    },
+    {
+      name: '香港回归纪念日',
+      emoji: '🇨🇳',
+      tagline: '紫荆花开，同心同行',
+      desc: '1997 年 7 月 1 日，中国政府对香港恢复行使主权，香港回归祖国怀抱。',
+      gradient: 'from-red-700 via-rose-600 to-amber-500',
+      colors: ['#b91c1c', '#e11d48', '#f59e0b'],
+    },
+  ],
+  '07-07': {
+    name: '七七事变纪念日',
+    emoji: '🕯️',
+    tagline: '铭记历史，勿忘国耻',
+    desc: '1937 年 7 月 7 日卢沟桥事变爆发，全民族抗战由此开始。这一天提醒我们铭记历史、珍爱和平。',
+    gradient: 'from-slate-700 via-slate-600 to-stone-700',
+    colors: ['#334155', '#475569', '#78716c'],
+  },
+  '08-01': {
+    name: '建军节',
+    emoji: '🎖️',
+    tagline: '致敬最可爱的人',
+    desc: '1927 年 8 月 1 日南昌起义，打响武装反抗国民党反动派的第一枪。8 月 1 日是中国人民解放军建军节。',
+    gradient: 'from-red-700 via-red-600 to-amber-500',
+    colors: ['#b91c1c', '#dc2626', '#f59e0b'],
+  },
+  '08-15': [
+    {
+      name: '日本宣布无条件投降纪念日',
+      emoji: '🕊️',
+      tagline: '铭记胜利，珍爱和平',
+      desc: '1945 年 8 月 15 日，日本宣布无条件投降，中国人民抗日战争赢得伟大胜利。',
+      gradient: 'from-amber-600 via-orange-600 to-stone-600',
+      colors: ['#d97706', '#ea580c', '#57534e'],
+    },
+    {
+      name: '全国生态日',
+      emoji: '🌿',
+      tagline: '绿水青山就是金山银山',
+      desc: '每年 8 月 15 日是全国生态日，倡导尊重自然、顺应自然、保护自然，共建人与自然和谐共生的美丽家园。',
+      gradient: 'from-emerald-500 via-green-500 to-teal-500',
+      colors: ['#10b981', '#22c55e', '#14b8a6'],
+    },
+  ],
+  '08-19': {
+    name: '中国医师节',
+    emoji: '🩺',
+    tagline: '敬佑生命，救死扶伤',
+    desc: '每年 8 月 19 日是中国医师节，向甘于奉献、大爱无疆的医务工作者致以崇高敬意。',
+    gradient: 'from-teal-600 via-cyan-600 to-sky-500',
+    colors: ['#0d9488', '#0891b2', '#0ea5e9'],
+  },
+  '09-03': {
+    name: '抗战胜利纪念日',
+    emoji: '🕊️',
+    tagline: '铭记历史，珍爱和平',
+    desc: '1945 年 9 月 2 日日本签署投降书，9 月 3 日被定为中国人民抗日战争胜利纪念日，纪念来之不易的和平。',
+    gradient: 'from-amber-600 via-yellow-600 to-stone-500',
+    colors: ['#d97706', '#ca8a04', '#78716c'],
+  },
+  '09-05': {
+    name: '中华慈善日',
+    emoji: '🤝',
+    tagline: '崇德向善，依法兴善',
+    desc: '每年 9 月 5 日是中华慈善日，弘扬扶危济困、乐善好施的传统美德，汇聚向上向善的力量。',
+    gradient: 'from-rose-500 via-pink-500 to-amber-400',
+    colors: ['#f43f5e', '#ec4899', '#fbbf24'],
+  },
+  '09-18': {
+    name: '九一八事变纪念日',
+    emoji: '🔔',
+    tagline: '勿忘国耻，警钟长鸣',
+    desc: '1931 年 9 月 18 日九一八事变爆发，标志着日本侵华战争的开端。这一天警醒国人铭记历史、发愤图强。',
+    gradient: 'from-slate-700 via-stone-700 to-zinc-800',
+    colors: ['#334155', '#44403c', '#3f3f46'],
+  },
+  '09-21': {
+    name: '国际和平日',
+    emoji: '🕊️',
+    tagline: '铭记历史，珍爱和平',
+    desc: '每年 9 月 21 日是国际和平日，呼吁全世界停火止战、和平共处，共同守护来之不易的和平。',
+    gradient: 'from-sky-500 via-blue-500 to-indigo-500',
+    colors: ['#0ea5e9', '#3b82f6', '#6366f1'],
+  },
+  '09-30': {
+    name: '烈士纪念日',
+    emoji: '🕯️',
+    tagline: '缅怀先烈，致敬英雄',
+    desc: '9 月 30 日是烈士纪念日，向为民族独立、人民解放和国家富强英勇献身的烈士致以崇高敬意。',
+    gradient: 'from-slate-700 via-slate-600 to-amber-700',
+    colors: ['#334155', '#475569', '#b45309'],
+  },
+  '10-10': {
+    name: '辛亥革命纪念日',
+    emoji: '📜',
+    tagline: '推翻帝制，开启共和',
+    desc: '1911 年 10 月 10 日武昌起义爆发，辛亥革命推翻了中国延续两千多年的君主专制制度。',
+    gradient: 'from-amber-600 via-orange-600 to-red-600',
+    colors: ['#d97706', '#ea580c', '#dc2626'],
+  },
+  '10-17': {
+    name: '国家扶贫日',
+    emoji: '🌾',
+    tagline: '扶贫济困，共同富裕',
+    desc: '每年 10 月 17 日是国家扶贫日，也是国际消除贫困日，见证中国脱贫攻坚的奋斗历程，倡导关爱困难群体、共享发展成果。',
+    gradient: 'from-amber-600 via-yellow-600 to-emerald-600',
+    colors: ['#d97706', '#ca8a04', '#059669'],
+  },
+  '10-22': {
+    name: '长征胜利纪念日',
+    emoji: '🧭',
+    tagline: '传承长征精神',
+    desc: '1936 年 10 月 22 日，红军三大主力会师，长征胜利结束。长征精神激励着一代又一代人奋勇前行。',
+    gradient: 'from-red-700 via-rose-700 to-amber-600',
+    colors: ['#b91c1c', '#be123c', '#d97706'],
+  },
+  '10-25': [
+    {
+      name: '抗美援朝纪念日',
+      emoji: '🎖️',
+      tagline: '致敬最可爱的人，铭记伟大胜利',
+      desc: '1950 年 10 月 25 日，中国人民志愿军打响入朝作战第一仗，这一天被定为抗美援朝纪念日。',
+      gradient: 'from-red-700 via-red-600 to-amber-500',
+      colors: ['#b91c1c', '#dc2626', '#f59e0b'],
+    },
+    {
+      name: '台湾光复纪念日',
+      emoji: '🇨🇳',
+      tagline: '铭记光复，守护统一',
+      desc: '1945 年 10 月 25 日，中国战区台湾省受降仪式在台北举行，台湾光复；2025 年起 10 月 25 日被设立为台湾光复纪念日。',
+      gradient: 'from-red-700 via-rose-600 to-amber-500',
+      colors: ['#b91c1c', '#e11d48', '#f59e0b'],
+    },
+  ],
+  '11-08': {
+    name: '中国记者节',
+    emoji: '📰',
+    tagline: '记录时代，守望真相',
+    desc: '每年 11 月 8 日是中国记者节，向记录时代、追求真相、服务公众的新闻工作者致敬。',
+    gradient: 'from-sky-600 via-blue-600 to-indigo-500',
+    colors: ['#0284c7', '#2563eb', '#6366f1'],
+  },
+  '11-09': {
+    name: '全国消防日',
+    emoji: '🧯',
+    tagline: '关注消防，生命至上',
+    desc: '每年 11 月 9 日是全国消防日，与 119 火警电话呼应，提醒人们学习消防知识、提高火灾防范与自救能力。',
+    gradient: 'from-orange-600 via-red-600 to-rose-600',
+    colors: ['#ea580c', '#dc2626', '#e11d48'],
+  },
+  '11-12': {
+    name: '孙中山诞辰纪念日',
+    emoji: '📜',
+    tagline: '革命先行，天下为公',
+    desc: '1866 年 11 月 12 日，孙中山先生诞生于广东香山。他领导辛亥革命，推翻君主专制制度，被尊为伟大的民族英雄、中国民主革命的伟大先驱。',
+    gradient: 'from-amber-700 via-red-700 to-stone-700',
+    colors: ['#b45309', '#b91c1c', '#44403c'],
+  },
+  '12-01': {
+    name: '世界艾滋病日',
+    emoji: '🎗️',
+    tagline: '凝聚社会力量，合力共抗艾滋',
+    desc: '每年 12 月 1 日是世界艾滋病日，普及防艾知识，消除歧视与偏见，关爱艾滋病患者。',
+    gradient: 'from-red-600 via-rose-500 to-pink-500',
+    colors: ['#dc2626', '#f43f5e', '#ec4899'],
+  },
+  '12-02': {
+    name: '全国交通安全日',
+    emoji: '🚦',
+    tagline: '文明交通，安全出行',
+    desc: '每年 12 月 2 日是全国交通安全日，与 122 交通事故报警电话呼应，倡导遵守交通规则、安全文明出行。',
+    gradient: 'from-yellow-500 via-amber-500 to-orange-500',
+    colors: ['#eab308', '#f59e0b', '#f97316'],
+  },
+  '12-03': {
+    name: '国际残疾人日',
+    emoji: '♿',
+    tagline: '理解、尊重、关心、帮助',
+    desc: '每年 12 月 3 日是国际残疾人日，呼吁关注残疾人权益，营造平等包容、友爱互助的社会环境。',
+    gradient: 'from-blue-600 via-sky-500 to-cyan-500',
+    colors: ['#2563eb', '#0ea5e9', '#06b6d4'],
+  },
+  '12-04': {
+    name: '国家宪法日',
+    emoji: '⚖️',
+    tagline: '尊崇宪法，弘扬法治',
+    desc: '每年 12 月 4 日是国家宪法日，普及宪法知识、弘扬宪法精神，增强全社会法治观念。',
+    gradient: 'from-red-700 via-red-600 to-amber-600',
+    colors: ['#b91c1c', '#dc2626', '#d97706'],
+  },
+  '12-05': {
+    name: '国际志愿者日',
+    emoji: '🤝',
+    tagline: '奉献、友爱、互助、进步',
+    desc: '每年 12 月 5 日是国际志愿者日，向无私奉献的志愿者致敬，弘扬志愿服务精神。',
+    gradient: 'from-emerald-500 via-teal-500 to-cyan-500',
+    colors: ['#10b981', '#14b8a6', '#06b6d4'],
+  },
+  '12-09': {
+    name: '一二·九运动纪念日',
+    emoji: '🔥',
+    tagline: '铭记历史，青春担当',
+    desc: '1935 年 12 月 9 日，北平学生举行抗日救国示威游行，掀起全国抗日救亡运动新高潮。',
+    gradient: 'from-red-700 via-rose-600 to-amber-500',
+    colors: ['#b91c1c', '#e11d48', '#f59e0b'],
+  },
+  '12-12': {
+    name: '西安事变纪念日',
+    emoji: '📜',
+    tagline: '团结抗日，共赴国难',
+    desc: '1936 年 12 月 12 日西安事变爆发，促成了抗日民族统一战线的形成，成为时局转换的枢纽。',
+    gradient: 'from-stone-600 via-amber-700 to-red-700',
+    colors: ['#57534e', '#b45309', '#b91c1c'],
+  },
+  '12-13': {
+    name: '国家公祭日',
+    emoji: '🕯️',
+    tagline: '铭记历史，珍爱和平',
+    desc: '12 月 13 日是南京大屠杀死难者国家公祭日，悼念遇难同胞，铭记历史、不忘过去、珍爱和平。',
+    gradient: 'from-slate-800 via-slate-700 to-zinc-800',
+    colors: ['#1e293b', '#334155', '#3f3f46'],
+  },
+  '12-20': {
+    name: '澳门回归纪念日',
+    emoji: '🇨🇳',
+    tagline: '濠江正绚丽，莲开更盛放',
+    desc: '1999 年 12 月 20 日，中国政府对澳门恢复行使主权，澳门回归祖国怀抱。',
+    gradient: 'from-emerald-600 via-teal-600 to-green-500',
+    colors: ['#059669', '#0d9488', '#22c55e'],
+  },
+  '12-24': [
+    {
+      name: '长津湖战役胜利纪念日',
+      emoji: '🕯️',
+      tagline: '致敬最可爱的人，铭记伟大胜利',
+      desc: '1950 年 12 月 24 日，长津湖战役胜利结束。这一天也被广泛作为长津湖战役胜利纪念日，向英勇无畏的志愿军将士致敬。',
+      gradient: 'from-slate-700 via-red-800 to-stone-700',
+      colors: ['#334155', '#991b1b', '#57534e'],
+    },
+  ],
+  '12-26': {
+    name: '毛泽东诞辰纪念日',
+    emoji: '🌅',
+    tagline: '缅怀伟人，不忘初心',
+    desc: '1893 年 12 月 26 日，毛泽东诞生于湖南湘潭韶山冲。他是中国共产党、中国人民解放军和中华人民共和国的主要缔造者之一。',
+    gradient: 'from-red-700 via-red-600 to-amber-500',
+    colors: ['#b91c1c', '#dc2626', '#f59e0b'],
+  },
+};
+
 const FALLBACK: Entry = {
   emoji: '📅',
   tagline: '值得纪念的一天',
@@ -343,41 +768,60 @@ const FALLBACK: Entry = {
   colors: ['#60a5fa', '#818cf8', '#a78bfa', '#fde68a'],
 };
 
-/**
- * 解析某天的节日/节气信息。
- * 优先级：农历传统节日 > 公历固定节日 > 二十四节气。
- */
-export function getFestivalInfo(date: Date): FestivalInfo | null {
-  const lunar = Lunar.fromDate(date);
+/** 公历月日键（MM-DD） */
+function solarKeyOf(date: Date): string {
+  return `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
 
-  const lunarFestival = lunar.getFestivals()[0];
-  if (lunarFestival) {
-    const key = lunarFestival.replace(/节$/, (m) => m);
-    const entry =
-      LUNAR[lunarFestival] ?? LUNAR[key] ?? (lunarFestival === '除夕' ? LUNAR['除夕'] : undefined);
-    return { name: lunarFestival, kind: 'lunar', ...(entry ?? FALLBACK) };
+/** 取公历节日 / 纪念日名称：供需要单行文案的场景使用，多个用「·」连接，无则返回 null */
+export function getSolarSpecialName(date: Date): string | null {
+  const names = getFestivalInfos(date)
+    .filter((info) => info.kind === 'solar' || info.kind === 'memorial')
+    .map((info) => info.name);
+  return names.length > 0 ? names.join(' · ') : null;
+}
+
+/**
+ * 解析某天的全部节日/节气信息。
+ * 顺序：农历传统节日 > 公历节日 > 公历纪念日 > 二十四节气；同一天多个节日全部返回。
+ */
+export function getFestivalInfos(date: Date): FestivalInfo[] {
+  const lunar = Lunar.fromDate(date);
+  const infos: FestivalInfo[] = [];
+  const seen = new Set<string>();
+  const pushUnique = (info: FestivalInfo) => {
+    if (seen.has(info.name)) return;
+    seen.add(info.name);
+    infos.push(info);
+  };
+
+  for (const lunarFestival of lunar.getFestivals()) {
+    const entry = LUNAR[lunarFestival] ?? FALLBACK;
+    pushUnique({ name: lunarFestival, kind: 'lunar', ...entry });
   }
 
-  const solarKey = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const solarKey = solarKeyOf(date);
   const solarEntry = SOLAR[solarKey];
   if (solarEntry) {
-    const names: Record<string, string> = {
-      '01-01': '元旦',
-      '02-14': '情人节',
-      '05-01': '劳动节',
-      '06-01': '儿童节',
-      '09-10': '教师节',
-      '10-01': '国庆节',
-      '12-24': '平安夜',
-      '12-25': '圣诞节',
-    };
-    return { name: names[solarKey], kind: 'solar', ...solarEntry };
+    pushUnique({ name: SOLAR_NAMES[solarKey] ?? solarKey, kind: 'solar', ...solarEntry });
   }
 
+  const memorials = MEMORIAL[solarKey];
+  for (const memorial of memorials ? (Array.isArray(memorials) ? memorials : [memorials]) : []) {
+    const { name, ...entry } = memorial;
+    pushUnique({ name, kind: 'memorial', ...entry });
+  }
+
+  // 节气与节日同日时也一并展示；清明节本身已涵盖清明节气，不重复列出
   const jieQi = lunar.getJieQi();
-  if (jieQi) {
-    return { name: jieQi, kind: 'jieqi', ...(JIEQI[jieQi] ?? FALLBACK) };
+  if (jieQi && !infos.some((info) => info.name.replace(/节$/, '') === jieQi)) {
+    pushUnique({ name: jieQi, kind: 'jieqi', ...(JIEQI[jieQi] ?? FALLBACK) });
   }
 
-  return null;
+  return infos;
+}
+
+/** 兼容旧调用：只取优先级最高的一个节日/节气 */
+export function getFestivalInfo(date: Date): FestivalInfo | null {
+  return getFestivalInfos(date)[0] ?? null;
 }

@@ -15,6 +15,7 @@ import {
   type HolidayMap,
 } from '../lib/holiday';
 import { useI18n } from '../stores/languageStore';
+import { getFestivalInfos, type FestivalInfo } from '../lib/festival';
 
 interface DayInfo {
   date: Date;
@@ -23,9 +24,8 @@ interface DayInfo {
   lunarDay: string;
   lunarMonth: string; // "正""二"…
   lunarFull: string; // "正月""二月"…（新增）
-  festivals: string[];
-  /** 二十四节气（当天才非空），显示在节日行，农历日期仍单独成行 */
-  jieQi?: string;
+  /** 当天全部节日/节气（农历节日、公历节日、纪念日、节气），同日多个全部保留 */
+  festivalInfos: FestivalInfo[];
   /** 数九首日标记（一九、二九…），仅每个九的第一天有值 */
   shuJiu?: string;
   /** 三伏首日标记（初伏、中伏、末伏），仅每伏第一天有值 */
@@ -164,8 +164,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         lunarDay: lunar.getDayInChinese(),
         lunarMonth: lm,
         lunarFull: lm + '月',
-        festivals: lunar.getFestivals(),
-        jieQi: lunar.getJieQi(),
+        festivalInfos: getFestivalInfos(d),
         ...seasonMark(lunar),
       });
     }
@@ -184,8 +183,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         lunarDay: lunar.getDayInChinese(),
         lunarMonth: lm,
         lunarFull: lm + '月',
-        festivals: lunar.getFestivals(),
-        jieQi: lunar.getJieQi(),
+        festivalInfos: getFestivalInfos(dateObj),
         ...seasonMark(lunar),
       });
     }
@@ -200,8 +198,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
         lunarDay: lunar.getDayInChinese(),
         lunarMonth: lm,
         lunarFull: lm + '月',
-        festivals: lunar.getFestivals(),
-        jieQi: lunar.getJieQi(),
+        festivalInfos: getFestivalInfos(dateObj),
         ...seasonMark(lunar),
       });
     }
@@ -271,7 +268,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
   };
 
   const renderDay = (day: DayInfo, idx: number) => {
-    const { date, dateStr, isCurrent, lunarDay, lunarFull, festivals, jieQi, shuJiu, fu } = day;
+    const { date, dateStr, isCurrent, lunarDay, lunarFull, festivalInfos, shuJiu, fu } = day;
     const dow = date.getDay();
     const isToday = date.toDateString() === today.toDateString();
     const holidayName = dateStr ? getHolidayName(holidays, dateStr) : '';
@@ -286,15 +283,29 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
     const pendingTodo = marks ? marks.todo - marks.done : 0;
     const isSelected = !!dateStr && dateStr === selectedDateStr;
 
-    // 特殊日文案：法定假日名 > 农历节日 > 节气 > 数九/三伏首日
-    // 与农历日期分成两行，节日不再挤掉「正月 初一」
-    const specialText =
-      holidayName || (festivals.length > 0 ? festivals[0] : '') || jieQi || shuJiu || fu || '';
+    // 特殊日文案：法定假日名 + 当天全部节日/节气，去重后全部展示；无节日时才回退数九/三伏首日
+    const holidayLabels = holidayName
+      ? holidayName
+          .split(/[、,，/]/)
+          .map((name) => name.trim())
+          .filter(Boolean)
+      : [];
+    const normalizeName = (name: string) => name.replace(/^国际/, '').replace(/节$/, '');
+    const holidayKeys = new Set(holidayLabels.map(normalizeName));
+    const specialLabels = [
+      ...holidayLabels,
+      ...festivalInfos
+        .map((info) => info.name)
+        .filter((name) => !holidayKeys.has(normalizeName(name))),
+    ];
+    const specialText = specialLabels.join(' · ');
+    const seasonText = shuJiu || fu || '';
+    const specialDisplay = specialText || seasonText;
     const lunarText = `${lunarFull}${lunarDay}`;
-    // 节日/节气用红色强调（参考 Calendr 的「大雪 / 冬至」标记）
-    const isSubEmphasis = !!holidayName || festivals.length > 0 || !!jieQi;
+    // 节日/节气/纪念日用红色强调（参考 Calendr 的「大雪 / 冬至」标记）
+    const isSubEmphasis = specialLabels.length > 0;
     // 数九/三伏首日单独着色：数九用冷色、三伏用暖色
-    const isSeasonMark = !isSubEmphasis && (!!shuJiu || !!fu);
+    const isSeasonMark = !isSubEmphasis && !!seasonText;
 
     return (
       <div
@@ -364,12 +375,16 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
           <div
             style={isCurrent ? undefined : { visibility: 'hidden' }}
             className="calendar-day__sub flex max-w-full flex-col items-center gap-[1px] text-caption leading-[11px]"
-            title={isCurrent ? [specialText, lunarText].filter(Boolean).join(' · ') : undefined}
+            title={
+              isCurrent
+                ? [specialText, seasonText, lunarText].filter(Boolean).join(' · ')
+                : undefined
+            }
           >
             <span
               className={[
-                'max-w-full truncate text-center',
-                specialText ? '' : 'invisible',
+                'max-w-full break-words text-center leading-[12px]',
+                specialDisplay ? '' : 'invisible',
                 isSelected
                   ? 'text-white/90'
                   : isToday
@@ -385,7 +400,7 @@ const ChineseLunarCalendar: React.FC<ChineseLunarCalendarProps> = ({
                 .filter(Boolean)
                 .join(' ')}
             >
-              {specialText || t('cal.specialFallback')}
+              {specialDisplay || t('cal.specialFallback')}
             </span>
             <span
               className={[

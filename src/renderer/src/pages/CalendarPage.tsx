@@ -16,7 +16,7 @@ import { SegmentedControlFill } from '../components/SegmentedControl';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { FestivalBanner } from '../components/FestivalBanner';
 import { SolarTermPanel } from '../components/SolarTermPanel';
-import { getFestivalInfo } from '../lib/festival';
+import { getFestivalInfos } from '../lib/festival';
 import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import { useI18n } from '../stores/languageStore';
 import { EmptyState } from '../components/common/EmptyState';
@@ -337,10 +337,26 @@ const CalendarPage: React.FC = () => {
 
   const weekDay = selectedDate ? format(selectedDate.date, 'EEE', { locale }) : '';
 
-  // 选中日期的节日 / 节气介绍（含宣传图与庆祝粒子）
-  const festivalInfo = useMemo(
-    () => (selectedDate ? getFestivalInfo(selectedDate.date) : null),
+  // 选中日期的全部节日 / 节气（同日多个全部展示，含宣传图与庆祝粒子）
+  const festivalInfos = useMemo(
+    () => (selectedDate ? getFestivalInfos(selectedDate.date) : []),
     [selectedDate],
+  );
+  const selectedIsHoliday = selectedDate ? isHolidayDate(holidays, selectedDate.dateStr) : false;
+  const selectedIsWorkday = selectedDate ? isWorkdaySwap(holidays, selectedDate.dateStr) : false;
+  // 状态行：法定假日/调休状态与节日同义时去重（如 劳动节 / 国际劳动节、中秋节 / 中秋节）
+  const normalizeSpecialName = (name: string) => name.replace(/^国际/, '').replace(/节$/, '');
+  const statusNames = new Set(
+    selectedDate && (selectedIsHoliday || selectedIsWorkday)
+      ? (holidays[selectedDate.dateStr]?.name ?? '')
+          .split(/[、,，/]/)
+          .map((name) => name.trim())
+          .filter(Boolean)
+          .map(normalizeSpecialName)
+      : [],
+  );
+  const visibleFestivalInfos = festivalInfos.filter(
+    (info) => !statusNames.has(normalizeSpecialName(info.name)),
   );
 
   return (
@@ -425,7 +441,7 @@ const CalendarPage: React.FC = () => {
             {/* 选中日期区 */}
             <div className="shrink-0 p-4 border-b border-[var(--color-border)]">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="shrink-0">
                   <h3 className="flex items-center gap-1.5 text-caption font-semibold text-[var(--color-blue-500)] tracking-wide mb-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-blue-500)]" />
                     {t('cal.current')}
@@ -434,43 +450,57 @@ const CalendarPage: React.FC = () => {
                     {selectedDate ? `${selectedDate.dateStr} ${weekDay}` : '\u00A0'}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-body text-text-secondary dark:text-text-tertiary">
+                <div className="min-w-0 text-right">
+                  <div className="flex flex-col items-end gap-0.5 text-body text-text-secondary dark:text-text-tertiary">
                     {selectedDate ? (
-                      isHolidayDate(holidays, selectedDate.dateStr) ? (
-                        <span className="text-red-500 dark:text-red-400">
-                          🏖️{' '}
-                          {getHolidayName(holidays, selectedDate.dateStr) ||
-                            t('cal.statutoryHoliday')}
-                        </span>
-                      ) : isWorkdaySwap(holidays, selectedDate.dateStr) ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">
-                          💼{' '}
-                          {t('cal.makeupWorkday', {
-                            name: holidays[selectedDate.dateStr]?.name ?? '',
-                          })}
-                        </span>
-                      ) : festivalInfo ? (
-                        <span
-                          className={
-                            festivalInfo.kind === 'jieqi'
-                              ? 'text-amber-600 dark:text-amber-400'
-                              : 'text-red-500 dark:text-red-400'
-                          }
-                        >
-                          {festivalInfo.kind === 'jieqi' ? '🍃 ' : '🎉 '}
-                          {festivalInfo.kind === 'jieqi'
-                            ? t('cal.solarTerm')
-                            : t('cal.festival')} ·{' '}
-                          {festivalInfo.name}
-                        </span>
-                      ) : (
-                        <>{`📅 ${t('cal.ordinaryDay')}`}</>
-                      )
+                      <>
+                        {selectedIsHoliday && (
+                          <span className="text-red-500 dark:text-red-400">
+                            🏖️{' '}
+                            {getHolidayName(holidays, selectedDate.dateStr) ||
+                              t('cal.statutoryHoliday')}
+                          </span>
+                        )}
+                        {selectedIsWorkday && (
+                          <span className="text-emerald-600 dark:text-emerald-400">
+                            💼{' '}
+                            {t('cal.makeupWorkday', {
+                              name: holidays[selectedDate.dateStr]?.name ?? '',
+                            })}
+                          </span>
+                        )}
+                        {visibleFestivalInfos.map((info, idx) => (
+                          <span
+                            key={`${info.kind}-${info.name}-${idx}`}
+                            className={
+                              info.kind === 'jieqi'
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-red-500 dark:text-red-400'
+                            }
+                          >
+                            {info.kind === 'jieqi'
+                              ? '🍃 '
+                              : info.kind === 'memorial'
+                                ? `${info.emoji} `
+                                : '🎉 '}
+                            {info.kind === 'jieqi'
+                              ? t('cal.solarTerm')
+                              : info.kind === 'memorial'
+                                ? t('cal.memorialDay')
+                                : t('cal.festival')}{' '}
+                            · {info.name}
+                          </span>
+                        ))}
+                        {!selectedIsHoliday &&
+                          !selectedIsWorkday &&
+                          visibleFestivalInfos.length === 0 && (
+                            <span>{`📅 ${t('cal.ordinaryDay')}`}</span>
+                          )}
+                      </>
                     ) : (
                       ''
                     )}
-                  </p>
+                  </div>
                   {holidaySourceKey && (
                     <p className="text-caption text-text-tertiary mt-0.5">
                       {t('cal.dataSource', { source: t(holidaySourceKey) })}
@@ -494,14 +524,15 @@ const CalendarPage: React.FC = () => {
                 </span>
               </div>
 
-              {/* 节日 / 节气介绍：渐变宣传图 + 庆祝粒子 */}
-              {festivalInfo && selectedDate && (
-                <FestivalBanner
-                  key={selectedDate.dateStr}
-                  info={festivalInfo}
-                  seed={selectedDate.dateStr}
-                />
-              )}
+              {/* 节日 / 节气介绍：渐变宣传图 + 庆祝粒子；当天多个节日逐张展示 */}
+              {selectedDate &&
+                festivalInfos.map((info, idx) => (
+                  <FestivalBanner
+                    key={`${selectedDate.dateStr}-${info.kind}-${idx}`}
+                    info={info}
+                    seed={`${selectedDate.dateStr}-${info.name}`}
+                  />
+                ))}
 
               {/* 节气物候：当前节气三候解释、距下一节气天数与数九/三伏进度 */}
               {selectedDate && <SolarTermPanel date={selectedDate.date} />}

@@ -30,7 +30,9 @@ function createRandom(seed: string) {
  * 粒子只用 CSS 动画，切换日期由父级 key 重新挂载触发。
  */
 export function FestivalBanner({ info, seed }: FestivalBannerProps) {
+  // 纪念日（含与节日同日的纪念日，如平安夜与长津湖战役胜利纪念日）以铭记致敬为主，不播放庆祝粒子
   const pieces = useMemo(() => {
+    if (info.kind === 'memorial') return [];
     const rand = createRandom(seed + info.name);
     return Array.from({ length: CONFETTI_COUNT }, (_, i) => ({
       id: i,
@@ -42,7 +44,7 @@ export function FestivalBanner({ info, seed }: FestivalBannerProps) {
       size: rand() > 0.5 ? 6 : 4,
       color: info.colors[Math.floor(rand() * info.colors.length)],
     }));
-  }, [seed, info.name, info.colors]);
+  }, [seed, info.name, info.colors, info.kind]);
 
   return (
     <div

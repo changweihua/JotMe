@@ -4,7 +4,7 @@ import type { SVGProps } from 'react';
  * JotMe 品牌多色图标集（单一数据源）
  * ============================================================================
  * 设计语言与主程序图标（resources/icon.svg）同源：
- *   - 亮蓝紫主体  #3E49B5 / #5B63D8（与主图标 #5B8DF7 → #6B63F0 同源，加深一档保证浅底可读）
+ *   - 亮蓝紫主体  #4F6BF0 / #7D53F5（与主图标 #59A2FF → #7D53F5 同源，加深一档保证浅底可读）
  *   - 冷蓝灰结构  #8C96B8 / #D5DBEE
  *   - 青色点缀    #22D3EE / #A5F3FC
  *   - 玫红点缀    #FF4D6D / #FFB3C7
@@ -34,44 +34,35 @@ function BrandSvg({ children, className, ...props }: BrandIconProps) {
   );
 }
 
-/** 应用 Logo：多色显示器 + 脉搏波形（与主图标一致，供程序内品牌位复用） */
+/** 应用 Logo：与主程序图标同源的亮蓝紫圆角底 + 白色隶书「记」单字 + 青红短脉搏下划线 */
 export function BrandLogo(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
       <defs>
-        <linearGradient id="wp-logo-screen" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5B63D8" />
-          <stop offset="1" stopColor="#3E49B5" />
-        </linearGradient>
-        <linearGradient id="wp-logo-pulse" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#22D3EE" />
-          <stop offset="0.5" stopColor="#22D3EE" />
-          <stop offset="0.5" stopColor="#FF4D6D" />
-          <stop offset="1" stopColor="#FF4D6D" />
+        <linearGradient id="wp-logo-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#59A2FF" />
+          <stop offset="1" stopColor="#7D53F5" />
         </linearGradient>
       </defs>
-      <rect x="10.5" y="17" width="3" height="3.2" rx="0.5" fill="#A8B1CD" />
-      <rect x="7.8" y="20" width="8.4" height="1.6" rx="0.8" fill="#A8B1CD" />
-      <rect x="2.4" y="3" width="19.6" height="14" rx="2.6" fill="#8C96B8" />
-      <rect x="2" y="2.4" width="19.6" height="14" rx="2.6" fill="#D5DBEE" />
-      <rect x="3.4" y="3.8" width="16.8" height="11" rx="1.6" fill="url(#wp-logo-screen)" />
-      <circle cx="7.8" cy="6.9" r="0.85" fill="#22D3EE" />
-      <circle cx="10.4" cy="6.9" r="0.85" fill="#A5F3FC" />
-      <circle cx="13" cy="6.9" r="0.85" fill="#FFB3C7" />
-      <circle cx="15.6" cy="6.9" r="0.85" fill="#FF4D6D" />
+      <rect x="1.5" y="1.5" width="21" height="21" rx="4.4" fill="url(#wp-logo-bg)" />
+      <g transform="translate(2.73,17.55) scale(0.0175)">
+        <path
+          d="M756-633Q770-638 780-642Q790-646 794-647Q795-647 786-546Q784-512 782-495Q775-423 770.50-382Q766-341 764-340Q762-337 732-336Q702-335 640-335L520-335L519-317Q519-274 524-234Q525-215 527.50-203Q530-191 533.50-186Q537-181 549-171Q568-155 581-148Q602-138 651.50-130Q701-122 762-120L814-119L833-126Q853-133 863-140Q879-150 902-166Q925-182 942-195L954-204L954-195Q957-168 933-109.50Q909-51 884-23Q874-13 863-8Q852-3 836-3Q818-3 792-8.50Q766-14 718-26L615-53Q554-69 526.50-80Q499-91 483-107Q465-125 458-150.50Q451-176 447-232Q445-276 436-346Q429-417 430-417Q442-416 455-413Q469-410 481.50-409Q494-408 517-408L580-408L634-410Q685-412 686-412Q688-413 690-415Q692-417 693-420Q695-431 698.50-453.50Q702-476 704-501L705-519L662-518Q634-515 573-515Q566-514 552-514L508-513Q493-513 488.50-514Q484-515 483-518Q481-523 474.50-558Q468-593 466-606L477-604Q488-600 510.50-597.50Q533-595 558-595Q617-595 659.50-603.50Q702-612 756-633M322-640Q344-646 344-642Q344-638 320-578Q296-518 291-510Q284-500 280-500Q276-500 261-512Q256-515 215-548Q204-559 192-568Q185-573 176-582Q155-598 166-598Q168-598 200-606Q234-616 279-628Q294-633 322-640M273-455Q336-465 336-461L333-449Q328-430 312.50-341Q297-252 292-207Q291-195 291-189Q291-183 293-182Q296-178 307-181Q318-184 362-202L404-218Q405-215 378-177Q361-151 352.50-140.50Q344-130 329-118Q293-86 262-63Q231-40 226-40Q219-40 200-68Q181-96 168-126Q166-130 162.50-140Q159-150 158.50-153.50Q158-157 159-158Q160-160 185-162Q204-164 209-165.50Q214-167 215-173Q215-181 237-329Q244-371 244-382Q244-386 239-386.50Q234-387 222-386Q158-381 144-375Q137-370 134-370L128-387Q118-414 113-423Q105-442 105-446Q105-447 168-449Q228-450 273-455"
+          fill="#FFFFFF"
+        />
+      </g>
       <path
-        d="M4.8 10.4 H8 L9.2 8.7 L10.5 12.2 L12 7.6 L13.4 11 L14.6 9.8 L19 9.8"
+        d="M6.8 20.2 H9.3 L10.3 19.2 L11.3 21.2 L12.3 19.2"
         fill="none"
         stroke="#22D3EE"
-        strokeWidth="1.6"
+        strokeWidth="1.15"
         strokeLinecap="round"
         strokeLinejoin="round"
-        opacity="0.25"
       />
       <path
-        d="M4.8 10.4 H8 L9.2 8.7 L10.5 12.2 L12 7.6 L13.4 11 L14.6 9.8 L19 9.8"
+        d="M12.3 19.2 L13.3 20.2 H17.2"
         fill="none"
-        stroke="url(#wp-logo-pulse)"
+        stroke="#FF4D6D"
         strokeWidth="1.15"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -80,11 +71,42 @@ export function BrandLogo(props: BrandIconProps) {
   );
 }
 
+/** 图片工具：叠放的照片（山景与太阳） */
+export function BrandImage(props: BrandIconProps) {
+  return (
+    <BrandSvg {...props}>
+      <rect x="5.4" y="2.6" width="15" height="13" rx="2.4" fill="#8C96B8" />
+      <rect x="3" y="5" width="16.4" height="14.4" rx="2.6" fill="#4F6BF0" />
+      <circle cx="15.2" cy="9.6" r="2" fill="#FF4D6D" />
+      <path d="M4.8 17.2l4.1-4.6 3.1 3.1 2.3-2.4 3.2 3.9z" fill="#22D3EE" />
+      <path d="M8.9 12.6l3.1 3.1 2.3-2.4 1.1 1.3-3.4-2z" fill="#A5F3FC" opacity="0.7" />
+    </BrandSvg>
+  );
+}
+
+/** 画布：错落叠放的便签与连接点 */
+export function BrandCanvas(props: BrandIconProps) {
+  return (
+    <BrandSvg {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="3" fill="#4F6BF0" />
+      <path
+        d="M6.5 8.5h5M6.5 12h3.5M6.5 15.5h4"
+        stroke="#D5DBEE"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <rect x="12.4" y="7" width="6.6" height="4.4" rx="1.2" fill="#22D3EE" />
+      <rect x="11.4" y="13.2" width="7.6" height="4.4" rx="1.2" fill="#FF4D6D" />
+      <circle cx="12.4" cy="9.2" r="0.9" fill="#4F6BF0" />
+    </BrandSvg>
+  );
+}
+
 /** 工作日志：带勾选的清单板 */
 export function BrandWorklog(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="4.5" y="3.5" width="15" height="17" rx="2.6" fill="#3E49B5" />
+      <rect x="4.5" y="3.5" width="15" height="17" rx="2.6" fill="#4F6BF0" />
       <rect x="3.2" y="2.2" width="5.6" height="2.8" rx="1.2" fill="#8C96B8" />
       <rect x="11.8" y="2.2" width="5.6" height="2.8" rx="1.2" fill="#8C96B8" />
       <circle cx="8.4" cy="9.2" r="1.5" fill="#22D3EE" />
@@ -109,9 +131,9 @@ export function BrandWorklog(props: BrandIconProps) {
 export function BrandKanban(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="3" y="4" width="5" height="16" rx="1.6" fill="#5B63D8" />
-      <rect x="9.5" y="4" width="5" height="16" rx="1.6" fill="#5B63D8" />
-      <rect x="16" y="4" width="5" height="16" rx="1.6" fill="#5B63D8" />
+      <rect x="3" y="4" width="5" height="16" rx="1.6" fill="#7D53F5" />
+      <rect x="9.5" y="4" width="5" height="16" rx="1.6" fill="#7D53F5" />
+      <rect x="16" y="4" width="5" height="16" rx="1.6" fill="#7D53F5" />
       <rect x="4.2" y="5.6" width="2.6" height="4.2" rx="0.9" fill="#22D3EE" />
       <rect x="10.7" y="5.6" width="2.6" height="5.8" rx="0.9" fill="#A5F3FC" />
       <rect x="17.2" y="5.6" width="2.6" height="3.4" rx="0.9" fill="#FF4D6D" />
@@ -124,15 +146,15 @@ export function BrandKanban(props: BrandIconProps) {
 export function BrandCalendar(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="3.2" y="5" width="17.6" height="15.4" rx="2.6" fill="#3E49B5" />
-      <path d="M3.2 9.6h17.6" stroke="#5B63D8" strokeWidth="1" />
+      <rect x="3.2" y="5" width="17.6" height="15.4" rx="2.6" fill="#4F6BF0" />
+      <path d="M3.2 9.6h17.6" stroke="#7D53F5" strokeWidth="1" />
       <rect x="3.2" y="4" width="17.6" height="4" rx="2.2" fill="#8C96B8" />
       <rect x="7" y="2.6" width="1.8" height="3.4" rx="0.9" fill="#D5DBEE" />
       <rect x="15.2" y="2.6" width="1.8" height="3.4" rx="0.9" fill="#D5DBEE" />
       <circle cx="8.4" cy="14" r="1.7" fill="#22D3EE" />
       <circle cx="12" cy="14" r="1.7" fill="#A8B1CD" />
       <circle cx="15.6" cy="14" r="1.7" fill="#FF4D6D" />
-      <rect x="6.2" y="17.2" width="11.6" height="1.3" rx="0.65" fill="#5B63D8" />
+      <rect x="6.2" y="17.2" width="11.6" height="1.3" rx="0.65" fill="#7D53F5" />
     </BrandSvg>
   );
 }
@@ -155,7 +177,7 @@ export function BrandReport(props: BrandIconProps) {
     <BrandSvg {...props}>
       <path
         d="M6 2.8h8l4.2 4.2V20a1.4 1.4 0 0 1-1.4 1.4H6A1.4 1.4 0 0 1 4.6 20V4.2A1.4 1.4 0 0 1 6 2.8z"
-        fill="#3E49B5"
+        fill="#4F6BF0"
       />
       <path d="M14 2.8v4.2h4.2" fill="#8C96B8" />
       <path
@@ -176,7 +198,7 @@ export function BrandReport(props: BrandIconProps) {
 export function BrandReports(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="3" y="5" width="18" height="15.4" rx="2.6" fill="#3E49B5" />
+      <rect x="3" y="5" width="18" height="15.4" rx="2.6" fill="#4F6BF0" />
       <rect x="3" y="4" width="18" height="4" rx="2.2" fill="#8C96B8" />
       <rect x="7" y="2.6" width="1.8" height="3.4" rx="0.9" fill="#D5DBEE" />
       <rect x="15.2" y="2.6" width="1.8" height="3.4" rx="0.9" fill="#D5DBEE" />
@@ -197,7 +219,7 @@ export function BrandReports(props: BrandIconProps) {
 export function BrandRss(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="3" y="3" width="18" height="18" rx="4.4" fill="#3E49B5" />
+      <rect x="3" y="3" width="18" height="18" rx="4.4" fill="#4F6BF0" />
       <circle cx="7.6" cy="16.4" r="1.7" fill="#22D3EE" />
       <path
         d="M6.2 10.2a7.6 7.6 0 0 1 7.6 7.6"
@@ -224,7 +246,7 @@ export function BrandOcr(props: BrandIconProps) {
       <path
         d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"
         fill="none"
-        stroke="#3E49B5"
+        stroke="#4F6BF0"
         strokeWidth="2"
         strokeLinecap="round"
       />
@@ -247,7 +269,7 @@ export function BrandPp(props: BrandIconProps) {
     <BrandSvg {...props}>
       <path
         d="M6 2.8h7.6L17.8 7v12.2a1.4 1.4 0 0 1-1.4 1.4H6A1.4 1.4 0 0 1 4.6 19V4.2A1.4 1.4 0 0 1 6 2.8z"
-        fill="#3E49B5"
+        fill="#4F6BF0"
       />
       <path d="M13.6 2.8V7H17.8" fill="#8C96B8" />
       <path d="M4.6 10.2h12.8" stroke="#FF4D6D" strokeWidth="1.2" opacity="0.9" />
@@ -261,7 +283,7 @@ export function BrandPp(props: BrandIconProps) {
 export function BrandXray(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="3" y="3" width="18" height="18" rx="4.6" fill="#3E49B5" />
+      <rect x="3" y="3" width="18" height="18" rx="4.6" fill="#4F6BF0" />
       <path d="M13.4 5.2L7.6 13h4l-1.2 5.8L16.6 10h-4.2z" fill="#22D3EE" />
       <path
         d="M13.4 5.2L7.6 13h4l-1.2 5.8L16.6 10h-4.2z"
@@ -282,7 +304,7 @@ export function BrandOnnx(props: BrandIconProps) {
         <path d="M7 6.5L15.5 5M7 6.5L15.5 12M7 6.5L15.5 19M7 12L15.5 5M7 12L15.5 12M7 12L15.5 19M7 17.5L15.5 12M7 17.5L15.5 19" />
       </g>
       <circle cx="7" cy="6.5" r="2.1" fill="#22D3EE" />
-      <circle cx="7" cy="12" r="2.1" fill="#3E49B5" />
+      <circle cx="7" cy="12" r="2.1" fill="#4F6BF0" />
       <circle cx="7" cy="17.5" r="2.1" fill="#22D3EE" />
       <circle cx="15.5" cy="5" r="2.1" fill="#FF4D6D" />
       <circle cx="15.5" cy="12" r="2.1" fill="#A5F3FC" />
@@ -295,7 +317,7 @@ export function BrandOnnx(props: BrandIconProps) {
 export function BrandRobot(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="4.5" y="7" width="15" height="12.4" rx="3" fill="#3E49B5" />
+      <rect x="4.5" y="7" width="15" height="12.4" rx="3" fill="#4F6BF0" />
       <path d="M12 3v4" stroke="#8C96B8" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="12" cy="2.8" r="1.5" fill="#FF4D6D" />
       <rect x="7.4" y="11" width="3" height="3" rx="1.2" fill="#22D3EE" />
@@ -313,7 +335,7 @@ export function BrandChat(props: BrandIconProps) {
     <BrandSvg {...props}>
       <path
         d="M3.6 6.4a2.6 2.6 0 0 1 2.6-2.6h9.2a2.6 2.6 0 0 1 2.6 2.6v6.6a2.6 2.6 0 0 1-2.6 2.6H9.4l-4.2 3.2v-3.4a2.6 2.6 0 0 1-1.6-2.4z"
-        fill="#3E49B5"
+        fill="#4F6BF0"
       />
       <circle cx="7.6" cy="9.6" r="1.1" fill="#22D3EE" />
       <circle cx="11" cy="9.6" r="1.1" fill="#D5DBEE" />
@@ -328,9 +350,9 @@ export function BrandAiStats(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
       <rect x="3" y="19.4" width="18" height="1.8" rx="0.9" fill="#A8B1CD" />
-      <rect x="4.8" y="14" width="3.2" height="5" rx="1.1" fill="#5B63D8" />
-      <rect x="10.4" y="10.4" width="3.2" height="8.6" rx="1.1" fill="#5B63D8" />
-      <rect x="16" y="7.4" width="3.2" height="11.6" rx="1.1" fill="#5B63D8" />
+      <rect x="4.8" y="14" width="3.2" height="5" rx="1.1" fill="#7D53F5" />
+      <rect x="10.4" y="10.4" width="3.2" height="8.6" rx="1.1" fill="#7D53F5" />
+      <rect x="16" y="7.4" width="3.2" height="11.6" rx="1.1" fill="#7D53F5" />
       <path
         d="M6.4 13.2L11.8 9.4 17.6 5.6"
         fill="none"
@@ -375,7 +397,7 @@ export function BrandGlass(props: BrandIconProps) {
 export function BrandDotnet(props: BrandIconProps) {
   return (
     <BrandSvg {...props}>
-      <rect x="2.8" y="3" width="18.4" height="18" rx="4.4" fill="#5B63D8" />
+      <rect x="2.8" y="3" width="18.4" height="18" rx="4.4" fill="#7D53F5" />
       <path
         d="M7 17V7l5.2 7.2V7M17 17V7"
         fill="none"
@@ -397,7 +419,7 @@ export function BrandPaddle(props: BrandIconProps) {
         d="M5.4 8.2a3.8 3.8 0 0 1 3.7-3.1h2.2v2.6H9.1a1.2 1.2 0 0 0 0 2.4h2.2v2.6H9.1a3.8 3.8 0 0 1-3.7-4.5z"
         fill="#22D3EE"
       />
-      <path d="M12.4 5.1h4.9a3.4 3.4 0 0 1 0 6.8h-2.4v4.4h-2.5z" fill="#3E49B5" />
+      <path d="M12.4 5.1h4.9a3.4 3.4 0 0 1 0 6.8h-2.4v4.4h-2.5z" fill="#4F6BF0" />
       <path d="M14.9 7.5h2.2a1 1 0 0 1 0 2h-2.2z" fill="#A5F3FC" />
       <circle cx="18.6" cy="7.6" r="1" fill="#FF4D6D" />
     </BrandSvg>
@@ -411,11 +433,11 @@ export function BrandScreenshot(props: BrandIconProps) {
       <path
         d="M5 8.4V6.2A2.2 2.2 0 0 1 7.2 4h2.2M14.6 4h2.2A2.2 2.2 0 0 1 19 6.2v2.2M19 14.6v2.2a2.2 2.2 0 0 1-2.2 2.2h-2.2M9.4 20H7.2A2.2 2.2 0 0 1 5 17.8v-2.2"
         fill="none"
-        stroke="#3E49B5"
+        stroke="#4F6BF0"
         strokeWidth="1.9"
         strokeLinecap="round"
       />
-      <circle cx="12" cy="11.6" r="3.3" fill="#3E49B5" />
+      <circle cx="12" cy="11.6" r="3.3" fill="#4F6BF0" />
       <circle cx="12" cy="11.6" r="1.75" fill="#22D3EE" />
       <path d="M16.4 16.2l3.3-3.3 1.5 1.5-3.3 3.3-2.2.7z" fill="#FF4D6D" />
       <path d="M16.4 16.2l1.3 1.3" stroke="#FFB3C7" strokeWidth="0.9" strokeLinecap="round" />
@@ -429,7 +451,7 @@ export function BrandSettings(props: BrandIconProps) {
     <BrandSvg {...props}>
       <path
         d="M10.4 2.8h3.2l.5 2.3 1.9.8 2.1-1.1 2.2 2.2-1.1 2.1.8 1.9 2.3.5v3.2l-2.3.5-.8 1.9 1.1 2.1-2.2 2.2-2.1-1.1-1.9.8-.5 2.3h-3.2l-.5-2.3-1.9-.8-2.1 1.1-2.2-2.2 1.1-2.1-.8-1.9-2.3-.5v-3.2l2.3-.5.8-1.9-1.1-2.1 2.2-2.2 2.1 1.1 1.9-.8z"
-        fill="#3E49B5"
+        fill="#4F6BF0"
       />
       <circle cx="12" cy="12" r="3.2" fill="#A8B1CD" />
       <circle cx="12" cy="12" r="1.9" fill="#22D3EE" />

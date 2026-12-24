@@ -59,17 +59,17 @@ export interface WidgetIconMeta {
 const BRAND_TILE_TINT = '#8C96B8';
 
 /**
- * 系统状态项 tint：收敛到主图标品牌色系（亮蓝紫 #3E49B5/#5B63D8、青 #22D3EE、蓝灰 #8C96B8），
+ * 系统状态项 tint：收敛到主图标品牌色系（亮蓝紫 #4F6BF0/#7D53F5、青 #22D3EE、蓝灰 #8C96B8），
  * 仅电池/亮度保留少量语义色（绿/琥珀）以便一眼识别。均为深色变体，保证浅底线性图标对比度。
  */
 export const WIDGET_ICON_META: Record<string, WidgetIconMeta> = {
   // ── 系统状态（Touch Bar 底栏常驻 / 设置页列表）：单色 lucide，保留动态状态表达 ──
   clock: { icon: Clock, tint: '#8C96B8', shortLabelKey: 'tb.shortClock' },
   wifi: { icon: Wifi, tint: '#0891B2', shortLabelKey: 'tb.shortWifi' },
-  bluetooth: { icon: Bluetooth, tint: '#5B63D8', shortLabelKey: 'tb.shortBluetooth' },
+  bluetooth: { icon: Bluetooth, tint: '#7D53F5', shortLabelKey: 'tb.shortBluetooth' },
   battery: { icon: Battery, tint: '#0F766E', shortLabelKey: 'tb.shortBattery' },
-  cpu: { icon: Cpu, tint: '#3E49B5', shortLabelKey: 'tb.shortCpu' },
-  memory: { icon: MemoryStick, tint: '#5B63D8', shortLabelKey: 'tb.shortMemory' },
+  cpu: { icon: Cpu, tint: '#4F6BF0', shortLabelKey: 'tb.shortCpu' },
+  memory: { icon: MemoryStick, tint: '#7D53F5', shortLabelKey: 'tb.shortMemory' },
   volume: { icon: Volume2, tint: '#0891B2', shortLabelKey: 'tb.shortVolume' },
   brightness: { icon: Sun, tint: '#b45309', shortLabelKey: 'tb.shortBrightness' },
   // ── 应用快捷入口（Touch Bar 展开面板 / 径向菜单）：品牌多色图标 ──
@@ -109,7 +109,7 @@ export const WIDGET_ICON_META: Record<string, WidgetIconMeta> = {
 /** 自定义程序兜底（用户未指定 emoji / exe 图标时） */
 export const PROGRAM_ICON_META: WidgetIconMeta = {
   icon: AppWindow,
-  tint: '#5B63D8',
+  tint: '#7D53F5',
   shortLabelKey: 'tb.shortPrograms',
 };
 

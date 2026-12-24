@@ -62,6 +62,9 @@
 
 ### 变更
 
+- 🌈 style: 主图标构图优化 — 「记」字放大居中占满主视觉，青红双色脉搏收短为字下品牌下划线并移除与脉搏线重叠的四色任务点（小尺寸噪点），底渐变提鲜为 `#59A2FF → #7D53F5`；同步方形 Logo 与启动屏内嵌图标
+- 🌈 style: 托盘图标重新设计 — 弃用三色竖条，改为主图标同源的亮蓝紫圆角底 + 放大白色「记」单字，按 16px 物理尺寸去掉脉搏，重生成 9 档原生分辨率 PNG
+- 🌈 style: 全站菜单与导航图标对齐新品牌 — 托盘右键菜单 4 组图标主线条改亮蓝紫、「显示应用」改「记」字微缩；侧栏导航 BrandLogo 重构为蓝紫底白「记」+ 青红短脉搏，其余 20 个品牌图标主体提亮到 `#4F6BF0 / #7D53F5`；WidgetIcon tint 与径向菜单内嵌图标同步
 - ✨ feat: 主题切换扩散动画防竞态 — 连续切换时主动跳过旧过渡并用代次令牌隔离旧 `finished` 清理，`startViewTransition` 同步抛错时直接降级应用主题；统一由 `canUseViewTransition` 判断 API、页面可见性与减少动态偏好
 - 🌈 style: 字号双轨制收敛到语义档位 — 40 个文件中 184 处 `text-xs` → `text-caption`（11px）、119 处 `text-sm` → `text-body`（13px，`h1-h6` 内 27 处 → `text-lead` 15px），全站不再使用默认 Tailwind 字号；`audit:controls` 新增 strict 规则 `defaultTailwindFontSize` 防回潮，DESIGN.md 补 §3.4 字号阶梯并修正 §4.4 空状态旧类名
 - 🌈 style: 日志输入区按 Glisse 规范重构 — 移除对 glisse 按钮 `--lg-control-size` 的 24px 覆写，改用原生 `size="sm"`（28px）；按钮组、右内边距与字数统计偏移统一由 CSS 变量派生，按钮与文本首行对齐；去掉输入框上零散的 Tailwind 边框/焦点环类（沿用 `.surface-input` 焦点样式）并用语义 token 表达加载态；`--lg-ring` 主题映射为全站蓝色焦点环

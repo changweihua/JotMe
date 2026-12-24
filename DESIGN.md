@@ -177,7 +177,7 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 
 图标分两套，风格统一于主程序图标，分工明确：
 
-- **品牌图标**（多色填充）：`src/renderer/src/components/icons/BrandIcons.tsx` 为唯一数据源，含应用 Logo + 全部导航功能图标 + 悬浮窗应用快捷入口图标。配色与主程序图标 `resources/icon.svg` 同源——亮蓝紫主体 `#3E49B5 / #5B63D8`（主图标底色加深一档，保证浅底可读）、冷蓝灰结构 `#8C96B8 / #D5DBEE`、青色点缀 `#22D3EE / #A5F3FC`、玫红点缀 `#FF4D6D / #FFB3C7`；圆角、扁平、实心。用于侧栏导航、顶部导航、命令面板、启动屏、路由加载态、设置，以及悬浮窗 / Touch Bar / 径向菜单的**应用快捷入口**（日志/任务/会议/AI/截图/设置，与侧栏同源）等「关键位置」。尺寸由外部 className（导航 18px / 命令面板 16px）或 `width`/`height`（悬浮窗 17px / 径向 24px）控制；深色主题下由 `.dark .brand-icon`（主窗口）或 `.hw-dark .brand-icon`（Touch Bar / 径向独立窗口）滤镜轻微提亮。
+- **品牌图标**（多色填充）：`src/renderer/src/components/icons/BrandIcons.tsx` 为唯一数据源，含应用 Logo + 全部导航功能图标 + 悬浮窗应用快捷入口图标。`BrandLogo` 与主程序图标 `resources/icon.svg` 完全同源——亮蓝紫圆角底 `#59A2FF → #7D53F5` + 白色隶书「记」+ 青红短脉搏下划线；其余导航图标同色系——亮蓝紫主体 `#4F6BF0 / #7D53F5`（主图标底色加深一档，保证浅底可读）、冷蓝灰结构 `#8C96B8 / #D5DBEE`、青色点缀 `#22D3EE / #A5F3FC`、玫红点缀 `#FF4D6D / #FFB3C7`；圆角、扁平、实心。用于侧栏导航、顶部导航、命令面板、启动屏、路由加载态、设置，以及悬浮窗 / Touch Bar / 径向菜单的**应用快捷入口**（日志/任务/会议/AI/截图/设置，与侧栏同源）等「关键位置」。尺寸由外部 className（导航 18px / 命令面板 16px）或 `width`/`height`（悬浮窗 17px / 径向 24px）控制；深色主题下由 `.dark .brand-icon`（主窗口）或 `.hw-dark .brand-icon`（Touch Bar / 径向独立窗口）滤镜轻微提亮。
 - **操作图标**（品牌色线性）：lucide-react，统一 `strokeWidth=1.9` 圆润线性，默认 14–16px（行内）/ 24px（空状态）。用于按钮、状态，以及悬浮窗 / Touch Bar 的**系统状态项**（时钟/Wi-Fi/蓝牙/电池/CPU/内存/音量/亮度）等「操作位」——这些位置依赖 `currentColor` 表达动态状态（WifiOff / 充电 / 静音 / 加载中），故不用多色图标；其 tint 收敛到品牌色系（深蓝紫/青/灰紫，电池/亮度保留绿/琥珀语义色）。
 
 悬浮窗 / Touch Bar / 径向菜单图标统一走 `components/WidgetIcon.tsx` 单一数据源（`WIDGET_ICON_META`）：同一 key 在 Touch Bar 展开面板、设置页两列、径向扇区显示同一图标。应用快捷入口用 `brandIcon` 多色品牌图标 + 统一灰紫底座；系统状态项用 `icon` 单色 lucide，Touch Bar 底栏 `sysIcon` 直接取用。
@@ -186,11 +186,11 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 
 ### 5.2 应用级图标
 
-- **主程序图标**：`resources/icon.svg` 为矢量源（亮蓝紫圆角底 `#5B8DF7 → #6B63F0` + 白色隶书「记」单字 + 青 `#22D3EE` / 玫红 `#FF4D6D` 双色脉搏 + 四色任务点），派生 `icon.png`（1024×1024）、`icon.ico`（16~256 共 10 档 PNG 条目）、`icon.icns`（Node 手工打包 7 块 PNG）。
+- **主程序图标**：`resources/icon.svg` 为矢量源（亮蓝紫圆角底 `#59A2FF → #7D53F5` + 白色隶书「记」单字放大居中 + 青 `#22D3EE` / 玫红 `#FF4D6D` 双色短脉搏下划线；四色任务点已移除——曾与脉搏线重叠成小尺寸噪点），派生 `icon.png`（1024×1024）、`icon.ico`（16~256 共 10 档 PNG 条目）、`icon.icns`（7 块 PNG）。
 - **启动屏**：`resources/splash.html` 内嵌单字图标（与主图标同源），亮蓝紫圆角底 + 呼吸动画；背景两团模糊光晕为青（`#91EDF8 → #11CBE5`）/ 玫红（`#FDB8BF → #FA4659`）。
 - **窗口控制按钮**（TitleBar）：macOS 式红绿灯，降饱和配色 `#f87171 / #fbbf24 / #4ade80`，hover 提亮一档
-- **托盘图标**：三色柱状（亮青 / 蓝灰 / 玫红，与主图标同色系），`resources/tray-icon.svg` 为源图，正方形 base 16×16 + 9 档 @Nx 变体（20/21/22/24/29/32/40/48px），Electron 按屏幕 DPI 自动选原生像素，全程不重采样
-- **系统托盘菜单图标**：`build/gen-menu-icons.js` 为唯一生成源（`sharp`），产出 `menu-{new-log,new-task,show,quit}.png` + @2x 供主进程 `tray.ts` 加载。配色收敛到品牌色板——新建日志用青、新建任务用深青勾 + 玫红加号、显示应用为蓝灰显示器 + 青红脉搏（与主图标同源，替代旧红黄绿灯窗口）、退出为品牌玫红电源；线条主色为冷蓝灰 `#8C96B8`。改动后需运行 `node build/gen-menu-icons.js` 重生成。
+- **托盘图标**：亮蓝紫圆角底 `#59A2FF → #7D53F5` + 放大白色隶书「记」单字（与主图标同源，去掉脉搏以适配 16px 物理尺寸），`resources/tray-icon.svg` 为源图，正方形 base 16×16 + 8 档 @Nx 变体（20/21/22/24/29/32/40/48px），Electron 按屏幕 DPI 自动选原生像素，全程不重采样
+- **系统托盘菜单图标**：`build/gen-menu-icons.js` 为唯一生成源（`sharp`），产出 `menu-{new-log,new-task,show,quit}.png` + @2x 供主进程 `tray.ts` 加载。配色与主图标同源——线条主色亮蓝紫 `#5B63D8`，新建日志用青色加号、新建任务用深青勾 + 玫红加号、显示应用为亮蓝紫圆角底 + 白色「记」单字（与托盘图标完全同源）、退出为品牌玫红电源。改动后需运行 `node build/gen-menu-icons.js` 重生成（脚本会顺带重写 `wordmark.png`，若未改字标需还原）。
 - **品牌 wordmark**：`resources/wordmark.png`（1408×768），同样由 `build/gen-menu-icons.js` 生成——深蓝紫圆角底座 + 灰紫显示器 + 青红脉搏 + JotMe 字标，替代旧版「记事本 + 黄点」Logo。
 - **图标生成铁律**：主图标 / Logo / 托盘二进制一律由 `scripts/gen-brand-icons.ts`（`npm run icons:gen`，sharp 渲染 SVG 默认透明底）生成，生成后自动校验圆角透明底与 ICO/ICNS 结构；CI 跑 `npm run icons:check` 防白底回潮。**禁止用 ImageMagick 渲染 SVG**——Windows 下会给画布空白处填不透明白底（2026-12 已出过事故），`generate-icons.ps1` 已废弃。libvips 默认 72 DPI，自定义 density 按「72 × 目标尺寸 / SVG 声明宽度」换算，直写 96 会放大画布。
 

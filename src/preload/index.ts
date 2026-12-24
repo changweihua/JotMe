@@ -1,5 +1,4 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { electronAPI } from '@electron-toolkit/preload';
 
 type QuickCreateType = 'log' | 'task';
 type NavigatePage =
@@ -493,7 +492,6 @@ const api = {
 
 if (process.contextIsolated) {
   try {
-    contextBridge.exposeInMainWorld('electron', electronAPI);
     contextBridge.exposeInMainWorld('api', api);
 
     // 暴露给渲染进程的 AI API，封装在 `ai` 命名空间下
@@ -576,8 +574,6 @@ if (process.contextIsolated) {
     console.error(error);
   }
 } else {
-  // @ts-ignore
-  window.electron = electronAPI;
   // @ts-ignore
   window.api = api;
 }

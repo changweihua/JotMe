@@ -6,16 +6,93 @@
  * 2. guardedHandle — sender 校验 + schema 校验 + try/catch → IpcResult
  * 3. guardedQuery — 无入参查询的快捷注册（仅 sender + try/catch）
  */
-import { ipcMain, BrowserWindow } from 'electron';
+import { app, ipcMain, BrowserWindow } from 'electron';
 import type { IpcMainInvokeEvent, IpcMainEvent } from 'electron';
+import { join } from 'node:path';
 import { z } from 'zod';
 import log from 'electron-log/main';
 import { ok, fail, type IpcResult } from '../shared/ipc-result';
 
 // ─── Sender 校验 ─────────────────────────────────────────────────────────────
 
+const DANGEROUS_URL_PREFIXES = [
+  'about:',
+  'data:',
+  'javascript:',
+  'blob:',
+  'filesystem:',
+  'devtools:',
+  'chrome:',
+  'chrome-extension:',
+  'view-source:',
+];
+
+/** 统一文件路径比较格式：斜杠统一、去首尾斜杠、Windows 下忽略大小写 */
+function normalizeFsPath(filePath: string): string {
+  return filePath.replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '').toLowerCase();
+}
+
+/** 仅放行应用自身的渲染产物目录与启动页，不信任任意外部 file:// 文件 */
+function isTrustedAppFile(normalizedPath: string): boolean {
+  const appPath = app.getAppPath();
+  const rendererDir = normalizeFsPath(join(appPath, 'out', 'renderer'));
+  if (normalizedPath === rendererDir || normalizedPath.startsWith(`${rendererDir}/`)) {
+    return true;
+  }
+  const splashPath = app.isPackaged
+    ? join(process.resourcesPath, 'splash.html')
+    : join(appPath, 'resources', 'splash.html');
+  return normalizedPath === normalizeFsPath(splashPath);
+}
+
 /**
- * 校验 IPC 事件发送方是否为合法的本地窗口。
+ * 校验 sender URL 是否来自受信任的应用页面：
+ * - 显式拒绝 about:/data:/javascript:/devtools:/扩展协议等危险来源
+ * - file: 仅放行应用自身渲染产物目录（appPath/out/renderer/）与启动页
+ * - http 仅放行开发模式下 ELECTRON_RENDERER_URL 的同源地址
+ */
+export function isTrustedSenderUrl(rawUrl: string): boolean {
+  if (!rawUrl) return false;
+  const lower = rawUrl.toLowerCase();
+  if (DANGEROUS_URL_PREFIXES.some((prefix) => lower.startsWith(prefix))) return false;
+
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'file:') {
+      if (parsed.hostname && parsed.hostname !== 'localhost') return false;
+      let pathname = parsed.pathname;
+      try {
+        pathname = decodeURIComponent(pathname);
+      } catch {
+        return false;
+      }
+      return isTrustedAppFile(normalizeFsPath(pathname));
+    }
+
+    if (parsed.protocol === 'http:') {
+      const devRendererUrl = process.env['ELECTRON_RENDERER_URL'];
+      if (!devRendererUrl) return false;
+      try {
+        return parsed.origin === new URL(devRendererUrl).origin;
+      } catch {
+        return false;
+      }
+    }
+
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/** 仅信任主框架：子 iframe / 独立 frame 一律拒绝 */
+export function isMainFrameSender(frame: { top?: unknown } | null | undefined): boolean {
+  if (!frame) return false;
+  return frame.top === frame;
+}
+
+/**
+ * 校验 IPC 事件发送方是否为合法的本地主窗口主框架。
  * 同时接受 invoke（IpcMainInvokeEvent）与 on（IpcMainEvent）事件。
  * 返回 true 表示通过，false 表示拒绝。
  */
@@ -23,29 +100,37 @@ export function assertValidSender(
   event: IpcMainInvokeEvent | IpcMainEvent,
   channel: string,
 ): boolean {
-  const sender = event.sender;
-  if (sender.isDestroyed()) {
-    log.warn(`[IPC Guard] 🚫 ${channel}: sender 已销毁`);
+  try {
+    const sender = event.sender;
+    if (!sender || sender.isDestroyed()) {
+      log.warn(`[IPC Guard] 🚫 ${channel}: sender 已销毁`);
+      return false;
+    }
+
+    // 子 frame 与被嵌入页面不得借用主窗口 preload 权限
+    if (!isMainFrameSender(event.senderFrame)) {
+      log.warn(`[IPC Guard] 🚫 ${channel}: 调用方不是主框架`);
+      return false;
+    }
+
+    const win = BrowserWindow.fromWebContents(sender);
+    if (!win || win.isDestroyed()) {
+      log.warn(`[IPC Guard] 🚫 ${channel}: sender 不属于任何窗口`);
+      return false;
+    }
+
+    const url = sender.getURL();
+    if (!isTrustedSenderUrl(url)) {
+      log.warn(`[IPC Guard] 🚫 ${channel}: sender URL 不受信任: ${url}`);
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    log.warn(`[IPC Guard] 🚫 ${channel}: sender 校验异常: ${message}`);
     return false;
   }
-
-  const win = BrowserWindow.fromWebContents(sender);
-  if (!win || win.isDestroyed()) {
-    log.warn(`[IPC Guard] 🚫 ${channel}: sender 不属于任何窗口`);
-    return false;
-  }
-
-  const url = sender.getURL();
-  const isLocal =
-    url.startsWith('file:') ||
-    url.startsWith('http://localhost:') ||
-    url.startsWith('http://127.0.0.1:');
-  if (!isLocal) {
-    log.warn(`[IPC Guard] 🚫 ${channel}: sender URL 非本地: ${url}`);
-    return false;
-  }
-
-  return true;
 }
 
 // ─── 声明式 Handler 注册器 ───────────────────────────────────────────────────

@@ -10,22 +10,41 @@ const tr = (key: TranslationKey): string =>
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
+  /** 变化时自动清除错误状态（路由级边界传入 pathname，切换页面后恢复渲染） */
+  resetKey?: string | number;
 }
 
 interface State {
   hasError: boolean;
   error: Error | null;
   errorInfo: string | null;
+  /** 上一次渲染时的 resetKey，用于检测路由切换并清除错误态 */
+  prevResetKey: string | number | undefined;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
+    this.state = {
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      prevResetKey: props.resetKey,
+    };
   }
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(error: Error): Partial<State> {
     return { hasError: true, error, errorInfo: null };
+  }
+
+  static getDerivedStateFromProps(props: Props, state: State): Partial<State> | null {
+    if (props.resetKey === state.prevResetKey) return null;
+
+    // resetKey 变化（切换路由）时同步记录并清除旧的错误状态，避免停留在错误页
+    return {
+      prevResetKey: props.resetKey,
+      ...(state.hasError ? { hasError: false, error: null, errorInfo: null } : {}),
+    };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {

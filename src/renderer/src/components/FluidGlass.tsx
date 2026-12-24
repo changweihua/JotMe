@@ -59,19 +59,29 @@ export interface FluidGlassProps {
  *  常量
  * ─────────────────────────────────────────────────────────────── */
 
+/**
+ * 解析 public 目录下的资源路径。
+ * 生产环境通过 file:// 加载 index.html，绝对路径 `/assets/...` 会指向磁盘根目录而加载失败；
+ * 统一基于 Vite 的 BASE_URL（dev 为 `/`，生产为 `./`）拼接，开发与打包后都能命中 public 资源。
+ */
+function resolvePublicAsset(path: string): string {
+  const base = import.meta.env.BASE_URL || '/';
+  return `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+}
+
 /** 演示图片已本地化到 public/assets/demo/（离线可用，避免 Unsplash 拉取黑图） */
 const IMAGE_URLS = [
-  '/assets/demo/ds1.webp',
-  '/assets/demo/ds2.webp',
-  '/assets/demo/ds3.webp',
-  '/assets/demo/ds4.webp',
-  '/assets/demo/ds5.webp',
-];
+  'assets/demo/ds1.webp',
+  'assets/demo/ds2.webp',
+  'assets/demo/ds3.webp',
+  'assets/demo/ds4.webp',
+  'assets/demo/ds5.webp',
+].map(resolvePublicAsset);
 
 const GLB_PATHS: Record<Mode, string> = {
-  lens: '/assets/3d/lens.glb',
-  cube: '/assets/3d/cube.glb',
-  bar: '/assets/3d/bar.glb',
+  lens: resolvePublicAsset('assets/3d/lens.glb'),
+  cube: resolvePublicAsset('assets/3d/cube.glb'),
+  bar: resolvePublicAsset('assets/3d/bar.glb'),
 };
 
 // 模块顶层预加载：进入页面前就把三个 GLB 拉进缓存，切模式时不再走网络
@@ -473,11 +483,11 @@ const ModeWrapper = memo(function ModeWrapper({
  * - `bar`：固定的底部玻璃条
  *
  * GLB 模型位于：
- * - `/assets/3d/lens.glb`
- * - `/assets/3d/cube.glb`
- * - `/assets/3d/bar.glb`
+ * - `public/assets/3d/lens.glb`
+ * - `public/assets/3d/cube.glb`
+ * - `public/assets/3d/bar.glb`
  *
- * （相对于 Vite public 根目录 —— dev 下为 `public/`，生产为 `out/renderer/`）
+ * （通过 Vite BASE_URL 解析，兼容开发服务器与打包后的 file:// 路径）
  */
 export default function FluidGlass({
   mode = 'lens',

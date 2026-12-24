@@ -278,7 +278,7 @@ export default function NavLayout() {
         <SidebarInset>
           <ScrollArea ref={scrollRef} className="flex-1 min-w-0 min-h-0">
             <div className={fluid ? 'h-full' : 'max-w-5xl mx-auto px-4 py-6'}>
-              <ErrorBoundary>
+              <ErrorBoundary resetKey={location.pathname}>
                 <AnimatedOutlet />
               </ErrorBoundary>
             </div>

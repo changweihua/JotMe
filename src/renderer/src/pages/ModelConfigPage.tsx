@@ -6,12 +6,12 @@
  * - 计费类型标记（按次数 / 按 Token / 无限制）
  * - 每月 Token 限额设置
  */
-import React, { useState, useEffect, useMemo, ReactNode } from 'react';
+import React, { useState, useEffect, useMemo, type ReactNode } from 'react';
 import { Plus, Trash2, Settings, Zap, Coins, Hash, SlidersHorizontal } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 import { Tooltip } from '../components/common/Tooltip';
-import { Button, Input, Modal, RadioGroup, SegmentedControl, Switch } from 'glisse';
-import { SegmentedControlFill } from '../components/SegmentedControlFill';
+import { Button, Input, Modal, RadioGroup, Switch } from 'glisse';
+import { SegmentedControl, SegmentedControlFill } from '../components/SegmentedControl';
 import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
 import { useToast } from '../components/Toast';

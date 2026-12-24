@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router';
+import { useAppNavigate } from '../hooks/useAppNavigate';
 import { AnimatePresence, motion } from 'motion/react';
 import { Search, CornerDownLeft } from 'lucide-react';
 import { useI18n } from '../stores/languageStore';
@@ -64,7 +64,7 @@ function matchEntry(entry: PaletteEntry, query: string): boolean {
  * - 键盘：↑↓ 循环选中、Enter 执行、Esc 关闭（输入法组合中豁免）
  */
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);

@@ -39,7 +39,8 @@ import type { TranslationKey } from '../lib/i18n';
 import { FONT_FAMILY, CHART_THEME } from '../lib/chartTheme';
 import { formatDecimal, formatPercent } from '../lib/format';
 import ContributionGrid3D from '../components/ContributionGrid3D';
-import { SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
+import { Toolbar, ToolbarTitle } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 
 interface DailyStats {
   date: string;

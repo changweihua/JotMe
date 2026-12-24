@@ -11,7 +11,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
-import { Button, Input, ScrollArea, SegmentedControl, Toolbar, ToolbarTitle } from 'glisse';
+import { Button, Input, ScrollArea, Toolbar, ToolbarTitle } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { useI18n } from '../stores/languageStore';
 import { FadeIn } from '../components/Motion';
 import TTSButtons from '../components/common/TTSButtons';

@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { Outlet, useLocation, useOutlet } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { SPRING_SPRING } from './Motion';
+import { canUseViewTransition } from '../lib/viewTransition';
 
 /**
  * 路由切换动画：AnimatePresence + useOutlet 快照模式。
@@ -14,6 +15,12 @@ import { SPRING_SPRING } from './Motion';
 export default function AnimatedOutlet(): ReactNode {
   const location = useLocation();
   const element = useOutlet();
+
+  // 原生 View Transition 可用时交给路由级快照过渡，避免与 motion 入场动画叠加；
+  // 不支持（或用户偏好减少动态）时退回原有弹簧/淡入降级路径。
+  if (canUseViewTransition()) {
+    return <div className="h-full">{element ?? <Outlet />}</div>;
+  }
 
   return (
     <AnimatePresence mode="wait" initial={false}>

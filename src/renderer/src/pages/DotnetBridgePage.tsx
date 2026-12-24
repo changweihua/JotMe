@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Cpu, HardDrive, Hash, FileCode, Play } from 'lucide-react';
-import { Button, Input, SegmentedControl } from 'glisse';
-import { SegmentedControlFill } from '../components/SegmentedControlFill';
+import { Button, Input } from 'glisse';
+import { SegmentedControl, SegmentedControlFill } from '../components/SegmentedControl';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
 

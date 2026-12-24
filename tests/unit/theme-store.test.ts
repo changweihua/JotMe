@@ -81,6 +81,74 @@ describe('主题切换 store', () => {
     expect(options.duration).toBe(420);
   });
 
+  it('startViewTransition 同步抛错时降级为无扩散切换并落主题', async () => {
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: vi.fn(() => {
+        throw new Error('transition unavailable');
+      }),
+    });
+    document.documentElement.animate = vi.fn() as unknown as typeof Element.prototype.animate;
+
+    await useThemeStore.getState().setTheme('dark', { x: 10, y: 20 });
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.classList.contains('theme-reveal')).toBe(false);
+    expect(window.api.settings.set).toHaveBeenCalledWith('theme', 'dark');
+  });
+
+  it('连续切换跳过旧过渡，旧过渡结束不会清理新扩散样式', async () => {
+    const animate = vi.fn();
+    document.documentElement.animate = animate as unknown as typeof Element.prototype.animate;
+
+    let resolveFirst!: () => void;
+    let resolveSecond!: () => void;
+    const skipFirst = vi.fn();
+    let calls = 0;
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: vi.fn((update: () => void) => {
+        update();
+        calls++;
+        if (calls === 1) {
+          return {
+            ready: Promise.resolve(),
+            finished: new Promise<void>((resolve) => {
+              resolveFirst = resolve;
+            }),
+            updateCallbackDone: Promise.resolve(),
+            skipTransition: skipFirst,
+          };
+        }
+        return {
+          ready: Promise.resolve(),
+          finished: new Promise<void>((resolve) => {
+            resolveSecond = resolve;
+          }),
+          updateCallbackDone: Promise.resolve(),
+          skipTransition: vi.fn(),
+        };
+      }),
+    });
+
+    await useThemeStore.getState().setTheme('dark', { x: 10, y: 20 });
+    await useThemeStore.getState().setTheme('light', { x: 30, y: 40 });
+
+    expect(skipFirst).toHaveBeenCalledTimes(1);
+    expect(useThemeStore.getState().theme).toBe('light');
+    expect(document.documentElement.classList.contains('theme-reveal')).toBe(true);
+
+    resolveFirst();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.documentElement.classList.contains('theme-reveal')).toBe(true);
+
+    resolveSecond();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.documentElement.classList.contains('theme-reveal')).toBe(false);
+  });
+
   it('系统主题自动变化（无起点）走轻量降级路径', async () => {
     await useThemeStore.getState().setTheme('system');
 

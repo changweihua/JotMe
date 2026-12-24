@@ -11,7 +11,7 @@ import {
 } from '../lib/holiday';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
 import { Tooltip } from '../components/common/Tooltip';
-import { SegmentedControlFill } from '../components/SegmentedControlFill';
+import { SegmentedControlFill } from '../components/SegmentedControl';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { FestivalBanner } from '../components/FestivalBanner';
 import { SolarTermPanel } from '../components/SolarTermPanel';

@@ -3,7 +3,8 @@ import { motion } from 'motion/react';
 import { FadeIn } from '../components/Motion';
 import { Activity, Coins, Clock, Zap, Download } from 'lucide-react';
 import { Tooltip } from '../components/common/Tooltip';
-import { Button, SegmentedControl, Toolbar } from 'glisse';
+import { Button, Toolbar } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 import {
   SkeletonLine,
   SkeletonRect,

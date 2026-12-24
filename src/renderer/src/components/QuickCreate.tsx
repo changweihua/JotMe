@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { ClipboardList, Columns3 } from 'lucide-react';
 import { Button, Input } from 'glisse';
-import { SegmentedControlFill } from './SegmentedControlFill';
+import { SegmentedControlFill } from './SegmentedControl';
 import { Fade, MOTION_EASE } from './Motion';
 import { AutoGrowTextarea, insertLineBreak, insertTextAtCursor } from './common/AutoGrowTextarea';
 import { EmojiPicker } from './common/EmojiPicker';

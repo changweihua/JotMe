@@ -1,12 +1,12 @@
 import { useCallback, useState, useRef, useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useNavigate } from 'react-router';
+import { useAppNavigate } from '../hooks/useAppNavigate';
 import { Cpu } from 'lucide-react';
 
 const DRAG_THRESHOLD = 5;
 
 export function DotnetFAB(): ReactNode {
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
 
   // 拖拽状态
   const [pos, setPos] = useState<{ x: number; y: number }>({ x: -1, y: -1 });

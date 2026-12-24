@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Button, SegmentedControl, Switch } from 'glisse';
+import { Button, Switch } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 
 /** 设置模块卡片：统一标题、说明和内容区间距 */
 export function SettingsCard({

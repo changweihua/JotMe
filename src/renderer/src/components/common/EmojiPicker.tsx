@@ -4,7 +4,7 @@ import { Smile } from 'lucide-react';
 import { Button } from 'glisse';
 import { Tooltip } from './Tooltip';
 import { usePopover } from '../../lib/usePopover';
-import { SegmentedControlFill } from '../SegmentedControlFill';
+import { SegmentedControlFill } from '../SegmentedControl';
 import { useI18n } from '../../stores/languageStore';
 import type { TranslationKey } from '../../lib/i18n';
 

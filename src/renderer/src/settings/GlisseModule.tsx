@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { Button, SegmentedControl, Slider, Switch } from 'glisse';
+import { Button, Slider, Switch } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { useGlisseStore, type GlisseSettings } from '../stores/glisseStore';
 import { SettingField, SettingsCard } from './ui';
 import type { SettingsController } from './types';

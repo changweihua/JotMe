@@ -6,6 +6,9 @@
 
 ### 新增
 
+- ✨ feat: 路由切换接入原生 View Transition — 新增 `useAppNavigate` 统一显式开启 React Router 的 `viewTransition`，支持时由 CSS 完成 120/180ms 淡入并暂停 `AnimatedOutlet` 的 motion 动画，减少动态效果时退回原有弹簧淡入
+- 🔒 security: 加固主进程 IPC 发送方校验与 API Key 存储 — `assertValidSender` 仅放行主框架内的受信任应用页面（精确匹配应用 `out/renderer` 产物目录、启动页，以及开发服务器同源），拒绝 `data:`/外部 `file:` 路径等来源；API Key 加密值改用 `enc:v1:`/`plain:v1:` 版本前缀，解密失败只返回空值并告警，避免密文被当明文使用；preload 不再暴露 `electronAPI`
+
 - ✨ feat: 品牌名跟随界面语言 — 中文环境显示「记了么」，英文环境显示 JotMe：托盘悬停提示（语言切换时随菜单实时重建）、标题栏回退标题、设置页关于版本行、字体预览文案、液态玻璃页 3D 大标题、径向菜单 logo 读屏描述与导出 OPML 订阅标题；RSS User-Agent、截图目录、更新仓库等协议/路径标识保持 JotMe
 - ✨ feat: 新增图标配色优化方案设计文件 `优化图配资色方案.miora`
 - ✨ feat: 新增图标统一生成与校验脚本 `scripts/gen-brand-icons.ts` — sharp 渲染替代 ImageMagick（Windows 下渲染 SVG 会填白底，白底事故根因），主图标 / Logo / 托盘二进制收口到 `npm run icons:gen`，生成后自动校验圆角透明底、ICO 10 档与 ICNS 7 块结构；`npm run icons:check` 供 CI 拦截白底回潮；`generate-icons.ps1` 废弃转发
@@ -59,6 +62,7 @@
 
 ### 变更
 
+- ✨ feat: 主题切换扩散动画防竞态 — 连续切换时主动跳过旧过渡并用代次令牌隔离旧 `finished` 清理，`startViewTransition` 同步抛错时直接降级应用主题；统一由 `canUseViewTransition` 判断 API、页面可见性与减少动态偏好
 - 🌈 style: 字号双轨制收敛到语义档位 — 40 个文件中 184 处 `text-xs` → `text-caption`（11px）、119 处 `text-sm` → `text-body`（13px，`h1-h6` 内 27 处 → `text-lead` 15px），全站不再使用默认 Tailwind 字号；`audit:controls` 新增 strict 规则 `defaultTailwindFontSize` 防回潮，DESIGN.md 补 §3.4 字号阶梯并修正 §4.4 空状态旧类名
 - 🌈 style: 日志输入区按 Glisse 规范重构 — 移除对 glisse 按钮 `--lg-control-size` 的 24px 覆写，改用原生 `size="sm"`（28px）；按钮组、右内边距与字数统计偏移统一由 CSS 变量派生，按钮与文本首行对齐；去掉输入框上零散的 Tailwind 边框/焦点环类（沿用 `.surface-input` 焦点样式）并用语义 token 表达加载态；`--lg-ring` 主题映射为全站蓝色焦点环
 - 🌈 style: 修正日志输入框表情/附件按钮实际尺寸到 24px，按钮水平间距调到 8px 并同步输入框右内边距与字数统计偏移
@@ -96,7 +100,8 @@
 
 ### 修复
 
-- 🐞 fix: 设置页「关闭窗口时」分段按钮文字贴边溢出 — glisse 分段默认每段 84px，无法容纳 6 字中文「最小化到托盘」与英文「Minimize to tray」，放宽该控件段宽至 112px
+- 🐞 fix: 路由级 View Transition 与 motion 重复动画 — 支持原生过渡时 `AnimatedOutlet` 改用静态容器，补齐路由过渡样式与主题扩散的互斥，仅在不支持或减少动态时运行动画退场
+- 🐞 fix: 分段控件标签贴边、裁切或重叠 — 统一 `SegmentedControl` 包装组件在真实 DOM 上实时测量最宽标签（`getBoundingClientRect`/`scrollWidth`，配合渲染后 `useLayoutEffect`、`ResizeObserver` 与字体加载事件），自动计算 `--lg-tab-width` 并移除全站写死段宽（设置页关闭行为、交互模式、玻璃按压拉伸、模型计费方式、哈希输入模式、AI 助手视图切换、报告模式切换与预设、表情分类等）；撑满型 `SegmentedControlFill` 改为按容器宽动态均分，内容放不下时自动以标签最小宽度横向滚动（模型提供方筛选等不再被压扁）；英文表情分类保留 Freq. / Faces / Hands / Misc 短标签适配窄弹层
 - 🐞 fix: 主图标与 Logo 透明底修复 — `icon.png`、`icon.ico`、`icon.icns`、`logo-square.png`、`logo-horizontal.png` 圆角外不再带白色背景，渲染管线从 ImageMagick 换为 sharp（libvips 按 72 DPI 1:1 渲染 SVG），ICO 改为 10 档 PNG 条目、ICNS 保持 7 块结构
 - 🐞 fix: AI 用量页顶部工具条补 `aria-label`，读屏器可识别工具条区域
 - 🐞 fix: 看板编辑弹窗描述文本域字号对齐基准 — `text-xs`（12px）改 `text-body`（13px），与同弹窗输入框及 glisse 正文一致

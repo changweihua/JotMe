@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useLocation, useMatches, useNavigate } from 'react-router';
+import { Link, useLocation, useMatches } from 'react-router';
 import {
   Button,
   ScrollArea,
@@ -34,6 +34,8 @@ import WebGLFluid from '../components/WebGLFluid';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import { LiveRegion } from '../components/common/LiveRegion';
 import { useCommandPalette, MOD_KEY_HINT } from '../hooks/useCommandPalette';
+import { useAppNavigate } from '../hooks/useAppNavigate';
+import { canUseViewTransition } from '../lib/viewTransition';
 // 入口按钮样式与面板样式同源（面板本体由 lazy chunk 按需加载）
 import '../components/CommandPalette.css';
 
@@ -88,7 +90,7 @@ export default function NavLayout() {
   }, [collapsed]);
 
   // 监听主进程导航 IPC（从径向菜单/托盘/快捷键触发）
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
   // 全局命令面板（Ctrl/⌘ + K），入口按钮与快捷键共用同一状态
   const palette = useCommandPalette();
   // 快速创建（主进程全局快捷键/托盘触发）
@@ -239,7 +241,9 @@ export default function NavLayout() {
                           <SidebarMenuButton
                             isActive={isActive(item.path)}
                             tooltip={resolveNavLabel(item, t)}
-                            render={<Link to={`/${item.path}`} />}
+                            render={
+                              <Link to={`/${item.path}`} viewTransition={canUseViewTransition()} />
+                            }
                           >
                             {renderNavIcon(item.icon)}
                             <span>{resolveNavLabel(item, t)}</span>
@@ -260,7 +264,7 @@ export default function NavLayout() {
                 <SidebarMenuButton
                   isActive={isActive('settings')}
                   tooltip={resolveNavLabel(NAV_SETTINGS, t)}
-                  render={<Link to="/settings" />}
+                  render={<Link to="/settings" viewTransition={canUseViewTransition()} />}
                 >
                   {renderNavIcon(NAV_SETTINGS.icon)}
                   <span>{resolveNavLabel(NAV_SETTINGS, t)}</span>

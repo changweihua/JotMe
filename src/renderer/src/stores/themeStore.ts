@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { TranslationKey } from '../lib/i18n';
+import { canUseViewTransition } from '../lib/viewTransition';
 
 export type Theme = 'light' | 'dark' | 'system';
 export type Accent = 'blue' | 'indigo' | 'violet' | 'cyan' | 'emerald' | 'orange' | 'rose';
@@ -34,6 +35,7 @@ const REVEAL_DURATION = 420;
 
 let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
 let revealToken = 0;
+let activeRevealTransition: ReturnType<typeof document.startViewTransition> | null = null;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,7 +78,7 @@ function applyThemeWithReveal(
   theme: Theme,
   origin: ThemeSwitchOrigin,
   onUpdated: () => void,
-): void {
+): boolean {
   const root = document.documentElement;
   const { x, y } = origin;
   const endRadius = Math.hypot(
@@ -85,41 +87,68 @@ function applyThemeWithReveal(
   );
   const token = ++revealToken;
 
-  root.classList.add(REVEAL_CLASS);
+  try {
+    // 上一轮扩散尚未结束时先跳过旧动画，避免两次过渡叠加
+    activeRevealTransition?.skipTransition();
+    root.classList.add(REVEAL_CLASS);
 
-  const transition = document.startViewTransition(() => {
-    const isDark = applyTheme(theme);
-    root.style.background = isDark ? '#0d0d14' : '#eef4ff';
-    onUpdated();
-  });
-
-  transition.ready
-    .then(() => {
+    const transition = document.startViewTransition(() => {
+      // 已被更新的切换取代或已取消：不覆盖最新状态
       if (token !== revealToken) return;
-      root.animate(
-        {
-          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`],
-        },
-        {
-          duration: REVEAL_DURATION,
-          easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      );
-    })
-    .catch(() => {
-      // 过渡被浏览器跳过时 DOM 已完成切换，这里不阻断主题更新
+      const isDark = applyTheme(theme);
+      root.style.background = isDark ? '#0d0d14' : '#eef4ff';
+      onUpdated();
     });
+    activeRevealTransition = transition;
 
-  transition.finished
-    .finally(() => {
-      if (token !== revealToken) return;
-      clearRevealStyles();
-    })
-    .catch(() => {
-      // finished 仅在 updateCallback 失败时拒绝；主题更新已失败时仍要清理
-      if (token === revealToken) clearRevealStyles();
-    });
+    transition.ready
+      .then(() => {
+        if (token !== revealToken) return;
+        root.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`],
+          },
+          {
+            duration: REVEAL_DURATION,
+            easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => {
+        // 过渡被浏览器跳过时 DOM 已完成切换，这里不阻断主题更新
+      });
+
+    transition.finished
+      .finally(() => {
+        if (activeRevealTransition === transition) activeRevealTransition = null;
+        if (token !== revealToken) return;
+        clearRevealStyles();
+      })
+      .catch(() => {
+        // finished 仅在 updateCallback 失败时拒绝；主题更新已失败时仍要清理
+        if (token === revealToken) clearRevealStyles();
+      });
+    return true;
+  } catch {
+    // startViewTransition 同步抛错（极旧实现/受限环境）：交给 300ms 降级路径
+    activeRevealTransition = null;
+    clearRevealStyles();
+    return false;
+  }
+}
+
+/** 取消正在进行的主题扩散并清理临时样式 */
+function cancelRevealAnimation(): void {
+  revealToken++;
+  const active = activeRevealTransition;
+  activeRevealTransition = null;
+  try {
+    active?.skipTransition();
+  } catch {
+    // 忽略跳过失败，后续清理仍会执行
+  }
+  clearRevealStyles();
 }
 
 function applyAccent(accent: Accent): void {
@@ -135,16 +164,12 @@ export const useThemeStore = create<ThemeStore>()((set) => ({
   accent: 'blue',
 
   setTheme: async (theme: Theme, origin?: ThemeSwitchOrigin) => {
-    if (
-      origin &&
-      typeof document.startViewTransition === 'function' &&
-      !prefersReducedMotion() &&
-      document.visibilityState !== 'hidden'
-    ) {
-      applyThemeWithReveal(theme, origin, () => set({ theme }));
-    } else {
-      revealToken++;
-      clearRevealStyles();
+    let animated = false;
+    if (origin && canUseViewTransition()) {
+      animated = applyThemeWithReveal(theme, origin, () => set({ theme }));
+    }
+    if (!animated) {
+      cancelRevealAnimation();
       applyThemeWithFallback(theme);
       set({ theme });
     }
@@ -173,8 +198,7 @@ export const useThemeStore = create<ThemeStore>()((set) => ({
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       const current = useThemeStore.getState().theme;
       if (current === 'system') {
-        revealToken++;
-        clearRevealStyles();
+        cancelRevealAnimation();
         applyThemeWithFallback('system');
       }
     });

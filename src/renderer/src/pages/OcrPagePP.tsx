@@ -6,7 +6,8 @@ import type { ModelVariant } from '../hooks/usePPOCR';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AlertTriangle } from 'lucide-react';
 import { pressable } from '../lib/pressable';
-import { Button, SegmentedControl, Progress } from 'glisse';
+import { Button, Progress } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { useI18n } from '../stores/languageStore';
 import { isAbortError } from '../lib/abortError';
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { SegmentedControl } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 import FluidGlass from '../components/FluidGlass';
 import MouseReactiveTitle from '../components/MouseReactiveTitle';
 import { useI18n } from '../stores/languageStore';

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, ReactNode } from 'react';
+import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import {
   Copy,
   RefreshCw,
@@ -17,7 +17,8 @@ import {
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
 import { translations, type TranslationKey } from '../lib/i18n';
-import { Button, Input, SegmentedControl, SidebarMenuButton, Toolbar, ToolbarTitle } from 'glisse';
+import { Button, Input, SidebarMenuButton, Toolbar, ToolbarTitle } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
 import { StreamedMarkdown, useStreamChat } from '../components/StreamedMarkdown';
@@ -492,12 +493,14 @@ function ReportPage(): ReactNode {
               />
               {/* 预设行；「自定义」才额外展开日期区间，避免与预设挤在同一行换行 */}
               <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/60 pt-2.5">
-                <SegmentedControl
-                  aria-label={t('report.aria.rangePreset')}
-                  items={presets.map((p) => ({ value: p.value, label: p.label }))}
-                  value={preset}
-                  onValueChange={(next) => applyPreset(next as DatePreset | 'custom')}
-                />
+                <div className="max-w-full overflow-x-auto hide-scrollbar">
+                  <SegmentedControl
+                    aria-label={t('report.aria.rangePreset')}
+                    items={presets.map((p) => ({ value: p.value, label: p.label }))}
+                    value={preset}
+                    onValueChange={(next) => applyPreset(next as DatePreset | 'custom')}
+                  />
+                </div>
                 <span className="flex-1" />
                 <span
                   className={`text-caption tabular-nums ${

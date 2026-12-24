@@ -1,6 +1,7 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Ban, Droplets, Layers, Monitor, Moon, PanelTop, Sun } from 'lucide-react';
-import { Button, Combobox, RadioGroup, SegmentedControl } from 'glisse';
+import { Button, Combobox, RadioGroup } from 'glisse';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { ACCENTS, type Accent, type Theme } from '../stores/themeStore';
 import { FONT_PRESETS, FONT_SIZES, resolveFontStack } from '../../../shared/typography';
 import type { AppLanguage, TranslationKey } from '../lib/i18n';
@@ -78,8 +79,6 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
             <div className="flex flex-wrap gap-2">
               <SegmentedControl
                 aria-label={t('settings.theme')}
-                // glisse 每段固定 84px，主题标签带图标更宽，放宽避免文字溢出到邻段
-                style={{ '--lg-tab-width': '104px' } as CSSProperties}
                 items={themeOptions.map(({ value, label, Icon, color }) => ({
                   value,
                   label: (
@@ -315,8 +314,6 @@ export function StartupModule({ c }: { c: SettingsController }): ReactNode {
             control={
               <SegmentedControl
                 aria-label={t('settings.closeAction')}
-                // glisse 每段默认 84px，中英文长标签（最小化到托盘 / Minimize to tray）会贴边溢出，放宽避免文字压到胶囊外
-                style={{ '--lg-tab-width': '112px' } as CSSProperties}
                 items={[
                   { value: 'minimize', label: t('settings.closeMinimize') },
                   { value: 'quit', label: t('settings.closeQuit') },

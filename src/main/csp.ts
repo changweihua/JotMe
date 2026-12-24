@@ -9,7 +9,7 @@ import type { Session } from 'electron';
 
 /** 与主窗口一致的 CSP 策略 */
 export const APP_CSP =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' http://localhost:* https://* ws://localhost:*; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'";
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' http://localhost:* https://* ws://localhost:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'";
 
 /** 为指定 session 注入 CSP 响应头（每个 session 只能注册一次） */
 export function applyCsp(ses: Session): void {

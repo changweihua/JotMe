@@ -78,6 +78,9 @@ const IMAGE_URLS = [
   'assets/demo/ds5.webp',
 ].map(resolvePublicAsset);
 
+// GLB 模型使用 Draco 压缩，解码器随应用本地打包，避免依赖 gstatic 外网导致离线或网络受限时页面一直加载
+useGLTF.setDecoderPath(resolvePublicAsset('assets/draco/'));
+
 const GLB_PATHS: Record<Mode, string> = {
   lens: resolvePublicAsset('assets/3d/lens.glb'),
   cube: resolvePublicAsset('assets/3d/cube.glb'),

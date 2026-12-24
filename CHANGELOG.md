@@ -65,6 +65,7 @@
 
 ### 变更
 
+- 📦 deps: 升级 npm 依赖到最新版本 — 更新 openai、vite、three、@types/three、@vitejs/plugin-react、mermaid、ts-morph、lucide-react、streamdown、zustand、oxlint、oxfmt、javascript-obfuscator 与 Iconify 图标集
 - 🌈 style: 主图标构图优化 — 「记」字放大居中占满主视觉，青红双色脉搏收短为字下品牌下划线并移除与脉搏线重叠的四色任务点（小尺寸噪点），底渐变提鲜为 `#59A2FF → #7D53F5`；同步方形 Logo 与启动屏内嵌图标
 - 🌈 style: 托盘图标重新设计 — 弃用三色竖条，改为主图标同源的亮蓝紫圆角底 + 放大白色「记」单字，按 16px 物理尺寸去掉脉搏，重生成 9 档原生分辨率 PNG
 - 🌈 style: 全站菜单与导航图标对齐新品牌 — 托盘右键菜单 4 组图标主线条改亮蓝紫、「显示应用」改「记」字微缩；侧栏导航 BrandLogo 重构为蓝紫底白「记」+ 青红短脉搏，其余 20 个品牌图标主体提亮到 `#4F6BF0 / #7D53F5`；WidgetIcon tint 与径向菜单内嵌图标同步

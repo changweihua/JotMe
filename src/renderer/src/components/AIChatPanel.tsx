@@ -32,6 +32,7 @@ import { useI18n } from '../stores/languageStore';
 import { trapFocusKeyDown } from '../lib/focusTrap';
 import { estimateTokens } from '../lib/tokenizer';
 import { Combobox } from 'glisse';
+import { AutoGrowTextarea } from './common/AutoGrowTextarea';
 
 // ─── 常量 ────────────────────────────────────────────────────────────────────
 const INITIAL_MESSAGE_COUNT = 50;
@@ -942,7 +943,7 @@ export default function AIChatPanel() {
               {/* 输入区 — 亮/暗自适应 */}
               <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent">
                 <div className="flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
-                  <textarea
+                  <AutoGrowTextarea
                     ref={textareaRef}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -950,15 +951,9 @@ export default function AIChatPanel() {
                     aria-label={t('chat.inputLabel')}
                     placeholder={t('chat.placeholderShort')}
                     disabled={isStreaming}
-                    rows={1}
-                    className="flex-1 bg-transparent text-body text-text 
-                                                 resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary
-                                                 disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[100px] leading-relaxed"
-                    onInput={(e) => {
-                      const el = e.target as HTMLTextAreaElement;
-                      el.style.height = 'auto';
-                      el.style.height = Math.min(el.scrollHeight, 100) + 'px';
-                    }}
+                    minRows={1}
+                    maxHeight={140}
+                    className="flex-1 min-w-0 bg-transparent text-body text-text outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary disabled:opacity-50 leading-relaxed py-1"
                   />
                   <Button
                     variant="filled"

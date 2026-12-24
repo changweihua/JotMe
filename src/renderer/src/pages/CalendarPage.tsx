@@ -11,6 +11,7 @@ import {
 } from '../lib/holiday';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
 import { Tooltip } from '../components/common/Tooltip';
+import { AutoGrowTextarea } from '../components/common/AutoGrowTextarea';
 import { SegmentedControlFill } from '../components/SegmentedControl';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { FestivalBanner } from '../components/FestivalBanner';
@@ -813,13 +814,14 @@ const CalendarPage: React.FC = () => {
               />
             </>
           )}
-          <textarea
+          <AutoGrowTextarea
             aria-label={t('cal.notesOptional')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('cal.notesOptional')}
-            rows={2}
-            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body surface-input resize-none outline-none"
+            minRows={2}
+            maxHeight={180}
+            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 surface-input outline-none"
           />
         </div>
       </Modal>

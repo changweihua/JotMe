@@ -159,25 +159,39 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
         {/* 输入区 */}
         <div className="mt-3">
           {mode === 'log' ? (
-            <div className="relative">
-              <AutoGrowTextarea
-                ref={logInputRef}
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                onKeyDown={handleLogKeyDown}
-                placeholder={t('quick.logPlaceholder')}
-                disabled={submitting}
-                maxHeight={140}
-                className="w-full pl-3 pr-10 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input disabled:opacity-50"
-              />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                <EmojiPicker
-                  ariaLabel={t('worklog.addEmoji')}
+            <div className="worklog-input-wrap worklog-input-wrap--single w-full">
+              <div className="relative">
+                <AutoGrowTextarea
+                  ref={logInputRef}
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  onKeyDown={handleLogKeyDown}
+                  placeholder={t('quick.logPlaceholder')}
                   disabled={submitting}
-                  onSelect={(emoji) =>
-                    insertTextAtCursor(logInputRef.current, value, setValue, emoji)
-                  }
+                  minRows={3}
+                  maxHeight={180}
+                  className="worklog-input w-full text-body leading-5 outline-none surface-input disabled:opacity-50"
                 />
+                <div className="worklog-input-actions absolute flex items-center">
+                  <EmojiPicker
+                    ariaLabel={t('worklog.addEmoji')}
+                    disabled={submitting}
+                    size="sm"
+                    onSelect={(emoji) =>
+                      insertTextAtCursor(logInputRef.current, value, setValue, emoji)
+                    }
+                  />
+                </div>
+              </div>
+              <div className="worklog-input-stats-row">
+                {value.length > 0 && (
+                  <span className="worklog-input-stats text-caption tabular-nums text-text-tertiary">
+                    {t('worklog.inputStats', {
+                      lines: value.split('\n').length,
+                      chars: Array.from(value).length,
+                    })}
+                  </span>
+                )}
               </div>
             </div>
           ) : (
@@ -192,7 +206,9 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
               className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input disabled:opacity-50"
             />
           )}
-          <div className="flex items-center justify-between mt-3 gap-2">
+          <div
+            className={`flex items-center justify-between ${mode === 'log' ? 'mt-1.5' : 'mt-3'} gap-2`}
+          >
             <span className="text-caption text-text-tertiary">
               {mode === 'log' ? t('quick.helpLog') : t('quick.help')}
             </span>

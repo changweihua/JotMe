@@ -18,6 +18,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { Tooltip } from '../components/common/Tooltip';
+import { AutoGrowTextarea } from '../components/common/AutoGrowTextarea';
 import { announce } from '../components/common/LiveRegion';
 import { Button, Combobox, Progress, Spinner } from 'glisse';
 
@@ -274,7 +275,6 @@ function OnnxPageContent() {
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [selectedGroup, setSelectedGroup] = useState<ModelGroupId>(MODEL_GROUPS[0].id);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -306,7 +306,6 @@ function OnnxPageContent() {
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '' }]);
     setStreamingId(assistantId);
     setInput('');
-    if (textareaRef.current) textareaRef.current.style.height = 'auto';
     const startTime = Date.now();
     let outputLength = 0;
     try {
@@ -491,8 +490,7 @@ function OnnxPageContent() {
         {/* 输入区 */}
         <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)] surface-card">
           <div className="flex items-end gap-2 max-w-3xl mx-auto">
-            <textarea
-              ref={textareaRef}
+            <AutoGrowTextarea
               aria-label={t('onnx.inputAria')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -510,14 +508,9 @@ function OnnxPageContent() {
                     : t('onnx.placeholderWait')
               }
               disabled={!isReady || isGenerating}
-              rows={1}
-              className="flex-1 px-3 py-1.5 text-body leading-5 surface-input resize-none disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[120px]"
-              style={{ height: 'auto' }}
-              onInput={(e) => {
-                const t = e.target as HTMLTextAreaElement;
-                t.style.height = 'auto';
-                t.style.height = Math.min(t.scrollHeight, 120) + 'px';
-              }}
+              minRows={1}
+              maxHeight={120}
+              className="flex-1 px-3 py-1.5 text-body leading-5 surface-input disabled:opacity-50"
             />
             <Button
               variant="filled"

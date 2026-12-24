@@ -1726,6 +1726,11 @@ body,
   );
 }
 
+/* 仅单个表情按钮时只保留一个按钮宽度，避免快速创建输入区右侧留白过大 */
+.worklog-input-wrap--single {
+  --worklog-reserve: calc(var(--worklog-action-size) + var(--worklog-action-inset) * 2 + 10px);
+}
+
 /* 日志输入框：与 glisse 输入框同高同胶囊圆角（min-height 跟随 --app-ctl-h）。
    特异性须压过全局 textarea:not([class*='lg-']) 统一圆角规则 */
 .worklog-input-wrap .surface-input.worklog-input {
@@ -1747,10 +1752,14 @@ body,
   gap: var(--worklog-action-gap);
 }
 
-/* 字数统计：底部与按钮组对齐，右侧避让按钮组与输入框内边距 */
-.worklog-input-wrap .worklog-input-stats {
-  right: calc(var(--worklog-reserve) - 10px);
-  bottom: calc(var(--worklog-action-inset) + 4px);
+/* 字数统计独立成行（新增区右对齐操作按钮、编辑弹窗右对齐输入框），不覆盖文本末行 */
+.worklog-input-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 18px;
+  padding: 2px var(--worklog-action-inset, 4px) 0;
+  line-height: 16px;
 }
 
 /* Portal 菜单（OverlayMenu）：挂到 body 后从触发钮方向轻微放大浮现 */

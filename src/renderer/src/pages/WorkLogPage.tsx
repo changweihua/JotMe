@@ -532,27 +532,39 @@ const LogEntry = memo(function LogEntry({
           }
         >
           <div className="space-y-2.5">
-            <AutoGrowTextarea
-              value={editContent}
-              onChange={(e) => setEditContent(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
-                // 与 Excel 一致：Alt+Enter 显式插入换行，Enter 保存，Esc 取消
-                if (e.key === 'Enter' && e.altKey) {
-                  insertLineBreak(e, editContent, setEditContent);
-                  return;
-                }
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  onSaveEdit();
-                }
-                if (e.key === 'Escape') onCancelEdit();
-              }}
-              minRows={3}
-              maxHeight={Number.POSITIVE_INFINITY}
-              className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
-              autoFocus
-            />
+            <div>
+              <AutoGrowTextarea
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return;
+                  // 与 Excel 一致：Alt+Enter 显式插入换行，Enter 保存，Esc 取消
+                  if (e.key === 'Enter' && e.altKey) {
+                    insertLineBreak(e, editContent, setEditContent);
+                    return;
+                  }
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    onSaveEdit();
+                  }
+                  if (e.key === 'Escape') onCancelEdit();
+                }}
+                minRows={3}
+                maxHeight={Number.POSITIVE_INFINITY}
+                className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
+                autoFocus
+              />
+              <div className="worklog-input-stats-row">
+                {editContent.length > 0 && (
+                  <span className="worklog-input-stats text-caption tabular-nums text-text-tertiary">
+                    {t('worklog.inputStats', {
+                      lines: editContent.split('\n').length,
+                      chars: Array.from(editContent).length,
+                    })}
+                  </span>
+                )}
+              </div>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 type="text"
@@ -1160,46 +1172,51 @@ function WorkLogPage(): ReactNode {
         />
 
         {/* 输入区 */}
-        <div className="worklog-input-wrap relative w-full">
-          <AutoGrowTextarea
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onPaste={handlePaste}
-            placeholder={t('worklog.inputPlaceholder')}
-            aria-label={t('worklog.inputAria')}
-            minRows={3}
-            maxHeight={180}
-            data-loading={loading || undefined}
-            className="worklog-input w-full text-body leading-5 outline-none transition-all surface-input"
-          />
-          {/* 表情与附件按钮（glisse sm 28px）与输入框文本首行对齐 */}
-          <div className="worklog-input-actions absolute flex items-center">
-            <EmojiPicker
-              ariaLabel={t('worklog.addEmoji')}
-              size="sm"
-              onSelect={(emoji) => insertTextAtCursor(inputRef.current, input, setInput, emoji)}
+        <div className="worklog-input-wrap w-full">
+          <div className="relative">
+            <AutoGrowTextarea
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
+              placeholder={t('worklog.inputPlaceholder')}
+              aria-label={t('worklog.inputAria')}
+              minRows={3}
+              maxHeight={180}
+              data-loading={loading || undefined}
+              className="worklog-input w-full text-body leading-5 outline-none transition-all surface-input"
             />
-            <Tooltip label={t('worklog.addAttachment')}>
-              <Button
-                variant="glass"
+            {/* 表情与附件按钮固定在输入区右下角，单行时与输入框垂直居中 */}
+            <div className="worklog-input-actions absolute flex items-center">
+              <EmojiPicker
+                ariaLabel={t('worklog.addEmoji')}
                 size="sm"
-                type="button"
-                onClick={handlePickFile}
-                aria-label={t('worklog.addAttachment')}
-                icon={<Paperclip />}
+                onSelect={(emoji) => insertTextAtCursor(inputRef.current, input, setInput, emoji)}
               />
-            </Tooltip>
+              <Tooltip label={t('worklog.addAttachment')}>
+                <Button
+                  variant="glass"
+                  size="sm"
+                  type="button"
+                  onClick={handlePickFile}
+                  aria-label={t('worklog.addAttachment')}
+                  icon={<Paperclip />}
+                />
+              </Tooltip>
+            </div>
           </div>
-          {input.length > 0 && (
-            <span className="worklog-input-stats pointer-events-none absolute text-caption tabular-nums text-text-tertiary">
-              {t('worklog.inputStats', {
-                lines: input.split('\n').length,
-                chars: Array.from(input).length,
-              })}
-            </span>
-          )}
+          {/* 字数统计单独占一行，避免长文本末行与统计重叠；空态也保留高度防止输入时跳动 */}
+          <div className="worklog-input-stats-row">
+            {input.length > 0 && (
+              <span className="worklog-input-stats text-caption tabular-nums text-text-tertiary">
+                {t('worklog.inputStats', {
+                  lines: input.split('\n').length,
+                  chars: Array.from(input).length,
+                })}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 

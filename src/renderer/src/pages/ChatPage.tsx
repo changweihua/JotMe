@@ -50,6 +50,7 @@ import {
 } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 import { Tooltip } from '../components/common/Tooltip';
+import { AutoGrowTextarea } from '../components/common/AutoGrowTextarea';
 import { useI18n } from '../stores/languageStore';
 import { formatRelativeTime } from '../lib/conversationTime';
 import { formatNumber, formatUsd } from '../lib/format';
@@ -1031,7 +1032,7 @@ export default function ChatPage() {
               {/* 输入区：与 AI 面板同一套输入卡（圆角、内边距、发送钮位置一致） */}
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">
                 <div className="max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
-                  <textarea
+                  <AutoGrowTextarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -1043,13 +1044,9 @@ export default function ChatPage() {
                     aria-label={t('chat.inputLabel')}
                     placeholder={t('chat.placeholder')}
                     disabled={isStreaming}
-                    rows={1}
-                    className="flex-1 min-w-0 bg-transparent text-body text-text resize-none outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary disabled:opacity-50 min-h-[var(--lg-control-size)] max-h-[140px] leading-relaxed py-1"
-                    onInput={(e) => {
-                      const target = e.target as HTMLTextAreaElement;
-                      target.style.height = 'auto';
-                      target.style.height = Math.min(target.scrollHeight, 140) + 'px';
-                    }}
+                    minRows={1}
+                    maxHeight={140}
+                    className="flex-1 min-w-0 bg-transparent text-body text-text outline-none placeholder:text-text-tertiary dark:placeholder:text-text-tertiary disabled:opacity-50 leading-relaxed py-1"
                   />
                   <Tooltip label={isStreaming ? t('chat.stop') : t('chat.send')}>
                     <Button

@@ -225,7 +225,7 @@ const BILLING_ICONS: Record<string, typeof Hash> = { calls: Hash, tokens: Coins,
 
 // ── 通用样式 ──
 const inputCls =
-  'w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body outline-none surface-input ';
+  'w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input ';
 const monoCls = `${inputCls} font-mono`;
 
 // ── 计费类型选择器 ──

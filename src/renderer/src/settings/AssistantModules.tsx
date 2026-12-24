@@ -60,7 +60,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
             onChange={(e) => c.changeSystemPrompt(e.target.value)}
             onBlur={() => void c.blurSystemPrompt()}
             rows={8}
-            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] border border-[var(--color-border)] text-body outline-none surface-input font-mono leading-relaxed resize-y"
+            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body outline-none surface-input font-mono leading-relaxed resize-y"
           />
         </SettingField>
       </div>
@@ -84,7 +84,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
           onChange={(e) => c.changeReportTemplate(e.target.value)}
           onBlur={() => void c.blurReportTemplate()}
           rows={10}
-          className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] border border-[var(--color-border)] text-body outline-none surface-input font-mono leading-relaxed resize-y"
+          className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body outline-none surface-input font-mono leading-relaxed resize-y"
         />
       </SettingField>
     </SettingsCard>

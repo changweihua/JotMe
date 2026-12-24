@@ -42,6 +42,7 @@ import { useTaskStore } from '../stores/taskStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
+import { AutoGrowTextarea } from '../components/common/AutoGrowTextarea';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -401,13 +402,14 @@ function SortableTaskCard({
             onValueChange={(next) => setEditTitle(next)}
             placeholder={t('kanban.taskTitle')}
           />
-          <textarea
+          <AutoGrowTextarea
             aria-label={t('kanban.descriptionPlaceholder')}
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
-            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input resize-none"
+            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input"
             placeholder={t('kanban.descriptionPlaceholder')}
-            rows={3}
+            minRows={3}
+            maxHeight={180}
           />
           {editDesc && (
             <div className="p-2 border border-[var(--color-border)] rounded surface-inset">
@@ -486,14 +488,15 @@ function CompleteDialog({
       }
     >
       <p className="text-body text-text-secondary mb-4">{t('kanban.completePrompt')}</p>
-      <textarea
+      <AutoGrowTextarea
         ref={inputRef}
         aria-label={t('kanban.completePrompt')}
         value={logContent}
         onChange={(e) => setLogContent(e.target.value)}
         onKeyDown={handleKeyDown}
-        rows={3}
-        className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body outline-none surface-input resize-none"
+        className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input"
+        minRows={3}
+        maxHeight={180}
       />
     </Modal>
   );

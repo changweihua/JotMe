@@ -76,7 +76,15 @@ import { buildMenu, setupContextMenu, getShortcuts } from './menu';
 import { createTray, rebuildTrayMenu } from './tray';
 import { createSplashWindow, closeSplashWindow } from './splash';
 import { registerAutoLaunchIpc, setAutoLaunchDeps } from './autoLaunch';
-import { applyAccentColor, resolveWindowMaterial, windowBackgroundColor } from './window-material';
+import {
+  applyAccentColor,
+  applyAppTheme,
+  applyWindowMaterial,
+  effectiveWindowMaterial,
+  resolveAppTheme,
+  resolveWindowMaterial,
+  windowBackgroundColor,
+} from './window-material';
 import { MicaBrowserWindow } from 'mica-electron';
 import { ensureDotNet, peekDotNet } from './dotnet-bridge';
 import { vectorSearch } from './vector-search';
@@ -228,10 +236,14 @@ function registerShortcutIpc(): void {
 
 function createWindow(): void {
   // 系统材质（L0）：默认值按 Windows 版本判定，材质为 none 时用不透明原生底色兜底。
-  // win32 用 MicaBrowserWindow（mica-electron）：支持 'auto' 材质、DWM 边框强调色与 Win10 真 Acrylic。
+  // win32 用 MicaBrowserWindow（mica-electron）：DWM 边框强调色与 Win10 真 Acrylic。
+  // 'auto' 必须解析为具体材质再传给 mica-electron，避免它把 DWMSBT_AUTO(0) 写进 DWM 导致整窗透明。
   const MainWindowClass: typeof BrowserWindow =
     process.platform === 'win32' ? MicaBrowserWindow : BrowserWindow;
   const initialMaterial = resolveWindowMaterial(getSetting('window_material'));
+  const initialTheme = resolveAppTheme(getSetting('theme'));
+  // 必须在构造前同步原生主题，保证标题栏按钮颜色与 none 兜底底色使用应用主题
+  nativeTheme.themeSource = initialTheme;
   const mainWindow = new MainWindowClass({
     width: 800,
     height: 600,
@@ -243,7 +255,7 @@ function createWindow(): void {
     titleBarStyle: 'hidden',
     icon: APP_ICON_PATH,
     backgroundColor: windowBackgroundColor(initialMaterial),
-    backgroundMaterial: initialMaterial,
+    backgroundMaterial: effectiveWindowMaterial(initialMaterial),
     ...(process.platform === 'win32'
       ? {
           titleBarOverlay: {
@@ -272,6 +284,11 @@ function createWindow(): void {
 
   // 强调色 tint：DWM 边框色 + 原生 setAccentColor（仅 win32 生效）
   applyAccentColor(mainWindow);
+  // 同步应用主题到 DWM/Mica，避免 Mica 材质仍按系统主题渲染为亮色
+  applyAppTheme(mainWindow, initialTheme);
+  // 创建后立即落一次材质：不依赖 mica-electron 构造选项与 show 事件的时序，
+  // 同时让 Win10 的首个材质（真 Acrylic）不再要等用户手动切换才生效。
+  applyWindowMaterial(mainWindow, initialMaterial);
 
   mainWindow.once('ready-to-show', () => {
     closeSplashWindow();

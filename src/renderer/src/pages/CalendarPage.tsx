@@ -19,6 +19,7 @@ import { getFestivalInfo } from '../lib/festival';
 import { useCalendarSettingsStore } from '../stores/calendarSettingsStore';
 import { useI18n } from '../stores/languageStore';
 import { EmptyState } from '../components/common/EmptyState';
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 import {
   Plus,
   Trash2,
@@ -92,6 +93,23 @@ const CalendarPage: React.FC = () => {
   const [startTime, setStartTime] = useState('10:00');
   const [endTime, setEndTime] = useState('11:00');
   const [location, setLocation] = useState('');
+
+  // 表单有未保存内容时拦截路由离开：新增对比初始值，编辑对比原事件字段
+  const formDirty =
+    showForm &&
+    (editingEvent
+      ? formType !== editingEvent.type ||
+        title !== editingEvent.title ||
+        description !== (editingEvent.description || '') ||
+        (formType === 'meeting' &&
+          (startTime !== (editingEvent.start_time || '10:00') ||
+            endTime !== (editingEvent.end_time || '11:00') ||
+            location !== (editingEvent.location || '')))
+      : title !== '' ||
+        description !== '' ||
+        (formType === 'meeting' &&
+          (startTime !== '10:00' || endTime !== '11:00' || location !== '')));
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(formDirty);
 
   // 节假日数据（选中日期所在年份）
   // 「当前年份」在挂载时取一次，避免渲染期间调用不纯的 Date
@@ -805,6 +823,9 @@ const CalendarPage: React.FC = () => {
           />
         </div>
       </Modal>
+
+      {/* 路由离开时的未保存确认 */}
+      {unsavedDialog}
 
       {/* 保存失败提示：glisse Dialog（macOS alert 卡片） */}
       <Dialog

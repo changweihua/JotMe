@@ -6,6 +6,8 @@
 
 ### 新增
 
+- ✨ feat: 新增画布页 — 基于 Canvas 2D 的无限画布白板，支持节点拖拽/多选/对齐吸附、双击新建与行内编辑、以指针为锚点缩放、撤销重做、节点检查器、本地自动保存与主题自适应渲染
+- ✨ feat: 新增图片工具页 — 支持 JPEG / PNG / WebP 格式转换、质量调节、最长边缩放、目标体积二分压缩与 PNG OxiPNG 二次优化；支持多选、拖拽与粘贴添加，Web Worker 内离线处理并提供前后体积对比、批量处理与下载；卡片整合渐变 L 形描边与角落柔光效果
 - ✨ feat: 路由切换接入原生 View Transition — 新增 `useAppNavigate` 统一显式开启 React Router 的 `viewTransition`，支持时由 CSS 完成 120/180ms 淡入并暂停 `AnimatedOutlet` 的 motion 动画，减少动态效果时退回原有弹簧淡入
 - 🔒 security: 加固主进程 IPC 发送方校验与 API Key 存储 — `assertValidSender` 仅放行主框架内的受信任应用页面（精确匹配应用 `out/renderer` 产物目录、启动页，以及开发服务器同源），拒绝 `data:`/外部 `file:` 路径等来源；API Key 加密值改用 `enc:v1:`/`plain:v1:` 版本前缀，解密失败只返回空值并告警，避免密文被当明文使用；preload 不再暴露 `electronAPI`
 
@@ -17,6 +19,7 @@
 - ✨ feat: 报告页、液态玻璃页与浏览器 OCR 进度/错误接入中英文切换 — 无障碍标签与模式说明改为 i18n 键（新增 `report.aria.*` 与 `fluid.*` 键组）；OCR Worker 只上报键名，由 `usePPOCR` 按当前语言翻译进度与错误
 - ✨ feat: X 光图像处理页与浏览器端 OCR 页接入中英文切换 — 工具条、参数滑块、全屏编辑器、上传区、状态与结果面板等硬编码文案改为 i18n 键（新增 `xray.*` 与 `ocrpp.*` 键组），英文界面不再残留中文
 - 📃 docs: `docs/CONTROL-AUDIT.md` 追加 §24 硬编码中文收口记录
+- 📃 docs: 新增 `docs/SPECS/navigation-api-research.md` — 归档 Navigation API 能力边界、JotMe 路由接入评估、`useBlocker + useBeforeUnload` 替代方案与后续边界
 - ✨ feat: 新增空态原语 `EmptyState` — 统一图标、标题、说明与可选操作按钮，带 `role="status"` 供读屏器读出空态原因；日志页、历史报告、RSS 列表、日历待办/会议、模型配置过滤为空 5 处迁移接入
 - ✨ feat: 新增全局读屏播报区 `LiveRegion` — 提供 `announce(message, politeness)` 写入常驻 `sr-only` 区域，在 NavLayout 挂载一次；OCR 识别与 ONNX 生成完成/失败接入播报
 - ✨ feat: 日历弹层支持键盘导航 — 日期网格改用 roving tabindex，整月只占一个 Tab 停靠点；方向键按天移动、PageUp/PageDown 翻月、Home/End 跳周首末，跨月自动翻页，打开即聚焦已选日期
@@ -103,6 +106,15 @@
 
 ### 修复
 
+- 🐞 fix: 全站弹窗统一圆角与留白规格 — 所有 glisse Modal 统一 16px 圆角、56px 顶栏与 24px 内容/底栏内边距，标题与正文左对齐；快捷添加弹窗同步 24px 内边距与 16px 圆角，命令面板同步 16px 圆角及 24px 水平留白，修复每日摘要等弹窗顶部与边缘过于局促的问题
+- 🐞 fix: 快捷添加与命令面板补齐右上角关闭按钮 — 两个自绘模态浮层在顶部右侧增加统一 Tooltip 的 X 关闭钮，与 glisse Modal 默认关闭按钮及 Esc 关闭保持一致，原有快捷键提示保留
+- 🐞 fix: 快捷添加弹窗补齐内边距并统一输入框样式 — 面板增加四周留白，模式切换不再贴边；任务名称输入改用与日志一致的胶囊玻璃输入，并收口 glisse 输入内层原生焦点框叠加
+- 🐞 fix: 其他弹窗表单控件宽度与内边距对齐 — 弹窗内 glisse 输入框与组合框取消 360px 上限占满卡片宽度，看板编辑与日志编辑多行文本框补齐左右内边距和行高，与新增/编辑弹窗字段一致
+- 🐞 fix: 画布页按画布真实展示尺寸绘制位图 — 尺寸监听补齐窗口与容器变化校准，绘制始终读取当前画布实际尺寸，修复热更新或布局变化后点阵被拉伸成灰色竖条的问题
+- 🐞 fix: 模型配置、日程与报告页离开时保留未保存草稿 — 新增 `useUnsavedChangesGuard` 统一拦截路由切换与页面卸载，命中未保存内容时弹出 glisse 确认框提供「继续编辑 / 放弃修改」；模型配置新增/编辑、日程新增/编辑、报告手动编辑（含切回预览）均纳入判断
+- 🐞 fix: 深色模式下窗口背景仍偏亮 — 主题切换与启动时同步主进程 `nativeTheme` 与 mica-electron 的 DWM 主题，让 Mica 材质和标题栏随应用深浅色变化，不再固定跟随系统主题
+- 🐞 fix: 深色模式左侧菜单与卡片配色不统一 — 侧栏玻璃底从 58% 半透石墨改为与 `.surface-card` 一致的 85% 深色表面，并压低深色高光叠层，避免底层为亮色时被抬成灰色
+- 🐞 fix: 窗口材质选「Auto（跟随系统）」后背景整窗透明 — `auto` 不再直接透传 DWM 的 `DWMSBT_AUTO(0)`（Win11 无边框窗口不保证回退 backdrop），改为按系统解析为具体材质（Win11 用 Mica、Win10 用 Acrylic），并在窗口创建时立即应用；构造选项同步传解析后的材质，避免 mica-electron 在每次 show/maximize 时又用 `auto` 覆盖回透明
 - 🐞 fix: 路由级 View Transition 与 motion 重复动画 — 支持原生过渡时 `AnimatedOutlet` 改用静态容器，补齐路由过渡样式与主题扩散的互斥，仅在不支持或减少动态时运行动画退场
 - 🐞 fix: 分段控件标签贴边、裁切或重叠 — 统一 `SegmentedControl` 包装组件在真实 DOM 上实时测量最宽标签（`getBoundingClientRect`/`scrollWidth`，配合渲染后 `useLayoutEffect`、`ResizeObserver` 与字体加载事件），自动计算 `--lg-tab-width` 并移除全站写死段宽（设置页关闭行为、交互模式、玻璃按压拉伸、模型计费方式、哈希输入模式、AI 助手视图切换、报告模式切换与预设、表情分类等）；撑满型 `SegmentedControlFill` 改为按容器宽动态均分，内容放不下时自动以标签最小宽度横向滚动（模型提供方筛选等不再被压扁）；英文表情分类保留 Freq. / Faces / Hands / Misc 短标签适配窄弹层
 - 🐞 fix: 主图标与 Logo 透明底修复 — `icon.png`、`icon.ico`、`icon.icns`、`logo-square.png`、`logo-horizontal.png` 圆角外不再带白色背景，渲染管线从 ImageMagick 换为 sharp（libvips 按 72 DPI 1:1 渲染 SVG），ICO 改为 10 档 PNG 条目、ICNS 保持 7 块结构

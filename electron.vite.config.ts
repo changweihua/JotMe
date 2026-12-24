@@ -1,8 +1,35 @@
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'path';
 import { defineConfig, loadEnv } from 'electron-vite';
+import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import obfuscatorPlugin from 'vite-plugin-javascript-obfuscator';
+
+/**
+ * 将 `*.wasm?inline` 内联为 base64 字符串模块。
+ * Worker 子构建中直接导入裸模块 wasm 资源在 Windows 下会解析失败，因此由插件统一读取文件。
+ */
+function inlineWasmPlugin(): Plugin {
+  const prefix = '\0wasm-inline:';
+  return {
+    name: 'inline-wasm-base64',
+    enforce: 'pre',
+    async resolveId(source, importer) {
+      if (!source.endsWith('.wasm?inline')) return null;
+      const target = source.slice(0, -'?inline'.length);
+      const resolved = await this.resolve(target, importer, { skipSelf: true });
+      if (!resolved) return null;
+      return `${prefix}${resolved.id}`;
+    },
+    async load(id) {
+      if (!id.startsWith(prefix)) return null;
+      const filePath = id.slice(prefix.length);
+      const data = await readFile(filePath);
+      return `export default ${JSON.stringify(data.toString('base64'))};`;
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -124,7 +151,10 @@ export default defineConfig(({ mode }) => {
           },
         },
       },
-      plugins: [react(), tailwindcss()],
+      plugins: [inlineWasmPlugin(), react(), tailwindcss()],
+      worker: {
+        plugins: () => [inlineWasmPlugin()],
+      },
     },
   };
 });

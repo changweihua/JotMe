@@ -195,7 +195,7 @@ a:focus-visible,
   ):not(.lg-sidebar-menu-button):not(.lg-sidebar-menu-sub-button):not(.lg-sidebar-group-label):not(
     .lg-sidebar-group-action
   ):not(.lg-sidebar-menu-action):not(.lg-sidebar-menu-disclosure):focus-visible,
-input:not(.lg-input):not(.surface-input):not(.lg-radio input):focus-visible,
+input:not(.lg-input):not(.surface-input):not(.lg-radio input):not(.lg-input input):focus-visible,
 textarea:not(.lg-input):not(.surface-input):focus-visible,
 select:not(.lg-select):not(.lg-select select):focus-visible,
 [role='combobox']:focus-visible {
@@ -1266,6 +1266,131 @@ body,
   border-radius: var(--radius-lg);
   /* glisse 表面阴影：内描边 + 一片轻投影，不再自绘高光层 */
   box-shadow: 0 1px 3px var(--lg-drop, var(--glass-shadow));
+}
+
+/* ===== 渐变边角卡片（GradientCard） =====
+   在液态玻璃卡片上叠加：
+   - ::after  1px 等长 L 形渐变描边（径向渐变从角落沿两条边同时淡出，遮罩裁出 1px）
+   - ::before 角落柔光，位于内容之下，可透出卡片边界
+   角落与配色由 modifier 控制，组件只负责组合类名。 */
+.gradient-card {
+  --gc-radius: var(--radius-lg);
+  --gc-reach: 110px;
+  --gc-at: 100% 0%;
+  --gc-before-at: 100% 0%;
+  --gc-line: rgb(167 139 250 / 0.95);
+  --gc-line-soft: rgb(139 92 246 / 0.34);
+  --gc-glow: rgb(139 92 246 / 0.22);
+
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--gc-radius);
+  background-color: var(--lg-glass, var(--color-surface-card));
+  background-image: var(--lg-rim, none);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid transparent;
+  box-shadow: 0 1px 3px var(--lg-drop, var(--glass-shadow));
+}
+.gradient-card > * {
+  position: relative;
+  z-index: 1;
+}
+.gradient-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: blur(14px);
+  background: radial-gradient(
+    150px 78px at var(--gc-before-at),
+    var(--gc-glow) 0%,
+    transparent 100%
+  );
+}
+.gradient-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    circle at var(--gc-at),
+    var(--gc-line) 0,
+    var(--gc-line) 1px,
+    var(--gc-line-soft) 30px,
+    transparent var(--gc-reach)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.gradient-card--top-left {
+  --gc-at: 0% 0%;
+  --gc-before-at: 0% 0%;
+}
+.gradient-card--top-right {
+  --gc-at: 100% 0%;
+  --gc-before-at: 100% 0%;
+}
+.gradient-card--bottom-left {
+  --gc-at: 0% 100%;
+  --gc-before-at: 0% 100%;
+}
+.gradient-card--bottom-right {
+  --gc-at: 100% 100%;
+  --gc-before-at: 100% 100%;
+}
+.gradient-card--brand {
+  --gc-line: rgb(167 139 250 / 0.95);
+  --gc-line-soft: rgb(139 92 246 / 0.34);
+  --gc-glow: rgb(139 92 246 / 0.22);
+}
+.gradient-card--sky {
+  --gc-line: rgb(103 232 249 / 0.95);
+  --gc-line-soft: rgb(34 211 238 / 0.32);
+  --gc-glow: rgb(34 211 238 / 0.2);
+}
+.gradient-card--mint {
+  --gc-line: rgb(110 231 183 / 0.95);
+  --gc-line-soft: rgb(52 211 153 / 0.3);
+  --gc-glow: rgb(52 211 153 / 0.18);
+}
+.gradient-card--warm {
+  --gc-line: rgb(253 164 175 / 0.95);
+  --gc-line-soft: rgb(244 114 182 / 0.32);
+  --gc-glow: rgb(244 114 182 / 0.2);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .gradient-card {
+    background-color: var(--color-surface-elevated);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .dark .gradient-card {
+    background-color: rgb(24 26 34 / 0.98);
+  }
+  .gradient-card::before {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .gradient-card {
+    border-color: CanvasText;
+  }
+  .gradient-card::before,
+  .gradient-card::after {
+    display: none;
+  }
 }
 /* 日历：iOS 27 液态玻璃。
    iOS 27 的液态玻璃强调「折射更均匀、对比度更高、层次更立体」，不是把底层
@@ -2480,6 +2605,53 @@ html {
   border-radius: calc(var(--app-ctl-h) / 2);
 }
 
+/* ===== 弹窗统一规格 =====
+   glisse Modal 与自绘弹窗共用同一套圆角与留白：
+   - 圆角 16px、卡片外沿到内容 24px；
+   - 顶栏高 56px：给 24px 大标题留出上下各 12px，13px 标准标题也不再贴顶；
+   - 顶栏左内边距 14px + 列间距 10px = 内容左沿 24px，标题与正文左对齐；
+     右内边距 16px 容纳 32px 关闭钮，其图标视觉右沿同样落在 24px 附近。 */
+:root {
+  --dialog-pad: 24px;
+  --dialog-bar-h: 56px;
+  --dialog-radius: 16px;
+}
+
+.lg-modal-card.lg-dialog-card.lg-glass {
+  border-radius: var(--dialog-radius);
+}
+
+.lg-modal-card .lg-modal-body {
+  padding: var(--dialog-pad);
+}
+
+.lg-modal-card:has(> .lg-modal-bar) .lg-modal-body {
+  padding-top: calc(var(--dialog-bar-h) + var(--dialog-pad));
+  scroll-padding-top: calc(var(--dialog-bar-h) + var(--dialog-pad));
+}
+
+.lg-modal-card:has(> .lg-modal-bar) .lg-modal-scroll {
+  --lg-edge-top-size: var(--dialog-bar-h);
+}
+
+.lg-modal-bar.lg-sheet-bar {
+  min-height: var(--dialog-bar-h);
+  padding: 0 16px 0 14px;
+}
+
+.lg-modal-footer {
+  padding: 0 var(--dialog-pad) var(--dialog-pad);
+}
+
+/* 弹窗内表单控件占满卡片宽度：glisse 输入框/组合框默认 max-width 360px，
+   只适合页面行内筛选；弹窗卡片更宽时会在右侧留出突兀空白。 */
+.lg-modal-card .lg-input,
+.lg-modal-card .lg-combobox,
+.lg-dialog-card .lg-input,
+.lg-dialog-card .lg-combobox {
+  max-width: none;
+}
+
 /* Toolbar 里同样被写死的：分组玻璃片 36px、工具钮 28px、按钮图标 18px。
    全部按 --app-ctl-h 派生，三档才不会只变一半。 */
 .lg-toolbar-group.lg-glass {
@@ -2540,7 +2712,9 @@ html {
   --lg-sidebar-glass: rgb(248 250 255 / 0.55);
 }
 .dark {
-  --lg-sidebar-glass: rgb(28 30 38 / 0.58);
+  /* 与卡片共用深色表面（--color-surface-card）：透明底下的 Mica/桌面为亮色时，
+     0.58 的半透石墨会被抬成灰色，和右侧深色卡片明显割裂；0.85 保证同一底色 */
+  --lg-sidebar-glass: rgb(30 30 35 / 0.85);
 }
 
 .lg-sidebar-panel.lg-glass {
@@ -2566,14 +2740,15 @@ html {
 }
 
 .dark .lg-sidebar-panel.lg-glass {
+  /* 高光层压到很轻：避免把深色玻璃底叠成灰色，只在顶边保留一点厚度 */
   background-image:
     linear-gradient(
       155deg,
-      rgb(255 255 255 / 0.16) 0%,
-      rgb(255 255 255 / 0.04) 36%,
+      rgb(255 255 255 / 0.06) 0%,
+      rgb(255 255 255 / 0.015) 36%,
       rgb(255 255 255 / 0) 64%
     ),
-    linear-gradient(180deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 22%);
+    linear-gradient(180deg, rgb(255 255 255 / 0.025) 0%, rgb(255 255 255 / 0) 22%);
   box-shadow:
     inset 0 0 0 0.5px rgb(255 255 255 / 0.16),
     inset 0 1px 0 0 rgb(255 255 255 / 0.24),

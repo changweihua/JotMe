@@ -7,15 +7,15 @@
  *    - 材质开启（auto/mica/tabbed/acrylic）→ 背景透明，DWM 材质透出
  *    - 材质为 none → 不透明底色兜底，避免露出黑底/桌面穿透（降级路径）
  * 3. 材质应用优先走 mica-electron 增强路径：
- *    - Win11 22H2+：复用 Electron 原生 backgroundMaterial（含 'auto'），
- *      并叠加 DWM 低层控制（边框强调色 tint）
- *    - Win10：mica-electron 通过 SetWindowCompositionAttribute 提供真 Acrylic
+ *    - Win11：Mica/Tabbed/Acrylic 走 DWM 系统材质；Auto 落到 Mica
+ *    - Win10：Auto/Mica/Tabbed/Acrylic 统一走 mica-electron 的
+ *      SetWindowCompositionAttribute 提供真 Acrylic
  * 材质由 DWM 合成，零 JS/GPU 自维护成本。
  */
 import type { BrowserWindow } from 'electron';
 import { nativeTheme } from 'electron';
 import log from 'electron-log/main';
-import { IS_WINDOWS_11, PARAMS, VALUE } from 'mica-electron';
+import { IS_WINDOWS_11 } from 'mica-electron';
 import { getSetting } from './db';
 
 // 取值定义在 shared，Touch Bar 渲染层按同一份字面量集合切换背景预设
@@ -36,6 +36,15 @@ const ACCENT_COLORS: Record<string, string> = {
   rose: '#f43f5e',
 };
 
+/** 应用主题：与渲染进程 themeStore 的取值一致 */
+export type AppTheme = 'light' | 'dark' | 'system';
+
+/** 解析已保存的应用主题；未保存或非法值回退为跟随系统 */
+export function resolveAppTheme(saved: string | null | undefined): AppTheme {
+  if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+  return 'system';
+}
+
 /** mica-electron 窗口的鸭子类型：仅使用我们需要的公开方法，避免强依赖其类型声明 */
 type MicaWindow = BrowserWindow & {
   setMicaEffect?: () => void;
@@ -43,6 +52,9 @@ type MicaWindow = BrowserWindow & {
   setMicaAcrylicEffect?: () => void;
   setAcrylic?: () => void;
   setBorderColor?: (color: string) => void;
+  setDarkTheme?: () => void;
+  setLightTheme?: () => void;
+  setAutoTheme?: () => void;
   disableDWM?: () => void;
   disableUser32?: () => void;
   executeDwm?: (params: number, value: number) => void;
@@ -83,6 +95,18 @@ export function resolveWindowMaterial(saved: string | null | undefined): WindowM
   return defaultWindowMaterial();
 }
 
+/**
+ * 把逻辑材质 'auto' 解析为实际可用的具体材质：
+ * - Win11：落到 'mica'（主窗口这类长期窗口的系统默认材质）
+ * - Win10：落到 'acrylic'（mica-electron 真 Acrylic）
+ * 不能把 'auto' 直接交给 DWM（DWMSBT_AUTO=0）：Windows 11 对无边框窗口
+ * 不保证回退任何 backdrop，配合透明窗口背景会让整窗透明、直接透出桌面。
+ */
+export function effectiveWindowMaterial(material: WindowMaterial): WindowMaterial {
+  if (material !== 'auto' || process.platform !== 'win32') return material;
+  return IS_WINDOWS_11 ? 'mica' : 'acrylic';
+}
+
 /** 指定材质对应的原生窗口背景色：none 给不透明兜底，其余透明让材质透出 */
 export function windowBackgroundColor(material: WindowMaterial): string {
   return material === 'none' ? opaqueFallbackBg() : TRANSPARENT_BG;
@@ -91,6 +115,30 @@ export function windowBackgroundColor(material: WindowMaterial): string {
 /** 判断窗口是否为 mica-electron 的 MicaBrowserWindow（鸭子类型判定） */
 function isMicaWindow(win: BrowserWindow): win is MicaWindow {
   return typeof (win as MicaWindow).executeDwm === 'function';
+}
+
+/**
+ * 同步应用主题到原生层：
+ * - nativeTheme.themeSource 决定 Electron 原生深浅色（标题栏按钮、系统控件等）
+ * - mica-electron 窗口需额外调用 setDarkTheme/setLightTheme/setAutoTheme，
+ *   它们会重写 DWMWA_USE_IMMERSIVE_DARK_MODE 并重刷 DWM 材质，
+ *   否则应用切深色后 Mica 仍跟随系统主题显示为亮色。
+ */
+export function applyAppTheme(win: BrowserWindow | null | undefined, theme: AppTheme): void {
+  try {
+    nativeTheme.themeSource = theme;
+    if (process.platform !== 'win32' || !win || win.isDestroyed()) return;
+    if (!isMicaWindow(win)) return;
+    if (theme === 'dark') {
+      win.setDarkTheme?.();
+    } else if (theme === 'light') {
+      win.setLightTheme?.();
+    } else {
+      win.setAutoTheme?.();
+    }
+  } catch (err) {
+    log.error('[Main] applyAppTheme 失败:', err);
+  }
 }
 
 /** 当前渲染进程主题强调色 hex（与 themeStore ACCENTS 对齐，默认蓝色） */
@@ -118,13 +166,14 @@ export function applyAccentColor(win: BrowserWindow): void {
 /**
  * 应用材质到窗口：先落背景色再上材质（与 BrowserWindow 构造顺序一致，避免闪透）。
  * win32 且窗口为 MicaBrowserWindow 时走 mica-electron 增强分支：
- * - Win11（build >= 22000）：auto/mica/tabbed/acrylic 映射对应 DWM 系统材质
+ * - Win11（build >= 22000）：auto 解析为 mica，其余映射对应 DWM 系统材质
  * - Win10：全部映射为真 Acrylic（SetWindowCompositionAttribute 用户态合成）
  * - none：关闭 DWM 与 user32 两条材质通道，配合不透明底色彻底降级
  * 非 mica-electron 窗口（splash/radial 等）回退 Electron 原生 setBackgroundMaterial。
  */
 export function applyWindowMaterial(win: BrowserWindow, material: WindowMaterial): void {
   try {
+    const effective = effectiveWindowMaterial(material);
     win.setBackgroundColor(windowBackgroundColor(material));
     if (process.platform !== 'win32') return;
 
@@ -133,26 +182,20 @@ export function applyWindowMaterial(win: BrowserWindow, material: WindowMaterial
         // 关闭两条材质通道：先 user32（Win10 生效），再 DWM（Win11 生效）
         win.disableUser32?.();
         win.disableDWM?.();
-      } else if (material === 'auto') {
-        if (IS_WINDOWS_11) {
-          win.executeDwm?.(PARAMS.BACKGROUND.AUTO, VALUE.THEME.AUTO);
-        } else {
-          win.setAcrylic?.();
-        }
-      } else if (material === 'mica') {
+      } else if (effective === 'mica') {
         if (IS_WINDOWS_11) {
           win.setMicaEffect?.();
         } else {
           win.setAcrylic?.();
         }
-      } else if (material === 'tabbed') {
+      } else if (effective === 'tabbed') {
         if (IS_WINDOWS_11) {
           win.setMicaTabbedEffect?.();
         } else {
           win.setAcrylic?.();
         }
       } else {
-        // acrylic
+        // acrylic（auto 在 Win10 也会解析到这里）
         if (IS_WINDOWS_11) {
           win.setMicaAcrylicEffect?.();
         } else {
@@ -161,7 +204,7 @@ export function applyWindowMaterial(win: BrowserWindow, material: WindowMaterial
       }
     } else {
       // 非 mica-electron 窗口（如 splash/radial 悬浮窗）：走原生 setBackgroundMaterial
-      win.setBackgroundMaterial(material);
+      win.setBackgroundMaterial(effective);
     }
     applyAccentColor(win);
   } catch (err) {

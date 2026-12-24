@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useAppNavigate } from '../hooks/useAppNavigate';
 import { AnimatePresence, motion } from 'motion/react';
-import { Search, CornerDownLeft } from 'lucide-react';
+import { Search, CornerDownLeft, X } from 'lucide-react';
+import { Button } from 'glisse';
 import { useI18n } from '../stores/languageStore';
+import { Tooltip } from './common/Tooltip';
 import { Highlight } from './common/Highlight';
 import { MOTION_EASE } from './Motion';
 import { pinyinIncludes } from '../utils/pinyin';
@@ -256,6 +258,15 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                   onKeyDown={handleKeyDown}
                 />
                 <kbd className="cp-kbd cp-kbd-escape">Esc</kbd>
+                <Tooltip label={t('common.close')} side="bottom">
+                  <Button
+                    variant="glass"
+                    className="shrink-0"
+                    onClick={onClose}
+                    aria-label={t('common.close')}
+                    icon={<X />}
+                  />
+                </Tooltip>
               </div>
 
               {/* ---- 结果列表 ---- */}

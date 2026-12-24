@@ -549,7 +549,7 @@ const LogEntry = memo(function LogEntry({
                 if (e.key === 'Escape') onCancelEdit();
               }}
               maxHeight={180}
-              className="w-full px-2 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
+              className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
               autoFocus
             />
             <div className="flex flex-wrap items-center gap-2">

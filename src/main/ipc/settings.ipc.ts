@@ -46,7 +46,11 @@ import {
 } from '../ipc-schemas';
 import { saveLLMToken, getLLMToken, deleteLLMToken } from '../secureSettings';
 import { showNotification } from '../notification';
-import { applyAccentColor } from '../window-material';
+import {
+  applyAccentColor,
+  applyAppTheme,
+  resolveAppTheme,
+} from '../window-material';
 import { tMain } from '../i18n';
 import {
   getGlobalConfig,
@@ -118,6 +122,14 @@ export function registerSettingsIpc(): void {
       };
     }
     setSetting(data.key, data.value);
+    // 主题变更：同步 Electron 原生深浅色与 DWM/Mica 材质主题，
+    // 否则窗口外框与 Mica 背景仍跟随系统主题，与应用内深色/浅色不一致
+    if (data.key === 'theme') {
+      const theme = resolveAppTheme(data.value);
+      for (const win of BrowserWindow.getAllWindows()) {
+        applyAppTheme(win, theme);
+      }
+    }
     // 强调色变更：立即广播给悬浮窗，并同步主窗口原生材质（DWM 边框色 + setAccentColor）
     if (data.key === 'ui_accent') {
       appBus.emit(ACCENT_CHANGED, data.value);

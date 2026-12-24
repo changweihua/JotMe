@@ -405,7 +405,7 @@ function SortableTaskCard({
             aria-label={t('kanban.descriptionPlaceholder')}
             value={editDesc}
             onChange={(e) => setEditDesc(e.target.value)}
-            className="w-full px-2 py-1 min-h-[var(--lg-control-size)] text-body outline-none surface-input resize-none"
+            className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input resize-none"
             placeholder={t('kanban.descriptionPlaceholder')}
             rows={3}
           />

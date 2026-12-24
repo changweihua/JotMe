@@ -3,9 +3,11 @@ import type { TranslationKey } from '../lib/i18n';
 import {
   BrandAiStats,
   BrandCalendar,
+  BrandCanvas,
   BrandChat,
   BrandDotnet,
   BrandGlass,
+  BrandImage,
   BrandKanban,
   BrandOnnx,
   BrandOcr,
@@ -90,6 +92,8 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
     id: 'tools',
     labelKey: 'nav.sectionTools',
     items: [
+      { path: 'image-tool', labelKey: 'nav.imageTool', icon: BrandImage, sectionId: 'tools' },
+      { path: 'canvas', labelKey: 'nav.canvas', icon: BrandCanvas, sectionId: 'tools' },
       { path: 'ocr', labelKey: 'nav.ocr', icon: BrandPaddle, sectionId: 'tools' },
       { path: 'pp', labelKey: 'nav.pp', icon: BrandPp, sectionId: 'tools' },
       { path: 'xray', labelKey: 'nav.xray', icon: BrandXray, sectionId: 'tools' },

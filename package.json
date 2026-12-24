@@ -265,6 +265,11 @@
     "@iconify-json/lucide": "^1.2.168",
     "@iconify-json/thesvg-color": "^1.2.40",
     "@iconify/react": "^6.0.5",
+    "@jsquash/jpeg": "^1.6.0",
+    "@jsquash/oxipng": "^2.3.0",
+    "@jsquash/png": "^3.1.1",
+    "@jsquash/resize": "^2.1.1",
+    "@jsquash/webp": "^1.5.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@reactuses/core": "^6.7.0",
@@ -323,6 +328,7 @@
     "vite-plugin-env-parse": "^1.0.15",
     "vite-plugin-javascript-obfuscator": "^3.1.0",
     "vitest": "^5.1.2",
+    "wasm-feature-detect": "^1.10.1",
     "zustand": "^5.1.0"
   },
   "allowScripts": {

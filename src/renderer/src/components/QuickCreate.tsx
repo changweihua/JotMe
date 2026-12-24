@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { ClipboardList, Columns3 } from 'lucide-react';
-import { Button, Input } from 'glisse';
+import { ClipboardList, Columns3, X } from 'lucide-react';
+import { Button } from 'glisse';
 import { SegmentedControlFill } from './SegmentedControl';
 import { Fade, MOTION_EASE } from './Motion';
+import { Tooltip } from './common/Tooltip';
 import { AutoGrowTextarea, insertLineBreak, insertTextAtCursor } from './common/AutoGrowTextarea';
 import { EmojiPicker } from './common/EmojiPicker';
 import { useWorkLogStore } from '../stores/worklogStore';
@@ -106,44 +107,57 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
         aria-modal="true"
         aria-label={t('quickCreate.typeAria')}
         onKeyDown={(e) => trapFocusKeyDown(e, panelRef.current)}
-        className="relative w-full max-w-lg mx-4 surface-elevated rounded-[var(--radius-popover)] shadow-2xl border border-[var(--color-border)] overflow-hidden"
+        className="relative w-full max-w-lg mx-4 p-[var(--dialog-pad)] surface-elevated rounded-[var(--dialog-radius)] shadow-2xl border border-[var(--color-border)] overflow-hidden"
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: MOTION_EASE }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* 模式切换 */}
-        <SegmentedControlFill
-          aria-label={t('quickCreate.typeAria')}
-          items={[
-            {
-              value: 'log',
-              label: (
-                <span className="flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4" />
-                  {t('quick.log')}
-                </span>
-              ),
-            },
-            {
-              value: 'task',
-              label: (
-                <span className="flex items-center gap-2">
-                  <Columns3 className="w-4 h-4" />
-                  {t('quick.task')}
-                </span>
-              ),
-            },
-          ]}
-          value={mode}
-          onValueChange={(next) => {
-            setMode(next as Mode);
-            setValue('');
-          }}
-        />
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <SegmentedControlFill
+              aria-label={t('quickCreate.typeAria')}
+              items={[
+                {
+                  value: 'log',
+                  label: (
+                    <span className="flex items-center gap-2">
+                      <ClipboardList className="w-4 h-4" />
+                      {t('quick.log')}
+                    </span>
+                  ),
+                },
+                {
+                  value: 'task',
+                  label: (
+                    <span className="flex items-center gap-2">
+                      <Columns3 className="w-4 h-4" />
+                      {t('quick.task')}
+                    </span>
+                  ),
+                },
+              ]}
+              value={mode}
+              onValueChange={(next) => {
+                setMode(next as Mode);
+                setValue('');
+              }}
+            />
+          </div>
+          <Tooltip label={t('common.close')} side="bottom">
+            <Button
+              variant="glass"
+              className="shrink-0"
+              onClick={onClose}
+              aria-label={t('common.close')}
+              icon={<X />}
+            />
+          </Tooltip>
+        </div>
 
         {/* 输入区 */}
-        <div className="p-4">
+        <div className="mt-3">
           {mode === 'log' ? (
             <div className="relative">
               <AutoGrowTextarea
@@ -154,7 +168,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
                 placeholder={t('quick.logPlaceholder')}
                 disabled={submitting}
                 maxHeight={140}
-                className="w-full pl-3 pr-10 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 surface-input disabled:opacity-50"
+                className="w-full pl-3 pr-10 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input disabled:opacity-50"
               />
               <div className="absolute right-2 top-1/2 -translate-y-1/2">
                 <EmojiPicker
@@ -167,14 +181,15 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
               </div>
             </div>
           ) : (
-            <Input
+            <input
               ref={taskInputRef}
+              type="text"
               value={value}
-              onValueChange={setValue}
+              onChange={(e) => setValue(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t('quick.taskPlaceholder')}
               disabled={submitting}
-              className="w-full"
+              className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input disabled:opacity-50"
             />
           )}
           <div className="flex items-center justify-between mt-3 gap-2">

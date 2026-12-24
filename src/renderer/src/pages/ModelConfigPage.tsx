@@ -16,6 +16,7 @@ import { Icon } from '@iconify/react';
 import defaultModelSvg from '../assets/icons/default-model.svg';
 import { useToast } from '../components/Toast';
 import { useConfirmDialog } from '../components/common/ConfirmDialog';
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 import { EmptyState } from '../components/common/EmptyState';
 import { useThemeStore } from '../stores/themeStore';
 import { useI18n } from '../stores/languageStore';
@@ -202,6 +203,18 @@ const EMPTY_EMBED: EmbeddingModel = {
   tokenQuota: 0,
   quotaGroup: '',
 };
+
+// 比较编辑前后的模型配置：逐字段比较，避免 JSON 键顺序或新增默认字段造成误报
+function configsEqual<T extends object>(a: T, b: T): boolean {
+  const keys = new Set<keyof T>([
+    ...(Object.keys(a) as Array<keyof T>),
+    ...(Object.keys(b) as Array<keyof T>),
+  ]);
+  for (const key of keys) {
+    if (!Object.is(a[key], b[key])) return false;
+  }
+  return true;
+}
 
 const BILLING_KEYS: Record<string, string> = {
   calls: 'model.billingCalls',
@@ -938,6 +951,26 @@ export default function ModelConfigPage(): ReactNode {
   const isAnyChatEditing = !!editingChat && !chatIsNew;
   const isAnyEmbedEditing = !!editingEmbed;
 
+  // 编辑弹窗内有未保存改动时，拦截路由离开
+  const isEditingDirty = useMemo(() => {
+    if (editingChat) {
+      if (chatIsNew) {
+        return !configsEqual(editingChat, { ...EMPTY_CHAT, id: editingChat.id });
+      }
+      const savedChat = chatConfigs.find((c) => c.id === editingChat.id);
+      return savedChat ? !configsEqual(editingChat, savedChat) : true;
+    }
+    if (editingEmbed) {
+      if (embedIsNew) {
+        return !configsEqual(editingEmbed, { ...EMPTY_EMBED, id: editingEmbed.id });
+      }
+      const savedEmbed = embedConfigs.find((e) => e.id === editingEmbed.id);
+      return savedEmbed ? !configsEqual(editingEmbed, savedEmbed) : true;
+    }
+    return false;
+  }, [editingChat, chatIsNew, chatConfigs, editingEmbed, embedIsNew, embedConfigs]);
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(isEditingDirty);
+
   // ── 筛选栏折叠状态（小屏幕） ──
   const [chatFilterCollapsed, setChatFilterCollapsed] = useState(true);
   const [embedFilterCollapsed, setEmbedFilterCollapsed] = useState(true);
@@ -945,6 +978,7 @@ export default function ModelConfigPage(): ReactNode {
   return (
     <div className="flex flex-col h-full px-8 py-4">
       {confirmDialog}
+      {unsavedDialog}
       <main className="flex-1">
         <div className="surface-card h-full p-6">
           {/* 标题和 Tab */}

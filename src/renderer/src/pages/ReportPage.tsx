@@ -25,6 +25,7 @@ import { StreamedMarkdown, useStreamChat } from '../components/StreamedMarkdown'
 import TTSButtons from '../components/common/TTSButtons';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { useTTS } from '../hooks/useTTS';
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
 
 interface Report {
   id: number;
@@ -119,6 +120,10 @@ function ReportPage(): ReactNode {
   const saveLockRef = useRef(false);
   // 语音播报控制器：切换报告 / 重新生成时停止朗读
   const tts = useTTS();
+
+  // 手动编辑后与已保存报告内容不一致时，即使切回预览也保留未保存提醒
+  const hasUnsavedChanges = activeReport !== null && reportContent !== activeReport.content;
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(hasUnsavedChanges);
 
   // 历史列表加载：稳定引用，供挂载 effect 与保存流程复用
   const loadHistory = useCallback(async (): Promise<void> => {
@@ -803,6 +808,7 @@ function ReportPage(): ReactNode {
           </div>
         </div>
       </div>
+      {unsavedDialog}
     </div>
   );
 }

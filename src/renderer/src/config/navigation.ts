@@ -1,4 +1,5 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
+import { MousePointer2 } from 'lucide-react';
 import type { TranslationKey } from '../lib/i18n';
 import {
   BrandAiStats,
@@ -111,6 +112,12 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         path: 'fluid-glass',
         labelKey: 'nav.fluidGlass',
         icon: BrandGlass,
+        sectionId: 'tools',
+      },
+      {
+        path: 'interaction',
+        labelKey: 'nav.interaction',
+        icon: MousePointer2,
         sectionId: 'tools',
       },
       { path: 'dotnet', labelKey: 'nav.dotnet', icon: BrandDotnet, sectionId: 'tools' },

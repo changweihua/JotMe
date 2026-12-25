@@ -20,6 +20,7 @@ const OcrPage = lazy(() => import('./pages/OcrPage'));
 const OcrPagePP = lazy(() => import('./pages/OcrPagePP'));
 const RssPage = lazy(() => import('./pages/RssPage'));
 const FluidGlassPage = lazy(() => import('./pages/FluidGlassPage'));
+const InteractionPage = lazy(() => import('./pages/InteractionPage'));
 const ImageToolPage = lazy(() => import('./pages/ImageToolPage'));
 const CanvasPage = lazy(() => import('./pages/CanvasPage'));
 const DotnetBridgePage = lazy(() => import('./pages/DotnetBridgePage'));
@@ -191,6 +192,15 @@ export const router = createHashRouter([
             element: (
               <Suspense fallback={<PageLoader />}>
                 <FluidGlassPage />
+              </Suspense>
+            ),
+            handle: { fluid: true },
+          },
+          {
+            path: 'interaction',
+            element: (
+              <Suspense fallback={<PageLoader />}>
+                <InteractionPage />
               </Suspense>
             ),
             handle: { fluid: true },

@@ -109,6 +109,9 @@
 
 ### 修复
 
+- 🐞 fix: 自绘弹层补齐统一标题 — QuickCreate、CommandPalette、AIChatPanel 新增共享 DialogTitleBar 标题栏（56px 高、17px 半粗标题、玻璃关闭钮），与 glisse Modal 标题规格对齐，并补中英文标题文案；X 光全屏编辑标题同步接入同一标题规格
+- 🐞 fix: 全局统一弹窗标题字体大小 — glisse Modal 标题栏与 Dialog 提示标题统一为 17px 半粗（text-title 档、22px 行高），每日摘要弹窗移除 24px 特例，全站弹窗标题与卡片标题层级一致
+- 🐞 fix: 日志编辑弹窗信息层级收口 — 行数/字数统计移至底部按钮栏左侧，取消钮补 X 图标并与保存 ✓ 统一 18px 图标规格；原独占整行且被撑满的 #tag 输入框收为 96px 与日期控件同排，日期选择触发钮改用 glisse 玻璃按钮与输入框/按钮同高同圆角
 - 🐞 fix: 顶部内容仍被软化遮罩淡出 — glisse `ScrollArea` 在内容可滚动时始终对顶部 24px 加渐变遮罩，导致工具栏与首行内容顶缘被盖住；主内容区、聊天会话/消息列表、AI 面板、周报与报告页、RSS 文章列表改用普通滚动容器，侧栏保留官方 `bar/foot` 覆叠渐隐
 - 🐞 fix: 液态玻璃页打包后离线卡住与模型加载失败 — Draco 解码器改为随应用本地打包（`public/assets/draco`），不再请求 gstatic 外网解码脚本；CSP `worker-src` 放行 `blob:`、`script-src` 放行 `blob:`，修复 Draco 与 Troika 3D 文字 Worker 被拦截导致模型与画布加载失败的问题
 - 🐞 fix: 液态玻璃页资源路径与错误边界路由恢复 — 演示图片与 GLB 模型改由 Vite `BASE_URL` 解析，修复打包后 `file://` 下 `/assets/...` 指向磁盘根目录导致加载失败；路由级 `ErrorBoundary` 新增 `resetKey`（传入 `pathname`），切换到其他菜单页时自动清除错误状态，不再停留在错误页直到手动刷新

@@ -13,7 +13,6 @@ import { useInfiniteScroll } from '@reactuses/core';
 import { Bot, User, X, Plus, Trash2, Send } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 import { Message } from '@fauzitech/ai-ui';
-import { Tooltip } from './common/Tooltip';
 import { Button, Spinner } from 'glisse';
 import { SegmentedControl } from './SegmentedControl';
 import { ChatMessageActions } from './ChatMessageActions';
@@ -33,6 +32,7 @@ import { trapFocusKeyDown } from '../lib/focusTrap';
 import { estimateTokens } from '../lib/tokenizer';
 import { Combobox } from 'glisse';
 import { AutoGrowTextarea } from './common/AutoGrowTextarea';
+import { DialogTitleBar } from './common/DialogTitleBar';
 
 // ─── 常量 ────────────────────────────────────────────────────────────────────
 const INITIAL_MESSAGE_COUNT = 50;
@@ -665,7 +665,7 @@ export default function AIChatPanel() {
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label={t('chat.viewSwitch')}
+            aria-label={t('chat.assistantTitle')}
             onKeyDown={(e) => trapFocusKeyDown(e, panelRef.current)}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -677,28 +677,24 @@ export default function AIChatPanel() {
                                    border-l border-[var(--color-border)]
                                    shadow-[-8px_0_40px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_40px_rgba(0,0,0,0.5)]"
           >
-            {/* ── 顶部：SegmentedControl 视图切换 + 关闭 ── */}
-            <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)] bg-transparent">
-              <SegmentedControl
-                aria-label={t('chat.viewSwitch')}
-                value={panelTab}
-                onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
-                items={[
-                  { value: 'chat', label: t('chat.viewChat') },
-                  { value: 'conversations', label: t('chat.viewConversations') },
-                ]}
-              />
-              <div className="flex-1" />
-              <Tooltip label={t('chat.closePanel')}>
-                <Button
-                  variant="glass"
-                  className="shrink-0"
-                  onClick={closePanel}
-                  aria-label={t('chat.closePanel')}
-                  icon={<X />}
+            {/* ── 顶部：统一标题栏 + SegmentedControl 视图切换 + 关闭 ── */}
+            <DialogTitleBar
+              title={t('chat.assistantTitle')}
+              onClose={closePanel}
+              closeLabel={t('chat.closePanel')}
+              className="border-b border-[var(--color-border)]"
+              extra={
+                <SegmentedControl
+                  aria-label={t('chat.viewSwitch')}
+                  value={panelTab}
+                  onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
+                  items={[
+                    { value: 'chat', label: t('chat.viewChat') },
+                    { value: 'conversations', label: t('chat.viewConversations') },
+                  ]}
                 />
-              </Tooltip>
-            </div>
+              }
+            />
 
             {/* ── 左侧栏：会话导航（会话视图全宽显示） ── */}
             <div
@@ -807,7 +803,10 @@ export default function AIChatPanel() {
               </div>
 
               {/* 消息区域 */}
-              <div ref={scrollContainerRef} className="hide-scrollbar flex-1 min-h-0 overflow-y-auto">
+              <div
+                ref={scrollContainerRef}
+                className="hide-scrollbar flex-1 min-h-0 overflow-y-auto"
+              >
                 <div className="px-5 py-4 space-y-4">
                   {/* 加载更多指示器 — 向上滚动自动加载，也可手动点击 */}
                   {hasMoreMessages && (

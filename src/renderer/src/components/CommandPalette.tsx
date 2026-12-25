@@ -2,10 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useAppNavigate } from '../hooks/useAppNavigate';
 import { AnimatePresence, motion } from 'motion/react';
-import { Search, CornerDownLeft, X } from 'lucide-react';
-import { Button } from 'glisse';
+import { Search, CornerDownLeft } from 'lucide-react';
 import { useI18n } from '../stores/languageStore';
-import { Tooltip } from './common/Tooltip';
+import { DialogTitleBar } from './common/DialogTitleBar';
 import { Highlight } from './common/Highlight';
 import { MOTION_EASE } from './Motion';
 import { pinyinIncludes } from '../utils/pinyin';
@@ -225,7 +224,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             className="cp-panel"
             role="dialog"
             aria-modal="true"
-            aria-label={t('commandPalette.placeholder')}
+            aria-label={t('commandPalette.title')}
             onKeyDown={(e) => trapFocusKeyDown(e, e.currentTarget)}
             initial={{ opacity: 0, y: -14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -236,6 +235,8 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 替代原 .cp-panel 全屏级 backdrop blur（违 C3 预算且与 overlay 叠玻璃违 C2）；
                 面板关闭时整棵卸载 → Canvas 自动释放 WebGL context。 */}
             <LiquidGlassSurface className="flex flex-col min-h-0">
+              <DialogTitleBar title={t('commandPalette.title')} onClose={onClose} />
+
               {/* ---- 输入区 ---- */}
               <div className="cp-input-row">
                 <Search className="cp-input-icon" aria-hidden="true" />
@@ -258,15 +259,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                   onKeyDown={handleKeyDown}
                 />
                 <kbd className="cp-kbd cp-kbd-escape">Esc</kbd>
-                <Tooltip label={t('common.close')} side="bottom">
-                  <Button
-                    variant="glass"
-                    className="shrink-0"
-                    onClick={onClose}
-                    aria-label={t('common.close')}
-                    icon={<X />}
-                  />
-                </Tooltip>
               </div>
 
               {/* ---- 结果列表 ---- */}

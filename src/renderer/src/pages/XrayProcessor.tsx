@@ -290,7 +290,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
     <div className="fixed inset-0 z-50 bg-black bg-opacity-95 flex flex-col">
       {/* 标题栏 */}
       <div className="flex justify-between items-center gap-3 px-4 py-2.5 border-b border-[var(--color-border)] surface-card rounded-none">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
+        <h2 className="app-dialog-title flex items-center gap-2">
           <Pencil className="w-4 h-4" />
           {t('xray.fullscreenEdit')}
         </h2>

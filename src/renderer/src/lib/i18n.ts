@@ -293,6 +293,7 @@ export const translations = {
     'common.generating': '正在生成...',
     'common.backToTop': '返回顶部',
     'common.dismiss': '关闭提示',
+    'quickCreate.title': '快速创建',
     'quickCreate.typeAria': '快速创建类型',
     'ai.floatingAria': 'AI 助手',
     'common.close': '关闭',
@@ -1085,6 +1086,7 @@ export const translations = {
     'commandPalette.hintNavigate': '↑↓ 选择',
     'commandPalette.hintSelect': '回车打开',
     'commandPalette.hintClose': 'Esc 关闭',
+    'commandPalette.title': '快速跳转',
     'commandPalette.openButton': '快速跳转',
 
     'date.thisWeek': '本周',
@@ -1555,6 +1557,7 @@ export const translations = {
     'common.generating': 'Generating...',
     'common.backToTop': 'Back to top',
     'common.dismiss': 'Dismiss',
+    'quickCreate.title': 'Quick create',
     'quickCreate.typeAria': 'Quick create type',
     'ai.floatingAria': 'AI assistant',
     'common.close': 'Close',
@@ -2370,6 +2373,7 @@ export const translations = {
     'commandPalette.hintNavigate': '↑↓ navigate',
     'commandPalette.hintSelect': 'Enter to open',
     'commandPalette.hintClose': 'Esc to close',
+    'commandPalette.title': 'Quick jump',
     'commandPalette.openButton': 'Quick jump',
 
     'date.thisWeek': 'This week',

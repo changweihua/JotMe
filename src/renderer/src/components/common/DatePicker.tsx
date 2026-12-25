@@ -182,21 +182,20 @@ export function DatePicker({
 
   return (
     <>
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
         aria-label={ariaLabel ?? t('datePicker.chooseDate')}
         aria-haspopup="dialog"
         aria-expanded={open}
+        icon={<CalendarDays />}
+        className={className || undefined}
         onClick={() => {
           setPortalRoot(triggerRef.current?.closest('dialog') ?? document.body);
           setOpen((prev) => !prev);
         }}
-        className={`inline-flex items-center gap-1.5 px-2 py-1 min-h-[var(--lg-control-size)] text-caption outline-none transition-colors surface-input  hover:border-[var(--color-border-strong)] ${className}`}
       >
-        <CalendarDays className="w-3.5 h-3.5 text-text-tertiary shrink-0" />
         <span className="whitespace-nowrap">{displayDate}</span>
-      </button>
+      </Button>
 
       {open &&
         placement &&

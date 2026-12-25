@@ -1752,7 +1752,7 @@ body,
   gap: var(--worklog-action-gap);
 }
 
-/* 字数统计独立成行（新增区右对齐操作按钮、编辑弹窗右对齐输入框），不覆盖文本末行 */
+/* 字数统计独立成行（新增区右对齐操作按钮）；编辑弹窗已收进底部按钮栏左侧 */
 .worklog-input-stats-row {
   display: flex;
   align-items: center;
@@ -2617,13 +2617,17 @@ html {
 /* ===== 弹窗统一规格 =====
    glisse Modal 与自绘弹窗共用同一套圆角与留白：
    - 圆角 16px、卡片外沿到内容 24px；
-   - 顶栏高 56px：给 24px 大标题留出上下各 12px，13px 标准标题也不再贴顶；
+   - 顶栏高 56px：容纳 17px 半粗的弹窗标题（text-title 档）并上下留白；
    - 顶栏左内边距 14px + 列间距 10px = 内容左沿 24px，标题与正文左对齐；
-     右内边距 16px 容纳 32px 关闭钮，其图标视觉右沿同样落在 24px 附近。 */
+     右内边距 16px 容纳 32px 关闭钮，其图标视觉右沿同样落在 24px 附近；
+   - Modal 标题与 Dialog 提示标题统一 17px / 600，不再保留 24px 或 13px 特例。 */
 :root {
   --dialog-pad: 24px;
   --dialog-bar-h: 56px;
   --dialog-radius: 16px;
+  --dialog-title-size: 17px;
+  --dialog-title-weight: 600;
+  --dialog-title-line-height: 22px;
 }
 
 .lg-modal-card.lg-dialog-card.lg-glass {
@@ -2648,6 +2652,40 @@ html {
   padding: 0 16px 0 14px;
 }
 
+/* glisse 把 Modal 标题压到 13px/700、Dialog 警告标题压到 13px/700；
+   这里统一到标题档 text-title（17px/600），覆盖嵌套标题控件以外的所有弹窗标题。 */
+.lg-modal-card .lg-modal-bar .lg-sheet-title:not(:has(> :is(.lg-glass, .lg-segmented))),
+.lg-dialog-card .lg-dialog-title {
+  font-size: var(--dialog-title-size);
+  font-weight: var(--dialog-title-weight);
+  line-height: var(--dialog-title-line-height);
+}
+
+/* 自绘弹窗（QuickCreate / CommandPalette / AIChatPanel）标题栏：
+   与 glisse Modal 顶栏共用同一规格，左内边距与正文内容左沿 24px 对齐 */
+.app-dialog-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: var(--dialog-bar-h);
+  padding: 0 16px 0 var(--dialog-pad);
+}
+
+.app-dialog-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--dialog-title-size);
+  font-weight: var(--dialog-title-weight);
+  line-height: var(--dialog-title-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lg-modal-footer {
   padding: 0 var(--dialog-pad) var(--dialog-pad);
 }
@@ -2659,6 +2697,14 @@ html {
 .lg-dialog-card .lg-input,
 .lg-dialog-card .lg-combobox {
   max-width: none;
+}
+
+/* 编辑日志的 #标签 只是紧凑元数据：抵消弹窗输入框通用占满规则，
+   与日期控件同排，宽度对齐输入区 96px（w-24）并禁止被 flex 压扁 */
+.lg-modal-card .worklog-edit-tag.lg-input {
+  width: 6rem;
+  max-width: 6rem;
+  flex: none;
 }
 
 /* Toolbar 里同样被写死的：分组玻璃片 36px、工具钮 28px、按钮图标 18px。

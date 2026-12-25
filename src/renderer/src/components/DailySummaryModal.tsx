@@ -272,9 +272,7 @@ export function DailySummaryModal({ onClose }: Props): ReactNode {
     >
       {/* 顶部只保留主标题，日期等元信息收进底部页脚 */}
       <Modal.Header>
-        <Modal.Title className="w-full text-left">
-          <span className="block text-2xl font-bold text-text">{heading}</span>
-        </Modal.Title>
+        <Modal.Title className="w-full text-left">{heading}</Modal.Title>
         <Modal.Close aria-label={t('common.close')} />
       </Modal.Header>
 

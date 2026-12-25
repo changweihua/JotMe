@@ -524,7 +524,15 @@ const LogEntry = memo(function LogEntry({
           title={t('worklog.editAria')}
           footer={
             <>
-              <Modal.Close>{t('common.cancel')}</Modal.Close>
+              {editContent.length > 0 && (
+                <span className="worklog-input-stats mr-auto self-center text-caption tabular-nums text-text-tertiary">
+                  {t('worklog.inputStats', {
+                    lines: editContent.split('\n').length,
+                    chars: Array.from(editContent).length,
+                  })}
+                </span>
+              )}
+              <Modal.Close icon={<X />}>{t('common.cancel')}</Modal.Close>
               <Button variant="filled" icon={<Check />} onClick={onSaveEdit}>
                 {t('worklog.editSave')}
               </Button>
@@ -532,39 +540,27 @@ const LogEntry = memo(function LogEntry({
           }
         >
           <div className="space-y-2.5">
-            <div>
-              <AutoGrowTextarea
-                value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.nativeEvent.isComposing) return;
-                  // 与 Excel 一致：Alt+Enter 显式插入换行，Enter 保存，Esc 取消
-                  if (e.key === 'Enter' && e.altKey) {
-                    insertLineBreak(e, editContent, setEditContent);
-                    return;
-                  }
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onSaveEdit();
-                  }
-                  if (e.key === 'Escape') onCancelEdit();
-                }}
-                minRows={3}
-                maxHeight={Number.POSITIVE_INFINITY}
-                className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
-                autoFocus
-              />
-              <div className="worklog-input-stats-row">
-                {editContent.length > 0 && (
-                  <span className="worklog-input-stats text-caption tabular-nums text-text-tertiary">
-                    {t('worklog.inputStats', {
-                      lines: editContent.split('\n').length,
-                      chars: Array.from(editContent).length,
-                    })}
-                  </span>
-                )}
-              </div>
-            </div>
+            <AutoGrowTextarea
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                // 与 Excel 一致：Alt+Enter 显式插入换行，Enter 保存，Esc 取消
+                if (e.key === 'Enter' && e.altKey) {
+                  insertLineBreak(e, editContent, setEditContent);
+                  return;
+                }
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  onSaveEdit();
+                }
+                if (e.key === 'Escape') onCancelEdit();
+              }}
+              minRows={3}
+              maxHeight={Number.POSITIVE_INFINITY}
+              className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input "
+              autoFocus
+            />
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 type="text"
@@ -575,7 +571,7 @@ const LogEntry = memo(function LogEntry({
                   if (e.key === 'Escape') onCancelEdit();
                 }}
                 placeholder="#tag"
-                className="w-24"
+                className="worklog-edit-tag"
               />
               <DatePicker
                 value={editDate}

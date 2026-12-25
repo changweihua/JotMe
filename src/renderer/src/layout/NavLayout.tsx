@@ -276,7 +276,8 @@ export default function NavLayout() {
 
         {/* ===== Main content area ===== */}
         <SidebarInset>
-          <ScrollArea ref={scrollRef} className="flex-1 min-w-0 min-h-0">
+          {/* 主内容用普通滚动容器：glisse ScrollArea 在内容可滚动时会给顶部 24px 加软化遮罩，反而遮住页面工具栏 */}
+          <div ref={scrollRef} className="hide-scrollbar flex-1 min-w-0 min-h-0 overflow-y-auto">
             <div className={fluid ? 'h-full' : 'max-w-5xl mx-auto px-4 py-6'}>
               <ErrorBoundary resetKey={location.pathname}>
                 <AnimatedOutlet />
@@ -285,7 +286,7 @@ export default function NavLayout() {
 
             {/* 回到顶部按钮 */}
             <ScrollToTopButton scrollRef={scrollRef} />
-          </ScrollArea>
+          </div>
         </SidebarInset>
       </SidebarProvider>
 

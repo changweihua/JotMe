@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { getDateRange, type DatePreset } from '../lib/dateUtils';
-import { Button, Input, ScrollArea, Toolbar, ToolbarTitle } from 'glisse';
+import { Button, Input, Toolbar, ToolbarTitle } from 'glisse';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { useI18n } from '../stores/languageStore';
 import { FadeIn } from '../components/Motion';
@@ -152,7 +152,7 @@ function ReportsPage(): ReactNode {
 
   return (
     <div className="h-full overflow-hidden">
-      <ScrollArea className="hide-scrollbar h-full px-6 py-4 [&_.lg-scroll-view]:space-y-5 [&_.lg-scroll-view]:scrollbar-thin">
+      <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
         <FadeIn>
           <div className="flex flex-col gap-2.5">
             <Toolbar
@@ -364,7 +364,7 @@ function ReportsPage(): ReactNode {
             <EmptyState icon={<CalendarRange className="w-5 h-5" />} title={t('reports.noData')} />
           </FadeIn>
         )}
-      </ScrollArea>
+      </div>
     </div>
   );
 }

@@ -54,7 +54,7 @@ import { AutoGrowTextarea } from '../components/common/AutoGrowTextarea';
 import { useI18n } from '../stores/languageStore';
 import { formatRelativeTime } from '../lib/conversationTime';
 import { formatNumber, formatUsd } from '../lib/format';
-import { Button, Combobox, ScrollArea } from 'glisse';
+import { Button, Combobox } from 'glisse';
 
 // ---------- 类型定义 ----------
 interface ModelConfig {
@@ -209,7 +209,8 @@ function ConversationSidebar({
           {t('chat.newConversation')}
         </Button>
       </div>
-      <ScrollArea className="flex-1 py-2 [&_.lg-scroll-view]:space-y-1.5 [&_.lg-scroll-view]:scrollbar-thin">
+      {/* 普通滚动容器：避免 glisse ScrollArea 顶部 24px 软化遮罩把首项内容淡出 */}
+      <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto py-2 space-y-1.5">
         {conversations.length === 0 && (
           <div className="px-4 py-8 text-center text-text-tertiary text-body">
             <MessageSquare size={32} className="mx-auto mb-2 opacity-40" />
@@ -246,7 +247,7 @@ function ConversationSidebar({
             />
           </div>
         ))}
-      </ScrollArea>
+      </div>
     </div>
   );
 }
@@ -944,7 +945,7 @@ export default function ChatPage() {
               </div>
 
               {/* 消息列表 */}
-              <ScrollArea ref={scrollContainerRef} className="flex-1 min-h-0">
+              <div ref={scrollContainerRef} className="hide-scrollbar flex-1 min-h-0 overflow-y-auto">
                 <div className="px-4 py-4 space-y-4">
                   {messages.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-full text-center">
@@ -1027,7 +1028,7 @@ export default function ChatPage() {
 
                   <div ref={messagesEndRef} />
                 </div>
-              </ScrollArea>
+              </div>
 
               {/* 输入区：与 AI 面板同一套输入卡（圆角、内边距、发送钮位置一致） */}
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">

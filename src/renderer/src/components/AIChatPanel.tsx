@@ -14,7 +14,7 @@ import { Bot, User, X, Plus, Trash2, Send } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 import { Message } from '@fauzitech/ai-ui';
 import { Tooltip } from './common/Tooltip';
-import { Button, Spinner, ScrollArea } from 'glisse';
+import { Button, Spinner } from 'glisse';
 import { SegmentedControl } from './SegmentedControl';
 import { ChatMessageActions } from './ChatMessageActions';
 import { useAIPanelStore } from '../stores/aiPanelStore';
@@ -722,7 +722,7 @@ export default function AIChatPanel() {
               </div>
 
               {/* 会话列表 — 按月分组，占满剩余空间 */}
-              <ScrollArea className="flex-1 px-2 pb-2 [&_.lg-scroll-view]:scrollbar-thin">
+              <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto px-2 pb-2">
                 {conversations.length === 0 && (
                   <div className="text-center py-8 px-4">
                     <div className="w-10 h-10 rounded-md bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
@@ -780,7 +780,7 @@ export default function AIChatPanel() {
                     </div>
                   </div>
                 ))}
-              </ScrollArea>
+              </div>
             </div>
 
             {/* ── 右侧主区：对话内容（对话视图全宽显示） ── */}
@@ -807,7 +807,7 @@ export default function AIChatPanel() {
               </div>
 
               {/* 消息区域 */}
-              <ScrollArea ref={scrollContainerRef} className="flex-1 min-h-0">
+              <div ref={scrollContainerRef} className="hide-scrollbar flex-1 min-h-0 overflow-y-auto">
                 <div className="px-5 py-4 space-y-4">
                   {/* 加载更多指示器 — 向上滚动自动加载，也可手动点击 */}
                   {hasMoreMessages && (
@@ -938,7 +938,7 @@ export default function AIChatPanel() {
 
                   <div ref={messagesEndRef} />
                 </div>
-              </ScrollArea>
+              </div>
 
               {/* 输入区 — 亮/暗自适应 */}
               <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent">

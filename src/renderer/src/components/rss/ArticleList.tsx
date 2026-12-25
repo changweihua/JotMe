@@ -2,7 +2,7 @@ import React, { useEffect, useCallback } from 'react';
 import { useRssStore } from '@/stores/rssStore';
 import { useShallow } from 'zustand/react/shallow';
 import { Star, Clock } from 'lucide-react';
-import { Button, ScrollArea, Spinner, Toolbar, ToolbarTitle } from 'glisse';
+import { Button, Spinner, Toolbar, ToolbarTitle } from 'glisse';
 import { useI18n } from '@/stores/languageStore';
 import { openExternalUrl } from '@/lib/openExternal';
 import { EmptyState } from '../common/EmptyState';
@@ -138,7 +138,7 @@ export default function ArticleList() {
       </div>
 
       {/* 文章列表 */}
-      <ScrollArea className="flex-1">
+      <div className="hide-scrollbar flex-1 min-h-0 overflow-y-auto">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Spinner className="text-[var(--color-text-tertiary)]" />
@@ -211,7 +211,7 @@ export default function ArticleList() {
             </Button>
           ))
         )}
-      </ScrollArea>
+      </div>
     </div>
   );
 }

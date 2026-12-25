@@ -1,6 +1,7 @@
 import { useRef, useState, useCallback, useEffect, lazy, Suspense } from 'react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { useMouse } from '@reactuses/core';
 import { Link, useLocation, useMatches } from 'react-router';
 import {
   Button,
@@ -36,7 +37,6 @@ import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import { LiveRegion } from '../components/common/LiveRegion';
 import { useCommandPalette, MOD_KEY_HINT } from '../hooks/useCommandPalette';
 import { useAppNavigate } from '../hooks/useAppNavigate';
-import { fadeLiquidSpot, writeLiquidSpot } from '../hooks/useLiquidGlass';
 import { canUseViewTransition } from '../lib/viewTransition';
 // 入口按钮样式与面板样式同源（面板本体由 lazy chunk 按需加载）
 import '../components/CommandPalette.css';
@@ -46,72 +46,70 @@ const CommandPalette = lazy(() => import('../components/CommandPalette'));
 
 const STORAGE_KEY = 'sidebar-collapsed';
 
+/**
+ * 侧栏指针聚光灯：useMouse 读取指针相对面板的坐标，写入百分比 CSS 变量驱动径向渐变。
+ * 独立小组件承载 rAF 级位置更新，避免鼠标移动引起 NavLayout 整树重渲染；
+ * 指针离开时保留最后坐标并淡出光斑，避免光斑回跳中心。
+ */
+function SidebarSpotlight({ targetRef }: { targetRef: RefObject<HTMLElement | null> }) {
+  const getTarget = useCallback(() => targetRef.current, [targetRef]);
+  const { elementX, elementY, elementW, elementH } = useMouse(getTarget);
+  const [inside, setInside] = useState(false);
+  const layerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const panel = targetRef.current;
+    if (!panel) return;
+    const handleEnter = () => setInside(true);
+    const handleLeave = () => setInside(false);
+    panel.addEventListener('pointerenter', handleEnter);
+    panel.addEventListener('pointerleave', handleLeave);
+    return () => {
+      panel.removeEventListener('pointerenter', handleEnter);
+      panel.removeEventListener('pointerleave', handleLeave);
+    };
+  }, [targetRef]);
+
+  const inPanel =
+    inside &&
+    Number.isFinite(elementX) &&
+    Number.isFinite(elementY) &&
+    elementW > 0 &&
+    elementH > 0 &&
+    elementX >= 0 &&
+    elementX <= elementW &&
+    elementY >= 0 &&
+    elementY <= elementH;
+
+  // 指针进入/离开由面板事件维护，不依赖 useMouse 的坐标初值（全 NaN）
+  useEffect(() => {
+    const layer = layerRef.current;
+    if (!layer) return;
+    layer.style.setProperty('--flg-glow', inPanel ? '1' : '0');
+  }, [inPanel]);
+
+  // 只在面板内写入相对坐标；离开时保留最后坐标，仅淡出光斑
+  useEffect(() => {
+    if (!inPanel) return;
+    const layer = layerRef.current;
+    if (!layer) return;
+    const xPct = Math.max(0, Math.min(100, (elementX / elementW) * 100));
+    const yPct = Math.max(0, Math.min(100, (elementY / elementH) * 100));
+    layer.style.setProperty('--flg-mx', `${xPct.toFixed(2)}%`);
+    layer.style.setProperty('--flg-my', `${yPct.toFixed(2)}%`);
+  }, [inPanel, elementX, elementY, elementW, elementH]);
+
+  return <div ref={layerRef} className="sidebar-liquid-glass" aria-hidden="true" />;
+}
+
 export default function NavLayout() {
   const location = useLocation();
   const matches = useMatches();
   const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // ---- 侧栏液态玻璃：指针跟随面板高光 + 菜单行镜面光斑 ----
-  // 复用 useLiquidGlass 的写入器（--flg-*），rAF 节流后直接写 DOM 样式，不触发 React 重渲染；
-  // 行内光斑坐标写 --nav-mx/--nav-my，由 CSS 与 :hover 的 --nav-glow 联动淡入淡出。
+  // 侧栏面板 DOM 引用：交给 SidebarSpotlight，由 useMouse 计算指针相对坐标
   const sidebarRef = useRef<HTMLElement>(null);
-  const sidebarFrameRef = useRef<number | null>(null);
-  const sidebarPointerRef = useRef<{ x: number; y: number; target: EventTarget | null } | null>(
-    null,
-  );
-
-  const flushSidebarLight = useCallback(() => {
-    sidebarFrameRef.current = null;
-    const pending = sidebarPointerRef.current;
-    sidebarPointerRef.current = null;
-    if (!pending) return;
-    const panel = sidebarRef.current;
-    if (!panel) return;
-    writeLiquidSpot(panel, pending.x, pending.y, 1);
-    const target =
-      pending.target instanceof Element
-        ? pending.target.closest<HTMLElement>(
-            '.lg-sidebar-menu-button, .lg-sidebar-menu-sub-button',
-          )
-        : null;
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    // 百分比相对按钮自身盒子：0–100% 夹紧，供 radial-gradient 的 at var(...) 使用
-    const mx = Math.max(0, Math.min(100, ((pending.x - rect.left) / rect.width) * 100));
-    const my = Math.max(0, Math.min(100, ((pending.y - rect.top) / rect.height) * 100));
-    target.style.setProperty('--nav-mx', `${mx.toFixed(1)}%`);
-    target.style.setProperty('--nav-my', `${my.toFixed(1)}%`);
-  }, []);
-
-  const handleSidebarPointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      // 触屏抬手后浏览器仍会补发 pointermove，高光会滞留在最后落点；仅响应鼠标/笔
-      if (event.pointerType === 'touch') return;
-      sidebarPointerRef.current = { x: event.clientX, y: event.clientY, target: event.target };
-      if (sidebarFrameRef.current === null) {
-        sidebarFrameRef.current = requestAnimationFrame(flushSidebarLight);
-      }
-    },
-    [flushSidebarLight],
-  );
-
-  const handleSidebarPointerLeave = useCallback(() => {
-    if (sidebarFrameRef.current !== null) {
-      cancelAnimationFrame(sidebarFrameRef.current);
-      sidebarFrameRef.current = null;
-    }
-    sidebarPointerRef.current = null;
-    fadeLiquidSpot(sidebarRef.current);
-  }, []);
-
-  useEffect(
-    () => () => {
-      if (sidebarFrameRef.current !== null) cancelAnimationFrame(sidebarFrameRef.current);
-    },
-    [],
-  );
 
   // 折叠状态，持久化到 localStorage
   const [collapsed, setCollapsed] = useState(() => {
@@ -258,15 +256,9 @@ export default function NavLayout() {
         breakpoint={0}
         style={{ minHeight: 0 }}
       >
-        <Sidebar
-          ref={sidebarRef}
-          collapsible="icon"
-          className="select-none"
-          onPointerMove={handleSidebarPointerMove}
-          onPointerLeave={handleSidebarPointerLeave}
-        >
-          {/* 液态玻璃饰面层：跟随指针的镜面高光、焦散环与色散彩边；置于内容之下 */}
-          <div className="sidebar-liquid-glass" aria-hidden="true" />
+        <Sidebar ref={sidebarRef} collapsible="icon" className="select-none">
+          {/* 液态玻璃饰面层：Apple 式中性镜面边缘与跟随指针的聚光灯；置于内容之下 */}
+          <SidebarSpotlight targetRef={sidebarRef} />
           {/* -- 顶部：品牌 + 触发按钮 -- */}
           <SidebarHeader>
             <div className="flex items-center justify-between gap-2">

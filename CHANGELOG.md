@@ -68,6 +68,8 @@
 
 ### 变更
 
+- 🌈 style: 左侧导航栏间距与弹性动效优化 — 菜单行间距 2→5px、分组间距 18→22px、分组标题与行高加大，悬停位移与图标倾斜回弹，切页选中胶囊弹入 + 流光扫过 + 左侧发光指示条弹性拉长，收起态图标弹性放大，并适配减少动态偏好
+- 🌈 style: 侧栏升级液态玻璃质感 — 面板叠加强化顶/底折射内阴影，新增独立 `sidebar-liquid-glass` 饰面层：面板指针跟随镜面高光 + 青/粉错位焦散环（复用 `useLiquidGlass` 的 `--flg-*` 与 rAF 节流）、环境色散洗色、沿圆角一圈的 conic 色散彩边；菜单行加入指针径向高光、糖浆流光与加粗发光指示条，暗色与减少动态/透明度偏好同步适配
 - 📦 deps: 升级 npm 依赖到最新版本 — 更新 openai、vite、three、@types/three、@vitejs/plugin-react、mermaid、ts-morph、lucide-react、streamdown、zustand、oxlint、oxfmt、javascript-obfuscator 与 Iconify 图标集
 - 🌈 style: 主图标构图优化 — 「记」字放大居中占满主视觉，青红双色脉搏收短为字下品牌下划线并移除与脉搏线重叠的四色任务点（小尺寸噪点），底渐变提鲜为 `#59A2FF → #7D53F5`；同步方形 Logo 与启动屏内嵌图标
 - 🌈 style: 托盘图标重新设计 — 弃用三色竖条，改为主图标同源的亮蓝紫圆角底 + 放大白色「记」单字，按 16px 物理尺寸去掉脉搏，重生成 9 档原生分辨率 PNG

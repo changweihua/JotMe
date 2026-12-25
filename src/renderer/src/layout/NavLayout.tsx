@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect, lazy, Suspense } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useMatches } from 'react-router';
 import {
@@ -35,6 +36,7 @@ import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import { LiveRegion } from '../components/common/LiveRegion';
 import { useCommandPalette, MOD_KEY_HINT } from '../hooks/useCommandPalette';
 import { useAppNavigate } from '../hooks/useAppNavigate';
+import { fadeLiquidSpot, writeLiquidSpot } from '../hooks/useLiquidGlass';
 import { canUseViewTransition } from '../lib/viewTransition';
 // 入口按钮样式与面板样式同源（面板本体由 lazy chunk 按需加载）
 import '../components/CommandPalette.css';
@@ -49,6 +51,67 @@ export default function NavLayout() {
   const matches = useMatches();
   const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // ---- 侧栏液态玻璃：指针跟随面板高光 + 菜单行镜面光斑 ----
+  // 复用 useLiquidGlass 的写入器（--flg-*），rAF 节流后直接写 DOM 样式，不触发 React 重渲染；
+  // 行内光斑坐标写 --nav-mx/--nav-my，由 CSS 与 :hover 的 --nav-glow 联动淡入淡出。
+  const sidebarRef = useRef<HTMLElement>(null);
+  const sidebarFrameRef = useRef<number | null>(null);
+  const sidebarPointerRef = useRef<{ x: number; y: number; target: EventTarget | null } | null>(
+    null,
+  );
+
+  const flushSidebarLight = useCallback(() => {
+    sidebarFrameRef.current = null;
+    const pending = sidebarPointerRef.current;
+    sidebarPointerRef.current = null;
+    if (!pending) return;
+    const panel = sidebarRef.current;
+    if (!panel) return;
+    writeLiquidSpot(panel, pending.x, pending.y, 1);
+    const target =
+      pending.target instanceof Element
+        ? pending.target.closest<HTMLElement>(
+            '.lg-sidebar-menu-button, .lg-sidebar-menu-sub-button',
+          )
+        : null;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    // 百分比相对按钮自身盒子：0–100% 夹紧，供 radial-gradient 的 at var(...) 使用
+    const mx = Math.max(0, Math.min(100, ((pending.x - rect.left) / rect.width) * 100));
+    const my = Math.max(0, Math.min(100, ((pending.y - rect.top) / rect.height) * 100));
+    target.style.setProperty('--nav-mx', `${mx.toFixed(1)}%`);
+    target.style.setProperty('--nav-my', `${my.toFixed(1)}%`);
+  }, []);
+
+  const handleSidebarPointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      // 触屏抬手后浏览器仍会补发 pointermove，高光会滞留在最后落点；仅响应鼠标/笔
+      if (event.pointerType === 'touch') return;
+      sidebarPointerRef.current = { x: event.clientX, y: event.clientY, target: event.target };
+      if (sidebarFrameRef.current === null) {
+        sidebarFrameRef.current = requestAnimationFrame(flushSidebarLight);
+      }
+    },
+    [flushSidebarLight],
+  );
+
+  const handleSidebarPointerLeave = useCallback(() => {
+    if (sidebarFrameRef.current !== null) {
+      cancelAnimationFrame(sidebarFrameRef.current);
+      sidebarFrameRef.current = null;
+    }
+    sidebarPointerRef.current = null;
+    fadeLiquidSpot(sidebarRef.current);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (sidebarFrameRef.current !== null) cancelAnimationFrame(sidebarFrameRef.current);
+    },
+    [],
+  );
 
   // 折叠状态，持久化到 localStorage
   const [collapsed, setCollapsed] = useState(() => {
@@ -195,7 +258,15 @@ export default function NavLayout() {
         breakpoint={0}
         style={{ minHeight: 0 }}
       >
-        <Sidebar collapsible="icon" className="select-none">
+        <Sidebar
+          ref={sidebarRef}
+          collapsible="icon"
+          className="select-none"
+          onPointerMove={handleSidebarPointerMove}
+          onPointerLeave={handleSidebarPointerLeave}
+        >
+          {/* 液态玻璃饰面层：跟随指针的镜面高光、焦散环与色散彩边；置于内容之下 */}
+          <div className="sidebar-liquid-glass" aria-hidden="true" />
           {/* -- 顶部：品牌 + 触发按钮 -- */}
           <SidebarHeader>
             <div className="flex items-center justify-between gap-2">

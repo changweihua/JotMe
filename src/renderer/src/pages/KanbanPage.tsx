@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { FadeIn, MOTION_EASE } from '../components/Motion';
+import { Tooltip } from '../components/common/Tooltip';
 import {
   DndContext,
   DragOverlay,
@@ -145,6 +146,7 @@ function DatePickerPortal({
   onChange: (value: string) => void;
   onClose: () => void;
 }): ReactNode {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -178,6 +180,7 @@ function DatePickerPortal({
         }}
         onBlur={onClose}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
+        aria-label={t('kanban.dueDate')}
         className="shadow-lg"
       />
     </div>,
@@ -308,16 +311,17 @@ function SortableTaskCard({
           {onSetDue && (
             <div className="flex items-center gap-2 mt-1">
               {task.due_date ? (
-                <Button
-                  variant="glass"
-                  icon={<Calendar />}
-                  onClick={openPicker}
-                  size="sm"
-                  className={dueColor}
-                  title={t('kanban.dueTitle', { date: task.due_date })}
-                >
-                  {formatDue(task.due_date)}
-                </Button>
+                <Tooltip label={t('kanban.dueTitle', { date: task.due_date })}>
+                  <Button
+                    variant="glass"
+                    icon={<Calendar />}
+                    onClick={openPicker}
+                    size="sm"
+                    className={dueColor}
+                  >
+                    {formatDue(task.due_date)}
+                  </Button>
+                </Tooltip>
               ) : (
                 <Button
                   variant="glass"
@@ -341,38 +345,44 @@ function SortableTaskCard({
           )}
         </div>
         {!editing && (
-          <div className="kanban-card-actions flex items-center gap-0.5 shrink-0">
+          <div className="kanban-card-actions flex items-center gap-2 shrink-0">
             {onMove && (
-              <Menu
-                aria-label={t('kanban.moveTask')}
-                icon={<ArrowRightLeft />}
-                align="end"
-                className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-all"
-                items={COLUMNS.filter((c) => c.id !== task.status).map((c) => ({
-                  label: t('kanban.moveTo', { column: t(c.labelKey) }),
-                  onSelect: () => onMove(task.id, c.id),
-                }))}
-              />
+              <Tooltip label={t('kanban.moveTask')}>
+                <Menu
+                  aria-label={t('kanban.moveTask')}
+                  icon={<ArrowRightLeft />}
+                  align="end"
+                  className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-all"
+                  items={COLUMNS.filter((c) => c.id !== task.status).map((c) => ({
+                    label: t('kanban.moveTo', { column: t(c.labelKey) }),
+                    onSelect: () => onMove(task.id, c.id),
+                  }))}
+                />
+              </Tooltip>
             )}
             {canEdit && (
+              <Tooltip label={t('kanban.editTask')}>
+                <Button
+                  variant="glass"
+                  size="sm"
+                  icon={<Pencil />}
+                  onClick={startEdit}
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
+                  aria-label={t('kanban.editTask')}
+                />
+              </Tooltip>
+            )}
+            <Tooltip label={t('kanban.deleteTask')}>
               <Button
                 variant="glass"
                 size="sm"
-                icon={<Pencil />}
-                onClick={startEdit}
+                icon={<Trash2 />}
+                destructive
+                onClick={() => onDelete(task.id)}
                 className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
-                aria-label={t('kanban.editTask')}
+                aria-label={t('kanban.deleteTask')}
               />
-            )}
-            <Button
-              variant="glass"
-              size="sm"
-              icon={<Trash2 />}
-              destructive
-              onClick={() => onDelete(task.id)}
-              className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
-              aria-label={t('kanban.deleteTask')}
-            />
+            </Tooltip>
           </div>
         )}
       </motion.div>
@@ -387,15 +397,16 @@ function SortableTaskCard({
         footer={
           <>
             <Modal.Close>{t('common.cancel')}</Modal.Close>
-            <Button
-              variant="filled"
-              icon={<Check />}
-              disabled={!editTitle.trim()}
-              onClick={saveEdit}
-              title={t('kanban.saveShortcut', { shortcut: SAVE_SHORTCUT_LABEL })}
-            >
-              {t('common.save')}
-            </Button>
+            <Tooltip label={t('kanban.saveShortcut', { shortcut: SAVE_SHORTCUT_LABEL })}>
+              <Button
+                variant="filled"
+                icon={<Check />}
+                disabled={!editTitle.trim()}
+                onClick={saveEdit}
+              >
+                {t('common.save')}
+              </Button>
+            </Tooltip>
           </>
         }
       >
@@ -405,6 +416,7 @@ function SortableTaskCard({
             value={editTitle}
             onValueChange={(next) => setEditTitle(next)}
             placeholder={t('kanban.taskTitle')}
+            aria-label={t('kanban.taskTitle')}
           />
           <AutoGrowTextarea
             aria-label={t('kanban.descriptionPlaceholder')}
@@ -813,6 +825,7 @@ function KanbanPage(): ReactNode {
               onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleAddTask()}
               onFocus={() => setShowDescInput(true)}
               placeholder={t('kanban.newTask')}
+              aria-label={t('kanban.taskTitle')}
               className="flex-1"
             />,
             'spacer',
@@ -828,17 +841,21 @@ function KanbanPage(): ReactNode {
                 onSelect: handleAddTask,
               },
             ],
-            <Button
+            <Tooltip
               key="draft-toggle"
-              variant="glass"
-              aria-label={draftOpen ? t('kanban.collapseDrafts') : t('kanban.expandDrafts')}
-              icon={draftOpen ? <ChevronRight /> : <ChevronLeft />}
-              onClick={() => {
-                const next = !draftOpen;
-                setDraftOpen(next);
-                localStorage.setItem('kanban:draftOpen', String(next));
-              }}
-            />,
+              label={draftOpen ? t('kanban.collapseDrafts') : t('kanban.expandDrafts')}
+            >
+              <Button
+                variant="glass"
+                aria-label={draftOpen ? t('kanban.collapseDrafts') : t('kanban.expandDrafts')}
+                icon={draftOpen ? <ChevronRight /> : <ChevronLeft />}
+                onClick={() => {
+                  const next = !draftOpen;
+                  setDraftOpen(next);
+                  localStorage.setItem('kanban:draftOpen', String(next));
+                }}
+              />
+            </Tooltip>,
           ]}
         />
         {showDescInput && (
@@ -848,9 +865,15 @@ function KanbanPage(): ReactNode {
               onValueChange={(next) => setNewTaskDesc(next)}
               onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
               placeholder={t('kanban.newDescription')}
+              aria-label={t('kanban.newDescription')}
               className="flex-1"
             />
-            <Input type="date" value={newTaskDate} onValueChange={(next) => setNewTaskDate(next)} />
+            <Input
+              type="date"
+              value={newTaskDate}
+              onValueChange={(next) => setNewTaskDate(next)}
+              aria-label={t('kanban.dueDate')}
+            />
           </FadeIn>
         )}
 
@@ -1023,14 +1046,16 @@ function KanbanPage(): ReactNode {
                       onValueChange={(next) => setDraftInput(next)}
                       onKeyDown={(e) => e.key === 'Enter' && handleAddDraft()}
                       placeholder={t('kanban.draftPlaceholder')}
+                      aria-label={t('kanban.draftPlaceholder')}
                       className="flex-1 min-w-0"
                     />
-                    <Button
-                      icon={<Plus />}
-                      aria-label={t('common.add')}
-                      className="shrink-0"
-                      onClick={handleAddDraft}
-                    />
+                    <Tooltip label={t('common.add')} className="shrink-0">
+                      <Button
+                        icon={<Plus />}
+                        aria-label={t('common.add')}
+                        onClick={handleAddDraft}
+                      />
+                    </Tooltip>
                   </div>
                 </div>
 

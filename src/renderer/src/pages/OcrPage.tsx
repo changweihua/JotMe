@@ -129,6 +129,7 @@ function ModelPanel({
           </label>
           <Combobox
             value={selectedGroup}
+            aria-label={t('ocr.typeLabel')}
             onValueChange={(next) => onGroupChange(next as OCRModelGroupId)}
             disabled={isLoading || isGenerating}
             items={OCR_MODEL_GROUPS.map((g) => ({ value: g.id, label: t(g.labelKey) }))}
@@ -142,6 +143,7 @@ function ModelPanel({
           </label>
           <Combobox
             value={displayModel}
+            aria-label={t('localai.modelLabel')}
             onValueChange={(next) => onModelChange(next ?? '')}
             disabled={isLoading || isGenerating}
             items={modelsInGroup.map((m) => ({ value: m.id, label: t(m.labelKey) }))}

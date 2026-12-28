@@ -131,6 +131,7 @@ function ModelPanel({
           </label>
           <Combobox
             value={selectedGroup}
+            aria-label={t('onnx.groupLabel')}
             onValueChange={(next) => onGroupChange(next as ModelGroupId)}
             disabled={isLoading || isGenerating}
             items={MODEL_GROUPS.map((g) => ({ value: g.id, label: t(g.labelKey) }))}
@@ -144,6 +145,7 @@ function ModelPanel({
           </label>
           <Combobox
             value={displayModel}
+            aria-label={t('localai.modelLabel')}
             onValueChange={(next) => onModelChange(next ?? '')}
             disabled={isLoading || isGenerating}
             items={modelsInGroup.map((m) => ({

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { ExternalLink, Star, Clock, User, FileDown, Hash } from 'lucide-react';
 import { Button, Progress } from 'glisse';
 import ReactMarkdown from 'react-markdown';
+import { Tooltip } from '../common/Tooltip';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import 'highlight.js/styles/github.css';
@@ -137,23 +138,24 @@ function CodeBlock({
       <div className="github-code-block">
         <div className="github-code-header">
           <span className="github-code-lang">{language}</span>
-          <button
-            onClick={handleCopy}
-            className="github-code-copy"
-            title={copied ? t('rss.copied') : t('rss.copyCode')}
-            aria-label={copied ? t('rss.copied') : t('rss.copyCode')}
-          >
-            {copied ? (
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z" />
-              </svg>
-            ) : (
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5z" />
-                <path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25v-7.5zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25h-7.5z" />
-              </svg>
-            )}
-          </button>
+          <Tooltip label={copied ? t('rss.copied') : t('rss.copyCode')}>
+            <button
+              onClick={handleCopy}
+              className="github-code-copy"
+              aria-label={copied ? t('rss.copied') : t('rss.copyCode')}
+            >
+              {copied ? (
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25v-7.5z" />
+                  <path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25v-7.5zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25h-7.5z" />
+                </svg>
+              )}
+            </button>
+          </Tooltip>
         </div>
         <pre className={className} style={{ margin: 0, padding: '16px', overflowX: 'auto' }}>
           <code className={className} {...props}>
@@ -178,7 +180,11 @@ const components = {
   h1: ({ children, ...props }: any) => (
     <h1 className="github-heading github-heading-1" {...props}>
       {children}
-      <a href={`#${uniqueSlug(String(children))}`} className="github-anchor">
+      <a
+        href={`#${uniqueSlug(String(children))}`}
+        className="github-anchor"
+        aria-label={String(children)}
+      >
         <Hash className="github-anchor-icon" />
       </a>
     </h1>
@@ -186,7 +192,11 @@ const components = {
   h2: ({ children, ...props }: any) => (
     <h2 className="github-heading github-heading-2" {...props}>
       {children}
-      <a href={`#${uniqueSlug(String(children))}`} className="github-anchor">
+      <a
+        href={`#${uniqueSlug(String(children))}`}
+        className="github-anchor"
+        aria-label={String(children)}
+      >
         <Hash className="github-anchor-icon" />
       </a>
     </h2>
@@ -194,7 +204,11 @@ const components = {
   h3: ({ children, ...props }: any) => (
     <h3 className="github-heading github-heading-3" {...props}>
       {children}
-      <a href={`#${uniqueSlug(String(children))}`} className="github-anchor">
+      <a
+        href={`#${uniqueSlug(String(children))}`}
+        className="github-anchor"
+        aria-label={String(children)}
+      >
         <Hash className="github-anchor-icon" />
       </a>
     </h3>
@@ -202,7 +216,11 @@ const components = {
   h4: ({ children, ...props }: any) => (
     <h4 className="github-heading github-heading-4" {...props}>
       {children}
-      <a href={`#${uniqueSlug(String(children))}`} className="github-anchor">
+      <a
+        href={`#${uniqueSlug(String(children))}`}
+        className="github-anchor"
+        aria-label={String(children)}
+      >
         <Hash className="github-anchor-icon" />
       </a>
     </h4>
@@ -210,7 +228,11 @@ const components = {
   h5: ({ children, ...props }: any) => (
     <h5 className="github-heading github-heading-5" {...props}>
       {children}
-      <a href={`#${uniqueSlug(String(children))}`} className="github-anchor">
+      <a
+        href={`#${uniqueSlug(String(children))}`}
+        className="github-anchor"
+        aria-label={String(children)}
+      >
         <Hash className="github-anchor-icon" />
       </a>
     </h5>
@@ -218,7 +240,11 @@ const components = {
   h6: ({ children, ...props }: any) => (
     <h6 className="github-heading github-heading-6" {...props}>
       {children}
-      <a href={`#${uniqueSlug(String(children))}`} className="github-anchor">
+      <a
+        href={`#${uniqueSlug(String(children))}`}
+        className="github-anchor"
+        aria-label={String(children)}
+      >
         <Hash className="github-anchor-icon" />
       </a>
     </h6>

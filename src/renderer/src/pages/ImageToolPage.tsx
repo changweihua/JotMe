@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { GradientCard } from '../components/GradientCard';
+import { Tooltip } from '../components/common/Tooltip';
 import { BrandImage } from '../components/icons/BrandIcons';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
@@ -503,6 +504,7 @@ export default function ImageToolPage() {
                   max={16384}
                   value={options.maxLongEdge === 0 ? '' : String(options.maxLongEdge)}
                   placeholder={t('image.originalSize')}
+                  aria-label={t('image.maxEdge')}
                   onValueChange={(value) => {
                     const parsed = Number(value);
                     updateOption(
@@ -517,6 +519,7 @@ export default function ImageToolPage() {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
+                  aria-pressed={options.maxLongEdge === 0}
                   onClick={() => updateOption('maxLongEdge', 0)}
                   className={`px-2 py-1 text-[11px] rounded-md border transition-colors ${
                     options.maxLongEdge === 0
@@ -530,6 +533,7 @@ export default function ImageToolPage() {
                   <button
                     key={edge}
                     type="button"
+                    aria-pressed={options.maxLongEdge === edge}
                     onClick={() => updateOption('maxLongEdge', edge)}
                     className={`px-2 py-1 text-[11px] rounded-md border transition-colors ${
                       options.maxLongEdge === edge
@@ -553,6 +557,7 @@ export default function ImageToolPage() {
                     min={0}
                     value={options.targetKB === 0 ? '' : String(options.targetKB)}
                     placeholder={t('image.unlimited')}
+                    aria-label={t('image.targetSize')}
                     onValueChange={(value) => {
                       const parsed = Number(value);
                       updateOption(
@@ -708,16 +713,20 @@ export default function ImageToolPage() {
                               }}
                             />
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => removeItem(item.id)}
-                            disabled={processing}
-                            aria-label={t('image.remove')}
-                            title={t('image.remove')}
-                            className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full surface-card flex items-center justify-center text-text-secondary hover:text-text disabled:opacity-40 disabled:pointer-events-none"
+                          <Tooltip
+                            label={t('image.remove')}
+                            className="absolute top-1.5 right-1.5"
                           >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => removeItem(item.id)}
+                              disabled={processing}
+                              aria-label={t('image.remove')}
+                              className="w-7 h-7 rounded-full surface-card flex items-center justify-center text-text-secondary hover:text-text disabled:opacity-40 disabled:pointer-events-none"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </Tooltip>
                           {processing && (
                             <div className="absolute inset-0 rounded-lg bg-black/35 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1.5 text-white">
                               <Loader2 className="w-5 h-5 animate-spin" />

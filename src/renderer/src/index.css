@@ -2741,7 +2741,7 @@ html {
 }
 
 /* 看板卡片操作钮：glisse Menu 触发钮无 size 属性，与同排 size="sm"（28px）按钮对齐 */
-.kanban-card-actions > .lg-menu > .lg-button {
+.kanban-card-actions .lg-menu > .lg-button {
   --lg-control-size: 28px;
   --lg-control-pad: 12px;
 }

@@ -69,6 +69,7 @@ export default function AddFeedDialog() {
               setError('');
             }}
             placeholder="https://example.com/feed.xml"
+            aria-label={t('rss.feedUrl')}
             autoFocus
             onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
           />
@@ -85,6 +86,7 @@ export default function AddFeedDialog() {
             ]}
             value={String(categoryId ?? '')}
             onValueChange={(next) => setCategoryId(next ? Number(next) : null)}
+            aria-label={t('rss.categoryOptional')}
           />
         </div>
 

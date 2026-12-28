@@ -28,6 +28,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
               step={1}
               value={settings.blur ?? 16}
               onValueChange={(v) => void update({ blur: v })}
+              aria-label={t('settings.glisseBlur')}
             />
           </SettingField>
           <SettingField
@@ -39,6 +40,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
               step={0.01}
               value={settings.rimShine ?? 0.3}
               onValueChange={(v) => void update({ rimShine: v })}
+              aria-label={t('settings.glisseRimShine')}
             />
           </SettingField>
           <SettingField
@@ -51,6 +53,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
               step={0.05}
               value={settings.dispersion ?? 0.6}
               onValueChange={(v) => void update({ dispersion: v })}
+              aria-label={t('settings.glisseDispersion')}
             />
           </SettingField>
           <SettingField label={`${t('settings.glisseBend')}（${settings.bend ?? 2}）`}>
@@ -60,6 +63,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
               step={0.5}
               value={settings.bend ?? 2}
               onValueChange={(v) => void update({ bend: v })}
+              aria-label={t('settings.glisseBend')}
             />
           </SettingField>
         </div>
@@ -120,6 +124,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
               step={4}
               value={settings.sidebarWidth ?? 240}
               onValueChange={(v) => void update({ sidebarWidth: v })}
+              aria-label={t('settings.glisseSidebarWidth')}
             />
           </SettingField>
           <SettingField
@@ -131,6 +136,7 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
               step={4}
               value={settings.sidebarIconWidth ?? 64}
               onValueChange={(v) => void update({ sidebarIconWidth: v })}
+              aria-label={t('settings.glisseSidebarIconWidth')}
             />
           </SettingField>
           <SettingField label={t('settings.glisseReset')} help={t('settings.glisseResetHelp')}>

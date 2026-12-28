@@ -9,6 +9,7 @@ import { Pause, Play, Square, Volume2 } from 'lucide-react';
 import { Button } from 'glisse';
 import type { TTSController } from '../../hooks/useTTS';
 import { useI18n } from '../../stores/languageStore';
+import { Tooltip } from './Tooltip';
 
 interface TTSButtonsProps {
   /** useTTS 返回的控制器 */
@@ -25,15 +26,11 @@ function TTSButtons({ tts, text, className }: TTSButtonsProps): ReactNode {
   // 不支持语音合成时给出禁用按钮 + 悬停说明，而不是凭空消失
   if (!tts.supported) {
     return (
-      <Button
-        variant="glass"
-        disabled
-        title={t('tts.unsupported')}
-        icon={<Volume2 />}
-        className={className ?? ''}
-      >
-        {t('tts.play')}
-      </Button>
+      <Tooltip label={t('tts.unsupported')} className={className}>
+        <Button variant="glass" disabled icon={<Volume2 />}>
+          {t('tts.play')}
+        </Button>
+      </Tooltip>
     );
   }
 

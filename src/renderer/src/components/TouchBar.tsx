@@ -495,13 +495,25 @@ export default function TouchBar(): React.JSX.Element {
         );
       case 'wifi':
         return (
-          <button className={common} key={key} onClick={() => void handleToggleWifi()}>
+          <button
+            className={common}
+            key={key}
+            aria-label={t('tb.wifi.toggle')}
+            title={t('tb.wifi.toggle')}
+            onClick={() => void handleToggleWifi()}
+          >
             {togglingWifi ? <Loader2 size={15} className="spin" /> : renderWifiIcon()}
           </button>
         );
       case 'bluetooth':
         return (
-          <button className={common} key={key} onClick={() => void handleToggleBt()}>
+          <button
+            className={common}
+            key={key}
+            aria-label={t('tb.bt.toggle')}
+            title={t('tb.bt.toggle')}
+            onClick={() => void handleToggleBt()}
+          >
             {togglingBt ? <Loader2 size={15} className="spin" /> : sysIcon('bluetooth')}
           </button>
         );
@@ -510,6 +522,8 @@ export default function TouchBar(): React.JSX.Element {
           <button
             className={common}
             key={key}
+            aria-label={t('tb.battery.settings')}
+            title={t('tb.battery.settings')}
             onClick={() => void window.touchbarApi.openSettings(SYS_ROUTE.battery)}
           >
             {renderBatteryIcon()}
@@ -539,6 +553,8 @@ export default function TouchBar(): React.JSX.Element {
           <button
             className={common}
             key={key}
+            aria-label={t('tb.volume.aria')}
+            title={t('tb.mute')}
             onClick={() => window.touchbarApi.volumeMute()}
             onWheel={(e) => {
               if (e.deltaY === 0) return;
@@ -562,6 +578,8 @@ export default function TouchBar(): React.JSX.Element {
           <button
             className={common}
             key={key}
+            aria-label={t('tb.brightness.title')}
+            title={t('tb.brightness.title')}
             onClick={() => void window.touchbarApi.openSettings(SYS_ROUTE.brightness)}
             onWheel={(e) => {
               if (e.deltaY === 0 || brightnessBusy) return;

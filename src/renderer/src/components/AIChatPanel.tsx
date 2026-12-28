@@ -794,6 +794,7 @@ export default function AIChatPanel() {
                   {currentConfig && (
                     <Combobox
                       value={currentConfigId}
+                      aria-label={t('chat.modelConfig')}
                       onValueChange={(next) => handleConfigChange(next ?? '')}
                       items={configs.map((c) => ({ value: c.id, label: `${c.name} — ${c.model}` }))}
                       className="max-w-[280px]"

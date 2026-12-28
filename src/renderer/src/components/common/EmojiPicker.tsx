@@ -323,6 +323,7 @@ export function EmojiPicker({
                   <button
                     key={`${emoji}-${index}`}
                     type="button"
+                    aria-label={emoji}
                     onClick={() => handleSelect(emoji)}
                     className="flex items-center justify-center aspect-square min-w-0 rounded-lg text-xl hover:bg-zinc-500/[0.06] dark:hover:bg-zinc-100/[0.04] active:scale-95 transition-[background-color,transform]"
                   >

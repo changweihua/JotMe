@@ -204,6 +204,7 @@ export default function FeedSidebar() {
           {/* 搜索 */}
           <SearchField
             placeholder={t('rss.searchFeeds')}
+            aria-label={t('rss.searchFeeds')}
             value={searchQuery}
             onValueChange={(next) => setSearchQuery(next)}
           />
@@ -379,6 +380,7 @@ export default function FeedSidebar() {
               value={editTitle}
               onValueChange={setEditTitle}
               placeholder={t('rss.feedTitlePlaceholder')}
+              aria-label={t('rss.titleLabel')}
             />
           </div>
           <div className="space-y-1.5">
@@ -388,6 +390,7 @@ export default function FeedSidebar() {
               value={editUrl}
               onValueChange={setEditUrl}
               placeholder="https://example.com/feed.rss"
+              aria-label={t('rss.feedUrl')}
             />
           </div>
           <div className="space-y-1.5">
@@ -401,6 +404,7 @@ export default function FeedSidebar() {
               ]}
               value={String(editCategoryId ?? '')}
               onValueChange={(next) => setEditCategoryId(next ? Number(next) : null)}
+              aria-label={t('rss.category')}
             />
           </div>
         </div>

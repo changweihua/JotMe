@@ -158,6 +158,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     onKeyDown={handleLogKeyDown}
+                    aria-label={t('quick.log')}
                     placeholder={t('quick.logPlaceholder')}
                     disabled={submitting}
                     minRows={3}
@@ -194,6 +195,7 @@ export function QuickCreate({ initialMode, onClose }: Props): ReactNode {
                 onChange={(e) => setValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={t('quick.taskPlaceholder')}
+                aria-label={t('quick.task')}
                 disabled={submitting}
                 className="w-full px-3 py-1.5 min-h-[var(--lg-control-size)] text-body leading-5 outline-none surface-input disabled:opacity-50"
               />

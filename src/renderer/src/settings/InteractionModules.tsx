@@ -40,10 +40,12 @@ function ShortcutCapture({
   value,
   onChange,
   capturingLabel,
+  ariaLabel,
 }: {
   value: string;
   onChange: (value: string) => void;
   capturingLabel: string;
+  ariaLabel: string;
 }): ReactNode {
   const [capturing, setCapturing] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
@@ -66,6 +68,7 @@ function ShortcutCapture({
     <button
       ref={ref}
       type="button"
+      aria-label={ariaLabel}
       onFocus={() => setCapturing(true)}
       onBlur={() => setCapturing(false)}
       onKeyDown={capturing ? handleKeyDown : undefined}
@@ -103,6 +106,7 @@ export function ShortcutsModule({ c }: { c: SettingsController }): ReactNode {
               void c.changeShortcut('shortcut_quick_log', value, c.setShortcutLog)
             }
             capturingLabel={t('settings.capturingShortcut')}
+            ariaLabel={t('settings.shortcutLog')}
           />
         </SettingField>
         <SettingField label={t('settings.shortcutTask')}>
@@ -112,6 +116,7 @@ export function ShortcutsModule({ c }: { c: SettingsController }): ReactNode {
               void c.changeShortcut('shortcut_quick_task', value, c.setShortcutTask)
             }
             capturingLabel={t('settings.capturingShortcut')}
+            ariaLabel={t('settings.shortcutTask')}
           />
         </SettingField>
       </div>

@@ -819,6 +819,7 @@ const CalendarPage: React.FC = () => {
             onValueChange={(next) => setTitle(next)}
             onKeyDown={(e) => e.key === 'Enter' && handleSave()}
             placeholder={t(formType === 'todo' ? 'cal.todoPlaceholder' : 'cal.meetingPlaceholder')}
+            aria-label={t('cal.titleLabel')}
             autoFocus
           />
           {formType === 'meeting' && (
@@ -828,12 +829,14 @@ const CalendarPage: React.FC = () => {
                   type="time"
                   value={startTime}
                   onValueChange={(next) => setStartTime(next)}
+                  aria-label={t('cal.startTime')}
                   icon={<Clock />}
                 />
                 <Input
                   type="time"
                   value={endTime}
                   onValueChange={(next) => setEndTime(next)}
+                  aria-label={t('cal.endTime')}
                   icon={<Clock />}
                 />
               </div>
@@ -841,6 +844,7 @@ const CalendarPage: React.FC = () => {
                 value={location}
                 onValueChange={(next) => setLocation(next)}
                 placeholder={t('cal.locationPlaceholder')}
+                aria-label={t('cal.locationPlaceholder')}
                 icon={<MapPin />}
               />
             </>

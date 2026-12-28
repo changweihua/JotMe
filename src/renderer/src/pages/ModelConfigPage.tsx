@@ -315,6 +315,7 @@ function ChatEditForm({
               value={editing.name}
               onValueChange={(next) => onChange({ ...editing, name: next })}
               placeholder={t('model.namePlaceholder')}
+              aria-label={t('model.name')}
             />
           </div>
           <div>
@@ -325,6 +326,7 @@ function ChatEditForm({
               value={editing.model}
               onValueChange={(next) => onChange({ ...editing, model: next })}
               placeholder="deepseek-chat"
+              aria-label={t('model.modelName')}
               className="font-mono"
             />
           </div>
@@ -337,6 +339,7 @@ function ChatEditForm({
             value={editing.baseURL}
             onValueChange={(next) => onChange({ ...editing, baseURL: next })}
             placeholder="https://api.deepseek.com"
+            aria-label={t('model.apiUrl')}
             className="font-mono"
           />
         </div>
@@ -349,6 +352,7 @@ function ChatEditForm({
             value={editing.token}
             onValueChange={(next) => onChange({ ...editing, token: next })}
             placeholder="sk-..."
+            aria-label="API Key"
             className="font-mono"
           />
         </div>
@@ -382,6 +386,7 @@ function ChatEditForm({
               onValueChange={(next) =>
                 onChange({ ...editing, temperature: parseFloat(next) || 0.7 })
               }
+              aria-label="Temperature"
               className="font-mono"
             />
           </div>
@@ -395,6 +400,7 @@ function ChatEditForm({
               min={256}
               value={String(editing.max_tokens)}
               onValueChange={(next) => onChange({ ...editing, max_tokens: parseInt(next) || 4096 })}
+              aria-label="Max Tokens"
               className="font-mono"
             />
           </div>
@@ -409,6 +415,7 @@ function ChatEditForm({
               max={1}
               value={String(editing.top_p)}
               onValueChange={(next) => onChange({ ...editing, top_p: parseFloat(next) || 0.9 })}
+              aria-label="Top P"
               className="font-mono"
             />
           </div>
@@ -422,6 +429,7 @@ function ChatEditForm({
               min={0}
               value={String(editing.top_k)}
               onValueChange={(next) => onChange({ ...editing, top_k: parseInt(next) || 50 })}
+              aria-label="Top K"
               className="font-mono"
             />
           </div>
@@ -480,6 +488,7 @@ function ChatEditForm({
               value={String(editing.dailyLimit)}
               onValueChange={(next) => onChange({ ...editing, dailyLimit: parseInt(next) || 0 })}
               placeholder={t('model.zeroUnlimited')}
+              aria-label={t('model.dailyLimit')}
               className="font-mono"
             />
           </div>
@@ -496,6 +505,7 @@ function ChatEditForm({
               value={String(editing.tokenQuota)}
               onValueChange={(next) => onChange({ ...editing, tokenQuota: parseInt(next) || 0 })}
               placeholder={t('model.zeroUnlimited')}
+              aria-label={t('model.monthlyTokens')}
               className="font-mono"
             />
           </div>
@@ -508,6 +518,7 @@ function ChatEditForm({
             value={editing.quotaGroup}
             onValueChange={(next) => onChange({ ...editing, quotaGroup: next })}
             placeholder={t('model.quotaGroupPlaceholder')}
+            aria-label={t('model.quotaGroup')}
             className="font-mono"
           />
         </div>
@@ -563,6 +574,7 @@ function EmbedEditForm({
               value={editing.name}
               onValueChange={(next) => onChange({ ...editing, name: next })}
               placeholder={t('model.embedNamePlaceholder')}
+              aria-label={t('model.name')}
             />
           </div>
           <div>
@@ -573,6 +585,7 @@ function EmbedEditForm({
               value={editing.model}
               onValueChange={(next) => onChange({ ...editing, model: next })}
               placeholder="text-embedding-3-small"
+              aria-label={t('model.modelName')}
               className="font-mono"
             />
           </div>
@@ -585,6 +598,7 @@ function EmbedEditForm({
             type="number"
             value={String(editing.dimension)}
             onValueChange={(next) => onChange({ ...editing, dimension: parseInt(next) || 1536 })}
+            aria-label={t('model.dimension')}
             placeholder="1536"
             className="font-mono"
           />
@@ -597,6 +611,7 @@ function EmbedEditForm({
             value={editing.baseURL}
             onValueChange={(next) => onChange({ ...editing, baseURL: next })}
             placeholder="https://api.openai.com/v1"
+            aria-label={t('model.apiUrl')}
             className="font-mono"
           />
         </div>
@@ -625,6 +640,7 @@ function EmbedEditForm({
             value={editing.token}
             onValueChange={(next) => onChange({ ...editing, token: next })}
             placeholder="sk-..."
+            aria-label="API Key"
             className="font-mono"
           />
         </div>
@@ -652,6 +668,7 @@ function EmbedEditForm({
               value={String(editing.dailyLimit)}
               onValueChange={(next) => onChange({ ...editing, dailyLimit: parseInt(next) || 0 })}
               placeholder={t('model.zeroUnlimited')}
+              aria-label={t('model.dailyLimit')}
               className="font-mono"
             />
           </div>
@@ -668,6 +685,7 @@ function EmbedEditForm({
               value={String(editing.tokenQuota)}
               onValueChange={(next) => onChange({ ...editing, tokenQuota: parseInt(next) || 0 })}
               placeholder={t('model.zeroUnlimited')}
+              aria-label={t('model.monthlyTokens')}
               className="font-mono"
             />
           </div>
@@ -680,6 +698,7 @@ function EmbedEditForm({
             value={editing.quotaGroup}
             onValueChange={(next) => onChange({ ...editing, quotaGroup: next })}
             placeholder={t('model.quotaGroupPlaceholder')}
+            aria-label={t('model.quotaGroup')}
             className="font-mono"
           />
         </div>

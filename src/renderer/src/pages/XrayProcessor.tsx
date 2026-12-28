@@ -692,6 +692,7 @@ function ProcessorCore() {
               step={0.01}
               value={saturationBoost}
               onValueChange={setSaturationBoost}
+              aria-label={t('xray.saturation')}
               className="w-full mt-0.5"
             />
           </label>
@@ -705,6 +706,7 @@ function ProcessorCore() {
               step={0.01}
               value={detailBoost}
               onValueChange={setDetailBoost}
+              aria-label={t('xray.detail')}
               className="w-full mt-0.5"
             />
           </label>
@@ -746,6 +748,7 @@ function ProcessorCore() {
                   step={0.01}
                   value={brightStrength}
                   onValueChange={setBrightStrength}
+                  aria-label={t('xray.brightStrength')}
                   className="w-full mt-0.5"
                 />
               </label>
@@ -784,6 +787,7 @@ function ProcessorCore() {
                   step={0.01}
                   value={darkStrength}
                   onValueChange={setDarkStrength}
+                  aria-label={t('xray.darkStrength')}
                   className="w-full mt-0.5"
                 />
               </label>

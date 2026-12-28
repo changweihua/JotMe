@@ -21,6 +21,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
         <SettingField label={t('settings.reportLanguage')}>
           <Combobox
             value={c.reportLanguage}
+            aria-label={t('settings.reportLanguage')}
             onValueChange={(next) => void c.changeReportLanguage(next ?? '')}
             items={[
               { value: '中文', label: '中文' },
@@ -31,6 +32,7 @@ export function ReportModule({ c }: { c: SettingsController }): ReactNode {
         <SettingField label={t('settings.reportStyle')}>
           <Combobox
             value={c.style}
+            aria-label={t('settings.reportStyle')}
             onValueChange={(next) => void c.changeReportStyle(next ?? '')}
             items={[
               ...(!styleOptions.includes(c.style) ? [{ value: c.style, label: c.style }] : []),
@@ -103,6 +105,7 @@ export function TtsModule({ c }: { c: SettingsController }): ReactNode {
           <SettingField label={t('settings.ttsVoice')} help={t('settings.ttsVoiceHelp')}>
             <Combobox
               value={c.ttsVoice}
+              aria-label={t('settings.ttsVoice')}
               onValueChange={(next) => void c.changeTtsVoice(next ?? '')}
               items={[
                 { value: '', label: t('settings.ttsVoiceAuto') },

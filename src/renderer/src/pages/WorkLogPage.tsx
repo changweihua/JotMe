@@ -542,6 +542,7 @@ const LogEntry = memo(function LogEntry({
           <div className="space-y-2.5">
             <AutoGrowTextarea
               value={editContent}
+              aria-label={t('worklog.inputAria')}
               onChange={(e) => setEditContent(e.target.value)}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
@@ -571,6 +572,7 @@ const LogEntry = memo(function LogEntry({
                   if (e.key === 'Escape') onCancelEdit();
                 }}
                 placeholder="#tag"
+                aria-label={t('worklog.categoryLabel')}
                 className="worklog-edit-tag"
               />
               <DatePicker

@@ -65,6 +65,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
         <SettingField label={t('settings.language')} help={t('settings.languageHelp')}>
           <Combobox
             value={c.appLanguage}
+            aria-label={t('settings.language')}
             onValueChange={(next) => void c.changeAppLanguage(next as AppLanguage)}
             items={[
               { value: 'system', label: t('settings.languageSystem') },
@@ -208,6 +209,7 @@ export function AppearanceModule({ c }: { c: SettingsController }): ReactNode {
             <div className="flex flex-wrap items-center gap-3">
               <Combobox
                 id="app-font-family"
+                aria-label={t('settings.fontFamily')}
                 value={c.fontId}
                 onValueChange={(next) => c.changeFontFamily(next ?? '')}
                 items={FONT_PRESETS.map((preset) => ({ value: preset.id, label: preset.label }))}

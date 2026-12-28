@@ -137,6 +137,7 @@ function DotnetBridgePage(): ReactNode {
                 onValueChange={setHashInput}
                 onKeyDown={(e) => e.key === 'Enter' && handleRun()}
                 placeholder={t('dotnet.hashTextPlaceholder')}
+                aria-label={t('dotnet.textHash')}
               />
             ) : (
               <p className="text-body text-text-tertiary">{t('dotnet.filePickHint')}</p>

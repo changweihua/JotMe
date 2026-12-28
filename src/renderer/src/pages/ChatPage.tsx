@@ -928,6 +928,7 @@ export default function ChatPage() {
                     label: `${c.name} — ${c.model}`,
                   }))}
                   value={String(currentConfigId)}
+                  aria-label={t('chat.modelConfig')}
                   onValueChange={(next) => handleConfigChange(next ?? '')}
                 />
 

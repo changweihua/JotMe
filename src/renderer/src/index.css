@@ -2740,6 +2740,12 @@ html {
   --lg-control-size: 24px;
 }
 
+/* 看板卡片操作钮：glisse Menu 触发钮无 size 属性，与同排 size="sm"（28px）按钮对齐 */
+.kanban-card-actions > .lg-menu > .lg-button {
+  --lg-control-size: 28px;
+  --lg-control-pad: 12px;
+}
+
 /* 侧栏折叠钮的凹槽写死 34px，跟随折叠钮一起派生 */
 .lg-sidebar-trigger-slot {
   height: calc(var(--app-ctl-h) - 2px);

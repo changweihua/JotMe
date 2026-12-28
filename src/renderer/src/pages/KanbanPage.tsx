@@ -312,6 +312,7 @@ function SortableTaskCard({
                   variant="glass"
                   icon={<Calendar />}
                   onClick={openPicker}
+                  size="sm"
                   className={dueColor}
                   title={t('kanban.dueTitle', { date: task.due_date })}
                 >
@@ -322,6 +323,7 @@ function SortableTaskCard({
                   variant="glass"
                   icon={<Calendar />}
                   onClick={openPicker}
+                  size="sm"
                   className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
                 >
                   {t('kanban.due')}
@@ -339,7 +341,7 @@ function SortableTaskCard({
           )}
         </div>
         {!editing && (
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="kanban-card-actions flex items-center gap-0.5 shrink-0">
             {onMove && (
               <Menu
                 aria-label={t('kanban.moveTask')}
@@ -355,6 +357,7 @@ function SortableTaskCard({
             {canEdit && (
               <Button
                 variant="glass"
+                size="sm"
                 icon={<Pencil />}
                 onClick={startEdit}
                 className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all"
@@ -363,6 +366,7 @@ function SortableTaskCard({
             )}
             <Button
               variant="glass"
+              size="sm"
               icon={<Trash2 />}
               destructive
               onClick={() => onDelete(task.id)}
@@ -951,6 +955,7 @@ function KanbanPage(): ReactNode {
                           <div className="mt-2 flex justify-center">
                             <Button
                               variant="glass"
+                              size="sm"
                               onClick={toggleDoneOpen}
                               aria-expanded={doneOpen}
                               aria-label={

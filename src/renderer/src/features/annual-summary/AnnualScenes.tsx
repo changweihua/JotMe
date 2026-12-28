@@ -17,6 +17,8 @@ export interface AnnualScenesProps {
   arts: ArtEntry[];
   toast: string | null;
   posterBusy: boolean;
+  musicOn: boolean;
+  onToggleMusic: () => void;
   onBack: () => void;
   onStart: () => void;
   onNext: () => void;
@@ -362,6 +364,15 @@ export function AnnualScenes(props: AnnualScenesProps) {
             </div>
             <div className="as-for-after">
               <div className="as-ui-bottom as-post-reveal">
+                {data.keywords.length > 1 && (
+                  <div className="as-keyword-pills">
+                    {data.keywords.slice(1).map((kw) => (
+                      <span className="as-kw-pill" data-tone={kw.tone} key={kw.id}>
+                        {kw.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div className="as-chips">
                   {data.persona.chips.map((chip) => (
                     <span className="as-chip" key={chip}>
@@ -370,7 +381,7 @@ export function AnnualScenes(props: AnnualScenesProps) {
                   ))}
                 </div>
                 <p className="as-keyword-meaning">
-                  {copy.poster.meaningEnvelope(data.persona.meaning)}
+                  {copy.poster.meaningEnvelope(data.keywords[0]?.meaning ?? data.persona.meaning)}
                 </p>
                 <button type="button" className="as-btn as-btn-primary" onClick={props.onNext}>
                   {copy.keyword.nextFinale}
@@ -457,8 +468,25 @@ export function AnnualScenes(props: AnnualScenesProps) {
             />
           ))}
         </nav>
-        <div className="as-counter" aria-hidden="true">
-          <span>{pad2(Math.max(0, current + 1))}</span> / {pad2(arts.length)}
+        <div className="as-topbar-right">
+          <button
+            type="button"
+            className={`as-music${props.musicOn ? ' is-playing' : ''}`}
+            aria-label={copy.musicToggle(props.musicOn)}
+            aria-pressed={props.musicOn}
+            title={copy.musicToggle(props.musicOn)}
+            onClick={props.onToggleMusic}
+          >
+            <span className="as-eq" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="as-music-label">{copy.musicLabel}</span>
+          </button>
+          <div className="as-counter" aria-hidden="true">
+            <span>{pad2(Math.max(0, current + 1))}</span> / {pad2(arts.length)}
+          </div>
         </div>
       </header>
 

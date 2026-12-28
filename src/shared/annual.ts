@@ -150,7 +150,50 @@ export function resolveAnnualYear(now: Date = new Date()): number {
 
 // ─── 契约（Zod） ─────────────────────────────────────────────────────────────
 
+/** 数据驱动的“规则关键词”ID（人格关键词之外的年度侧面，最多 4 枚） */
+export const ANNUAL_RULE_KEYWORD_IDS = [
+  'night_owl',
+  'early_bird',
+  'weekend_warrior',
+  'streak_long',
+  'streak_steady',
+  'high_output',
+  'momentum_up',
+  'steady_pace',
+  'task_master',
+  'knowledge_seeker',
+  'meeting_master',
+  'ai_power_user',
+  'year_beginner',
+] as const;
+export type AnnualRuleKeywordId = (typeof ANNUAL_RULE_KEYWORD_IDS)[number];
+
+/** 年度关键词全集：人格关键词 + 规则关键词 */
+export const ANNUAL_KEYWORD_IDS = [
+  ...ANNUAL_PERSONA_KEYS,
+  ...ANNUAL_RULE_KEYWORD_IDS,
+] as const;
+export type AnnualKeywordId = (typeof ANNUAL_KEYWORD_IDS)[number];
+
+/** 关键词色板（对应 CSS data-tone；accent 跟随用户主题色） */
+export const ANNUAL_KEYWORD_TONES = ['accent', 'violet', 'emerald', 'amber', 'rose'] as const;
+export type AnnualKeywordTone = (typeof ANNUAL_KEYWORD_TONES)[number];
+
 export const AnnualPersonaKeySchema = z.enum(ANNUAL_PERSONA_KEYS);
+export const AnnualKeywordIdSchema = z.enum(ANNUAL_KEYWORD_IDS);
+export const AnnualKeywordToneSchema = z.enum(ANNUAL_KEYWORD_TONES);
+
+export const AnnualKeywordSchema = z.object({
+  id: AnnualKeywordIdSchema,
+  /** 规范中文名；英文由渲染层按 id + params 本地化 */
+  label: z.string(),
+  /** 规范中文释义（含数据） */
+  meaning: z.string(),
+  tone: AnnualKeywordToneSchema,
+  /** 英文模板填充参数（数字或名称） */
+  params: z.record(z.string(), z.union([z.string(), z.number()])),
+});
+export type AnnualKeyword = z.infer<typeof AnnualKeywordSchema>;
 
 export const AnnualCategorySchema = z.object({
   name: z.string(),
@@ -197,6 +240,8 @@ export const AnnualSummaryPayloadSchema = z.object({
     meaning: z.string(),
     chips: z.array(z.string()),
   }),
+  /** 数据驱动的年度关键词（首枚恒为 persona 主关键词，其余为年度侧面，最多 5 枚） */
+  keywords: z.array(AnnualKeywordSchema).min(1).max(5),
   /** 当前年度尚未过完时为“截至日期”（本地 YYYY-MM-DD），完整年度为 null */
   through: z.string().nullable().optional(),
   /** 逐日日志数（年内序号对齐），用于第 4 幕点阵精确还原真实分布 */
@@ -226,6 +271,8 @@ export interface AnnualLogRow {
   dayIndex: number;
   /** 原始分类（空串表示未分类） */
   category: string;
+  /** 写入时刻的小时（0–23，本地时区）；缺省时不做时段关键词判定 */
+  hour?: number;
 }
 
 export interface AnnualTasksInput {
@@ -395,6 +442,152 @@ export function pickAnnualPersona(input: AnnualPersonaInput): AnnualPersonaResul
   };
 }
 
+/** `deriveAnnualKeywords` 的输入：人格结果 + 年度统计的派生切片 */
+export interface AnnualKeywordContext {
+  persona: AnnualPersonaResult;
+  totalLogs: number;
+  longestStreak: number;
+  deltaPct: number | null;
+  prevTotal: number;
+  tasksCompleted: number;
+  tasksRate: number;
+  side: AnnualSideInput;
+  /** 深夜（22:00–04:59）日志数 */
+  nightLogs: number;
+  /** 清晨（05:00–10:59）日志数 */
+  earlyLogs: number;
+  /** 周末日志数 */
+  weekendLogs: number;
+}
+
+/**
+ * 数据驱动的年度关键词：首枚恒为人格主关键词，其余按规则命中最多补 4 枚。
+ * 每枚都带 tone（配色）与 params（英文模板变量），空数据仅返回人格兜底。
+ */
+export function deriveAnnualKeywords(ctx: AnnualKeywordContext): AnnualKeyword[] {
+  const list: AnnualKeyword[] = [
+    {
+      id: ctx.persona.key,
+      label: ctx.persona.keyword,
+      meaning: ctx.persona.meaning,
+      tone: 'accent',
+      params: {},
+    },
+  ];
+  const personaKey = ctx.persona.key;
+  const total = ctx.totalLogs;
+  const add = (
+    id: AnnualRuleKeywordId,
+    label: string,
+    meaning: string,
+    tone: AnnualKeywordTone,
+    params: Record<string, string | number> = {}
+  ): void => {
+    if (list.length >= 5) return;
+    if (list.some((k) => k.id === id)) return;
+    list.push({ id, label, meaning, tone, params });
+  };
+  const pct = (n: number): number => Math.round((n / total) * 100);
+
+  // 节律：只保留占比更高的那一侧
+  if (total >= 15) {
+    const nightPct = pct(ctx.nightLogs);
+    const earlyPct = pct(ctx.earlyLogs);
+    if (nightPct >= 25 && nightPct >= earlyPct) {
+      add(
+        'night_owl',
+        '夜猫子',
+        `你有 ${nightPct}% 的日志写在深夜（${ctx.nightLogs} 条）`,
+        'violet',
+        { pct: nightPct, count: ctx.nightLogs }
+      );
+    } else if (earlyPct >= 25) {
+      add(
+        'early_bird',
+        '晨型人',
+        `你有 ${earlyPct}% 的日志落在清晨（${ctx.earlyLogs} 条）`,
+        'amber',
+        { pct: earlyPct, count: ctx.earlyLogs }
+      );
+    }
+  }
+  if (total >= 30) {
+    const weekendPct = pct(ctx.weekendLogs);
+    if (weekendPct >= 42) {
+      add(
+        'weekend_warrior',
+        '周末战士',
+        `周末贡献了 ${weekendPct}% 的日志（${ctx.weekendLogs} 条）`,
+        'rose',
+        { pct: weekendPct, count: ctx.weekendLogs }
+      );
+    }
+  }
+  // 坚持（人格已是长跑者时不重复）
+  if (personaKey !== 'runner') {
+    if (ctx.longestStreak >= 60) {
+      add('streak_long', '长跑健将', `最长连续 ${ctx.longestStreak} 天不断更`, 'amber', {
+        days: ctx.longestStreak,
+      });
+    } else if (ctx.longestStreak >= 14) {
+      add('streak_steady', '稳定输出', `最长连续 ${ctx.longestStreak} 天留下记录`, 'emerald', {
+        days: ctx.longestStreak,
+      });
+    }
+  }
+  // 产量与趋势
+  if (personaKey !== 'recorder' && total >= 200) {
+    add('high_output', '高产选手', `全年写下 ${total} 条工作日志`, 'amber', { total });
+  }
+  if (ctx.deltaPct !== null) {
+    if (personaKey !== 'breaker' && ctx.deltaPct >= 25) {
+      add('momentum_up', '加速之年', `日志量比去年多了 ${ctx.deltaPct}%`, 'emerald', {
+        delta: ctx.deltaPct,
+      });
+    } else if (Math.abs(ctx.deltaPct) <= 10 && ctx.prevTotal >= 20) {
+      const sign = ctx.deltaPct > 0 ? '+' : '';
+      add(
+        'steady_pace',
+        '匀速前进',
+        `日志量与去年基本持平（${sign}${ctx.deltaPct}%）`,
+        'emerald',
+        { delta: `${sign}${ctx.deltaPct}` }
+      );
+    }
+  }
+  // 任务
+  if (personaKey !== 'doer' && ctx.tasksCompleted >= 30 && ctx.tasksRate >= 80) {
+    add(
+      'task_master',
+      '任务收割机',
+      `完成 ${ctx.tasksCompleted} 项任务，完成率 ${ctx.tasksRate}%`,
+      'rose',
+      { completed: ctx.tasksCompleted, rate: ctx.tasksRate }
+    );
+  }
+  // 工作之外的另一面
+  if (ctx.side.readArticles >= 10) {
+    add('knowledge_seeker', '阅读者', `读过 ${ctx.side.readArticles} 篇文章`, 'violet', {
+      count: ctx.side.readArticles,
+    });
+  }
+  if (ctx.side.meetings >= 30) {
+    add('meeting_master', '会议舵手', `参与 ${ctx.side.meetings} 场会议`, 'amber', {
+      count: ctx.side.meetings,
+    });
+  }
+  if (ctx.side.aiChats >= 60) {
+    add('ai_power_user', 'AI 搭档', `和 AI 对话 ${ctx.side.aiChats} 次`, 'violet', {
+      count: ctx.side.aiChats,
+    });
+  }
+  // 数据稀疏时的温和兜底
+  if (list.length < 2 && total > 0) {
+    add('year_beginner', '起步之年', `写下 ${total} 条日志，故事才刚开始`, 'emerald', { total });
+  }
+  return list;
+}
+
 /** 由一年内的原始日志与其它聚合数字生成完整 payload（确定性、无副作用） */
 export function aggregateAnnual(input: AnnualAggregateInput): AnnualSummaryPayload {
   const { year } = input;
@@ -466,6 +659,32 @@ export function aggregateAnnual(input: AnnualAggregateInput): AnnualSummaryPaylo
     deltaPct,
   });
 
+  // 时段 / 周末分布：用于数据驱动的年度关键词（hour 缺省视为未知，不计入时段占比）
+  let nightLogs = 0;
+  let earlyLogs = 0;
+  let weekendLogs = 0;
+  for (const row of validRows) {
+    if (typeof row.hour === 'number' && row.hour >= 0 && row.hour <= 23) {
+      if (row.hour >= 22 || row.hour < 5) nightLogs++;
+      else if (row.hour < 11) earlyLogs++;
+    }
+    const weekday = new Date(year, 0, 1 + row.dayIndex).getDay();
+    if (weekday === 0 || weekday === 6) weekendLogs++;
+  }
+  const keywords = deriveAnnualKeywords({
+    persona,
+    totalLogs,
+    longestStreak: streakInfo.longest,
+    deltaPct,
+    prevTotal,
+    tasksCompleted,
+    tasksRate: rate,
+    side,
+    nightLogs,
+    earlyLogs,
+    weekendLogs,
+  });
+
   return {
     year,
     logs: { total: totalLogs, activeDays, avgPerActiveDay, deltaPct, prevTotal },
@@ -490,6 +709,7 @@ export function aggregateAnnual(input: AnnualAggregateInput): AnnualSummaryPaylo
       meaning: persona.meaning,
       chips: persona.chips,
     },
+    keywords,
     through: input.through ?? null,
     daily,
   };

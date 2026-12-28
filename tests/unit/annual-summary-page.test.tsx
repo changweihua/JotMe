@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   searchParams: '',
   startMock: vi.fn(),
   disposeMock: vi.fn(),
+  ctxMock: vi.fn(),
   instances: [] as Array<{ arts: Array<{ kind: string }>; onState: (s: unknown) => void }>,
 }));
 
@@ -46,6 +47,7 @@ vi.mock('../../src/renderer/src/features/annual-summary/engine', () => {
     goTo = vi.fn();
     replay = vi.fn();
     revealKeyword = vi.fn();
+    setArtContext = h.ctxMock;
     dispose = h.disposeMock;
     state = () => ({ current: 0, phase: 'ready', revealed: false });
   }
@@ -88,6 +90,7 @@ describe('年度总结页面', () => {
     h.searchParams = '';
     h.startMock.mockReset();
     h.disposeMock.mockReset();
+    h.ctxMock.mockReset();
     h.instances.length = 0;
     getSummaryMock.mockReset();
     Object.defineProperty(window, 'api', {
@@ -163,6 +166,25 @@ describe('年度总结页面', () => {
     expect(resolvePageYear('1999', new Date(2026, 4, 15))).toBe(2025);
     expect(resolvePageYear('abcd', new Date(2026, 4, 15))).toBe(2025);
     expect(resolvePageYear('2025-01', new Date(2026, 11, 25))).toBe(2026);
+  });
+
+  it('主题切换时只更新配色上下文，不重建引擎、不回到封面', async () => {
+    getSummaryMock.mockResolvedValue(makePayload(false));
+    const { container } = render(<AnnualSummaryPage />);
+    await screen.findByRole('button', { name: copy.cover.start });
+    await waitFor(() => expect(h.instances.length).toBe(1));
+    const callsBefore = h.ctxMock.mock.calls.length;
+
+    document.documentElement.classList.add('dark');
+    try {
+      await waitFor(() => expect(h.ctxMock.mock.calls.length).toBeGreaterThan(callsBefore));
+      expect(h.instances.length).toBe(1);
+      expect(h.disposeMock).not.toHaveBeenCalled();
+      expect(container.querySelector('.annual-sand')?.getAttribute('data-theme')).toBe('dark');
+      expect(h.ctxMock.mock.calls.at(-1)?.[0]).toMatchObject({ palette: { mode: 'dark' } });
+    } finally {
+      document.documentElement.classList.remove('dark');
+    }
   });
 
   it('读取失败展示错误页，点击重试后带 refresh 重新请求并进入封面', async () => {

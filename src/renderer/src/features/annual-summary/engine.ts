@@ -7,7 +7,15 @@
  * 仅在「换幕 / 落定 / 显影」等节点通过 onState 通知界面层。
  */
 import { ANNUAL_ART, runWithArtContext } from './art';
-import type { ArtContext, ArtEntry, ArtEnv, EngineStateListener, Grain, ScenePhase } from './types';
+import type {
+  ArtContext,
+  ArtEntry,
+  ArtEnv,
+  ArtPalette,
+  EngineStateListener,
+  Grain,
+  ScenePhase,
+} from './types';
 import { TAU, clamp, mulberry32 } from './utils';
 
 interface SceneData {
@@ -67,6 +75,11 @@ export class SandEngine {
   private readonly root: HTMLElement;
   private readonly arts: ArtEntry[];
   private readonly keywordIndex: number;
+
+  /** 当前主题调色板（由 ArtContext 注入，随主题重建引擎而更新） */
+  private get pal(): ArtPalette {
+    return this.opts.artContext.palette;
+  }
 
   private readonly stageC: HTMLCanvasElement;
   private readonly mainCtx: CanvasRenderingContext2D;
@@ -185,6 +198,36 @@ export class SandEngine {
   goTo(index: number, opts: { force?: boolean } = {}): void {
     if (this.destroyed) return;
     this.enterScene(index, opts);
+  }
+
+  /**
+   * 运行中切换主题（深浅色 / 主题色）时更新配色上下文：
+   * 只重建配色相关的场景缓存与粒子，不改变当前幕、不重播落沙、不把已揭晓的关键词重新盖住。
+   */
+  setArtContext(ctx: ArtContext): void {
+    if (this.destroyed || this.opts.artContext === ctx) return;
+    this.opts.artContext = ctx;
+    this.applyContextChange();
+  }
+
+  private applyContextChange(): void {
+    const wasSettled = this.phase === 'ready';
+    const wasRevealed = this.revealed;
+    for (const t of this.warmTimers) window.clearTimeout(t);
+    this.warmTimers.length = 0;
+    for (let k = 0; k < this.scenes.length; k++) this.scenes[k] = null;
+    this.dust.length = 0;
+    this.initMotes();
+    this.prevAlpha = 0;
+    if (this.current >= 0) {
+      this.enterScene(this.current, {
+        force: true,
+        noSnap: true,
+        instant: wasSettled,
+        reveal: wasRevealed,
+      });
+    }
+    this.prewarm();
   }
 
   /** 直接揭晓关键词（「不想刮？直接揭晓」按钮 / 空格 / 右方向键） */
@@ -391,7 +434,9 @@ export class SandEngine {
     p.rotate(g.ang);
     p.fillStyle = `rgba(${g.r | 0},${g.g | 0},${g.b | 0},${(g.a * g.alpha).toFixed(3)})`;
     p.fillRect(-s, -s * 0.78, s * 2, s * 1.56);
-    p.fillStyle = `rgba(255,246,232,${(0.1 * g.a).toFixed(3)})`;
+    // 高光：浅色主题用白色提亮柔化，深色主题用冷白
+    const hl = this.pal.mode === 'light' ? '255,255,255' : '224,231,255';
+    p.fillStyle = `rgba(${hl},${((this.pal.mode === 'light' ? 0.3 : 0.14) * g.a).toFixed(3)})`;
     p.fillRect(-s * 0.62, -s * 0.66, s * 0.72, s * 0.56);
     p.restore();
   }
@@ -461,8 +506,9 @@ export class SandEngine {
       const rad = Math.pow(Math.random(), 0.65) * Math.min(this.W, this.H) * spread * 0.5;
       const x = clamp(cx + Math.cos(ang) * rad * 1.6, -20, this.W + 20);
       const y = clamp(cy + Math.sin(ang) * rad * 0.8, -20, this.H + 20);
-      const warm = Math.random();
-      const col = warm < 0.5 ? [242, 201, 138] : warm < 0.82 ? [201, 144, 88] : [255, 240, 214];
+      const tone = Math.random();
+      const dustCols = this.pal.dust;
+      const col = tone < 0.5 ? dustCols[0] : tone < 0.82 ? dustCols[1] : dustCols[2];
       this.dust.push({
         x,
         y,
@@ -538,7 +584,7 @@ export class SandEngine {
         m.x = Math.random() * this.W;
       }
       const tw = 0.6 + 0.4 * Math.sin(this.clock * 1.3 + m.ph);
-      c.fillStyle = `rgba(244,206,148,${(m.a * tw).toFixed(3)})`;
+      c.fillStyle = `rgba(${this.pal.moteRgb},${(m.a * tw).toFixed(3)})`;
       c.fillRect(m.x, m.y, m.s * 1.8, m.s);
     }
   }
@@ -552,15 +598,17 @@ export class SandEngine {
     v.save();
     v.setTransform(this.DPR, 0, 0, this.DPR, 0, 0);
     v.clearRect(0, 0, W, H);
+    const vv = this.pal.veil;
+    const lightMode = this.pal.mode === 'light';
     const g = v.createLinearGradient(0, H * 0.1, W * 0.4, H * 0.95);
-    g.addColorStop(0, '#2c1f14');
-    g.addColorStop(0.45, '#3d2a1a');
-    g.addColorStop(0.75, '#2a1c12');
-    g.addColorStop(1, '#1b110a');
+    g.addColorStop(0, vv.base[0]);
+    g.addColorStop(0.45, vv.base[1]);
+    g.addColorStop(0.75, vv.base[2]);
+    g.addColorStop(1, vv.base[3]);
     v.fillStyle = g;
     v.fillRect(0, 0, W, H);
     const rnd = mulberry32(7001);
-    // 大块明暗起伏
+    // 大块明暗起伏（被抹平的平滑表面）
     for (let k = 0; k < 26; k++) {
       const x = rnd() * W;
       const y = rnd() * H;
@@ -571,7 +619,12 @@ export class SandEngine {
       v.translate(x, y);
       v.scale(rx, ry);
       const rg = v.createRadialGradient(0, 0, 0, 0, 0, 1);
-      rg.addColorStop(0, light ? 'rgba(122,86,52,.22)' : 'rgba(8,5,3,.3)');
+      rg.addColorStop(
+        0,
+        light
+          ? `rgba(${vv.light},${lightMode ? 0.5 : 0.2})`
+          : `rgba(${vv.dark},${lightMode ? 0.1 : 0.34})`,
+      );
       rg.addColorStop(1, 'rgba(0,0,0,0)');
       v.fillStyle = rg;
       v.beginPath();
@@ -590,8 +643,8 @@ export class SandEngine {
       v.quadraticCurveTo(x0 + len / 2, y0 + (rnd() - 0.5) * 26, x0 + len, y0 + (rnd() - 0.5) * 14);
       v.strokeStyle =
         rnd() > 0.45
-          ? `rgba(236,190,128,${(0.05 + rnd() * 0.09).toFixed(3)})`
-          : `rgba(10,6,3,${(0.12 + rnd() * 0.14).toFixed(3)})`;
+          ? `rgba(${vv.light},${(0.1 + rnd() * 0.2).toFixed(3)})`
+          : `rgba(${vv.dark},${(0.05 + rnd() * 0.1).toFixed(3)})`;
       v.lineWidth = 1 + rnd() * 2.2;
       v.stroke();
     }
@@ -603,11 +656,11 @@ export class SandEngine {
       const l = rnd();
       v.fillStyle =
         l > 0.55
-          ? `rgba(244,206,148,${(0.05 + rnd() * 0.18).toFixed(3)})`
-          : `rgba(12,8,5,${(0.12 + rnd() * 0.22).toFixed(3)})`;
+          ? `rgba(${vv.grainLight},${(0.08 + rnd() * 0.24).toFixed(3)})`
+          : `rgba(${vv.grainDark},${(0.08 + rnd() * 0.2).toFixed(3)})`;
       v.fillRect(x, y, s, s * 0.8);
     }
-    // 中央暖光，暗示沙下藏着东西
+    // 中央光晕，暗示沙下藏着东西
     const cg = v.createRadialGradient(
       W / 2,
       H * 0.46,
@@ -616,16 +669,16 @@ export class SandEngine {
       H * 0.46,
       Math.min(W * 0.42, H * 0.4),
     );
-    cg.addColorStop(0, 'rgba(255,178,104,.10)');
-    cg.addColorStop(1, 'rgba(255,178,104,0)');
+    cg.addColorStop(0, vv.halo);
+    cg.addColorStop(1, 'rgba(255,255,255,0)');
     v.fillStyle = cg;
     v.fillRect(0, 0, W, H);
     // 上下渐隐
     const vg = v.createLinearGradient(0, 0, 0, H);
-    vg.addColorStop(0, 'rgba(12,8,5,.62)');
-    vg.addColorStop(0.16, 'rgba(12,8,5,0)');
-    vg.addColorStop(0.84, 'rgba(12,8,5,0)');
-    vg.addColorStop(1, 'rgba(12,8,5,.55)');
+    vg.addColorStop(0, `rgba(${vv.edgeRgb},.6)`);
+    vg.addColorStop(0.16, `rgba(${vv.edgeRgb},0)`);
+    vg.addColorStop(0.84, `rgba(${vv.edgeRgb},0)`);
+    vg.addColorStop(1, `rgba(${vv.edgeRgb},.62)`);
     v.fillStyle = vg;
     v.fillRect(0, 0, W, H);
     v.restore();
@@ -698,7 +751,8 @@ export class SandEngine {
       const px = x + (Math.random() - 0.5) * rad * 1.8;
       const py = y + (Math.random() - 0.5) * rad * 1.8;
       const tone = Math.random();
-      const col = tone < 0.45 ? [58, 40, 26] : tone < 0.8 ? [128, 90, 58] : [220, 172, 110];
+      const dustCols = this.pal.dust;
+      const col = tone < 0.45 ? dustCols[0] : tone < 0.8 ? dustCols[1] : dustCols[2];
       this.dust.push({
         x: px,
         y: py,
@@ -725,12 +779,12 @@ export class SandEngine {
     if (this.current !== this.keywordIndex || this.phase !== 'ready' || this.revealed || !this.scratching) return;
     const c = this.mainCtx;
     c.save();
-    c.strokeStyle = 'rgba(255,232,196,.46)';
+    c.strokeStyle = this.pal.ring;
     c.lineWidth = 1.6;
     c.beginPath();
     c.arc(this.pointer.x, this.pointer.y, 21, 0, TAU);
     c.stroke();
-    c.fillStyle = 'rgba(255,232,196,.72)';
+    c.fillStyle = this.pal.ringDot;
     c.beginPath();
     c.arc(this.pointer.x, this.pointer.y, 2.6, 0, TAU);
     c.fill();

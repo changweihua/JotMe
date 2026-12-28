@@ -13,10 +13,12 @@ import {
   dayIndexToMonthDay,
   daysInYear,
   isBlankAnnual,
+  type AnnualKeyword,
+  type AnnualKeywordId,
   type AnnualPersonaKey,
   type AnnualSummaryPayload,
 } from '../../../../shared/annual';
-import type { AnnualLang, AnnualViewData, YearInfo } from './types';
+import type { AnnualKeywordView, AnnualLang, AnnualViewData, YearInfo } from './types';
 
 export interface AnnualViewModel {
   data: AnnualViewData;
@@ -39,6 +41,119 @@ const PERSONA_EN: Record<AnnualPersonaKey, { keyword: string; meaning: string }>
     meaning: 'The sand has barely fallen — the story is just beginning',
   },
 };
+
+type KeywordParams = Record<string, string | number>;
+const p = (params: KeywordParams, key: string): string => String(params[key] ?? 0);
+
+/**
+ * 英文环境下的年度关键词文案：人格关键词复用 PERSONA_EN；
+ * 规则关键词按 id + params 填充模板，保证与中文口径一致。
+ */
+const KEYWORD_EN: Record<
+  AnnualKeywordId,
+  { label: string; meaning: (params: KeywordParams) => string }
+> = {
+  deep_worker: {
+    label: PERSONA_EN.deep_worker.keyword,
+    meaning: () => PERSONA_EN.deep_worker.meaning,
+  },
+  runner: { label: PERSONA_EN.runner.keyword, meaning: () => PERSONA_EN.runner.meaning },
+  all_rounder: {
+    label: PERSONA_EN.all_rounder.keyword,
+    meaning: () => PERSONA_EN.all_rounder.meaning,
+  },
+  doer: { label: PERSONA_EN.doer.keyword, meaning: () => PERSONA_EN.doer.meaning },
+  recorder: { label: PERSONA_EN.recorder.keyword, meaning: () => PERSONA_EN.recorder.meaning },
+  explorer: { label: PERSONA_EN.explorer.keyword, meaning: () => PERSONA_EN.explorer.meaning },
+  breaker: { label: PERSONA_EN.breaker.keyword, meaning: () => PERSONA_EN.breaker.meaning },
+  blank: { label: PERSONA_EN.blank.keyword, meaning: () => PERSONA_EN.blank.meaning },
+  night_owl: {
+    label: 'Night Owl',
+    meaning: (params) =>
+      `${p(params, 'pct')}% of your logs were written late at night (${p(params, 'count')} entries)`,
+  },
+  early_bird: {
+    label: 'Early Bird',
+    meaning: (params) =>
+      `${p(params, 'pct')}% of your logs were written in the morning (${p(params, 'count')} entries)`,
+  },
+  weekend_warrior: {
+    label: 'Weekend Warrior',
+    meaning: (params) =>
+      `${p(params, 'pct')}% of your logs happened on weekends (${p(params, 'count')} entries)`,
+  },
+  streak_long: {
+    label: 'Long-Hauler',
+    meaning: (params) => `You kept a ${p(params, 'days')}-day streak alive`,
+  },
+  streak_steady: {
+    label: 'Steady Flame',
+    meaning: (params) => `Your longest streak reached ${p(params, 'days')} days`,
+  },
+  high_output: {
+    label: 'Prolific',
+    meaning: (params) => `You wrote ${p(params, 'total')} logs this year`,
+  },
+  momentum_up: {
+    label: 'Momentum',
+    meaning: (params) => `You wrote ${p(params, 'delta')}% more logs than last year`,
+  },
+  steady_pace: {
+    label: 'Steady Pace',
+    meaning: (params) => `Your output held steady (${p(params, 'delta')}% vs. last year)`,
+  },
+  task_master: {
+    label: 'Task Master',
+    meaning: (params) =>
+      `Completed ${p(params, 'completed')} tasks with a ${p(params, 'rate')}% completion rate`,
+  },
+  knowledge_seeker: {
+    label: 'Reader',
+    meaning: (params) => `Read ${p(params, 'count')} articles along the way`,
+  },
+  meeting_master: {
+    label: 'Meeting Navigator',
+    meaning: (params) => `Took part in ${p(params, 'count')} meetings`,
+  },
+  ai_power_user: {
+    label: 'AI Sidekick',
+    meaning: (params) => `Had ${p(params, 'count')} conversations with AI`,
+  },
+  year_beginner: {
+    label: 'First Steps',
+    meaning: (params) => `Wrote ${p(params, 'total')} logs — the story is just beginning`,
+  },
+};
+
+/** 把 payload.keywords 按语言本地化；旧数据缺少 keywords 时退回 persona 单枚 */
+export function localizeKeywords(
+  payload: Pick<AnnualSummaryPayload, 'keywords' | 'persona'>,
+  lang: AnnualLang,
+): AnnualKeywordView[] {
+  const source: AnnualKeyword[] = payload.keywords?.length
+    ? payload.keywords
+    : [
+        {
+          id: payload.persona.keywordKey,
+          label: payload.persona.keyword,
+          meaning: payload.persona.meaning,
+          tone: 'accent',
+          params: {},
+        },
+      ];
+  return source.map((k) => {
+    const base: AnnualKeywordView = {
+      id: k.id,
+      label: k.label,
+      meaning: k.meaning,
+      tone: k.tone,
+      params: k.params ?? {},
+    };
+    if (lang !== 'en') return base;
+    const en = KEYWORD_EN[k.id];
+    return en ? { ...base, label: en.label, meaning: en.meaning(base.params) } : base;
+  });
+}
 
 const EN_MONTH_SHORT = [
   'Jan',
@@ -227,11 +342,12 @@ function localizePersona(
   lang: AnnualLang,
   top: AnnualViewData['categories'][number] | null,
   sideSum: number,
+  primary?: AnnualKeywordView,
 ): AnnualViewData['persona'] {
   const key = payload.persona.keywordKey;
   const en = PERSONA_EN[key] ?? PERSONA_EN.blank;
-  const keyword = lang === 'en' ? en.keyword : payload.persona.keyword;
-  const meaning = lang === 'en' ? en.meaning : payload.persona.meaning;
+  const keyword = primary?.label ?? (lang === 'en' ? en.keyword : payload.persona.keyword);
+  const meaning = primary?.meaning ?? (lang === 'en' ? en.meaning : payload.persona.meaning);
 
   const chips: string[] = [];
   const push = (text: string) => {
@@ -288,7 +404,8 @@ export function buildAnnualView(payload: AnnualSummaryPayload, lang: AnnualLang)
   }));
   const top = categories.length > 0 ? categories[0] : null;
   const sideSum = payload.side.meetings + payload.side.readArticles + payload.side.aiChats;
-  const persona = localizePersona(payload, lang, top, sideSum);
+  const keywords = localizeKeywords(payload, lang);
+  const persona = localizePersona(payload, lang, top, sideSum, keywords[0]);
 
   const data: AnnualViewData = {
     year: payload.year,
@@ -304,6 +421,7 @@ export function buildAnnualView(payload: AnnualSummaryPayload, lang: AnnualLang)
     tasks: { ...payload.tasks },
     side: { ...payload.side },
     persona,
+    keywords,
     through: payload.through ?? null,
   };
 

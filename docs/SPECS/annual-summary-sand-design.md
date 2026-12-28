@@ -2,13 +2,21 @@
 
 | 项目 | 内容 |
 | ---- | ---- |
-| 文档状态 | 设计评审稿（v1.0） |
-| 撰写日期 | 2026-12-25 |
+| 文档状态 | 设计评审稿（v1.1 · 已按实现修订） |
+| 撰写日期 | 2026-12-25（v1.1 修订：2026-12-28） |
 | 适用范围 | JotMe 桌面端年度总结（年度回顾）功能 |
 | 配套原型 | [`docs/prototypes/annual-summary-sand.html`](../prototypes/annual-summary-sand.html)（单文件、离线可用，双击即可打开） |
 | 关联文档 | `DESIGN.md`、`docs/SPECS/navigation-api-research.md`、`docs/SPECS/liquid-glass-style-adoption.md` |
 
 > 阅读指引：第 1–4 章讲「为什么做、做成什么样」；第 5–6 章讲「视觉、动效与交互规范」；第 7–9 章讲「真实数据口径与工程接入」；第 10–12 章讲「测试、排期与风险」。配套原型已经把第 4–8 章的核心体验全部跑通，评审时建议先打开原型再读文档。
+
+> **实现修订（v1.1，2026-12-28）**：应用内实现相对本设计稿与深色原型有三处有意演进，以本章节为准——
+>
+> 1. **视觉跟随 JotMe 主题与主题色**：去掉固定深褐沙台，改为「浅色液态玻璃为默认、深色为适配」；所有画布配色由 `palette.ts` 从当前主题（`html.dark` / `data-theme`）与 `themeStore` 的强调色派生，CSS 以 `--as-*` 语义变量映射（`data-theme="light|dark"`）。运行中切换主题/主题色只调用 `engine.setArtContext()` 就地重绘当前幕，不重建引擎、不回到封面、不丢失已揭晓状态。
+> 2. **背景音乐**：新增 `music.ts`，用 Web Audio 实时合成五声音阶的轻氛围乐（无外部音频资源，不依赖音频文件）；仅由用户手势（开始落沙）启动，顶栏新增「音乐」开关（`aria-pressed` 同步），暂停/继续、离开页面销毁，不自动播放，不随读屏强制开启。
+> 3. **数据驱动的多关键词**：`shared/annual.ts` 的 `deriveAnnualKeywords()` 以人格关键词为首枚，再按时段倾向（夜猫子/晨型人）、周末倾向（周末战士）、连续记录（长跑健将/稳扎稳打）、产出（高产选手）、同比（加速之年/稳步前行）、任务（任务收割机）、侧栏数据（求知者/会议达人/效率先锋）最多补 4 枚，合计不超过 5 枚；空数据仅返回「留白者」。每枚关键词自带 `tone`（accent/violet/emerald/amber/rose，accent 跟随主题色）与英文模板参数 `params`，界面以主词 + 次关键词胶囊呈现，海报同步展示。
+>
+> 第 4.4 节的 8 个固定关键词为早期构想，实际以第 8.5 节列出的源码为准；原型 `docs/prototypes/annual-summary-sand.html` 保留为深色概念稿，未同步以上三项修订。
 
 ---
 
@@ -180,7 +188,7 @@ JotMe 的九幕结构直接对应这条曲线（见第 4 章），只是把「�
 
 ### 4.4 年度关键词生成（规则版）
 
-原型固定为「深耕者」。真实接入建议先跑**本地规则**（确定性、可解释、零成本），后续再考虑 AI 润色：
+原型固定为「深耕者」，实际实现已升级为数据驱动的多关键词（见顶部修订 3 与 8.5 节源码）；以下为早期规则版构想，保留作设计背景。真实接入先跑**本地规则**（确定性、可解释、零成本），后续再考虑 AI 润色：
 
 | 优先级 | 关键词 | 判定思路（示意） | 金句（meaning） |
 | ---- | ---- | ---- | ---- |
@@ -202,7 +210,9 @@ JotMe 的九幕结构直接对应这条曲线（见第 4 章），只是把「�
 
 ### 5.1 视觉基调
 
-「落沙成岁」刻意**不跟随 JotMe 主界面的浅色/玻璃态**，而是进入一个独立的小剧场：深褐近黑的沙台、暖金光、发亮的沙粒，让用户从「工具」切换到「仪式」。
+> 实现修订（v1.1）：不再使用固定深色沙台，**浅色玻璃为默认、深色为适配**，并随 JotMe 主题色实时变化。下面为 v1.0 深色原型的 token 记录，仅作原型参考；应用内语义变量见 `src/renderer/src/features/annual-summary/annual-summary.css` 顶部的 `--as-*`，画布配色由 `palette.ts` 生成。
+
+「落沙成岁」**不跟随 JotMe 主界面的浅色/玻璃态**，而是进入一个独立的小剧场：深褐近黑的沙台、暖金光、发亮的沙粒，让用户从「工具」切换到「仪式」。
 
 | Token | 值 | 用途 |
 | ---- | ---- | ---- |
@@ -629,6 +639,22 @@ buildPosterCanvas()  // 1080 × 1920，独立离屏 canvas，DPR 固定 1
 | `src/renderer/src/router.tsx` | 新增 `/annual-summary` 懒加载路由（见 9.1） |
 | `src/renderer/src/config/navigation.ts` | 导航入口与图标注册（可选：洞察分组）；banner 触发判断 |
 | 组件 | 首页年度回顾 Banner、设置页「年度回顾」入口 |
+
+**实际落地文件（v1.1）**——上表为规划落点，最终收敛为以下结构：
+
+| 路径 | 职责 |
+| ---- | ---- |
+| `src/shared/annual.ts` | 类型、Zod schema、纯函数聚合（`aggregateAnnual`）、人格与数据驱动关键词（`pickAnnualPersona`、`deriveAnnualKeywords`） |
+| `src/main/annual.ts` / `src/main/ipc/annual.ipc.ts` | `getAnnualSummary()` 查询、指纹缓存与 `annual:getSummary` IPC |
+| `src/renderer/src/features/annual-summary/AnnualSummaryPage.tsx` | 页面壳：取数、加载/错误/留白/就绪状态、主题观察、音乐生命周期、海报下载、屏幕阅读器播报 |
+| `.../AnnualScenes.tsx` + `copy.ts` | 九幕 DOM 文案层与全部中英文文案（含关键词释义模板、音乐开关文案） |
+| `.../engine.ts` | 沙画播报引擎 `SandEngine`：落沙转场、刮沙揭晓、键盘/滚轮/按钮导航、`setArtContext()` 主题热更新 |
+| `.../palette.ts` | 从 JotMe 主题 token 派生浅色/深色两套 `ArtPalette` 与关键词色板 |
+| `.../art.ts` | 九幕沙画绘制（`ANNUAL_ART`），全部使用 `ArtPalette` 令牌 |
+| `.../model.ts` + `types.ts` + `utils.ts` | payload → 视图模型（日期、人格与关键词本地化、海报指标）、类型、随机/数值工具 |
+| `.../poster.ts` | 1080×1920 海报合成（浅/深两套版式，跟随主题与关键词胶囊） |
+| `.../music.ts` | Web Audio 实时合成的五声音阶背景乐（无外部资源，手势触发，可暂停/继续/销毁） |
+| `.../annual-summary.css` | `.annual-sand` 作用域样式（浅色玻璃默认 + 深色适配，`--as-*` 语义变量） |
 
 ---
 

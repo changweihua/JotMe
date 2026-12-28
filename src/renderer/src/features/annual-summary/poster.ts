@@ -2,7 +2,7 @@
  * 年度总结 · 终章海报（1080 × 1920）
  *
  * 纯 canvas 绘制，不依赖 DOM；输出可直接 `toBlob` 下载。
- * 文案与数据分别来自本地化 copy 与整型后的年度模型。
+ * 海报固定使用「晴空」浅色调色板（与 JotMe 工作台一致），带关键词胶囊与数据指标。
  */
 import {
   ANNUAL_ART,
@@ -11,22 +11,32 @@ import {
   sandText,
   scatter,
   roundRectPath,
-  GRAD_BRIGHT,
   planRain,
 } from './art';
 import type { AnnualCopy } from './copy';
 import type { AnnualViewModel } from './model';
+import {
+  DEFAULT_ANNUAL_TOKENS,
+  buildAnnualPalette,
+  keywordToneColors,
+  type AnnualThemeTokens,
+} from './palette';
 import type { ArtContext, ArtEnv, Grain } from './types';
 import { TAU, clamp, mulberry32 } from './utils';
 
 const PW = 1080;
 const PH = 1920;
 const UI_FONT = '"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+const INK = '#1e293b';
+const SUB = '#64748b';
+const MUTED = '#94a3b8';
 
 export interface PosterInput {
   model: AnnualViewModel;
   copy: AnnualCopy;
   artContext: ArtContext;
+  /** 主题色 token（可选，默认晴空蓝） */
+  tokens?: AnnualThemeTokens;
 }
 
 /** 逐字绘制带字距的居中文本；超过 maxWidth 时自动收紧字距并等比缩字号 */
@@ -71,6 +81,19 @@ function drawFitted(
     x += m.widths[i] + sp;
   });
   p.restore();
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '');
+  const full =
+    h.length === 3
+      ? h
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : h;
+  const n = parseInt(full, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 /** 像素采样为沙粒（与引擎采样一致，供静态霜化沙画使用） */
@@ -132,15 +155,18 @@ function sampleStaticGrains(
   return list;
 }
 
-function stampStaticGrain(p: CanvasRenderingContext2D, g: Grain): void {
+function stampStaticGrain(p: CanvasRenderingContext2D, g: Grain, light: boolean): void {
   const s = g.rr;
   p.save();
   p.translate(g.x, g.y);
   p.rotate(g.ang);
   p.fillStyle = `rgba(${g.r | 0},${g.g | 0},${g.b | 0},${(g.a * g.alpha).toFixed(3)})`;
   p.fillRect(-s, -s * 0.78, s * 2, s * 1.56);
-  p.fillStyle = `rgba(255,246,232,${(0.1 * g.a).toFixed(3)})`;
-  p.fillRect(-s * 0.62, -s * 0.66, s * 0.72, s * 0.56);
+  if (light) {
+    // 浅色底上用白色细粒给沙粒一点晶体高光
+    p.fillStyle = `rgba(255,255,255,${(0.22 * g.a).toFixed(3)})`;
+    p.fillRect(-s * 0.62, -s * 0.66, s * 0.72, s * 0.56);
+  }
   p.restore();
 }
 
@@ -152,7 +178,8 @@ function staticFromDraw(
   grainSize: number,
   maxGrains: number,
   seed: number,
-  fade?: number,
+  fade: number | undefined,
+  light: boolean,
 ): HTMLCanvasElement {
   const tmp = document.createElement('canvas');
   tmp.width = w;
@@ -181,186 +208,265 @@ function staticFromDraw(
   c.width = w;
   c.height = h;
   const p = c.getContext('2d');
-  if (p) for (const g of grains) stampStaticGrain(p, g);
+  if (p) for (const g of grains) stampStaticGrain(p, g, light);
   return c;
 }
 
-/** 海报上的关键词沙书（不含大光晕，光晕直接画在海报底色上） */
+/** 海报上的关键词沙书（主关键词，沙粒化呈现） */
 function posterKeywordDraw(
   t: CanvasRenderingContext2D,
-  { w, h, cx }: ArtEnv,
+  { h, cx }: ArtEnv,
   ctx: ArtContext,
+  keyword: string,
+  sizeBase: number,
 ): void {
   const rnd = mulberry32(8801);
-  const keyword = ctx.data.persona.keyword;
+  const pal = ctx.palette;
   const chars = Math.max(1, Array.from(keyword).length);
-  const size = 150 * clamp(3.2 / chars, 0.6, 1);
-  const y = h * 0.46;
+  const size = sizeBase * clamp(3.2 / chars, 0.6, 1);
+  const y = h * 0.5;
   t.font = `700 ${size}px ${PAL.kai}`;
   const textW = Math.max(size, t.measureText(keyword).width);
-  const rx = Math.max(size * 1.86, textW * 0.64);
+  const rx = Math.max(size * 1.7, textW * 0.62);
   t.save();
   t.lineCap = 'round';
-  t.strokeStyle = 'rgba(242,201,138,.42)';
-  t.lineWidth = 6;
+  t.strokeStyle = pal.arc;
+  t.lineWidth = 5;
   t.beginPath();
-  t.ellipse(cx, y, rx, size * 0.96, 0, -Math.PI * 0.9, -Math.PI * 0.12);
+  t.ellipse(cx, y, rx, size * 0.94, 0, -Math.PI * 0.9, -Math.PI * 0.14);
   t.stroke();
-  t.strokeStyle = 'rgba(226,170,99,.28)';
+  t.strokeStyle = pal.arcSoft;
   t.lineWidth = 4;
   t.beginPath();
-  t.ellipse(cx, y, rx, size * 0.96, 0, Math.PI * 0.06, Math.PI * 0.34);
+  t.ellipse(cx, y, rx, size * 0.94, 0, Math.PI * 0.06, Math.PI * 0.34);
   t.stroke();
   t.restore();
-  sandText(t, keyword, cx, y, `700 ${size}px ${PAL.kai}`, GRAD_BRIGHT, {
+  sandText(t, keyword, cx, y, `700 ${size}px ${PAL.kai}`, pal.accent, {
     size,
     glowBlur: 0.1,
-    glowColor: 'rgba(255,170,92,.42)',
+    glowColor: pal.heroGlow,
   });
   const uy = y + size * 0.64;
-  const half = chars <= 3 ? size * 1.3 : textW * 0.5;
+  const half = chars <= 3 ? size * 1.2 : textW * 0.48;
   t.save();
   t.lineCap = 'round';
   t.beginPath();
   t.moveTo(cx - half, uy);
   t.bezierCurveTo(cx - half * 0.32, uy - 8, cx + half * 0.38, uy + 9, cx + half * 1.03, uy - 4);
-  t.strokeStyle = 'rgba(255,226,184,.84)';
-  t.lineWidth = 9;
+  t.strokeStyle = pal.underline;
+  t.lineWidth = 8;
   t.stroke();
   t.restore();
-  const sx = Math.max(size * 2, textW * 0.6);
+  const sx = Math.max(size * 1.8, textW * 0.6);
   scatter(
     t,
     rnd,
     cx - sx,
-    y - size * 0.86,
+    y - size * 0.82,
     cx + sx,
-    y + size * 1.06,
-    130,
-    ['#fff0d4', '#f2c98a', '#c99058'],
+    y + size * 1.0,
+    110,
+    pal.scatter,
     1.2,
     2.8,
-    0.55,
+    0.5,
   );
-  void w;
+}
+
+/** 次级关键词胶囊：按行居中排布（最多两行，超出省略） */
+function drawKeywordPills(
+  p: CanvasRenderingContext2D,
+  labels: string[],
+  tones: Array<'accent' | 'violet' | 'emerald' | 'amber' | 'rose'>,
+  centerY: number,
+  tokens: AnnualThemeTokens,
+): void {
+  if (labels.length === 0) return;
+  const font = `600 24px ${UI_FONT}`;
+  p.save();
+  p.font = font;
+  p.textBaseline = 'middle';
+  p.textAlign = 'left';
+  const padX = 24;
+  const h = 50;
+  const gap = 16;
+  const maxW = 900;
+  const items = labels.map((label, i) => {
+    const w = p.measureText(label).width + padX * 2;
+    return { label, w, tone: tones[i] ?? 'accent' };
+  });
+  // 分行
+  const rows: typeof items[] = [];
+  let row: typeof items = [];
+  let rowW = 0;
+  for (const it of items) {
+    const nextW = rowW === 0 ? it.w : rowW + gap + it.w;
+    if (nextW > maxW && row.length > 0) {
+      rows.push(row);
+      row = [it];
+      rowW = it.w;
+    } else {
+      row.push(it);
+      rowW = nextW;
+    }
+  }
+  if (row.length > 0) rows.push(row);
+  const visible = rows.slice(0, 2);
+  visible.forEach((r, rowIdx) => {
+    const total = r.reduce((acc, it) => acc + it.w, 0) + gap * (r.length - 1);
+    let x = PW / 2 - total / 2;
+    const y = centerY + rowIdx * (h + 14);
+    for (const it of r) {
+      const c = keywordToneColors(it.tone, tokens);
+      const [fr, fg, fb] = hexToRgb(c.from);
+      roundRectPath(p, x, y - h / 2, it.w, h, h / 2);
+      p.fillStyle = `rgba(${fr},${fg},${fb},0.10)`;
+      p.fill();
+      p.save();
+      p.strokeStyle = `rgba(${fr},${fg},${fb},0.32)`;
+      p.lineWidth = 1.5;
+      p.stroke();
+      p.restore();
+      p.fillStyle = c.from;
+      p.fillText(it.label, x + padX, y + 1);
+      x += it.w + gap;
+    }
+  });
+  p.restore();
 }
 
 /** 绘制海报（纯函数式，不触碰模块外状态） */
 export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
   const { model, copy } = input;
   const { data, yearInfo, fmt } = model;
-  return runWithArtContext(input.artContext, () => {
+  const tokens = input.tokens ?? input.artContext.tokens ?? DEFAULT_ANNUAL_TOKENS;
+  const lightPalette = buildAnnualPalette('light', tokens);
+  const posterContext: ArtContext = { ...input.artContext, palette: lightPalette, tokens };
+  return runWithArtContext(posterContext, () => {
     const c = document.createElement('canvas');
     c.width = PW;
     c.height = PH;
     const p = c.getContext('2d');
     if (!p) throw new Error('无法创建海报画布');
     const rnd = mulberry32(9901);
+    const pal = lightPalette;
     const delta = data.logs.deltaPct;
     const top = data.categories.length > 0 ? data.categories[0] : null;
     const pst = copy.poster;
+    const accent = pal.accent[0][1];
+    const accentMid = pal.accent[1][1];
+    const violet = pal.accent[2][1];
 
-    /* 底色 */
-    const bg = p.createLinearGradient(0, 0, 0, PH);
-    bg.addColorStop(0, '#1c120b');
-    bg.addColorStop(0.42, '#2a1a10');
-    bg.addColorStop(1, '#100a07');
+    /* 底色：浅色玻璃感 */
+    const bg = p.createLinearGradient(0, 0, PW * 0.35, PH);
+    bg.addColorStop(0, pal.bg[0]);
+    bg.addColorStop(0.5, pal.bg[1]);
+    bg.addColorStop(1, pal.bg[2]);
     p.fillStyle = bg;
     p.fillRect(0, 0, PW, PH);
-    let rg = p.createRadialGradient(PW / 2, 540, 0, PW / 2, 540, 660);
-    rg.addColorStop(0, 'rgba(255,168,96,.22)');
-    rg.addColorStop(0.6, 'rgba(255,168,96,.06)');
-    rg.addColorStop(1, 'rgba(255,168,96,0)');
+    let rg = p.createRadialGradient(140, 300, 0, 140, 300, 720);
+    rg.addColorStop(0, pal.auraA);
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
     p.fillStyle = rg;
     p.fillRect(0, 0, PW, PH);
-    rg = p.createRadialGradient(PW / 2, 1360, 0, PW / 2, 1360, 540);
-    rg.addColorStop(0, 'rgba(242,201,138,.15)');
-    rg.addColorStop(1, 'rgba(242,201,138,0)');
+    rg = p.createRadialGradient(980, 1080, 0, 980, 1080, 640);
+    rg.addColorStop(0, pal.auraB);
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
     p.fillStyle = rg;
     p.fillRect(0, 0, PW, PH);
-    // 底噪
-    for (let k = 0; k < 4200; k++) {
+    rg = p.createRadialGradient(160, 1680, 0, 160, 1680, 560);
+    rg.addColorStop(0, 'rgba(196,181,253,.22)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    p.fillStyle = rg;
+    p.fillRect(0, 0, PW, PH);
+    // 细噪点
+    for (let k = 0; k < 3800; k++) {
       const x = rnd() * PW;
       const y = rnd() * PH;
       const s = 0.8 + rnd() * 2.2;
       p.fillStyle =
         rnd() > 0.5
-          ? `rgba(246,214,165,${(0.02 + rnd() * 0.08).toFixed(3)})`
-          : `rgba(0,0,0,${(0.06 + rnd() * 0.12).toFixed(3)})`;
+          ? `rgba(99,102,241,${(0.02 + rnd() * 0.05).toFixed(3)})`
+          : `rgba(255,255,255,${(0.2 + rnd() * 0.35).toFixed(3)})`;
       p.fillRect(x, y, s, s * 0.8);
     }
-    // 星尘
-    for (let k = 0; k < 170; k++) {
+    // 彩色星尘
+    for (let k = 0; k < 150; k++) {
       const x = rnd() * PW;
       const y = rnd() * PH;
-      const s = 0.9 + rnd() * 2.6;
-      p.fillStyle = `rgba(246,208,150,${(0.12 + rnd() * 0.34).toFixed(3)})`;
+      const s = 0.9 + rnd() * 2.4;
+      const tone = pal.scatter[Math.floor(rnd() * pal.scatter.length)] ?? '#93c5fd';
+      const [sr, sg, sb] = hexToRgb(tone);
+      p.fillStyle = `rgba(${sr},${sg},${sb},${(0.2 + rnd() * 0.45).toFixed(3)})`;
       p.beginPath();
       p.arc(x, y, s * 0.6, 0, TAU);
       p.fill();
     }
-    // 暗角
-    const vg = p.createRadialGradient(PW / 2, PH / 2, 430, PW / 2, PH / 2, 1120);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,.42)');
-    p.fillStyle = vg;
-    p.fillRect(0, 0, PW, PH);
 
-    /* 外框 */
+    /* 玻璃卡片外框 */
     p.save();
-    p.strokeStyle = 'rgba(255,226,184,.18)';
+    roundRectPath(p, 34, 34, PW - 68, PH - 68, 44);
+    p.fillStyle = 'rgba(255,255,255,.5)';
+    p.fill();
+    p.strokeStyle = 'rgba(255,255,255,.9)';
     p.lineWidth = 2;
-    roundRectPath(p, 34, 34, PW - 68, PH - 68, 30);
+    p.stroke();
+    roundRectPath(p, 46, 46, PW - 92, PH - 92, 36);
+    p.strokeStyle = pal.lineSoft;
+    p.lineWidth = 1.5;
     p.stroke();
     p.restore();
 
     /* 页眉 */
-    p.fillStyle = '#e8bd82';
-    p.font = `500 26px ${UI_FONT}`;
-    drawFitted(p, pst.kicker(data.year), PW / 2, 108, `500 26px ${UI_FONT}`, 7, 920);
-    // 标题
-    const tg = p.createLinearGradient(0, 130, 0, 236);
-    tg.addColorStop(0, '#fff4e0');
-    tg.addColorStop(0.5, '#f4d19c');
-    tg.addColorStop(1, '#dba468');
+    p.fillStyle = accent;
+    p.textAlign = 'center';
+    p.textBaseline = 'alphabetic';
+    drawFitted(p, pst.kicker(data.year), PW / 2, 106, `600 26px ${UI_FONT}`, 7, 900);
+    // 标题：深墨 → 晴空蓝 → 紫
+    const tg = p.createLinearGradient(0, 130, 0, 232);
+    tg.addColorStop(0, '#1e293b');
+    tg.addColorStop(0.5, accent);
+    tg.addColorStop(1, violet);
     p.fillStyle = tg;
-    const titleFont = model.lang === 'en' ? `700 96px ${PAL.serif}` : `700 106px ${PAL.kai}`;
-    drawFitted(p, pst.title, PW / 2, 224, titleFont, model.lang === 'en' ? 6 : 10, 940);
-    p.fillStyle = '#e0c8a5';
+    const titleFont = model.lang === 'en' ? `700 96px ${PAL.serif}` : `700 104px ${PAL.kai}`;
+    drawFitted(p, pst.title, PW / 2, 220, titleFont, model.lang === 'en' ? 6 : 10, 920);
+    p.fillStyle = SUB;
     drawFitted(
       p,
       pst.subtitle,
       PW / 2,
-      282,
+      276,
       `400 ${model.lang === 'en' ? 22 : 25}px ${UI_FONT}`,
       model.lang === 'en' ? 1.5 : 4,
-      940,
+      920,
     );
 
-    /* 年份沙画 */
+    /* 年份沙画（浅色沙粒） */
     const coverArt = ANNUAL_ART.find((a) => a.kind === 'cover') ?? ANNUAL_ART[0];
     const yearC = staticFromDraw(
       (t, env) => coverArt.draw(t, env),
       920,
-      500,
+      480,
       2.5,
       32000,
       5101,
-      0.9,
+      0.95,
+      true,
     );
-    p.drawImage(yearC, 80, 300);
+    p.drawImage(yearC, 80, 286);
 
     /* 分隔线 */
     const line = (y: number) => {
       const lg = p.createLinearGradient(100, 0, PW - 100, 0);
-      lg.addColorStop(0, 'rgba(255,226,184,0)');
-      lg.addColorStop(0.2, 'rgba(255,226,184,.26)');
-      lg.addColorStop(0.8, 'rgba(255,226,184,.26)');
-      lg.addColorStop(1, 'rgba(255,226,184,0)');
+      lg.addColorStop(0, 'rgba(99,102,241,0)');
+      lg.addColorStop(0.2, pal.line);
+      lg.addColorStop(0.8, pal.line);
+      lg.addColorStop(1, 'rgba(99,102,241,0)');
       p.fillStyle = lg;
       p.fillRect(100, y, PW - 200, 1.5);
+      return lg;
     };
-    line(838);
+    line(796);
 
     /* 数据格：2 行 × 3 列 */
     const labels = pst.metrics({ top });
@@ -374,77 +480,91 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
     ];
     const colX = [220, 540, 860];
     const rows = [
-      { num: 924, lab: 964 },
-      { num: 1038, lab: 1078 },
+      { num: 884, lab: 926 },
+      { num: 982, lab: 1024 },
     ];
+    p.textAlign = 'center';
+    p.textBaseline = 'alphabetic';
     for (let i = 0; i < 6; i++) {
       const x = colX[i % 3];
       const r = rows[Math.floor(i / 3)];
-      p.fillStyle = '#f6d9a8';
-      p.textAlign = 'center';
-      p.textBaseline = 'alphabetic';
-      p.font = `600 56px ${PAL.serif}`;
+      const catStops = pal.cats[i % pal.cats.length] ?? pal.accent;
+      p.fillStyle = catStops[1]?.[1] ?? accentMid;
+      p.font = `700 58px ${PAL.serif}`;
       p.fillText(values[i], x, r.num);
-      p.fillStyle = '#c9ad86';
+      p.fillStyle = SUB;
       drawFitted(p, labels[i] ?? '', x, r.lab, `400 22px ${UI_FONT}`, 2, 300);
     }
-    // 竖向细分隔
-    p.fillStyle = 'rgba(255,226,184,.12)';
-    for (const x of [380, 700]) p.fillRect(x, 884, 1.5, 226);
-    line(1142);
+    p.fillStyle = pal.lineSoft;
+    for (const x of [380, 700]) p.fillRect(x, 842, 1.5, 216);
+    line(1086);
 
-    /* 年度关键词 */
-    p.fillStyle = '#e8bd82';
-    drawFitted(p, pst.keywordLabel, PW / 2, 1198, `500 23px ${UI_FONT}`, 8, 920);
-    const kg = p.createRadialGradient(PW / 2, 1362, 0, PW / 2, 1362, 380);
-    kg.addColorStop(0, 'rgba(255,172,96,.24)');
-    kg.addColorStop(0.6, 'rgba(255,172,96,.07)');
-    kg.addColorStop(1, 'rgba(255,172,96,0)');
+    /* 年度关键词（主关键词 + 释义 + 次级关键词胶囊 + 人物标签） */
+    const primary = data.keywords[0];
+    const primaryLabel = primary?.label ?? data.persona.keyword;
+    const primaryMeaning = primary?.meaning ?? data.persona.meaning;
+    const secondary = data.keywords.slice(1);
+    p.fillStyle = accent;
+    drawFitted(p, pst.keywordLabel, PW / 2, 1132, `600 23px ${UI_FONT}`, 8, 900);
+    const kg = p.createRadialGradient(PW / 2, 1240, 0, PW / 2, 1240, 360);
+    kg.addColorStop(0, pal.heroGlow);
+    kg.addColorStop(0.6, 'rgba(129,140,248,.08)');
+    kg.addColorStop(1, 'rgba(129,140,248,0)');
     p.fillStyle = kg;
-    p.fillRect(0, 1180, PW, 420);
+    p.fillRect(120, 1100, PW - 240, 320);
     const kwC = staticFromDraw(
-      (t, env) => posterKeywordDraw(t, env, input.artContext),
+      (t, env) => posterKeywordDraw(t, env, posterContext, primaryLabel, 124),
       920,
-      330,
+      250,
       2.5,
-      22000,
+      20000,
       5202,
+      undefined,
+      true,
     );
-    p.drawImage(kwC, 80, 1208);
-    p.fillStyle = '#fbeed9';
+    p.drawImage(kwC, 80, 1142);
+    p.fillStyle = INK;
     drawFitted(
       p,
-      pst.meaningEnvelope(data.persona.meaning),
+      pst.meaningEnvelope(primaryMeaning),
       PW / 2,
-      1602,
-      `600 ${model.lang === 'en' ? 30 : 34}px ${PAL.serif}`,
+      1448,
+      `600 ${model.lang === 'en' ? 29 : 33}px ${PAL.serif}`,
       model.lang === 'en' ? 1 : 4,
-      940,
+      900,
     );
-    p.fillStyle = '#c9ad86';
+    if (secondary.length > 0) {
+      const labels2 = secondary.map((k) => k.label);
+      const tones2 = secondary.map((k) => k.tone);
+      drawKeywordPills(p, labels2, tones2, 1508, tokens);
+    }
+    p.fillStyle = MUTED;
     drawFitted(
       p,
       data.persona.chips.join(pst.chipSeparator),
       PW / 2,
-      1652,
-      `400 22px ${UI_FONT}`,
+      secondary.length > 0 ? 1612 : 1500,
+      `500 22px ${UI_FONT}`,
       2,
-      940,
+      900,
     );
-    line(1700);
+    line(1652);
 
     /* 页脚 */
-    p.fillStyle = '#f6d9a8';
+    const fg = p.createLinearGradient(0, 1700, 0, 1770);
+    fg.addColorStop(0, '#1e293b');
+    fg.addColorStop(1, accent);
+    p.fillStyle = fg;
     drawFitted(
       p,
       pst.footerBig,
       PW / 2,
-      1782,
+      1742,
       model.lang === 'en' ? `700 50px ${PAL.serif}` : `700 54px ${PAL.kai}`,
       model.lang === 'en' ? 4 : 8,
-      920,
+      900,
     );
-    p.fillStyle = '#a9906f';
+    p.fillStyle = SUB;
     drawFitted(
       p,
       pst.footerSmall({
@@ -453,13 +573,15 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
         completed: data.tasks.completed,
       }),
       PW / 2,
-      1828,
+      1794,
       `400 ${model.lang === 'en' ? 19 : 20}px ${UI_FONT}`,
       1.5,
-      940,
+      920,
     );
-    p.fillStyle = 'rgba(232,189,130,.75)';
-    drawFitted(p, pst.footerBrand(data.year, delta), PW / 2, 1866, `500 18px ${UI_FONT}`, 6, 940);
+    p.fillStyle = accent;
+    p.globalAlpha = 0.75;
+    drawFitted(p, pst.footerBrand(data.year, delta), PW / 2, 1840, `600 18px ${UI_FONT}`, 6, 920);
+    p.globalAlpha = 1;
 
     return c;
   });

@@ -16,6 +16,13 @@ import { AnnualScenes } from './AnnualScenes';
 import { getAnnualCopy, type AnnualCopy } from './copy';
 import { SandEngine, selectAnnualArts } from './engine';
 import { buildAnnualView, hasSideData, type AnnualViewModel } from './model';
+import { createAnnualMusic, type AnnualMusic } from './music';
+import {
+  buildAnnualPalette,
+  detectAnnualDarkMode,
+  readAnnualThemeTokens,
+  type AnnualThemeTokens,
+} from './palette';
 import { buildPosterCanvas } from './poster';
 import type { AnnualLang, ArtContext, EngineViewState } from './types';
 import './annual-summary.css';
@@ -23,6 +30,46 @@ import './annual-summary.css';
 type LoadPhase = 'loading' | 'error' | 'ready';
 
 const INITIAL_VIEW: EngineViewState = { current: 0, phase: 'raining', revealed: false };
+
+interface AnnualTheme {
+  dark: boolean;
+  tokens: AnnualThemeTokens;
+}
+
+function readAnnualTheme(): AnnualTheme {
+  return { dark: detectAnnualDarkMode(), tokens: readAnnualThemeTokens() };
+}
+
+function sameTokens(a: AnnualThemeTokens, b: AnnualThemeTokens): boolean {
+  return (Object.keys(a) as (keyof AnnualThemeTokens)[]).every((key) => a[key] === b[key]);
+}
+
+/**
+ * 跟随应用主题（深浅色 / 主题色）实时取色：
+ * 沙画配色在每次进入页面时读取一次，并在 <html> 的主题属性变化时刷新，
+ * 这样切换主题色后无需刷新页面即可让画布与海报同时换色。
+ */
+function useAnnualTheme(): AnnualTheme {
+  const [theme, setTheme] = useState<AnnualTheme>(readAnnualTheme);
+  useEffect(() => {
+    const el = document.documentElement;
+    const sync = () => {
+      const next = readAnnualTheme();
+      setTheme((prev) =>
+        prev.dark === next.dark && sameTokens(prev.tokens, next.tokens) ? prev : next,
+      );
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(el, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme', 'data-accent', 'style'],
+    });
+    // 首次挂载后补读一次，覆盖「读取主题 → 订阅变化」之间发生的切换
+    sync();
+    return () => observer.disconnect();
+  }, []);
+  return theme;
+}
 
 /* ========================================================================== */
 /* 数据加载                                                                   */
@@ -55,6 +102,7 @@ function AnnualSummaryContent({ year }: { year: number }) {
   const { resolvedLanguage } = useI18n();
   const lang: AnnualLang = resolvedLanguage === 'en' ? 'en' : 'zh';
   const copy = useMemo(() => getAnnualCopy(lang), [lang]);
+  const theme = useAnnualTheme();
 
   const [phase, setPhase] = useState<LoadPhase>('loading');
   const [payload, setPayload] = useState<AnnualSummaryPayload | null>(null);
@@ -100,7 +148,7 @@ function AnnualSummaryContent({ year }: { year: number }) {
     return (
       <div className="as-page">
         <div
-          className="annual-sand as-state"
+          className="annual-sand as-state" data-theme={theme.dark ? 'dark' : 'light'}
           lang={lang}
           data-state="loading"
           role="status"
@@ -119,7 +167,7 @@ function AnnualSummaryContent({ year }: { year: number }) {
   if (phase === 'error' || !payload) {
     return (
       <div className="as-page">
-        <div className="annual-sand as-state" lang={lang} data-state="error" role="alert">
+        <div className="annual-sand as-state" data-theme={theme.dark ? 'dark' : 'light'} lang={lang} data-state="error" role="alert">
           <div className="as-state-inner">
             <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
             <h1 className="as-state-title">{copy.state.errorTitle}</h1>
@@ -141,7 +189,7 @@ function AnnualSummaryContent({ year }: { year: number }) {
   if (isBlankAnnual(payload)) {
     return (
       <div className="as-page">
-        <div className="annual-sand as-state" lang={lang} data-state="blank">
+        <div className="annual-sand as-state" data-theme={theme.dark ? 'dark' : 'light'} lang={lang} data-state="blank">
           <div className="as-state-inner">
             <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
             <h1 className="as-state-title">{copy.blank.title}</h1>
@@ -162,7 +210,14 @@ function AnnualSummaryContent({ year }: { year: number }) {
 
   return (
     <div className="as-page">
-      <SandPlayer key={lang} payload={payload} lang={lang} copy={copy} onBack={goBack} />
+      <SandPlayer
+        key={lang}
+        payload={payload}
+        lang={lang}
+        copy={copy}
+        theme={theme}
+        onBack={goBack}
+      />
     </div>
   );
 }
@@ -175,12 +230,17 @@ interface SandPlayerProps {
   payload: AnnualSummaryPayload;
   lang: AnnualLang;
   copy: AnnualCopy;
+  theme: AnnualTheme;
   onBack: () => void;
 }
 
-function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
+function SandPlayer({ payload, lang, copy, theme, onBack }: SandPlayerProps) {
   const model = useMemo<AnnualViewModel>(() => buildAnnualView(payload, lang), [payload, lang]);
   const arts = useMemo(() => selectAnnualArts(hasSideData(model.data)), [model.data]);
+  const palette = useMemo(
+    () => buildAnnualPalette(theme.dark ? 'dark' : 'light', theme.tokens),
+    [theme],
+  );
   const artContext = useMemo<ArtContext>(
     () => ({
       data: model.data,
@@ -188,22 +248,53 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
       fmt: model.fmt,
       finalePhrase: copy.poster.footerBig,
       lang,
+      palette,
+      tokens: theme.tokens,
     }),
-    [model, copy, lang],
+    [model, copy, lang, palette, theme.tokens],
   );
 
   const [view, setView] = useState<EngineViewState>(INITIAL_VIEW);
+  const [musicOn, setMusicOn] = useState(false);
   const [posterBusy, setPosterBusy] = useState(false);
   const posterBusyRef = useRef(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef(0);
   const announceTimer = useRef(0);
+  const aliveRef = useRef(true);
+  const musicRef = useRef<AnnualMusic | null>(null);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<SandEngine | null>(null);
   const liveRef = useRef<HTMLDivElement | null>(null);
   const prevViewRef = useRef<EngineViewState>({ current: -1, phase: 'idle', revealed: false });
+  // 主题切换只更新配色上下文，不重建引擎（否则会回到封面并重播）
+  const artContextRef = useRef(artContext);
+
+  /* ---------- 背景音乐生命周期 ---------- */
+
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      musicRef.current?.dispose();
+      musicRef.current = null;
+    };
+  }, []);
+
+  const getMusic = useCallback((): AnnualMusic => {
+    if (!musicRef.current) musicRef.current = createAnnualMusic();
+    return musicRef.current;
+  }, []);
+
+  const handleToggleMusic = useCallback(() => {
+    void getMusic()
+      .toggle()
+      .then((on) => {
+        if (aliveRef.current) setMusicOn(on);
+      });
+  }, [getMusic]);
 
   /* ---------- 引擎生命周期 ---------- */
 
@@ -217,7 +308,7 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
         root,
         canvas,
         arts,
-        artContext,
+        artContext: artContextRef.current,
         onState: (next) => setView(next),
       });
       engineRef.current = engine;
@@ -231,7 +322,14 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
       engine?.dispose();
       if (engineRef.current === engine) engineRef.current = null;
     };
-  }, [arts, artContext]);
+    // 仅当幕列表（是否存在「另一面」）变化时才重建引擎；配色变化走 setArtContext
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arts]);
+
+  useEffect(() => {
+    artContextRef.current = artContext;
+    engineRef.current?.setArtContext(artContext);
+  }, [artContext]);
 
   /* ---------- 轻提示与播报 ---------- */
 
@@ -272,7 +370,13 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
     }
     if (kind !== 'keyword') return;
     if (view.revealed && !prev.revealed) {
-      announce(copy.a11y.keywordReveal(model.data.persona.keyword, model.data.persona.meaning));
+      const primary = model.data.keywords[0];
+      announce(
+        copy.a11y.keywordReveal(
+          primary?.label ?? model.data.persona.keyword,
+          primary?.meaning ?? model.data.persona.meaning,
+        ),
+      );
     } else if (view.phase === 'ready' && !view.revealed && prev.phase !== 'ready') {
       announce(copy.a11y.veilReady);
     }
@@ -281,24 +385,37 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
   /* ---------- 操作回调 ---------- */
 
   const handleStart = useCallback(() => {
+    // 背景音乐必须由用户手势启动：开始按钮就是这场沙画的「开场手势」
+    void getMusic()
+      .enable()
+      .then((on) => {
+        if (aliveRef.current) setMusicOn(on);
+      });
     engineRef.current?.next();
-  }, []);
+  }, [getMusic]);
 
   const handleNext = useCallback(() => {
+    if (musicOn) musicRef.current?.accent(0.8);
     engineRef.current?.next();
-  }, []);
+  }, [musicOn]);
 
   const handlePrev = useCallback(() => {
+    if (musicOn) musicRef.current?.accent(0.8);
     engineRef.current?.prev();
-  }, []);
+  }, [musicOn]);
 
-  const handleGoTo = useCallback((index: number) => {
-    engineRef.current?.goTo(index);
-  }, []);
+  const handleGoTo = useCallback(
+    (index: number) => {
+      if (musicOn) musicRef.current?.accent(0.8);
+      engineRef.current?.goTo(index);
+    },
+    [musicOn],
+  );
 
   const handleReveal = useCallback(() => {
+    if (musicOn) musicRef.current?.accent(1.2);
     engineRef.current?.revealKeyword();
-  }, []);
+  }, [musicOn]);
 
   const handleReplay = useCallback(() => {
     engineRef.current?.replay();
@@ -313,7 +430,7 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
     try {
       // 让按钮的忙碌态先绘制一帧，再开始同步采样与绘制
       await new Promise<void>((resolve) => window.setTimeout(resolve, 40));
-      const canvas = buildPosterCanvas({ model, copy, artContext });
+      const canvas = buildPosterCanvas({ model, copy, artContext, tokens: theme.tokens });
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('海报导出为空');
       const url = URL.createObjectURL(blob);
@@ -336,10 +453,16 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
       posterBusyRef.current = false;
       setPosterBusy(false);
     }
-  }, [announce, artContext, copy, model, showToast]);
+  }, [announce, artContext, copy, model, showToast, theme.tokens]);
 
   return (
-    <div ref={rootRef} className="annual-sand" lang={lang} data-year={model.data.year}>
+    <div
+      ref={rootRef}
+      className="annual-sand"
+      data-theme={theme.dark ? 'dark' : 'light'}
+      lang={lang}
+      data-year={model.data.year}
+    >
       <div className="as-stage-bg" aria-hidden="true" />
       <canvas ref={canvasRef} className="as-stage" aria-hidden="true" />
       <div className="as-stage-light" aria-hidden="true" />
@@ -352,6 +475,8 @@ function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
         arts={arts}
         toast={toast}
         posterBusy={posterBusy}
+        musicOn={musicOn}
+        onToggleMusic={handleToggleMusic}
         onBack={onBack}
         onStart={handleStart}
         onNext={handleNext}

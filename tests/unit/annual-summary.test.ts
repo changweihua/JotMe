@@ -12,6 +12,7 @@ import {
   dayIndexToDateKey,
   dayIndexToMonthDay,
   daysInYear,
+  deriveAnnualKeywords,
   isBlankAnnual,
   localDayKey,
   localDayKeyFromStored,
@@ -19,8 +20,10 @@ import {
   pickAnnualPersona,
   resolveAnnualYear,
   type AnnualCategory,
+  type AnnualKeywordContext,
   type AnnualPersonaInput,
   type AnnualPersonaKey,
+  type AnnualPersonaResult,
 } from '../../src/shared/annual';
 import { getAnnualSummary, type AnnualDbLike } from '../../src/main/annual';
 
@@ -197,6 +200,129 @@ describe('年度关键词（persona）规则', () => {
       deltaPct: null,
     });
     expect(empty.chips).toEqual(['每一步都算数', '日子有迹可循', '继续向前']);
+  });
+});
+
+describe('年度关键词（数据驱动规则）', () => {
+  const persona = (key: AnnualPersonaKey): AnnualPersonaResult => ({
+    key,
+    keyword: ANNUAL_PERSONA_KEYWORD[key],
+    meaning: '人格释义',
+    chips: ['c1', 'c2', 'c3'],
+  });
+  const ctx = (patch: Partial<AnnualKeywordContext> = {}): AnnualKeywordContext => ({
+    persona: persona('blank'),
+    totalLogs: 100,
+    longestStreak: 5,
+    deltaPct: null,
+    prevTotal: 0,
+    tasksCompleted: 0,
+    tasksRate: 0,
+    side: { meetings: 0, readArticles: 0, aiChats: 0 },
+    nightLogs: 0,
+    earlyLogs: 0,
+    weekendLogs: 0,
+    ...patch,
+  });
+  const ids = (c: AnnualKeywordContext) => deriveAnnualKeywords(c).map((k) => k.id);
+
+  it('首枚恒为人格主关键词；空数据只有这一枚', () => {
+    const list = deriveAnnualKeywords(ctx({ persona: persona('doer'), totalLogs: 0 }));
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ id: 'doer', tone: 'accent', label: ANNUAL_PERSONA_KEYWORD.doer });
+  });
+
+  it('节律：深夜 / 清晨只保留占比更高的一侧，阈值 25% 且总量 ≥15', () => {
+    expect(ids(ctx({ totalLogs: 20, nightLogs: 5, earlyLogs: 1 }))).toContain('night_owl');
+    expect(ids(ctx({ totalLogs: 20, nightLogs: 1, earlyLogs: 5 }))).toContain('early_bird');
+    // 两侧都 ≥25% 时只取深夜（并列也归深夜），不会同时出现
+    const both = ids(ctx({ totalLogs: 20, nightLogs: 5, earlyLogs: 5 }));
+    expect(both).toContain('night_owl');
+    expect(both).not.toContain('early_bird');
+    // 占比不足或总量不足不命中
+    expect(ids(ctx({ totalLogs: 20, nightLogs: 4 }))).not.toContain('night_owl');
+    expect(ids(ctx({ totalLogs: 14, nightLogs: 14 }))).not.toContain('night_owl');
+  });
+
+  it('周末战士：总量 ≥30 且周末占比 ≥42%', () => {
+    const hit = deriveAnnualKeywords(ctx({ totalLogs: 50, weekendLogs: 21 })).find(
+      (k) => k.id === 'weekend_warrior',
+    );
+    expect(hit).toMatchObject({ label: '周末战士', tone: 'rose', params: { pct: 42, count: 21 } });
+    expect(ids(ctx({ totalLogs: 50, weekendLogs: 20 }))).not.toContain('weekend_warrior');
+    expect(ids(ctx({ totalLogs: 29, weekendLogs: 29 }))).not.toContain('weekend_warrior');
+  });
+
+  it('坚持：长跑者人格不重复添加；其余按连续天数分档', () => {
+    expect(ids(ctx({ longestStreak: 60 }))).toContain('streak_long');
+    expect(ids(ctx({ longestStreak: 14 }))).toContain('streak_steady');
+    expect(ids(ctx({ longestStreak: 13 }))).not.toContain('streak_steady');
+    // 长跑者不重复加「坚持」类，但规则过少时仍会补一枚「起步之年」
+    expect(ids(ctx({ persona: persona('runner'), longestStreak: 90 }))).toEqual([
+      'runner',
+      'year_beginner',
+    ]);
+  });
+
+  it('产量 / 趋势 / 任务：与人格重复时不重复添加', () => {
+    expect(ids(ctx({ totalLogs: 200 }))).toEqual(['blank', 'high_output']);
+    expect(ids(ctx({ persona: persona('recorder'), totalLogs: 600 }))).not.toContain('high_output');
+    expect(ids(ctx({ totalLogs: 40, deltaPct: 25 }))).toContain('momentum_up');
+    expect(ids(ctx({ persona: persona('breaker'), totalLogs: 40, deltaPct: 40 }))).not.toContain(
+      'momentum_up',
+    );
+    const steady = deriveAnnualKeywords(
+      ctx({ totalLogs: 40, deltaPct: -5, prevTotal: 20 }),
+    ).find((k) => k.id === 'steady_pace');
+    expect(steady?.params).toEqual({ delta: '-5' });
+    expect(ids(ctx({ totalLogs: 40, deltaPct: 5, prevTotal: 19 }))).not.toContain('steady_pace');
+    expect(ids(ctx({ tasksCompleted: 30, tasksRate: 80 }))).toContain('task_master');
+    expect(ids(ctx({ tasksCompleted: 29, tasksRate: 100 }))).not.toContain('task_master');
+    expect(
+      ids(ctx({ persona: persona('doer'), tasksCompleted: 120, tasksRate: 95 })),
+    ).not.toContain('task_master');
+  });
+
+  it('另一面：阅读 / 会议 / AI 对话各自带参数', () => {
+    const list = deriveAnnualKeywords(
+      ctx({
+        totalLogs: 10,
+        side: { readArticles: 10, meetings: 30, aiChats: 60 },
+      }),
+    );
+    expect(list.map((k) => k.id)).toEqual([
+      'blank',
+      'knowledge_seeker',
+      'meeting_master',
+      'ai_power_user',
+    ]);
+    expect(list.find((k) => k.id === 'ai_power_user')?.params).toEqual({ count: 60 });
+  });
+
+  it('最多 5 枚、id 不重复；数据稀疏时补「起步之年」', () => {
+    // 构造 8 条规则同时满足：只保留前 4 条规则 + 人格
+    const crowded = deriveAnnualKeywords(
+      ctx({
+        totalLogs: 300,
+        nightLogs: 100,
+        weekendLogs: 200,
+        longestStreak: 70,
+        deltaPct: 40,
+        tasksCompleted: 50,
+        tasksRate: 90,
+        side: { readArticles: 20, meetings: 40, aiChats: 160 },
+      }),
+    );
+    expect(crowded).toHaveLength(5);
+    expect(new Set(crowded.map((k) => k.id)).size).toBe(5);
+    expect(crowded[0].id).toBe('blank');
+    expect(crowded.every((k) => k.label.length > 0 && k.meaning.length > 0)).toBe(true);
+
+    // 少量日志且无规则命中：追加起步之年
+    const sparse = ids(ctx({ totalLogs: 8 }));
+    expect(sparse).toEqual(['blank', 'year_beginner']);
+    // 空数据不追加
+    expect(ids(ctx({ totalLogs: 0 }))).toEqual(['blank']);
   });
 });
 
@@ -622,6 +748,18 @@ describe('getAnnualSummary（主进程服务）', () => {
       m: string;
     }).m;
     expect(maxAfter).toBe(maxBefore);
+  });
+
+  it('时段与周末分布：按本地小时与星期统计并驱动关键词', () => {
+    // 2025-01-04 周六、01-05 周日、01-06 周一：40 条 23 点 + 20 条 9 点
+    for (let i = 0; i < 20; i++) insertLog(localSql(2025, 1, 4, 23), '开发');
+    for (let i = 0; i < 20; i++) insertLog(localSql(2025, 1, 5, 23), '开发');
+    for (let i = 0; i < 20; i++) insertLog(localSql(2025, 1, 6, 9), '开发');
+    const payload = getAnnualSummary({ year: 2025 }, { db, now: new Date(2026, 5, 15) });
+    expect(payload.keywords.map((k) => k.id)).toEqual(['blank', 'night_owl', 'weekend_warrior']);
+    expect(payload.keywords[1].params).toEqual({ pct: 67, count: 40 });
+    expect(payload.keywords[2].params).toEqual({ pct: 67, count: 40 });
+    expect(AnnualSummaryPayloadSchema.safeParse(payload).success).toBe(true);
   });
 
   it('缓存行损坏时静默重算', () => {

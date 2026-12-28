@@ -5,7 +5,7 @@
  * 引擎再把目标像素采样成一粒粒沙，并由 plan 规划落沙轨迹。
  * 数据通过 `runWithArtContext` 注入（模块级同步上下文，避免每个函数层层传参）。
  */
-import type { ArtContext, ArtEntry, ArtEnv, Grain } from './types';
+import type { ArtContext, ArtEntry, ArtEnv, ArtPalette, ColorStop as ColorStopType, Grain } from './types';
 import { TAU, clamp, lerp, mulberry32 } from './utils';
 
 /* ---------- 绘制上下文 ---------- */
@@ -35,24 +35,12 @@ const PAL = {
   kai: '"STKaiti","KaiTi","Kaiti SC","Kaiti TC","Songti SC","Noto Serif SC",serif',
 };
 
-export type ColorStop = readonly [number, string];
+export type ColorStop = ColorStopType;
 
-export const GRAD_BRIGHT: ColorStop[] = [
-  [0, '#fff7e8'],
-  [0.36, '#f9dbaa'],
-  [0.72, '#e5b273'],
-  [1, '#c5864f'],
-];
-const GRAD_WARM: ColorStop[] = [
-  [0, '#f7d9a9'],
-  [0.5, '#d9a163'],
-  [1, '#9d6a40'],
-];
-const GRAD_DIM: ColorStop[] = [
-  [0, '#d8a36c'],
-  [0.55, '#a87344'],
-  [1, '#6c492e'],
-];
+/** 当前调色板（由 ArtContext 注入；浅色 / 深色两套，强调色随主题色） */
+function pal(): ArtPalette {
+  return ctx().palette;
+}
 
 /** 纵向渐变（用于数字/沙丘填色） */
 export function vgrad(
@@ -92,7 +80,7 @@ export function sandText(
   if (opts.glow !== false) {
     c.save();
     c.filter = `blur(${Math.round(size * (opts.glowBlur ?? 0.09))}px)`;
-    c.fillStyle = opts.glowColor ?? 'rgba(255,168,92,.32)';
+    c.fillStyle = opts.glowColor ?? ctx().palette.glow;
     c.fillText(text, x, y + size * 0.03);
     c.restore();
   }
@@ -239,8 +227,8 @@ function drawChatIcon(c: CanvasRenderingContext2D, x: number, y: number, r: numb
   const s = r * 0.92;
   c.save();
   const gradA = c.createLinearGradient(x - s, y - s, x + s, y + s);
-  gradA.addColorStop(0, '#f6d3a0');
-  gradA.addColorStop(1, '#b9804f');
+  gradA.addColorStop(0, pal().accentSoft[0][1]);
+  gradA.addColorStop(1, pal().accent[1][1]);
   // 后面的对话气泡
   c.fillStyle = gradA;
   roundRectPath(c, x - 0.52 * s, y - 0.46 * s, 0.74 * s, 0.46 * s, 0.15 * s);
@@ -253,9 +241,9 @@ function drawChatIcon(c: CanvasRenderingContext2D, x: number, y: number, r: numb
   c.fill();
   // 前面的对话气泡
   const gradB = c.createLinearGradient(x - 0.1 * s, y - 0.05 * s, x + 0.55 * s, y + 0.45 * s);
-  gradB.addColorStop(0, '#fff3dc');
-  gradB.addColorStop(0.5, '#f7d7a6');
-  gradB.addColorStop(1, '#e0aa6d');
+  gradB.addColorStop(0, pal().accent[0][1]);
+  gradB.addColorStop(0.55, pal().accent[1][1]);
+  gradB.addColorStop(1, pal().accent[2][1]);
   c.fillStyle = gradB;
   roundRectPath(c, x - 0.16 * s, y - 0.07 * s, 0.68 * s, 0.42 * s, 0.15 * s);
   c.fill();
@@ -266,7 +254,7 @@ function drawChatIcon(c: CanvasRenderingContext2D, x: number, y: number, r: numb
   c.closePath();
   c.fill();
   // 三个对话圆点
-  c.fillStyle = 'rgba(74,44,24,.7)';
+  c.fillStyle = pal().mode === 'light' ? 'rgba(255,255,255,.92)' : 'rgba(30,41,99,.72)';
   for (let i = 0; i < 3; i++) {
     c.beginPath();
     c.arc(x - 0.01 * s + i * 0.17 * s, y + 0.14 * s, 0.046 * s, 0, TAU);
@@ -281,9 +269,9 @@ function drawBookIcon(c: CanvasRenderingContext2D, x: number, y: number, r: numb
   c.lineCap = 'round';
   c.lineJoin = 'round';
   const g = c.createLinearGradient(x, y - r, x, y + r);
-  g.addColorStop(0, '#fff0d6');
-  g.addColorStop(0.5, '#efc489');
-  g.addColorStop(1, '#b9804f');
+  g.addColorStop(0, pal().accent[0][1]);
+  g.addColorStop(0.5, pal().accent[1][1]);
+  g.addColorStop(1, pal().accent[2][1]);
   c.strokeStyle = g;
   c.lineWidth = r * 0.085;
   // 左页
@@ -321,7 +309,7 @@ function drawBookIcon(c: CanvasRenderingContext2D, x: number, y: number, r: numb
   c.stroke();
   // 页上的两行字
   c.lineWidth = r * 0.055;
-  c.strokeStyle = 'rgba(255,236,208,.62)';
+  c.strokeStyle = pal().mode === 'light' ? 'rgba(255,255,255,.72)' : 'rgba(30,41,99,.55)';
   for (const [side, dy] of [
     [-1, -0.14],
     [-1, 0.04],
@@ -351,9 +339,9 @@ function drawStarIcon(c: CanvasRenderingContext2D, x: number, y: number, r: numb
     c.closePath();
   };
   const g = c.createLinearGradient(x - s, y - s, x + s, y + s);
-  g.addColorStop(0, '#fff7e8');
-  g.addColorStop(0.45, '#f6d19b');
-  g.addColorStop(1, '#cf9257');
+  g.addColorStop(0, pal().warm[0][1]);
+  g.addColorStop(0.45, pal().warm[1][1]);
+  g.addColorStop(1, pal().cats[4][1][1]);
   c.save();
   c.fillStyle = g;
   c.filter = 'blur(10px)';
@@ -389,35 +377,23 @@ const coverArt: ArtEntry = {
     // 远近两层沙丘剪影
     dunePath(c, w, h, duneTop + h * 0.05, h * 0.036, 2.1);
     c.fillStyle = vgrad(c, duneTop, h, [
-      [0, 'rgba(160,100,58,.34)'],
-      [1, 'rgba(70,44,26,.08)'],
+      [0, pal().dunesCover[0][0]],
+      [1, pal().dunesCover[0][1]],
     ]);
     c.fill();
     dunePath(c, w, h, duneTop + h * 0.02, h * 0.03, 0.35);
     c.fillStyle = vgrad(c, duneTop, h, [
-      [0, 'rgba(214,155,94,.42)'],
-      [1, 'rgba(110,70,40,.12)'],
+      [0, pal().dunesCover[1][0]],
+      [1, pal().dunesCover[1][1]],
     ]);
     c.fill();
-    scatter(
-      c,
-      rnd,
-      w * 0.06,
-      h * 0.2,
-      w * 0.94,
-      h * 0.74,
-      260,
-      ['#f6d7a5', '#d9a163', '#b88051'],
-      1.0,
-      2.4,
-      0.45,
-    );
+    scatter(c, rnd, w * 0.06, h * 0.2, w * 0.94, h * 0.74, 260, pal().scatter, 1.0, 2.4, 0.45);
 
     // 年份两侧的细线
     const size = Math.min(w * 0.25, h * 0.395, 372);
     const y = h * 0.515;
     const half = Math.min(w * 0.285, size * 1.36);
-    c.strokeStyle = 'rgba(242,201,138,.42)';
+    c.strokeStyle = pal().line;
     c.lineWidth = 2;
     c.lineCap = 'round';
     for (const dir of [-1, 1]) {
@@ -427,13 +403,13 @@ const coverArt: ArtEntry = {
       c.stroke();
       c.beginPath();
       c.arc(cx + dir * (half + Math.min(w * 0.075, 118) + 14), y + 2, 3, 0, TAU);
-      c.fillStyle = 'rgba(242,201,138,.7)';
+      c.fillStyle = pal().underline;
       c.fill();
     }
-    sandText(c, String(data.year), cx, y, `700 ${size}px ${PAL.serif}`, GRAD_BRIGHT, {
+    sandText(c, String(data.year), cx, y, `700 ${size}px ${PAL.serif}`, pal().accent, {
       size,
       glowBlur: 0.075,
-      glowColor: 'rgba(255,168,92,.34)',
+      glowColor: pal().glow,
     });
   },
   plan(grains, rnd, env) {
@@ -462,39 +438,15 @@ const logsArt: ArtEntry = {
       const yy = uy + k * 9;
       c.moveTo(cx - half, yy);
       c.bezierCurveTo(cx - half * 0.35, yy - 5 - k * 2, cx + half * 0.3, yy + 6, cx + half, yy - 2);
-      c.strokeStyle = k === 0 ? 'rgba(255,226,184,.78)' : 'rgba(226,170,99,.42)';
+      c.strokeStyle = k === 0 ? pal().underline : pal().arcSoft;
       c.lineWidth = k === 0 ? 7 : 4;
       c.stroke();
     }
     c.restore();
     // 数字两侧散沙
-    scatter(
-      c,
-      rnd,
-      w * 0.12,
-      h * 0.32,
-      cx - size * 1.32,
-      h * 0.7,
-      90,
-      ['#f6d7a5', '#d9a163', '#b88051'],
-      1.2,
-      2.8,
-      0.5,
-    );
-    scatter(
-      c,
-      rnd,
-      cx + size * 1.32,
-      h * 0.32,
-      w * 0.88,
-      h * 0.7,
-      90,
-      ['#f6d7a5', '#d9a163', '#b88051'],
-      1.2,
-      2.8,
-      0.5,
-    );
-    sandText(c, fmt(data.logs.total), cx, y, `700 ${size}px ${PAL.serif}`, GRAD_BRIGHT, { size });
+    scatter(c, rnd, w * 0.12, h * 0.32, cx - size * 1.32, h * 0.7, 90, pal().scatter, 1.2, 2.8, 0.5);
+    scatter(c, rnd, cx + size * 1.32, h * 0.32, w * 0.88, h * 0.7, 90, pal().scatter, 1.2, 2.8, 0.5);
+    sandText(c, fmt(data.logs.total), cx, y, `700 ${size}px ${PAL.serif}`, pal().accent, { size });
   },
   plan(grains, rnd, env) {
     planRain(grains, rnd, env, { stagger: 1.35, funnel: 0.22, jitter: 50 });
@@ -520,10 +472,10 @@ const monthsArt: ArtEntry = {
 
     // 地平线
     const lineGrad = c.createLinearGradient(left, 0, right, 0);
-    lineGrad.addColorStop(0, 'rgba(242,201,138,0)');
-    lineGrad.addColorStop(0.12, 'rgba(242,201,138,.38)');
-    lineGrad.addColorStop(0.88, 'rgba(242,201,138,.38)');
-    lineGrad.addColorStop(1, 'rgba(242,201,138,0)');
+    lineGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    lineGrad.addColorStop(0.12, pal().line);
+    lineGrad.addColorStop(0.88, pal().line);
+    lineGrad.addColorStop(1, 'rgba(0,0,0,0)');
     c.strokeStyle = lineGrad;
     c.lineWidth = 2;
     c.beginPath();
@@ -539,12 +491,12 @@ const monthsArt: ArtEntry = {
       if (peak) {
         c.save();
         c.filter = 'blur(24px)';
-        c.fillStyle = 'rgba(255,170,95,.3)';
+        c.fillStyle = pal().glow;
         c.fillRect(x - bw * 0.62, baseY - bh + 6, bw * 1.24, bh);
         c.restore();
       }
       roundRectPath(c, x - bw / 2, baseY - bh, bw, bh, [topR, topR, 2, 2]);
-      c.fillStyle = vgrad(c, baseY - bh, baseY, peak ? GRAD_BRIGHT : GRAD_DIM);
+      c.fillStyle = vgrad(c, baseY - bh, baseY, peak ? pal().accent : pal().accentFaint);
       c.fill();
       // 沙丘顶部的松散沙粒
       scatter(
@@ -555,7 +507,7 @@ const monthsArt: ArtEntry = {
         x + bw * 0.56,
         baseY - bh + 10,
         peak ? 26 : 10,
-        peak ? ['#fff0d4', '#f3cc93'] : ['#e2aa63', '#b47b4a'],
+        peak ? pal().speck : pal().scatter,
         1.1,
         2.4,
         peak ? 0.65 : 0.4,
@@ -592,7 +544,7 @@ const categoriesArt: ArtEntry = {
     const maxShare = Math.max(1, data.categories[0].share);
     const hw = slot * 0.4;
 
-    c.strokeStyle = 'rgba(242,201,138,.3)';
+    c.strokeStyle = pal().lineSoft;
     c.lineWidth = 2;
     c.beginPath();
     c.moveTo(left - 30, baseY + 1);
@@ -604,10 +556,11 @@ const categoriesArt: ArtEntry = {
       const mh = Math.max(h * 0.045, (cat.share / maxShare) * maxH);
       const peak = i === 0;
       const yy = baseY - mh;
+      const grad = pal().cats[i % pal().cats.length];
       if (peak) {
         c.save();
         c.filter = 'blur(26px)';
-        c.fillStyle = 'rgba(255,170,95,.28)';
+        c.fillStyle = pal().glow;
         c.beginPath();
         c.ellipse(x, yy + mh * 0.35, hw * 0.9, mh * 0.62, 0, 0, TAU);
         c.fill();
@@ -618,7 +571,7 @@ const categoriesArt: ArtEntry = {
       c.bezierCurveTo(x - hw * 0.94, baseY - mh * 0.68, x - hw * 0.56, yy, x, yy);
       c.bezierCurveTo(x + hw * 0.56, yy, x + hw * 0.94, baseY - mh * 0.68, x + hw, baseY);
       c.closePath();
-      c.fillStyle = vgrad(c, yy, baseY, peak ? GRAD_BRIGHT : i < 3 ? GRAD_WARM : GRAD_DIM);
+      c.fillStyle = vgrad(c, yy, baseY, grad);
       c.fill();
       // 丘顶被风吹起的散沙
       scatter(
@@ -629,7 +582,7 @@ const categoriesArt: ArtEntry = {
         x + hw * 0.42,
         yy + 14,
         peak ? 34 : 14,
-        peak ? ['#fff1d8', '#f5cf98'] : ['#e6b375', '#b98150'],
+        peak ? pal().speck : [grad[0][1], grad[1][1]],
         1.1,
         2.5,
         peak ? 0.65 : 0.42,
@@ -643,7 +596,7 @@ const categoriesArt: ArtEntry = {
         x + hw * 0.7,
         baseY - 10,
         26,
-        ['#fff0d4', '#f2c58b'],
+        pal().speck,
         0.9,
         1.9,
         peak ? 0.28 : 0.14,
@@ -691,7 +644,7 @@ const streakArt: ArtEntry = {
       if (!active) {
         c.beginPath();
         c.arc(x, y, 3.4, 0, TAU);
-        c.fillStyle = 'rgba(160,104,64,.72)';
+        c.fillStyle = pal().dotIdle;
         c.fill();
         return;
       }
@@ -700,8 +653,8 @@ const streakArt: ArtEntry = {
       const r = 5.2 + intensity * 4.2 + (inStreak ? 0.8 : 0);
       if (inStreak) {
         const hg = c.createRadialGradient(x, y, 0, x, y, r * 2.1);
-        hg.addColorStop(0, 'rgba(255,214,160,.3)');
-        hg.addColorStop(1, 'rgba(255,214,160,0)');
+        hg.addColorStop(0, `rgba(${pal().warmRgb},.3)`);
+        hg.addColorStop(1, `rgba(${pal().warmRgb},0)`);
         c.fillStyle = hg;
         c.beginPath();
         c.arc(x, y, r * 2.1, 0, TAU);
@@ -709,9 +662,9 @@ const streakArt: ArtEntry = {
       }
       if (i === year.bestDayI) {
         const hg = c.createRadialGradient(x, y, 0, x, y, r * 3.4);
-        hg.addColorStop(0, 'rgba(255,178,104,.65)');
-        hg.addColorStop(0.5, 'rgba(255,160,90,.25)');
-        hg.addColorStop(1, 'rgba(255,160,90,0)');
+        hg.addColorStop(0, `rgba(${pal().warmRgb},.65)`);
+        hg.addColorStop(0.5, `rgba(${pal().warmRgb},.25)`);
+        hg.addColorStop(1, `rgba(${pal().warmRgb},0)`);
         c.fillStyle = hg;
         c.beginPath();
         c.arc(x, y, r * 3.4, 0, TAU);
@@ -719,18 +672,20 @@ const streakArt: ArtEntry = {
       }
       c.beginPath();
       c.arc(x, y, r, 0, TAU);
+      const low = pal().dotLow;
+      const high = pal().dotHigh;
       if (inStreak) {
-        c.fillStyle = `rgba(255,232,196,${0.8 + intensity * 0.2})`;
+        c.fillStyle = `rgba(${pal().warmRgb},${0.78 + intensity * 0.22})`;
       } else {
-        c.fillStyle = `rgba(${Math.round(lerp(196, 242, intensity))},${Math.round(
-          lerp(140, 198, intensity),
-        )},${Math.round(lerp(90, 134, intensity))},${0.6 + intensity * 0.36})`;
+        c.fillStyle = `rgba(${Math.round(lerp(low[0], high[0], intensity))},${Math.round(
+          lerp(low[1], high[1], intensity),
+        )},${Math.round(lerp(low[2], high[2], intensity))},${0.62 + intensity * 0.34})`;
       }
       c.fill();
       if (i === year.bestDayI) {
         c.beginPath();
         c.arc(x, y, r * 0.52, 0, TAU);
-        c.fillStyle = '#fff8ec';
+        c.fillStyle = pal().speck[0];
         c.fill();
       }
     });
@@ -781,14 +736,14 @@ const tasksArt: ArtEntry = {
     c.lineCap = 'round';
     // 底环（未完成的部分）
     c.lineWidth = lw;
-    c.strokeStyle = 'rgba(158,104,64,.36)';
+    c.strokeStyle = pal().ringTrack;
     c.beginPath();
     c.arc(rcx, rcy, R, 0, TAU);
     c.stroke();
-    // 进度弧的暖色辉光
+    // 进度弧的柔光
     if (rate > 0.002) {
       c.filter = 'blur(18px)';
-      c.strokeStyle = 'rgba(255,168,92,.36)';
+      c.strokeStyle = `rgba(${pal().glowRgb},.42)`;
       c.lineWidth = lw * 0.95;
       c.beginPath();
       c.arc(rcx, rcy, R, a0, a1);
@@ -796,9 +751,7 @@ const tasksArt: ArtEntry = {
       c.filter = 'none';
       // 进度弧
       const lg = c.createLinearGradient(rcx - R, rcy - R, rcx + R, rcy + R);
-      lg.addColorStop(0, '#fff4de');
-      lg.addColorStop(0.45, '#f2c98a');
-      lg.addColorStop(1, '#c98850');
+      for (const [p, color] of pal().accent) lg.addColorStop(p, color);
       c.strokeStyle = lg;
       c.lineWidth = lw;
       c.beginPath();
@@ -813,7 +766,7 @@ const tasksArt: ArtEntry = {
       rcx,
       rcy + 2,
       `700 ${size}px ${PAL.serif}`,
-      GRAD_BRIGHT,
+      pal().accent,
       {
         size,
         glowBlur: 0.1,
@@ -853,24 +806,13 @@ const sideArt: ArtEntry = {
     const centers = [w * 0.22, w * 0.5, w * 0.78];
     const cy = h * 0.47;
     const r = Math.min(w * 0.068, h * 0.1);
-    scatter(
-      c,
-      mulberry32(1701),
-      w * 0.1,
-      h * 0.28,
-      w * 0.9,
-      h * 0.62,
-      80,
-      ['#f6d7a5', '#d9a163', '#b88051'],
-      1,
-      2.3,
-      0.3,
-    );
+    scatter(c, mulberry32(1701), w * 0.1, h * 0.28, w * 0.9, h * 0.62, 80, pal().scatter, 1, 2.3, 0.3);
     centers.forEach((x, i) => {
       const ringGrad = c.createLinearGradient(x - r, cy - r, x + r, cy + r);
-      ringGrad.addColorStop(0, 'rgba(255,226,184,.66)');
-      ringGrad.addColorStop(0.55, 'rgba(226,170,99,.42)');
-      ringGrad.addColorStop(1, 'rgba(140,92,55,.34)');
+      const ringStops = pal().accent;
+      ringGrad.addColorStop(0, ringStops[0][1]);
+      ringGrad.addColorStop(0.55, ringStops[1][1]);
+      ringGrad.addColorStop(1, ringStops[2][1]);
       c.save();
       c.strokeStyle = ringGrad;
       c.lineWidth = Math.max(6, r * 0.08);
@@ -926,32 +868,32 @@ const keywordArt: ArtEntry = {
     const textW = Math.max(size, c.measureText(keyword).width);
     const R = Math.max(size * 1.05, textW * 0.62);
 
-    // 暖色光晕
+    // 主题色光晕
     const g = c.createRadialGradient(cx, y, 0, cx, y, Math.min(w * 0.3, h * 0.42));
-    g.addColorStop(0, 'rgba(255,172,96,.3)');
-    g.addColorStop(0.55, 'rgba(255,160,90,.1)');
-    g.addColorStop(1, 'rgba(255,160,90,0)');
+    g.addColorStop(0, pal().heroGlow);
+    g.addColorStop(0.55, `rgba(${pal().glowRgb},.10)`);
+    g.addColorStop(1, `rgba(${pal().glowRgb},0)`);
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
     // 手绘弧环
     c.save();
     c.lineCap = 'round';
-    c.strokeStyle = 'rgba(242,201,138,.38)';
+    c.strokeStyle = pal().arc;
     c.lineWidth = 6;
     c.beginPath();
     c.arc(cx, y, R, -Math.PI * 0.9, -Math.PI * 0.16);
     c.stroke();
-    c.strokeStyle = 'rgba(226,170,99,.26)';
+    c.strokeStyle = pal().arcSoft;
     c.lineWidth = 4;
     c.beginPath();
     c.arc(cx, y, R, Math.PI * 0.06, Math.PI * 0.36);
     c.stroke();
     c.restore();
     // 关键词
-    sandText(c, keyword, cx, y, `700 ${size}px ${PAL.kai}`, GRAD_BRIGHT, {
+    sandText(c, keyword, cx, y, `700 ${size}px ${PAL.kai}`, pal().accent, {
       size,
       glowBlur: 0.1,
-      glowColor: 'rgba(255,170,92,.42)',
+      glowColor: pal().heroGlow,
     });
     // 飞白下划
     const uy = y + size * 0.62;
@@ -961,24 +903,12 @@ const keywordArt: ArtEntry = {
     c.beginPath();
     c.moveTo(cx - half, uy);
     c.bezierCurveTo(cx - half * 0.36, uy - 6, cx + half * 0.43, uy + 7, cx + half * 1.05, uy - 3);
-    c.strokeStyle = 'rgba(255,226,184,.8)';
+    c.strokeStyle = pal().underline;
     c.lineWidth = 8;
     c.stroke();
     c.restore();
     const sx = Math.max(size * 1.25, textW * 0.62);
-    scatter(
-      c,
-      rnd,
-      cx - sx,
-      y - size * 0.82,
-      cx + sx,
-      y + size * 0.98,
-      150,
-      ['#fff0d4', '#f2c98a', '#c99058'],
-      1.1,
-      2.6,
-      0.5,
-    );
+    scatter(c, rnd, cx - sx, y - size * 0.82, cx + sx, y + size * 0.98, 150, pal().scatter, 1.1, 2.6, 0.5);
   },
   plan(grains, rnd, env) {
     planRain(grains, rnd, env, { stagger: 1.35, funnel: 0.16, jitter: 44 });
@@ -998,52 +928,39 @@ const finaleArt: ArtEntry = {
       lang === 'en' ? Math.min(w * 0.086, h * 0.14, 128) : Math.min(w * 0.104, h * 0.152, 142);
     const y = h * 0.39;
     const g = c.createRadialGradient(cx, y, 0, cx, y, Math.min(w * 0.34, h * 0.4));
-    g.addColorStop(0, 'rgba(255,172,96,.24)');
-    g.addColorStop(0.6, 'rgba(255,160,90,.07)');
-    g.addColorStop(1, 'rgba(255,160,90,0)');
+    g.addColorStop(0, pal().heroGlow);
+    g.addColorStop(0.6, `rgba(${pal().glowRgb},.08)`);
+    g.addColorStop(1, `rgba(${pal().glowRgb},0)`);
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
     const fontFamily = lang === 'en' ? PAL.serif : PAL.kai;
-    sandText(c, finalePhrase, cx, y, `700 ${size}px ${fontFamily}`, GRAD_BRIGHT, {
+    sandText(c, finalePhrase, cx, y, `700 ${size}px ${fontFamily}`, pal().accent, {
       size,
       glowBlur: 0.1,
     });
     // 三层沙丘
+    const dunes = pal().dunesFinale;
     dunePath(c, w, h, h * 0.675, h * 0.03, 0.4);
     c.fillStyle = vgrad(c, h * 0.64, h, [
-      [0, 'rgba(196,134,80,.62)'],
-      [0.5, 'rgba(130,84,52,.5)'],
-      [1, 'rgba(72,46,28,.35)'],
+      [0, dunes[0][0]],
+      [1, dunes[0][1]],
     ]);
     c.fill();
     dunePath(c, w, h, h * 0.735, h * 0.042, 2.25);
     c.fillStyle = vgrad(c, h * 0.69, h, [
-      [0, 'rgba(232,172,108,.78)'],
-      [0.45, 'rgba(166,108,64,.66)'],
-      [1, 'rgba(82,54,34,.55)'],
+      [0, dunes[1][0]],
+      [1, dunes[1][1]],
     ]);
     c.fill();
     dunePath(c, w, h, h * 0.805, h * 0.05, 4.1);
     c.fillStyle = vgrad(c, h * 0.75, h, [
-      [0, 'rgba(248,206,148,.86)'],
-      [0.4, 'rgba(184,122,72,.8)'],
-      [1, 'rgba(74,48,30,.82)'],
+      [0, dunes[2][0]],
+      [1, dunes[2][1]],
     ]);
     c.fill();
     // 沙脊上的飞沙
-    scatter(
-      c,
-      rnd,
-      w * 0.04,
-      h * 0.56,
-      w * 0.96,
-      h * 0.76,
-      240,
-      ['#fff0d4', '#f5cf98', '#e2aa63'],
-      1.0,
-      2.4,
-      0.5,
-    );
+    scatter(c, rnd, w * 0.04, h * 0.56, w * 0.96, h * 0.76, 240, pal().scatter, 1.0, 2.4, 0.5);
+    scatter(c, rnd, w * 0.04, h * 0.56, w * 0.96, h * 0.76, 90, pal().speck, 0.9, 2.0, 0.45);
   },
   plan(grains, rnd, env) {
     planRain(grains, rnd, env, {
@@ -1072,4 +989,4 @@ export const ANNUAL_ART: ArtEntry[] = [
   finaleArt,
 ];
 
-export { PAL, GRAD_BRIGHT as BRIGHT_STOPS };
+export { PAL };

@@ -21,6 +21,7 @@ import {
   localDayKey,
   localDayKeyFromStored,
   localYearFromStored,
+  parseStoredTimestamp,
   resolveAnnualYear,
   type AnnualGetSummaryInput,
   type AnnualLogRow,
@@ -119,7 +120,7 @@ function computeFingerprint(db: AnnualDbLike, year: number, through: string | nu
       .all(wideStart, wideEnd),
   );
 
-  return `v2:${hash.a.toString(16)}:${hash.b.toString(16)}:through:${through ?? ''}`;
+  return `v3:${hash.a.toString(16)}:${hash.b.toString(16)}:through:${through ?? ''}`;
 }
 
 /** 统计某本地自然年的工作日志（按 created_at 归入本地日期，按天索引返回，供聚合函数使用） */
@@ -143,7 +144,11 @@ function readLogsForYear(
     if (through && key > through) continue;
     const dayIndex = dateKeyToDayIndex(year, key);
     if (dayIndex === null) continue;
-    rows.push({ dayIndex, category: (item.category ?? '').trim() });
+    rows.push({
+      dayIndex,
+      category: (item.category ?? '').trim(),
+      hour: parseStoredTimestamp(item.created_at)?.getHours(),
+    });
   }
   return { rows, validCount: rows.length };
 }

@@ -19,6 +19,10 @@ export interface AnnualCopy {
   next: string;
   nextReveal: string;
   keyHint: string;
+  /** 背景音乐按钮的无障碍文案（参数为当前是否正在播放） */
+  musicToggle: (playing: boolean) => string;
+  /** 背景音乐按钮的可见短标签 */
+  musicLabel: string;
   monthShort: string[];
   monthLong: string[];
   cover: {
@@ -169,6 +173,8 @@ const ZH: AnnualCopy = {
   next: '下一幕',
   nextReveal: '揭晓年度关键词',
   keyHint: '← → 切换 · 空格 下一页 · 滚轮翻页',
+  musicToggle: (playing) => (playing ? '关闭背景音乐' : '开启背景音乐'),
+  musicLabel: '音乐',
   monthShort: [
     '1月',
     '2月',
@@ -382,6 +388,8 @@ const EN: AnnualCopy = {
   next: 'Next scene',
   nextReveal: 'Reveal your word of the year',
   keyHint: '← → switch · Space next · Scroll to turn',
+  musicToggle: (playing) => (playing ? 'Turn off background music' : 'Play background music'),
+  musicLabel: 'Music',
   monthShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   monthLong: [
     'January',

@@ -1,5 +1,5 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
-import { MousePointer2 } from 'lucide-react';
+import { MousePointer2, Sparkles } from 'lucide-react';
 import type { TranslationKey } from '../lib/i18n';
 import {
   BrandAiStats,
@@ -82,6 +82,7 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
     items: [
       { path: 'report', labelKey: 'nav.report', icon: BrandReport, sectionId: 'insights' },
       { path: 'reports', labelKey: 'nav.weekly', icon: BrandReports, sectionId: 'insights' },
+      { path: 'annual-summary', labelKey: 'nav.annual', icon: Sparkles, sectionId: 'insights' },
     ],
   },
   {

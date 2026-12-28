@@ -1,0 +1,367 @@
+/**
+ * 年度总结 · 沙画页面
+ *
+ * 职责：
+ * 1. 通过 `window.api.annual.getSummary` 读取本年度聚合数据（加载 / 出错 / 留白三态）
+ * 2. 把 payload 本地化为画面模型（分类名、关键词、金句、chips 跟随界面语言）
+ * 3. 挂载 `SandEngine` 并把引擎状态映射到九幕 DOM 文案层
+ * 4. 终章导出 1080×1920 海报；屏幕阅读器播报切幕 / 揭晓 / 导出结果
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import type { AnnualSummaryPayload } from '../../../../shared/annual';
+import { isBlankAnnual, resolveAnnualYear } from '../../../../shared/annual';
+import { useI18n } from '../../stores/languageStore';
+import { AnnualScenes } from './AnnualScenes';
+import { getAnnualCopy, type AnnualCopy } from './copy';
+import { SandEngine, selectAnnualArts } from './engine';
+import { buildAnnualView, hasSideData, type AnnualViewModel } from './model';
+import { buildPosterCanvas } from './poster';
+import type { AnnualLang, ArtContext, EngineViewState } from './types';
+import './annual-summary.css';
+
+type LoadPhase = 'loading' | 'error' | 'ready';
+
+const INITIAL_VIEW: EngineViewState = { current: 0, phase: 'raining', revealed: false };
+
+/* ========================================================================== */
+/* 数据加载                                                                   */
+/* ========================================================================== */
+
+/**
+ * 解析页面级「查看哪一年」：
+ * - 合法 `?year=YYYY`（2000–2100）优先，未来年份收敛到当前年（与主进程一致）
+ * - 缺省或非法值交给共享的 `resolveAnnualYear(now)`：1–11 月看上一年，12 月看当年
+ */
+export function resolvePageYear(rawYear: string | null, now: Date = new Date()): number {
+  const nowYear = now.getFullYear();
+  if (rawYear && /^\d{4}$/.test(rawYear)) {
+    const parsed = Number(rawYear);
+    if (parsed >= 2000 && parsed <= 2100) return Math.min(parsed, nowYear);
+  }
+  return resolveAnnualYear(now);
+}
+
+export default function AnnualSummaryPage() {
+  const [searchParams] = useSearchParams();
+  const rawYear = searchParams.get('year');
+  const year = useMemo(() => resolvePageYear(rawYear), [rawYear]);
+  // 以年份作为 key：切换 ?year= 时重新走一遍加载态，避免短暂展示上一年数据
+  return <AnnualSummaryContent key={year} year={year} />;
+}
+
+function AnnualSummaryContent({ year }: { year: number }) {
+  const navigate = useNavigate();
+  const { resolvedLanguage } = useI18n();
+  const lang: AnnualLang = resolvedLanguage === 'en' ? 'en' : 'zh';
+  const copy = useMemo(() => getAnnualCopy(lang), [lang]);
+
+  const [phase, setPhase] = useState<LoadPhase>('loading');
+  const [payload, setPayload] = useState<AnnualSummaryPayload | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+  const requestSeq = useRef(0);
+
+  useEffect(() => {
+    const seq = ++requestSeq.current;
+    let alive = true;
+    (async () => {
+      try {
+        const data = await window.api.annual.getSummary({ year, refresh: reloadToken > 0 });
+        if (!alive || seq !== requestSeq.current) return;
+        setPayload(data);
+        setPhase('ready');
+      } catch (err) {
+        if (!alive || seq !== requestSeq.current) return;
+        console.error('读取年度总结失败:', err);
+        setPhase('error');
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [year, reloadToken]);
+
+  const retry = useCallback(() => {
+    setPhase('loading');
+    setReloadToken((t) => t + 1);
+  }, []);
+
+  const goWorklog = useCallback(() => {
+    navigate('/worklog');
+  }, [navigate]);
+
+  // 返回上一页；若没有站内历史（直接打开该路由）则回到工作日志
+  const goBack = useCallback(() => {
+    if (window.history.length > 1) navigate(-1);
+    else navigate('/worklog');
+  }, [navigate]);
+
+  if (phase === 'loading') {
+    return (
+      <div className="as-page">
+        <div
+          className="annual-sand as-state"
+          lang={lang}
+          data-state="loading"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="as-state-inner">
+            <div className="as-loader" aria-hidden="true" />
+            <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
+            <p className="as-state-body">{copy.state.loading}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'error' || !payload) {
+    return (
+      <div className="as-page">
+        <div className="annual-sand as-state" lang={lang} data-state="error" role="alert">
+          <div className="as-state-inner">
+            <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
+            <h1 className="as-state-title">{copy.state.errorTitle}</h1>
+            <p className="as-state-body">{copy.state.errorBody}</p>
+            <div className="as-state-actions">
+              <button type="button" className="as-btn as-btn-primary" onClick={retry}>
+                {copy.state.retry}
+              </button>
+              <button type="button" className="as-btn as-btn-ghost" onClick={goBack}>
+                {copy.back}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isBlankAnnual(payload)) {
+    return (
+      <div className="as-page">
+        <div className="annual-sand as-state" lang={lang} data-state="blank">
+          <div className="as-state-inner">
+            <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
+            <h1 className="as-state-title">{copy.blank.title}</h1>
+            <p className="as-state-body">{copy.blank.body}</p>
+            <div className="as-state-actions">
+              <button type="button" className="as-btn as-btn-primary" onClick={goWorklog}>
+                {copy.blank.action}
+              </button>
+              <button type="button" className="as-btn as-btn-ghost" onClick={retry}>
+                {copy.blank.replay}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="as-page">
+      <SandPlayer key={lang} payload={payload} lang={lang} copy={copy} onBack={goBack} />
+    </div>
+  );
+}
+
+/* ========================================================================== */
+/* 沙画播放器                                                                 */
+/* ========================================================================== */
+
+interface SandPlayerProps {
+  payload: AnnualSummaryPayload;
+  lang: AnnualLang;
+  copy: AnnualCopy;
+  onBack: () => void;
+}
+
+function SandPlayer({ payload, lang, copy, onBack }: SandPlayerProps) {
+  const model = useMemo<AnnualViewModel>(() => buildAnnualView(payload, lang), [payload, lang]);
+  const arts = useMemo(() => selectAnnualArts(hasSideData(model.data)), [model.data]);
+  const artContext = useMemo<ArtContext>(
+    () => ({
+      data: model.data,
+      year: model.yearInfo,
+      fmt: model.fmt,
+      finalePhrase: copy.poster.footerBig,
+      lang,
+    }),
+    [model, copy, lang],
+  );
+
+  const [view, setView] = useState<EngineViewState>(INITIAL_VIEW);
+  const [posterBusy, setPosterBusy] = useState(false);
+  const posterBusyRef = useRef(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef(0);
+  const announceTimer = useRef(0);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<SandEngine | null>(null);
+  const liveRef = useRef<HTMLDivElement | null>(null);
+  const prevViewRef = useRef<EngineViewState>({ current: -1, phase: 'idle', revealed: false });
+
+  /* ---------- 引擎生命周期 ---------- */
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const canvas = canvasRef.current;
+    if (!root || !canvas) return;
+    let engine: SandEngine | null = null;
+    try {
+      engine = new SandEngine({
+        root,
+        canvas,
+        arts,
+        artContext,
+        onState: (next) => setView(next),
+      });
+      engineRef.current = engine;
+      engine.start();
+    } catch (err) {
+      console.error('初始化沙画引擎失败:', err);
+      // 下一帧再降级到静态视图，避免在 effect 内同步触发重渲染
+      window.setTimeout(() => setView({ current: 0, phase: 'ready', revealed: false }), 0);
+    }
+    return () => {
+      engine?.dispose();
+      if (engineRef.current === engine) engineRef.current = null;
+    };
+  }, [arts, artContext]);
+
+  /* ---------- 轻提示与播报 ---------- */
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(toastTimer.current);
+      window.clearTimeout(announceTimer.current);
+    };
+  }, []);
+
+  const announce = useCallback((text: string) => {
+    const el = liveRef.current;
+    if (!el) return;
+    window.clearTimeout(announceTimer.current);
+    el.textContent = '';
+    // 先清空再写入，保证同一句提示也能被重复播报
+    announceTimer.current = window.setTimeout(() => {
+      if (liveRef.current === el) el.textContent = text;
+    }, 40);
+  }, []);
+
+  const showToast = useCallback((text: string) => {
+    setToast(text);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  // 切幕 / 沙幕就绪 / 关键词揭晓时更新 aria-live
+  useEffect(() => {
+    const prev = prevViewRef.current;
+    prevViewRef.current = view;
+    if (view.current < 0 || view.current >= arts.length) return;
+    const kind = arts[view.current].kind;
+    if (view.current !== prev.current) {
+      if (view.current === 0) announce(copy.cover.kicker(model.data.year));
+      else announce(copy.sceneAnnounce(view.current, copy.sceneNames[kind]));
+      return;
+    }
+    if (kind !== 'keyword') return;
+    if (view.revealed && !prev.revealed) {
+      announce(copy.a11y.keywordReveal(model.data.persona.keyword, model.data.persona.meaning));
+    } else if (view.phase === 'ready' && !view.revealed && prev.phase !== 'ready') {
+      announce(copy.a11y.veilReady);
+    }
+  }, [view, arts, copy, model, announce]);
+
+  /* ---------- 操作回调 ---------- */
+
+  const handleStart = useCallback(() => {
+    engineRef.current?.next();
+  }, []);
+
+  const handleNext = useCallback(() => {
+    engineRef.current?.next();
+  }, []);
+
+  const handlePrev = useCallback(() => {
+    engineRef.current?.prev();
+  }, []);
+
+  const handleGoTo = useCallback((index: number) => {
+    engineRef.current?.goTo(index);
+  }, []);
+
+  const handleReveal = useCallback(() => {
+    engineRef.current?.revealKeyword();
+  }, []);
+
+  const handleReplay = useCallback(() => {
+    engineRef.current?.replay();
+  }, []);
+
+  /* ---------- 海报导出 ---------- */
+
+  const handlePoster = useCallback(async () => {
+    if (posterBusyRef.current) return;
+    posterBusyRef.current = true;
+    setPosterBusy(true);
+    try {
+      // 让按钮的忙碌态先绘制一帧，再开始同步采样与绘制
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 40));
+      const canvas = buildPosterCanvas({ model, copy, artContext });
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('海报导出为空');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = copy.poster.fileName(model.data.year);
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      // 下载由浏览器接管后再回收 URL，避免部分环境还没开始读就失效
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(copy.toast.posterSuccess);
+      announce(copy.a11y.posterSaved);
+    } catch (err) {
+      console.error('年度总结海报生成失败:', err);
+      showToast(copy.toast.posterFail);
+      announce(copy.a11y.posterFailed);
+    } finally {
+      posterBusyRef.current = false;
+      setPosterBusy(false);
+    }
+  }, [announce, artContext, copy, model, showToast]);
+
+  return (
+    <div ref={rootRef} className="annual-sand" lang={lang} data-year={model.data.year}>
+      <div className="as-stage-bg" aria-hidden="true" />
+      <canvas ref={canvasRef} className="as-stage" aria-hidden="true" />
+      <div className="as-stage-light" aria-hidden="true" />
+      <div className="as-grain" aria-hidden="true" />
+      <AnnualScenes
+        view={view}
+        model={model}
+        copy={copy}
+        lang={lang}
+        arts={arts}
+        toast={toast}
+        posterBusy={posterBusy}
+        onBack={onBack}
+        onStart={handleStart}
+        onNext={handleNext}
+        onPrev={handlePrev}
+        onGoTo={handleGoTo}
+        onReveal={handleReveal}
+        onReplay={handleReplay}
+        onPoster={handlePoster}
+      />
+      <div ref={liveRef} className="as-sr-only" aria-live="polite" aria-atomic="true" />
+    </div>
+  );
+}

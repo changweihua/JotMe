@@ -26,6 +26,7 @@ const CanvasPage = lazy(() => import('./pages/CanvasPage'));
 const DotnetBridgePage = lazy(() => import('./pages/DotnetBridgePage'));
 const ModelConfigPage = lazy(() => import('./pages/ModelConfigPage'));
 const AiStatsPage = lazy(() => import('./pages/AiStatsPage'));
+const AnnualSummaryPage = lazy(() => import('./features/annual-summary/AnnualSummaryPage'));
 
 /**
  * 路由级占位骨架：结构稳定、不旋转不脉冲。
@@ -260,6 +261,15 @@ export const router = createHashRouter([
             handle: { fluid: true },
           },
         ],
+      },
+      // 年度总结（沙画）：不带侧边栏，保留标题栏，内容区全屏播放
+      {
+        path: 'annual-summary',
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <AnnualSummaryPage />
+          </Suspense>
+        ),
       },
       // 404
       { path: '*', element: <NotFound /> },

@@ -11,6 +11,7 @@ import { registerSettingsIpc } from './settings.ipc';
 import { registerVectorIpc } from './vector.ipc';
 import { registerAttachmentIPC } from '../attachments';
 import { registerAiUsageIpc } from './ai-usage.ipc';
+import { registerAnnualIpc } from './annual.ipc';
 
 export function registerIpcHandlers(): void {
   // 核心业务
@@ -30,6 +31,9 @@ export function registerIpcHandlers(): void {
 
   // 向量搜索
   registerVectorIpc();
+
+  // 年度总结（沙画）
+  registerAnnualIpc();
 
   // 附件
   registerAttachmentIPC();

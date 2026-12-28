@@ -273,6 +273,14 @@ function createTables(): void {
       embedding TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
     );
+
+    -- 年度总结缓存：payload 为 AnnualSummaryPayload JSON，fingerprint 用于判断是否过期
+    CREATE TABLE IF NOT EXISTS annual_summaries (
+      year INTEGER PRIMARY KEY,
+      payload TEXT NOT NULL,
+      fingerprint TEXT NOT NULL,
+      generated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    );
   `);
 }
 

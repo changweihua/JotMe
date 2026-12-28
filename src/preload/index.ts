@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { AnnualGetSummaryInput, AnnualSummaryPayload } from '../shared/annual';
 
 type QuickCreateType = 'log' | 'task';
 type NavigatePage =
@@ -160,6 +161,10 @@ const api = {
   },
   stats: {
     get: (days?: number) => invoke(ipcRenderer.invoke('stats:get', days)),
+  },
+  annual: {
+    getSummary: (input?: AnnualGetSummaryInput) =>
+      invoke(ipcRenderer.invoke('annual:getSummary', input ?? {})) as Promise<AnnualSummaryPayload>,
   },
   event: {
     add: (input: Record<string, unknown>) => invoke(ipcRenderer.invoke('event:add', input)),

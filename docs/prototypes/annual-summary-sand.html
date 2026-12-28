@@ -1,0 +1,2362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JotMe 年度沙画 · 2026</title>
+<style>
+  :root {
+    --ink: #f8ead2;
+    --ink-dim: rgba(248, 234, 210, .68);
+    --ink-faint: rgba(248, 234, 210, .42);
+    --gold: #f2c98a;
+    --gold-soft: #e4b476;
+    --ember: #ffad66;
+    --line: rgba(255, 226, 184, .16);
+    --panel: rgba(20, 14, 9, .55);
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+    --kai: "STKaiti", "KaiTi", "Kaiti SC", "Kaiti TC", "Songti SC", "Noto Serif SC", serif;
+    --ui: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    --ease: cubic-bezier(.22, .8, .26, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #0c0906;
+    color: var(--ink);
+    font-family: var(--ui);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button { font: inherit; color: inherit; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  #app {
+    position: fixed; inset: 0; overflow: hidden;
+    user-select: none; -webkit-user-select: none;
+    touch-action: none;
+  }
+  .stage-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(110% 85% at 50% 36%, #3d2a1a 0%, #271b11 36%, #150f0a 72%, #0b0806 100%);
+  }
+  .stage-bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 45% at 50% 100%, rgba(214, 140, 70, .16), transparent 70%),
+      radial-gradient(42% 36% at 50% 8%, rgba(255, 190, 110, .13), transparent 72%);
+  }
+  .stage-light {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(58% 52% at 50% 42%, transparent 55%, rgba(4, 2, 1, .55) 100%);
+  }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .grain {
+    position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+  }
+
+  /* 顶栏 */
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+    height: 64px; padding: 0 clamp(18px, 3vw, 40px);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: linear-gradient(to bottom, rgba(10, 7, 5, .55), transparent);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+  .brand-mark {
+    width: 10px; height: 10px; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 35% 30%, #fff3da, #e8b473 55%, #a5673a);
+    box-shadow: 0 0 14px rgba(242, 190, 120, .55);
+  }
+  .brand-name { font-size: 14px; font-weight: 700; letter-spacing: .08em; }
+  .brand-sub { font-size: 12px; letter-spacing: .22em; color: var(--ink-dim); }
+  .brand-year {
+    font-family: var(--serif); font-size: 13px; letter-spacing: .16em; color: var(--gold);
+    padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--line);
+  }
+  .progress { display: flex; align-items: center; gap: 5px; }
+  .seg {
+    position: relative; width: 24px; height: 14px; padding: 0; border: 0; background: none;
+    cursor: pointer; display: flex; align-items: center;
+  }
+  .seg::before {
+    content: ""; display: block; width: 100%; height: 3px; border-radius: 99px;
+    background: rgba(255, 226, 184, .18); transition: background .35s, transform .35s var(--ease), box-shadow .35s;
+  }
+  .seg:hover::before { background: rgba(255, 226, 184, .42); }
+  .seg.is-done::before { background: rgba(240, 200, 140, .55); }
+  .seg.is-active::before {
+    background: linear-gradient(90deg, #ffe8c4, #d8975a);
+    transform: scaleY(1.8);
+    box-shadow: 0 0 12px rgba(255, 190, 120, .55);
+  }
+  .seg:focus-visible { outline: 2px solid #ffd9a0; outline-offset: 3px; border-radius: 6px; }
+  .counter {
+    font-family: var(--serif); font-size: 13px; letter-spacing: .14em; color: var(--gold);
+    font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 82px; text-align: right;
+  }
+  .counter span { color: var(--ink-faint); }
+
+  /* 场景文案层 */
+  #uiLayer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+  .scene-ui {
+    position: absolute; inset: 0; opacity: 0; visibility: hidden;
+    transition: opacity .5s ease, visibility 0s linear .5s;
+  }
+  .scene-ui.is-visible { opacity: 1; visibility: visible; transition: opacity .7s ease; }
+  .scene-ui[data-scene="0"].is-visible { transition: opacity .9s ease .1s; }
+  .ui-top {
+    position: absolute; left: 0; right: 0; top: clamp(78px, 11.5vh, 124px);
+    padding: 0 24px; text-align: center;
+    transform: translateY(14px);
+    transition: transform 1s var(--ease);
+  }
+  .scene-ui.is-visible .ui-top { transform: none; }
+  .kicker {
+    margin: 0 0 14px; font-size: 12px; font-weight: 500; letter-spacing: .32em;
+    color: var(--gold); text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+  }
+  .title {
+    margin: 0; font-family: var(--serif); font-weight: 600;
+    font-size: clamp(24px, 3vw, 40px); line-height: 1.28; letter-spacing: .06em;
+    color: #fbf0de; text-shadow: 0 2px 26px rgba(0, 0, 0, .55);
+  }
+  .title .thin { color: var(--ink-dim); font-weight: 400; }
+  .cover-title {
+    margin: 0 0 14px; font-family: var(--kai); font-weight: 700;
+    font-size: clamp(38px, 5vw, 68px); line-height: 1.1; letter-spacing: .16em; padding-left: .16em;
+    background: linear-gradient(180deg, #fff4e0 0%, #f4d19c 48%, #dba468 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 22px rgba(0, 0, 0, .45));
+  }
+  .lede {
+    margin: 0; font-size: clamp(14px, 1.35vw, 17px); letter-spacing: .14em;
+    color: var(--ink-dim);
+  }
+  .ui-top.cover { top: clamp(66px, 9.4vh, 104px); }
+  .ui-bottom {
+    position: absolute; left: 0; right: 0; bottom: clamp(86px, 10.5vh, 108px);
+    padding: 0 24px; text-align: center;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .7s ease, transform .8s var(--ease);
+  }
+  .scene-ui.is-visible .ui-bottom { opacity: 1; transform: none; transition-delay: .75s; }
+  .scene-ui[data-scene="0"].is-visible .ui-bottom { transition-delay: .5s; }
+  .caption {
+    margin: 0; font-size: clamp(14px, 1.3vw, 16px); line-height: 1.7;
+    letter-spacing: .06em; color: var(--ink-dim); text-shadow: 0 1px 16px rgba(0, 0, 0, .65);
+  }
+  .caption b { color: #fff1da; font-weight: 600; }
+  .caption .up { color: var(--ember); }
+  .hint { margin: 14px 0 0; font-size: 12px; letter-spacing: .16em; color: var(--ink-faint); }
+
+  /* 按钮 */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 999px; padding: 11px 24px; font-size: 14px; font-weight: 600;
+    letter-spacing: .08em; cursor: pointer; border: 1px solid transparent;
+    transition: transform .25s var(--ease), filter .25s, background .25s, border-color .25s;
+    pointer-events: auto; white-space: nowrap;
+  }
+  .btn:focus-visible { outline: 2px solid #ffd9a0; outline-offset: 3px; }
+  .btn-primary {
+    color: #2b1a0c;
+    background: linear-gradient(135deg, #fff0d0 0%, #efc081 48%, #d3955a 100%);
+    box-shadow: 0 12px 34px rgba(214, 146, 78, .28), inset 0 1px 0 rgba(255, 255, 255, .55);
+  }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-ghost {
+    color: var(--ink); background: rgba(255, 232, 200, .06);
+    border-color: var(--line); backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover { background: rgba(255, 232, 200, .12); border-color: rgba(255, 226, 184, .3); }
+  .btn .ico { width: 15px; height: 15px; display: block; }
+  .btn-lg { padding: 14px 32px; font-size: 15px; }
+  .link-btn {
+    pointer-events: auto; border: 0; background: none; padding: 8px 10px; cursor: pointer;
+    font-size: 12px; letter-spacing: .14em; color: var(--ink-dim);
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(248, 234, 210, .3);
+  }
+  .link-btn:hover { color: var(--ink); }
+  .link-btn:focus-visible { outline: 2px solid #ffd9a0; outline-offset: 2px; border-radius: 6px; }
+
+  /* 翻页控制 */
+  .controls {
+    position: absolute; left: 50%; bottom: clamp(18px, 3.4vh, 34px); z-index: 22;
+    transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+    transition: opacity .45s ease, transform .45s var(--ease);
+  }
+  .controls.is-hidden { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(8px); }
+  .nav-btn {
+    width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink); background: rgba(255, 236, 210, .06);
+    border: 1px solid rgba(255, 226, 184, .16); backdrop-filter: blur(10px);
+    transition: background .25s, border-color .25s, transform .25s var(--ease), opacity .25s;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255, 236, 210, .14); border-color: rgba(255, 226, 184, .34); transform: translateY(-1px); }
+  .nav-btn:disabled { opacity: .28; cursor: default; }
+  .controls.is-last .nav-btn:last-child { visibility: hidden; pointer-events: none; }
+  .nav-btn:focus-visible { outline: 2px solid #ffd9a0; outline-offset: 3px; }
+  .nav-btn svg { width: 18px; height: 18px; }
+  .key-hint {
+    position: absolute; right: clamp(18px, 3vw, 40px); bottom: clamp(30px, 4.4vh, 44px);
+    z-index: 21; font-size: 11px; letter-spacing: .14em; color: rgba(246, 232, 208, .62);
+    transition: opacity .4s ease; white-space: nowrap;
+    padding: 6px 12px; border-radius: 99px; background: rgba(12, 8, 5, .42);
+    border: 1px solid rgba(255, 226, 184, .08); backdrop-filter: blur(8px);
+  }
+  .key-hint.is-hidden { opacity: 0; }
+
+  /* 第 2 幕：月份标签 */
+  .months-row {
+    position: absolute; left: 12%; right: 12%; top: calc(76% + 12px);
+    display: grid; grid-template-columns: repeat(12, 1fr);
+    opacity: 0; transition: opacity .8s ease .35s;
+  }
+  .scene-ui.is-visible .months-row { opacity: 1; }
+  .months-row span { text-align: center; font-size: 12px; letter-spacing: .05em; color: rgba(248, 234, 210, .48); }
+  .months-row span.is-peak { color: #ffe9c8; font-weight: 600; }
+  .peak-tag {
+    position: absolute; top: calc(34% - 36px); transform: translateX(-50%);
+    padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+    font-size: 13px; letter-spacing: .08em; color: #ffe9c8;
+    background: rgba(20, 14, 9, .6); border: 1px solid rgba(255, 226, 184, .24);
+    backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity .7s ease .3s;
+  }
+  .scene-ui.is-visible .peak-tag { opacity: 1; }
+
+  /* 第 3 幕：分类标签 */
+  .piles-row {
+    position: absolute; left: 14%; right: 14%; top: calc(76% + 12px);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    opacity: 0; transition: opacity .8s ease .35s;
+  }
+  .scene-ui.is-visible .piles-row { opacity: 1; }
+  .pile-label { text-align: center; }
+  .pile-label .name { display: block; font-size: 12px; letter-spacing: .06em; color: rgba(248, 234, 210, .55); margin-bottom: 4px; }
+  .pile-label .pct { display: block; font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--gold); letter-spacing: .02em; }
+  .pile-label.is-top .name { color: #ffe9c8; }
+  .pile-label.is-top .pct { color: #fff0d6; text-shadow: 0 0 16px rgba(255, 180, 110, .55); }
+  .pile-tag {
+    position: absolute; left: calc(14% + 7.2%); top: calc(76% - 36% - 36px); transform: translateX(-50%);
+    padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+    font-size: 13px; letter-spacing: .08em; color: #ffe9c8;
+    background: rgba(20, 14, 9, .6); border: 1px solid rgba(255, 226, 184, .24);
+    backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity .7s ease .3s;
+  }
+  .scene-ui.is-visible .pile-tag { opacity: 1; }
+
+  /* 行内统计 */
+  .stat-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(22px, 4.4vw, 60px); flex-wrap: wrap; }
+  .stat-inline { min-width: 88px; text-align: center; }
+  .stat-inline strong {
+    display: block; font-family: var(--serif); font-weight: 600;
+    font-size: clamp(22px, 2.1vw, 30px); line-height: 1.15; letter-spacing: .02em;
+    color: var(--gold); font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .5);
+  }
+  .stat-inline span { display: block; margin-top: 5px; font-size: 12px; letter-spacing: .1em; color: var(--ink-dim); }
+  .stat-inline strong .unit { font-family: var(--ui); font-size: 12px; font-weight: 500; letter-spacing: .08em; color: var(--ink-dim); margin-left: 3px; }
+
+  /* 第 6 幕：三枚勋章的数字 */
+  .medals-row {
+    position: absolute; left: 8%; right: 8%; top: calc(47% + min(6.8vw, 10vh) + 18px);
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    opacity: 0; transition: opacity .9s ease .45s;
+  }
+  .scene-ui.is-visible .medals-row { opacity: 1; }
+  .medal-metric { text-align: center; }
+  .medal-metric strong {
+    display: block; font-family: var(--serif); font-weight: 600;
+    font-size: clamp(26px, 2.5vw, 36px); line-height: 1.1; color: #fff0d6;
+    font-variant-numeric: tabular-nums; text-shadow: 0 2px 20px rgba(0, 0, 0, .5);
+  }
+  .medal-metric span { display: block; margin-top: 6px; font-size: 12px; letter-spacing: .16em; color: var(--ink-dim); }
+
+  /* 第 7 幕：刮沙显影 */
+  .scene-ui[data-scene="7"] .for-after { display: none; }
+  .scene-ui[data-scene="7"].is-revealed .for-after { display: block; }
+  .scene-ui[data-scene="7"].is-revealed .for-before { display: none; }
+  .scratch-hint {
+    position: absolute; left: 50%; bottom: clamp(96px, 12vh, 124px); transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    opacity: 0; transition: opacity .6s ease; pointer-events: none;
+  }
+  .scene-ui[data-scene="7"].is-ready .scratch-hint { opacity: 1; }
+  .scene-ui[data-scene="7"].is-revealed .scratch-hint { opacity: 0; }
+  .scratch-pill {
+    display: inline-flex; align-items: center; gap: 9px; padding: 11px 22px; border-radius: 999px;
+    background: rgba(24, 16, 10, .62); border: 1px solid rgba(255, 226, 184, .26);
+    color: #fff0d8; font-size: 14px; letter-spacing: .1em; backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    animation: breathe 2.8s ease-in-out infinite;
+  }
+  .scratch-pill svg { width: 17px; height: 17px; color: var(--gold); }
+  .scratch-hint .link-btn { pointer-events: auto; color: rgba(255, 240, 216, .72); }
+  .scene-ui[data-scene="7"] .is-ready-only { opacity: 0; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
+    font-size: 13px; letter-spacing: .08em; color: #ffe9c8;
+    background: rgba(255, 232, 200, .07); border: 1px solid rgba(255, 226, 184, .2);
+    backdrop-filter: blur(8px);
+  }
+  .chip::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(242, 201, 138, .7); }
+  .keyword-meaning {
+    margin: 0 0 20px; font-family: var(--serif); font-size: clamp(17px, 1.8vw, 23px);
+    letter-spacing: .12em; color: #fbeed9; text-shadow: 0 2px 20px rgba(0, 0, 0, .6);
+  }
+  .scene-ui[data-scene="7"].is-revealed .post-reveal { animation: riseIn .9s var(--ease) both; animation-delay: .15s; }
+
+  /* 第 8 幕：终章面板 */
+  .finale-panel {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 18px;
+    padding: 20px 28px 22px; border-radius: 24px;
+    background: rgba(17, 12, 8, .58); border: 1px solid rgba(255, 226, 184, .14);
+    backdrop-filter: blur(14px); box-shadow: 0 24px 60px rgba(0, 0, 0, .32);
+    pointer-events: auto;
+  }
+  .finale-stats { display: flex; justify-content: center; gap: clamp(18px, 3vw, 42px); flex-wrap: wrap; }
+  .finale-stats .stat-inline strong { font-size: clamp(20px, 1.9vw, 26px); }
+  .finale-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .ui-bottom.finale-bottom { bottom: clamp(84px, 10vh, 104px); }
+
+  /* 提示条 */
+  .toast {
+    position: absolute; left: 50%; bottom: clamp(84px, 11vh, 112px); z-index: 40;
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    padding: 11px 20px; border-radius: 999px; font-size: 13px; letter-spacing: .08em;
+    color: #2b1a0c; background: linear-gradient(135deg, #fff0d0, #e8b877);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .35);
+    transition: opacity .35s ease, transform .45s var(--ease);
+    white-space: nowrap;
+  }
+  .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+  @keyframes breathe { 0%, 100% { transform: translateY(0); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); } 50% { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(0, 0, 0, .32); } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 760px) {
+    .brand-sub, .key-hint { display: none; }
+    .seg { width: 15px; }
+    .counter { min-width: 64px; }
+    .months-row span { font-size: 10px; letter-spacing: 0; }
+    .pile-label .name { font-size: 10px; letter-spacing: 0; }
+    .pile-label .pct { font-size: 14px; }
+    .finale-panel { padding: 16px 16px 18px; }
+  }
+  @media (max-height: 640px) {
+    .ui-top { top: 70px; }
+    .kicker { margin-bottom: 8px; }
+    .title { font-size: clamp(20px, 2.6vw, 30px); }
+    .ui-bottom { bottom: 78px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="stage-bg" aria-hidden="true"></div>
+  <div class="stage-light" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">JotMe</span>
+      <span class="brand-sub">年度沙画</span>
+      <span class="brand-year" id="brandYear">2026</span>
+    </div>
+    <nav class="progress" id="progress" aria-label="场景进度"></nav>
+    <div class="counter" id="counter" aria-hidden="true">01 <span>/ 09</span></div>
+  </header>
+
+  <main id="uiLayer"></main>
+
+  <div class="controls is-hidden" id="controls">
+    <button class="nav-btn" id="prevBtn" type="button" aria-label="上一幕">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="nav-btn" id="nextBtn" type="button" aria-label="下一幕">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+  <div class="key-hint is-hidden" id="keyHint" aria-hidden="true">← → 切换 · 空格 下一页 · 滚轮翻页</div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</div>
+<script>
+
+/* ==========================================================================
+ * 一、演示数据（接入真实应用时由 IPC annual:getSummary 返回同结构即可）
+ * ========================================================================== */
+const DATA = {
+  year: 2026,
+  logs: { total: 1286, activeDays: 248, avgPerActiveDay: 5.2, deltaPct: 18, prevTotal: 1090 },
+  monthly: [78, 92, 168, 121, 104, 132, 96, 88, 140, 155, 74, 38],
+  monthNames: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
+  monthNamesShort: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
+  monthLabels: ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'],
+  peakMonth: 2,
+  categories: [
+    { name: '产品设计', share: 38, count: 489 },
+    { name: '前端开发', share: 27, count: 347 },
+    { name: '会议纪要', share: 14, count: 180 },
+    { name: '阅读笔记', share: 12, count: 154 },
+    { name: '其他', share: 9, count: 116 }
+  ],
+  tasks: { created: 512, completed: 438, inProgress: 31, rate: 86 },
+  side: { meetings: 96, readArticles: 142, aiChats: 368 },
+  persona: {
+    keyword: '深耕者',
+    meaning: '专注一件事，把它做深',
+    chips: ['连续 47 天', '产品设计 38%', '完成 438 项任务']
+  }
+};
+
+/* ==========================================================================
+ * 二、通用工具
+ * ========================================================================== */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function fmt(n) { return Number(n).toLocaleString('zh-CN'); }
+function shuffle(arr, rnd) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+/**
+ * 生成 365 天的沙粒明暗数据，并保证与文案数字一致：
+ * 月度总量 = DATA.monthly；活跃 248 天；最长连续 47 天（3 月 2 日–4 月 17 日）；
+ * 单日最多 23 条（3 月 18 日）。正式实现中这些数据直接来自 SQL 聚合。
+ */
+function buildYearDays() {
+  const monthLens = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const starts = []; let acc = 0;
+  for (const l of monthLens) { starts.push(acc); acc += l; }
+  const activeCounts = [22, 20, 30, 24, 24, 22, 19, 15, 21, 22, 17, 12];
+  const targets = DATA.monthly;
+
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const rnd = mulberry32(20260000 + attempt * 97);
+    const active = new Array(365).fill(false);
+
+    for (let m = 0; m < 12; m++) {
+      const s = starts[m], len = monthLens[m], k = activeCounts[m];
+      const cands = [];
+      for (let d = s; d < s + len; d++) {
+        if (m === 2 && d === 59) continue;   // 3 月 1 日留白：锁住连续从 3 月 2 日开始
+        if (m === 3 && d === 107) continue;  // 4 月 18 日留白：锁住最长连续 47 天
+        cands.push(d);
+      }
+      if (m === 2) {
+        cands.forEach((d) => { active[d] = true; });
+      } else if (m === 3) {
+        for (let d = 90; d <= 106; d++) active[d] = true;
+        const rest = cands.filter((d) => d < 90 || d > 106);
+        shuffle(rest, rnd).slice(0, k - 17).forEach((d) => { active[d] = true; });
+      } else {
+        shuffle(cands, rnd).slice(0, k).forEach((d) => { active[d] = true; });
+      }
+    }
+
+    // 分配每日日志量
+    const logs = new Array(365).fill(0);
+    let ok = true;
+    for (let m = 0; m < 12 && ok; m++) {
+      const s = starts[m], len = monthLens[m], total = targets[m];
+      const act = [];
+      for (let d = s; d < s + len; d++) if (active[d]) act.push(d);
+      act.forEach((d) => { logs[d] = 1; });
+      let remaining = total - act.length;
+      if (remaining < 0) { ok = false; break; }
+      const cap = (d) => (d === 76 ? 23 : 22);
+      let guard = 0;
+      while (remaining > 0 && guard++ < 200000) {
+        const d = act[Math.floor(rnd() * act.length)];
+        if (logs[d] < cap(d)) { logs[d]++; remaining--; }
+        else if (act.every((x) => logs[x] >= cap(x))) { ok = false; break; }
+      }
+      if (remaining > 0) ok = false;
+    }
+    if (!ok) continue;
+
+    // 强制 3 月 18 日 = 23 条，并保持三月总量不变
+    const idxBest = 76;
+    const marchOthers = [];
+    for (let d = 60; d <= 89; d++) if (active[d] && d !== idxBest) marchOthers.push(d);
+    if (logs[idxBest] < 23) {
+      let diff = 23 - logs[idxBest];
+      logs[idxBest] = 23;
+      marchOthers.sort((a, b) => logs[b] - logs[a]);
+      for (const d of marchOthers) {
+        while (diff > 0 && logs[d] > 1) { logs[d]--; diff--; }
+        if (diff === 0) break;
+      }
+      if (diff > 0) continue;
+    } else if (logs[idxBest] > 23) {
+      let diff = logs[idxBest] - 23;
+      logs[idxBest] = 23;
+      let gi = 0;
+      while (diff > 0 && gi++ < 2000) {
+        const d = marchOthers[Math.floor(rnd() * marchOthers.length)];
+        if (logs[d] < 22) { logs[d]++; diff--; }
+      }
+      if (diff > 0) continue;
+    }
+
+    // 校验所有口径
+    let sum = 0, maxDay = -1, maxDayI = -1, run = 0, longest = 0, runStart = 0, bestStart = 0;
+    for (let d = 0; d < 365; d++) {
+      sum += logs[d];
+      if (logs[d] > maxDay) { maxDay = logs[d]; maxDayI = d; }
+      if (active[d]) {
+        if (run === 0) runStart = d;
+        run++;
+        if (run > longest) { longest = run; bestStart = runStart; }
+      } else run = 0;
+    }
+    let monthlyOk = true;
+    for (let m = 0; m < 12; m++) {
+      let s = 0;
+      for (let d = starts[m]; d < starts[m] + monthLens[m]; d++) s += logs[d];
+      if (s !== targets[m]) { monthlyOk = false; break; }
+    }
+    if (!monthlyOk || sum !== 1286 || maxDayI !== 76 || maxDay !== 23 || longest !== 47) continue;
+
+    const days = [];
+    let mi = 0;
+    for (let d = 0; d < 365; d++) {
+      while (mi < 11 && d >= starts[mi + 1]) mi++;
+      days.push({ i: d, m: mi, dom: d - starts[mi] + 1, active: active[d], logs: logs[d] });
+    }
+    const dateLabel = (i) => `${Math.floor(i >= 0 ? i : 0)}`;
+    const ds = (i) => {
+      let m = 0;
+      while (m < 11 && i >= starts[m + 1]) m++;
+      return { m, dom: i - starts[m] + 1, label: `${m + 1} 月 ${i - starts[m] + 1} 日` };
+    };
+    return {
+      days, starts, monthLens, longest,
+      longestStart: bestStart, longestEnd: bestStart + longest - 1,
+      activeDays: active.filter(Boolean).length,
+      bestDayI: maxDayI, bestDay: ds(maxDayI), range: ds
+    };
+  }
+  throw new Error('年度沙粒数据生成失败');
+}
+const YEAR = buildYearDays();
+
+/* ==========================================================================
+ * 三、沙画画面（离屏目标画面 → 采样成沙粒目标）
+ * 每一幕只负责把「最终的沙画」画到离屏 canvas 上，引擎再把它变成一粒粒沙。
+ * ========================================================================== */
+const TAU = Math.PI * 2;
+const PAL = {
+  cream: '#fff2da', light: '#ffe3b5', gold: '#f1c584', sand: '#e2aa63', amber: '#cf8f4f',
+  clay: '#b4743f', umber: '#875a36', deep: '#5e3f28',
+  serif: '"Bodoni MT","Bodoni 72",Didot,"Playfair Display",Georgia,"Times New Roman",serif',
+  kai: '"STKaiti","KaiTi","Kaiti SC","Kaiti TC","Songti SC","Noto Serif SC",serif'
+};
+const GRAD_BRIGHT = [[0, '#fff7e8'], [0.36, '#f9dbaa'], [0.72, '#e5b273'], [1, '#c5864f']];
+const GRAD_WARM = [[0, '#f7d9a9'], [0.5, '#d9a163'], [1, '#9d6a40']];
+const GRAD_DIM = [[0, '#d8a36c'], [0.55, '#a87344'], [1, '#6c492e']];
+const GRAD_DEEP = [[0, '#c99058'], [0.6, '#8e5e39'], [1, '#553722']];
+
+function vgrad(ctx, y0, y1, stops) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  for (const [p, c] of stops) g.addColorStop(p, c);
+  return g;
+}
+
+/** 用落沙渐变画大号数字，并在背后加一层暖色辉光 */
+function sandText(ctx, text, x, y, font, stops, opts = {}) {
+  ctx.save();
+  ctx.font = font;
+  ctx.textAlign = opts.align || 'center';
+  ctx.textBaseline = 'middle';
+  const size = opts.size || 120;
+  if (opts.glow !== false) {
+    ctx.save();
+    ctx.filter = `blur(${Math.round(size * (opts.glowBlur || 0.09))}px)`;
+    ctx.fillStyle = opts.glowColor || 'rgba(255,168,92,.32)';
+    ctx.fillText(text, x, y + size * 0.03);
+    ctx.restore();
+  }
+  ctx.fillStyle = vgrad(ctx, y - size * 0.46, y + size * 0.46, stops);
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+/** 在指定区域撒一些细沙作为氛围 */
+function scatter(ctx, rnd, x0, y0, x1, y1, count, colors, minR = 1.1, maxR = 2.6, alpha = 0.5) {
+  for (let i = 0; i < count; i++) {
+    const x = x0 + rnd() * (x1 - x0);
+    const y = y0 + rnd() * (y1 - y0);
+    const r = minR + rnd() * (maxR - minR);
+    ctx.globalAlpha = alpha * (0.35 + rnd() * 0.65);
+    ctx.fillStyle = colors[Math.floor(rnd() * colors.length)];
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function roundRectPath(ctx, x, y, w, h, radii) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, radii);
+  else ctx.rect(x, y, w, h);
+}
+
+/** 一条横跨画面的沙丘剪影 */
+function dunePath(ctx, w, h, baseY, amp, phase, bottomPad = 24) {
+  ctx.beginPath();
+  ctx.moveTo(-bottomPad, h + bottomPad);
+  ctx.lineTo(-bottomPad, baseY);
+  const steps = 32;
+  for (let i = 0; i <= steps; i++) {
+    const x = -bottomPad + (w + bottomPad * 2) * (i / steps);
+    const t = i / steps;
+    const y = baseY
+      - Math.sin(t * Math.PI * 2 * 1.25 + phase) * amp
+      - Math.sin(t * Math.PI * 2 * 2.9 + phase * 1.9) * amp * 0.26;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w + bottomPad, h + bottomPad);
+  ctx.closePath();
+}
+
+/** 通用落沙轨迹：从画面上方中间（或指定发射点）像沙漏一样流下来 */
+function planRain(grains, rnd, env, o = {}) {
+  const originX = o.originX ?? env.cx;
+  const originY = o.originY ?? -24;
+  const funnel = o.funnel ?? 0.16;
+  const jitter = o.jitter ?? 46;
+  const stagger = o.stagger ?? 1.3;
+  for (const g of grains) {
+    g.delay = o.delayFn ? o.delayFn(g, rnd, env) : rnd() * stagger;
+    g.dur = (o.durMin ?? 0.52) + rnd() * (o.durRange ?? 0.5);
+    g.sx = originX + (g.x - originX) * funnel + (rnd() - 0.5) * jitter;
+    g.sy = originY - rnd() * 18;
+    g.cx = (g.sx + g.x) / 2 + (rnd() - 0.5) * 56;
+    g.cy = g.sy + (g.y - g.sy) * 0.48;
+    g.ox = (rnd() - 0.5) * 1.2;
+    g.oy = (rnd() - 0.5) * 1.2;
+  }
+}
+
+/** 每一列/每一堆各有一道小沙流，从左到右依次落下 */
+function planColumns(grains, rnd, env, o) {
+  const { cols, left, right, baseDelay = 0.07, randDelay = 0.26, jitter = 24 } = o;
+  const slot = (right - left) / cols;
+  for (const g of grains) {
+    const ci = clamp(Math.floor((g.x - left) / slot), 0, cols - 1);
+    const centerX = left + slot * (ci + 0.5);
+    g.delay = ci * baseDelay + rnd() * randDelay;
+    g.dur = 0.5 + rnd() * 0.45;
+    g.sx = centerX + (rnd() - 0.5) * jitter;
+    g.sy = -20 - rnd() * 24;
+    g.cx = g.sx + (rnd() - 0.5) * 30 + (g.x - g.sx) * 0.12;
+    g.cy = g.sy + (g.y - g.sy) * 0.44;
+    g.ox = (rnd() - 0.5) * 1.2;
+    g.oy = (rnd() - 0.5) * 1.2;
+  }
+}
+
+const ART = [];
+
+/* ── 第 0 幕 · 封面：落沙成岁 ─────────────────────────────────────────── */
+ART[0] = {
+  name: '落沙成岁',
+  grainSize: 2.9,
+  maxGrains: 26000,
+  seed: 101,
+  draw(ctx, { w, h, cx }) {
+    const rnd = mulberry32(1101);
+    const duneTop = h * 0.675;
+    // 远近两层沙丘剪影
+    dunePath(ctx, w, h, duneTop + h * 0.05, h * 0.036, 2.1);
+    ctx.fillStyle = vgrad(ctx, duneTop, h, [[0, 'rgba(160,100,58,.34)'], [1, 'rgba(70,44,26,.08)']]);
+    ctx.fill();
+    dunePath(ctx, w, h, duneTop + h * 0.02, h * 0.03, 0.35);
+    ctx.fillStyle = vgrad(ctx, duneTop, h, [[0, 'rgba(214,155,94,.42)'], [1, 'rgba(110,70,40,.12)']]);
+    ctx.fill();
+    scatter(ctx, rnd, w * 0.06, h * 0.2, w * 0.94, h * 0.74, 260, ['#f6d7a5', '#d9a163', '#b88051'], 1.0, 2.4, 0.45);
+
+    // 年份两侧的细线
+    const size = Math.min(w * 0.25, h * 0.395, 372);
+    const y = h * 0.515;
+    const half = Math.min(w * 0.285, size * 1.36);
+    ctx.strokeStyle = 'rgba(242,201,138,.42)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * (half + 26), y + 2);
+      ctx.lineTo(cx + dir * (half + Math.min(w * 0.075, 118)), y + 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + dir * (half + Math.min(w * 0.075, 118) + 14), y + 2, 3, 0, TAU);
+      ctx.fillStyle = 'rgba(242,201,138,.7)';
+      ctx.fill();
+    }
+    sandText(ctx, String(DATA.year), cx, y, `700 ${size}px ${PAL.serif}`, GRAD_BRIGHT, { size, glowBlur: 0.075, glowColor: 'rgba(255,168,92,.34)' });
+  },
+  plan(grains, rnd, env) {
+    planRain(grains, rnd, env, { stagger: 1.45, funnel: 0.2, jitter: 54 });
+  }
+};
+
+/* ── 第 1 幕 · 记录：1,286 条工作日志 ─────────────────────────────────── */
+ART[1] = {
+  name: '记录',
+  grainSize: 2.85,
+  maxGrains: 22000,
+  seed: 102,
+  draw(ctx, { w, h, cx }) {
+    const rnd = mulberry32(1201);
+    const size = Math.min(w * 0.205, h * 0.305, 292);
+    const y = h * 0.515;
+    // 主数字下方的飞白沙带
+    const uy = y + size * 0.60;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      const half = Math.min(w * 0.2, 300) - k * 34;
+      const yy = uy + k * 9;
+      ctx.moveTo(cx - half, yy);
+      ctx.bezierCurveTo(cx - half * 0.35, yy - 5 - k * 2, cx + half * 0.3, yy + 6, cx + half, yy - 2);
+      ctx.strokeStyle = k === 0 ? 'rgba(255,226,184,.78)' : 'rgba(226,170,99,.42)';
+      ctx.lineWidth = k === 0 ? 7 : 4;
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 数字两侧散沙
+    scatter(ctx, rnd, w * 0.12, h * 0.32, cx - size * 1.32, h * 0.70, 90, ['#f6d7a5', '#d9a163', '#b88051'], 1.2, 2.8, 0.5);
+    scatter(ctx, rnd, cx + size * 1.32, h * 0.32, w * 0.88, h * 0.70, 90, ['#f6d7a5', '#d9a163', '#b88051'], 1.2, 2.8, 0.5);
+    sandText(ctx, fmt(DATA.logs.total), cx, y, `700 ${size}px ${PAL.serif}`, GRAD_BRIGHT, { size });
+  },
+  plan(grains, rnd, env) {
+    planRain(grains, rnd, env, { stagger: 1.35, funnel: 0.22, jitter: 50 });
+  }
+};
+
+/* ── 第 2 幕 · 节律：十二个月的沙丘 ───────────────────────────────────── */
+ART[2] = {
+  name: '十二个月的沙丘',
+  grainSize: 2.8,
+  maxGrains: 22000,
+  seed: 103,
+  draw(ctx, { w, h }) {
+    const rnd = mulberry32(1301);
+    const left = w * 0.12, right = w * 0.88, baseY = h * 0.76, maxH = h * 0.42;
+    const slot = (right - left) / 12;
+    const maxV = Math.max(...DATA.monthly);
+    const bw = Math.min(slot * 0.56, 46);
+
+    // 地平线
+    const lineGrad = ctx.createLinearGradient(left, 0, right, 0);
+    lineGrad.addColorStop(0, 'rgba(242,201,138,0)');
+    lineGrad.addColorStop(0.12, 'rgba(242,201,138,.38)');
+    lineGrad.addColorStop(0.88, 'rgba(242,201,138,.38)');
+    lineGrad.addColorStop(1, 'rgba(242,201,138,0)');
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(left - 26, baseY + 1);
+    ctx.lineTo(right + 26, baseY + 1);
+    ctx.stroke();
+
+    DATA.monthly.forEach((v, i) => {
+      const x = left + slot * (i + 0.5);
+      const bh = Math.max(h * 0.02, (v / maxV) * maxH);
+      const peak = i === DATA.peakMonth;
+      const topR = Math.min(bw * 0.5, bh * 0.45);
+      if (peak) {
+        ctx.save();
+        ctx.filter = 'blur(24px)';
+        ctx.fillStyle = 'rgba(255,170,95,.3)';
+        ctx.fillRect(x - bw * 0.62, baseY - bh + 6, bw * 1.24, bh);
+        ctx.restore();
+      }
+      roundRectPath(ctx, x - bw / 2, baseY - bh, bw, bh, [topR, topR, 2, 2]);
+      ctx.fillStyle = vgrad(ctx, baseY - bh, baseY, peak ? GRAD_BRIGHT : GRAD_DIM);
+      ctx.fill();
+      // 沙丘顶部的松散沙粒
+      scatter(ctx, rnd, x - bw * 0.56, baseY - bh - 16, x + bw * 0.56, baseY - bh + 10, peak ? 26 : 10, peak ? ['#fff0d4', '#f3cc93'] : ['#e2aa63', '#b47b4a'], 1.1, 2.4, peak ? 0.65 : 0.4);
+    });
+  },
+  plan(grains, rnd, env) {
+    planColumns(grains, rnd, env, { cols: 12, left: env.w * 0.12, right: env.w * 0.88, baseDelay: 0.075, randDelay: 0.3, jitter: 22 });
+  }
+};
+
+/* ── 第 3 幕 · 构成：你的时间堆成了这些形状 ───────────────────────────── */
+ART[3] = {
+  name: '工作构成',
+  grainSize: 2.8,
+  maxGrains: 22000,
+  seed: 104,
+  draw(ctx, { w, h }) {
+    const rnd = mulberry32(1401);
+    const left = w * 0.14, right = w * 0.86, baseY = h * 0.76, maxH = h * 0.36;
+    const slot = (right - left) / 5;
+    const maxShare = DATA.categories[0].share;
+    const hw = slot * 0.40;
+
+    ctx.strokeStyle = 'rgba(242,201,138,.3)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(left - 30, baseY + 1);
+    ctx.lineTo(right + 30, baseY + 1);
+    ctx.stroke();
+
+    DATA.categories.forEach((c, i) => {
+      const x = left + slot * (i + 0.5);
+      const mh = Math.max(h * 0.045, (c.share / maxShare) * maxH);
+      const top = clamp(h * 0.27, baseY - maxH - 20, baseY);
+      const peak = i === 0;
+      const yy = baseY - mh;
+      if (peak) {
+        ctx.save();
+        ctx.filter = 'blur(26px)';
+        ctx.fillStyle = 'rgba(255,170,95,.28)';
+        ctx.beginPath();
+        ctx.ellipse(x, yy + mh * 0.35, hw * 0.9, mh * 0.62, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.moveTo(x - hw, baseY);
+      ctx.bezierCurveTo(x - hw * 0.94, baseY - mh * 0.68, x - hw * 0.56, yy, x, yy);
+      ctx.bezierCurveTo(x + hw * 0.56, yy, x + hw * 0.94, baseY - mh * 0.68, x + hw, baseY);
+      ctx.closePath();
+      ctx.fillStyle = vgrad(ctx, yy, baseY, peak ? GRAD_BRIGHT : (i < 3 ? GRAD_WARM : GRAD_DIM));
+      ctx.fill();
+      // 丘顶被风吹起的散沙
+      scatter(ctx, rnd, x - hw * 0.42, yy - 18, x + hw * 0.42, yy + 14, peak ? 34 : 14, peak ? ['#fff1d8', '#f5cf98'] : ['#e6b375', '#b98150'], 1.1, 2.5, peak ? 0.65 : 0.42);
+      // 坡面上的细沙纹理
+      scatter(ctx, rnd, x - hw * 0.7, yy + 22, x + hw * 0.7, baseY - 10, 26, ['#fff0d4', '#f2c58b'], 0.9, 1.9, peak ? 0.28 : 0.14);
+    });
+    // 顶部留白，避免遮挡（top 计算只为可能的裁剪预留）
+    void top;
+  },
+  plan(grains, rnd, env) {
+    planColumns(grains, rnd, env, { cols: 5, left: env.w * 0.14, right: env.w * 0.86, baseDelay: 0.14, randDelay: 0.34, jitter: 30 });
+  }
+};
+
+/* ── 第 4 幕 · 坚持：一年的沙粒纹理 ───────────────────────────────────── */
+ART[4] = {
+  name: '坚持的纹理',
+  grainSize: 2.7,
+  maxGrains: 30000,
+  seed: 105,
+  draw(ctx, { w, h, cx }) {
+    const s = Math.min(w * 0.0174, h * 0.031);
+    const cols = 27, rows = 7;
+    const blockW = cols * s;
+    const gap = h * 0.06;
+    const totalH = rows * s * 2 + gap;
+    const gx0 = cx - blockW / 2;
+    const gy0 = h * 0.53 - totalH / 2;
+    const half = 182;
+
+    YEAR.days.forEach((d) => {
+      const blk = d.i < half ? 0 : 1;
+      const bi = d.i - (blk ? half : 0);
+      const col = Math.floor(bi / rows), row = bi % rows;
+      const x = gx0 + (col + 0.5) * s;
+      const y = gy0 + blk * (rows * s + gap) + (row + 0.5) * s;
+      if (!d.active) {
+        ctx.beginPath();
+        ctx.arc(x, y, 3.4, 0, TAU);
+        ctx.fillStyle = 'rgba(160,104,64,.72)';
+        ctx.fill();
+        return;
+      }
+      const intensity = clamp(d.logs / 12, 0.12, 1);
+      const inStreak = d.i >= YEAR.longestStart && d.i <= YEAR.longestEnd;
+      const r = 5.2 + intensity * 4.2 + (inStreak ? 0.8 : 0);
+      if (inStreak) {
+        const hg = ctx.createRadialGradient(x, y, 0, x, y, r * 2.1);
+        hg.addColorStop(0, 'rgba(255,214,160,.3)');
+        hg.addColorStop(1, 'rgba(255,214,160,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(x, y, r * 2.1, 0, TAU); ctx.fill();
+      }
+      if (d.i === YEAR.bestDayI) {
+        const hg = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4);
+        hg.addColorStop(0, 'rgba(255,178,104,.65)');
+        hg.addColorStop(0.5, 'rgba(255,160,90,.25)');
+        hg.addColorStop(1, 'rgba(255,160,90,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(x, y, r * 3.4, 0, TAU); ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      if (inStreak) {
+        ctx.fillStyle = `rgba(255,232,196,${0.8 + intensity * 0.2})`;
+      } else {
+        ctx.fillStyle = `rgba(${Math.round(lerp(196, 242, intensity))},${Math.round(lerp(140, 198, intensity))},${Math.round(lerp(90, 134, intensity))},${0.6 + intensity * 0.36})`;
+      }
+      ctx.fill();
+      if (d.i === YEAR.bestDayI) {
+        ctx.beginPath(); ctx.arc(x, y, r * 0.52, 0, TAU);
+        ctx.fillStyle = '#fff8ec'; ctx.fill();
+      }
+    });
+  },
+  plan(grains, rnd, env) {
+    const s = Math.min(env.w * 0.0174, env.h * 0.031);
+    const blockW = 27 * s;
+    const gx0 = env.cx - blockW / 2;
+    planRain(grains, rnd, env, {
+      funnel: 0.5, jitter: 26, stagger: 0.9, durMin: 0.5, durRange: 0.45,
+      delayFn(g) {
+        // 按日期顺序落下：第 i 天的沙粒先到，像把这一年重新走过一遍
+        const col = clamp(Math.floor((g.x - gx0) / s), 0, 26);
+        const row = clamp(Math.floor(((g.y - (env.h * 0.53 - (14 * s + env.h * 0.06) / 2)) % (7 * s + env.h * 0.06)) / s), 0, 6);
+        const approxDay = (g.y > env.h * 0.53 ? 182 : 0) + col * 7 + row;
+        return clamp(approxDay / 365, 0, 1) * 1.95 + rnd() * 0.22;
+      }
+    });
+  }
+};
+
+/* ── 第 5 幕 · 行动：把想做的事做完 ───────────────────────────────────── */
+function drawChatIcon(ctx, x, y, r) {
+  const s = r * 0.92;
+  ctx.save();
+  const gradA = ctx.createLinearGradient(x - s, y - s, x + s, y + s);
+  gradA.addColorStop(0, '#f6d3a0'); gradA.addColorStop(1, '#b9804f');
+  // 后面的对话气泡
+  ctx.fillStyle = gradA;
+  roundRectPath(ctx, x - 0.52 * s, y - 0.46 * s, 0.74 * s, 0.46 * s, 0.15 * s); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x - 0.36 * s, y - 0.03 * s); ctx.lineTo(x - 0.44 * s, y + 0.20 * s); ctx.lineTo(x - 0.16 * s, y - 0.03 * s);
+  ctx.closePath(); ctx.fill();
+  // 前面的对话气泡
+  const gradB = ctx.createLinearGradient(x - 0.1 * s, y - 0.05 * s, x + 0.55 * s, y + 0.45 * s);
+  gradB.addColorStop(0, '#fff3dc'); gradB.addColorStop(0.5, '#f7d7a6'); gradB.addColorStop(1, '#e0aa6d');
+  ctx.fillStyle = gradB;
+  roundRectPath(ctx, x - 0.16 * s, y - 0.07 * s, 0.68 * s, 0.42 * s, 0.15 * s); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x + 0.36 * s, y + 0.33 * s); ctx.lineTo(x + 0.42 * s, y + 0.54 * s); ctx.lineTo(x + 0.18 * s, y + 0.35 * s);
+  ctx.closePath(); ctx.fill();
+  // 三个对话圆点
+  ctx.fillStyle = 'rgba(74,44,24,.7)';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(x - 0.01 * s + i * 0.17 * s, y + 0.14 * s, 0.046 * s, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBookIcon(ctx, x, y, r) {
+  const s = r * 0.86;
+  ctx.save();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const g = ctx.createLinearGradient(x, y - r, x, y + r);
+  g.addColorStop(0, '#fff0d6'); g.addColorStop(0.5, '#efc489'); g.addColorStop(1, '#b9804f');
+  ctx.strokeStyle = g;
+  ctx.lineWidth = r * 0.085;
+  // 左页
+  ctx.beginPath();
+  ctx.moveTo(x, y - 0.32 * s);
+  ctx.bezierCurveTo(x - 0.2 * s, y - 0.48 * s, x - 0.46 * s, y - 0.46 * s, x - 0.64 * s, y - 0.34 * s);
+  ctx.lineTo(x - 0.64 * s, y + 0.30 * s);
+  ctx.bezierCurveTo(x - 0.46 * s, y + 0.20 * s, x - 0.2 * s, y + 0.24 * s, x, y + 0.42 * s);
+  ctx.stroke();
+  // 右页
+  ctx.beginPath();
+  ctx.moveTo(x, y - 0.32 * s);
+  ctx.bezierCurveTo(x + 0.2 * s, y - 0.48 * s, x + 0.46 * s, y - 0.46 * s, x + 0.64 * s, y - 0.34 * s);
+  ctx.lineTo(x + 0.64 * s, y + 0.30 * s);
+  ctx.bezierCurveTo(x + 0.46 * s, y + 0.20 * s, x + 0.2 * s, y + 0.24 * s, x, y + 0.42 * s);
+  ctx.stroke();
+  // 书脊
+  ctx.beginPath(); ctx.moveTo(x, y - 0.32 * s); ctx.lineTo(x, y + 0.42 * s); ctx.stroke();
+  // 页上的两行字
+  ctx.lineWidth = r * 0.055;
+  ctx.strokeStyle = 'rgba(255,236,208,.62)';
+  for (const [side, dy] of [[-1, -0.14], [-1, 0.04], [1, -0.14], [1, 0.04]]) {
+    ctx.beginPath();
+    ctx.moveTo(x + side * 0.18 * s, y + dy * s);
+    ctx.lineTo(x + side * 0.48 * s, y + (dy - 0.02) * s);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawStarIcon(ctx, x, y, r) {
+  const s = r * 0.9;
+  const star = (sx, sy, R, rr) => {
+    ctx.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const ang = -Math.PI / 2 + k * Math.PI / 4;
+      const rad = k % 2 === 0 ? R : rr;
+      const px = sx + Math.cos(ang) * rad, py = sy + Math.sin(ang) * rad;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  };
+  const g = ctx.createLinearGradient(x - s, y - s, x + s, y + s);
+  g.addColorStop(0, '#fff7e8'); g.addColorStop(0.45, '#f6d19b'); g.addColorStop(1, '#cf9257');
+  ctx.save();
+  ctx.fillStyle = g;
+  ctx.filter = 'blur(10px)';
+  ctx.globalAlpha = 0.55;
+  star(x - 0.06 * s, y + 0.04 * s, 0.5 * s, 0.12 * s); ctx.fill();
+  ctx.filter = 'none';
+  ctx.globalAlpha = 1;
+  star(x - 0.06 * s, y + 0.04 * s, 0.48 * s, 0.115 * s); ctx.fill();
+  star(x + 0.42 * s, y - 0.38 * s, 0.21 * s, 0.055 * s); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 0.4 * s, y + 0.38 * s, 0.055 * s, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+ART[5] = {
+  name: '把想做的事做完',
+  grainSize: 2.8,
+  maxGrains: 20000,
+  seed: 106,
+  draw(ctx, { w, h, cx }) {
+    const rcx = cx, rcy = h * 0.535;
+    const R = Math.min(h * 0.19, w * 0.14);
+    const lw = R * 0.2;
+    const rate = DATA.tasks.rate / 100;
+    const a0 = -Math.PI / 2, a1 = a0 + TAU * rate;
+    ctx.save();
+    ctx.lineCap = 'round';
+    // 底环（未完成的部分）
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = 'rgba(158,104,64,.36)';
+    ctx.beginPath(); ctx.arc(rcx, rcy, R, 0, TAU); ctx.stroke();
+    // 进度弧的暖色辉光
+    ctx.filter = 'blur(18px)';
+    ctx.strokeStyle = 'rgba(255,168,92,.36)';
+    ctx.lineWidth = lw * 0.95;
+    ctx.beginPath(); ctx.arc(rcx, rcy, R, a0, a1); ctx.stroke();
+    ctx.filter = 'none';
+    // 进度弧
+    const lg = ctx.createLinearGradient(rcx - R, rcy - R, rcx + R, rcy + R);
+    lg.addColorStop(0, '#fff4de'); lg.addColorStop(0.45, '#f2c98a'); lg.addColorStop(1, '#c98850');
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.arc(rcx, rcy, R, a0, a1); ctx.stroke();
+    ctx.restore();
+    const size = Math.min(R * 0.72, h * 0.14);
+    sandText(ctx, `${DATA.tasks.rate}%`, rcx, rcy + 2, `700 ${size}px ${PAL.serif}`, GRAD_BRIGHT, { size, glowBlur: 0.1 });
+  },
+  plan(grains, rnd, env) {
+    const rcx = env.cx, rcy = env.h * 0.535;
+    const R = Math.min(env.h * 0.19, env.w * 0.14);
+    const halfBand = R * 0.1 + 8;
+    planRain(grains, rnd, env, {
+      funnel: 0.1, jitter: 38, durMin: 0.55, durRange: 0.5,
+      delayFn(g) {
+        const dist = Math.hypot(g.x - rcx, g.y - rcy);
+        if (Math.abs(dist - R) <= halfBand) {
+          let ang = Math.atan2(g.x - rcx, -(g.y - rcy));
+          if (ang < 0) ang += TAU;
+          return (ang / TAU) * 1.08 + rnd() * 0.2;
+        }
+        return 0.55 + rnd() * 0.62;
+      }
+    });
+  }
+};
+
+/* ── 第 6 幕 · 另一面：不止于工作 ─────────────────────────────────────── */
+ART[6] = {
+  name: '不止于工作',
+  grainSize: 2.75,
+  maxGrains: 22000,
+  seed: 107,
+  draw(ctx, { w, h }) {
+    const centers = [w * 0.22, w * 0.50, w * 0.78];
+    const cy = h * 0.47;
+    const r = Math.min(w * 0.068, h * 0.10);
+    scatter(ctx, mulberry32(1701), w * 0.1, h * 0.28, w * 0.9, h * 0.62, 80, ['#f6d7a5', '#d9a163', '#b88051'], 1, 2.3, 0.3);
+    centers.forEach((x, i) => {
+      const ringGrad = ctx.createLinearGradient(x - r, cy - r, x + r, cy + r);
+      ringGrad.addColorStop(0, 'rgba(255,226,184,.66)');
+      ringGrad.addColorStop(0.55, 'rgba(226,170,99,.42)');
+      ringGrad.addColorStop(1, 'rgba(140,92,55,.34)');
+      ctx.save();
+      ctx.strokeStyle = ringGrad;
+      ctx.lineWidth = Math.max(6, r * 0.08);
+      ctx.beginPath(); ctx.arc(x, cy, r, 0, TAU); ctx.stroke();
+      ctx.restore();
+      if (i === 0) drawChatIcon(ctx, x, cy, r);
+      else if (i === 1) drawBookIcon(ctx, x, cy, r);
+      else drawStarIcon(ctx, x, cy, r);
+    });
+  },
+  plan(grains, rnd, env) {
+    const centers = [env.w * 0.22, env.w * 0.50, env.w * 0.78];
+    planRain(grains, rnd, env, { funnel: 0.14, jitter: 30, durMin: 0.5, durRange: 0.45 });
+    // 三枚勋章各落各的沙流，从左到右依次成形
+    for (const g of grains) {
+      let gi = 0, bd = Infinity;
+      for (let i = 0; i < 3; i++) { const d = Math.abs(g.x - centers[i]); if (d < bd) { bd = d; gi = i; } }
+      const c = centers[gi];
+      g.delay = gi * 0.24 + rnd() * 0.62;
+      g.sx = c + (g.x - c) * 0.2 + (rnd() - 0.5) * 34;
+      g.sy = -20 - rnd() * 18;
+      g.cx = (g.sx + g.x) / 2 + (rnd() - 0.5) * 34;
+      g.cy = g.sy + (g.y - g.sy) * 0.46;
+    }
+  }
+};
+
+/* ── 第 7 幕 · 年度关键词（沙下显影） ─────────────────────────────────── */
+ART[7] = {
+  name: '年度关键词',
+  grainSize: 2.9,
+  maxGrains: 22000,
+  seed: 108,
+  draw(ctx, { w, h, cx }) {
+    const rnd = mulberry32(1801);
+    const y = h * 0.475;
+    const size = Math.min(w * 0.152, h * 0.215, 210);
+    // 暖色光晕
+    const g = ctx.createRadialGradient(cx, y, 0, cx, y, Math.min(w * 0.3, h * 0.42));
+    g.addColorStop(0, 'rgba(255,172,96,.3)'); g.addColorStop(0.55, 'rgba(255,160,90,.1)'); g.addColorStop(1, 'rgba(255,160,90,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // 手绘弧环
+    ctx.save();
+    ctx.lineCap = 'round';
+    const R = size * 1.05;
+    ctx.strokeStyle = 'rgba(242,201,138,.38)';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(cx, y, R, -Math.PI * 0.9, -Math.PI * 0.16); ctx.stroke();
+    ctx.strokeStyle = 'rgba(226,170,99,.26)';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, y, R, Math.PI * 0.06, Math.PI * 0.36); ctx.stroke();
+    ctx.restore();
+    // 关键词
+    sandText(ctx, DATA.persona.keyword, cx, y, `700 ${size}px ${PAL.kai}`, GRAD_BRIGHT, { size, glowBlur: 0.1, glowColor: 'rgba(255,170,92,.42)' });
+    // 飞白下划
+    const uy = y + size * 0.62;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - size * 0.84, uy);
+    ctx.bezierCurveTo(cx - size * 0.3, uy - 6, cx + size * 0.36, uy + 7, cx + size * 0.88, uy - 3);
+    ctx.strokeStyle = 'rgba(255,226,184,.8)';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.restore();
+    scatter(ctx, rnd, cx - size * 1.25, y - size * 0.82, cx + size * 1.25, y + size * 0.98, 150, ['#fff0d4', '#f2c98a', '#c99058'], 1.1, 2.6, 0.5);
+  },
+  plan(grains, rnd, env) {
+    planRain(grains, rnd, env, { stagger: 1.35, funnel: 0.16, jitter: 44 });
+  }
+};
+
+/* ── 第 8 幕 · 收束：每一步都算数 ─────────────────────────────────────── */
+ART[8] = {
+  name: '每一步都算数',
+  grainSize: 2.9,
+  maxGrains: 28000,
+  seed: 109,
+  draw(ctx, { w, h, cx }) {
+    const rnd = mulberry32(1901);
+    const size = Math.min(w * 0.104, h * 0.152, 142);
+    const y = h * 0.39;
+    const g = ctx.createRadialGradient(cx, y, 0, cx, y, Math.min(w * 0.34, h * 0.4));
+    g.addColorStop(0, 'rgba(255,172,96,.24)'); g.addColorStop(0.6, 'rgba(255,160,90,.07)'); g.addColorStop(1, 'rgba(255,160,90,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    sandText(ctx, '每一步都算数', cx, y, `700 ${size}px ${PAL.kai}`, GRAD_BRIGHT, { size, glowBlur: 0.1 });
+    // 三层沙丘
+    dunePath(ctx, w, h, h * 0.675, h * 0.03, 0.4);
+    ctx.fillStyle = vgrad(ctx, h * 0.64, h, [[0, 'rgba(196,134,80,.62)'], [0.5, 'rgba(130,84,52,.5)'], [1, 'rgba(72,46,28,.35)']]);
+    ctx.fill();
+    dunePath(ctx, w, h, h * 0.735, h * 0.042, 2.25);
+    ctx.fillStyle = vgrad(ctx, h * 0.69, h, [[0, 'rgba(232,172,108,.78)'], [0.45, 'rgba(166,108,64,.66)'], [1, 'rgba(82,54,34,.55)']]);
+    ctx.fill();
+    dunePath(ctx, w, h, h * 0.805, h * 0.05, 4.1);
+    ctx.fillStyle = vgrad(ctx, h * 0.75, h, [[0, 'rgba(248,206,148,.86)'], [0.4, 'rgba(184,122,72,.8)'], [1, 'rgba(74,48,30,.82)']]);
+    ctx.fill();
+    // 沙脊上的飞沙
+    scatter(ctx, rnd, w * 0.04, h * 0.56, w * 0.96, h * 0.76, 240, ['#fff0d4', '#f5cf98', '#e2aa63'], 1.0, 2.4, 0.5);
+  },
+  plan(grains, rnd, env) {
+    planRain(grains, rnd, env, {
+      funnel: 0.24, jitter: 50, durMin: 0.55, durRange: 0.55,
+      delayFn(g) {
+        const up = 1 - clamp(g.y / env.h, 0, 1); // 字先落，沙丘随后
+        return up * 0.72 + rnd() * 1.05;
+      }
+    });
+  }
+};
+
+const SCENE_NAMES = ART.map((a) => a.name);
+
+/* ============================================================
+   05 · 沙画引擎
+   离屏目标画面 → 像素采样为沙粒 → 沿贝塞尔曲线飞入落定
+   → 直接盖印到 pileC；转场扬沙；第 7 幕沙幕刮除显影
+   ============================================================ */
+const appEl = document.getElementById('app');
+const stageC = document.getElementById('stage');
+const mainCtx = stageC.getContext('2d');
+
+const targetHold = document.createElement('canvas'); // 仅作占位，实际采样用临时 canvas
+const pileC = document.createElement('canvas');
+const pileCtx = pileC.getContext('2d');
+const veilC = document.createElement('canvas');
+const veilCtx = veilC.getContext('2d');
+const prevC = document.createElement('canvas');
+const prevCtx = prevC.getContext('2d');
+
+let W = 0, H = 0, DPR = 1;
+let current = -1;
+let phase = 'idle'; // idle | raining | ready | veil
+let clock = 0, sceneT = 0;
+let prevAlpha = 0;
+let revealed = false, veilOn = false, veilAlpha = 0;
+let pointer = { x: 0, y: 0, on: false };
+let scratching = false, scratchLast = { x: 0, y: 0 };
+let rafId = 0, lastFrame = 0;
+
+/* 减少动态效果偏好：命中时直接落定，不做飞行与扬沙 */
+const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = reduceMQ.matches;
+if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', (e) => { reduced = e.matches; });
+
+const scenes = new Array(ART.length).fill(null); // { grains, landed, total, endAt }
+const dust = [];
+const motes = [];
+let liveCount = 0;
+
+const GRID_N = 20;
+let scratchGrid = new Uint8Array(GRID_N * GRID_N);
+let scratchCells = 0;
+const SCRATCH_NEED = 0.165;
+
+/* ---------- 画布尺寸 ---------- */
+function sizeCanvases() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  const r = appEl.getBoundingClientRect();
+  W = Math.max(320, Math.round(r.width || window.innerWidth));
+  H = Math.max(480, Math.round(r.height || window.innerHeight));
+  for (const c of [stageC, pileC, veilC, prevC]) {
+    c.width = Math.max(1, Math.round(W * DPR));
+    c.height = Math.max(1, Math.round(H * DPR));
+  }
+  for (const c of [mainCtx, pileCtx, veilCtx, prevCtx]) c.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+/* ---------- 采样 ---------- */
+/** 把某一幕画到离屏画布上并取回像素（w/h 为 CSS 尺寸，dpr 为缩放） */
+function renderTarget(i, w, h, dpr) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * dpr));
+  c.height = Math.max(1, Math.round(h * dpr));
+  const t = c.getContext('2d', { willReadFrequently: true });
+  t.scale(dpr, dpr);
+  ART[i].draw(t, { w, h, cx: w / 2, cy: h / 2 });
+  return t.getImageData(0, 0, c.width, c.height);
+}
+
+function shuffleWith(list, rnd) {
+  for (let k = list.length - 1; k > 0; k--) {
+    const j = Math.floor(rnd() * (k + 1));
+    const tmp = list[k]; list[k] = list[j]; list[j] = tmp;
+  }
+  return list;
+}
+
+/** 像素采样为沙粒：按 grainSize 网格取色，alpha 越低出现概率越小 */
+function sampleGrains(img, w, h, grainSize, maxGrains, seed) {
+  const tw = img.width, th = img.height, d = img.data;
+  const cols = Math.max(1, Math.floor(w / grainSize));
+  const rows = Math.max(1, Math.floor(h / grainSize));
+  const cw = w / cols, ch = h / rows;
+  let list = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ix = Math.min(tw - 1, Math.floor((c + 0.5) / cols * tw));
+      const iy = Math.min(th - 1, Math.floor((r + 0.5) / rows * th));
+      const k = (iy * tw + ix) * 4;
+      const a = d[k + 3] / 255;
+      if (a < 0.2 + Math.random() * 0.24) continue;
+      list.push({
+        x: (c + 0.5) * cw + (Math.random() - 0.5) * cw * 0.5,
+        y: (r + 0.5) * ch + (Math.random() - 0.5) * ch * 0.5,
+        r: d[k], g: d[k + 1], b: d[k + 2], a,
+        rr: grainSize * 0.4 + Math.random() * grainSize * 0.22,
+        ang: Math.random() * TAU,
+        alpha: 0.74 + Math.random() * 0.26,
+        delay: 0, dur: 0.6, sx: w / 2, sy: -30, cx: w / 2, cy: h * 0.3,
+        ox: 0, oy: 0, done: false
+      });
+    }
+  }
+  if (list.length > maxGrains) list = shuffleWith(list, mulberry32(seed * 13 + 5)).slice(0, maxGrains);
+  return list;
+}
+
+function buildSceneData(i) {
+  const art = ART[i];
+  const img = renderTarget(i, W, H, DPR);
+  const grains = sampleGrains(img, W, H, art.grainSize, art.maxGrains, art.seed);
+  const rnd = mulberry32(art.seed * 31 + 7);
+  art.plan(grains, rnd, { w: W, h: H, cx: W / 2, cy: H / 2 });
+  let endAt = 0;
+  for (const g of grains) {
+    g.done = false;
+    if (g.delay + g.dur > endAt) endAt = g.delay + g.dur;
+  }
+  return { grains, landed: [], total: grains.length, endAt };
+}
+
+/** 一粒沙落定：在目标位置盖一枚带朝向的色块 */
+function stampGrain(p, g) {
+  const s = g.rr;
+  p.save();
+  p.translate(g.x, g.y);
+  p.rotate(g.ang);
+  p.fillStyle = `rgba(${g.r | 0},${g.g | 0},${g.b | 0},${(g.a * g.alpha).toFixed(3)})`;
+  p.fillRect(-s, -s * 0.78, s * 2, s * 1.56);
+  p.fillStyle = `rgba(255,246,232,${(0.1 * g.a).toFixed(3)})`;
+  p.fillRect(-s * 0.62, -s * 0.66, s * 0.72, s * 0.56);
+  p.restore();
+}
+
+/* ---------- 落沙 ---------- */
+function stepRain(dt) {
+  if (phase !== 'raining') return;
+  const sc = scenes[current];
+  if (!sc) return;
+  sceneT += dt;
+  for (const g of sc.grains) {
+    if (g.done) continue;
+    const p = sceneT - g.delay;
+    if (p < 0) continue;
+    const t = p / g.dur;
+    if (t >= 1) {
+      g.done = true;
+      stampGrain(pileCtx, g);
+      sc.landed.push(g);
+      continue;
+    }
+    // 二次贝塞尔：A(sx,sy) → 控制点 C(cx,cy) → B(x,y)
+    const u = 1 - t;
+    const x = u * u * g.sx + 2 * u * t * g.cx + t * t * g.x;
+    const y = u * u * g.sy + 2 * u * t * g.cy + t * t * g.y;
+    const s = g.rr * (0.72 + 0.5 * t);
+    const al = (g.a * (0.55 + 0.45 * t)).toFixed(3);
+    mainCtx.fillStyle = `rgba(${g.r | 0},${g.g | 0},${g.b | 0},${al})`;
+    mainCtx.fillRect(x - s, y - s * 0.8, s * 2, s * 1.6);
+  }
+  if (sceneT >= sc.endAt + 0.12) finishScene();
+}
+
+function finishScene() {
+  const i = current;
+  phase = i === 7 ? 'veil' : 'ready';
+  if (uiSections[i]) uiSections[i].classList.add('is-ready');
+  appEl.classList.toggle('is-scratchable', i === 7);
+  syncNextLabel();
+  if (i === 7) {
+    announce('沙层已铺平。按住画面拖动，抹开这层沙，或者点击“直接揭晓”。');
+  } else {
+    announce(`第 ${i} 幕：${ART[i].name}`);
+  }
+}
+
+/** 直接落定（reduced-motion / 调试用） */
+function settleAll(sc) {
+  pileCtx.save();
+  pileCtx.setTransform(1, 0, 0, 1, 0, 0);
+  // 仍用 CSS 像素坐标：按 DPR 缩放
+  pileCtx.restore();
+  for (const g of sc.grains) {
+    if (g.done) continue;
+    g.done = true;
+    stampGrain(pileCtx, g);
+    sc.landed.push(g);
+  }
+}
+
+/* ---------- 扬沙粒子 ---------- */
+function spawnDust(n, o = {}) {
+  const cx = o.cx ?? W / 2, cy = o.cy ?? H * 0.42;
+  const spread = o.spread ?? 0.7, speed = o.speed ?? 1;
+  for (let k = 0; k < n; k++) {
+    if (dust.length > 560) break;
+    const ang = Math.random() * TAU;
+    const rad = Math.pow(Math.random(), 0.65) * Math.min(W, H) * spread * 0.5;
+    const x = clamp(cx + Math.cos(ang) * rad * 1.6, -20, W + 20);
+    const y = clamp(cy + Math.sin(ang) * rad * 0.8, -20, H + 20);
+    const warm = Math.random();
+    const col = warm < 0.5 ? [242, 201, 138] : warm < 0.82 ? [201, 144, 88] : [255, 240, 214];
+    dust.push({
+      x, y,
+      vx: (Math.random() - 0.35) * 190 * speed + Math.cos(ang) * 40,
+      vy: (Math.random() - 0.5) * 110 * speed - 24,
+      life: 0, max: 0.75 + Math.random() * 0.95,
+      size: 1.1 + Math.random() * 2.6,
+      r: col[0], g: col[1], b: col[2],
+      a: 0.22 + Math.random() * 0.42,
+      drag: 0.55 + Math.random() * 0.9, grav: 18 + Math.random() * 26
+    });
+  }
+}
+
+function updateDust(dt) {
+  for (let k = dust.length - 1; k >= 0; k--) {
+    const p = dust[k];
+    p.life += dt;
+    if (p.life >= p.max) { dust.splice(k, 1); continue; }
+    const damp = Math.pow(0.3, dt * p.drag);
+    p.vx *= damp;
+    p.vy = p.vy * damp + p.grav * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    const kk = p.life / p.max;
+    const al = p.a * Math.sin(Math.PI * Math.min(1, kk * 1.12)) * (1 - kk * 0.3);
+    if (al <= 0.004) continue;
+    mainCtx.fillStyle = `rgba(${p.r},${p.g},${p.b},${al.toFixed(3)})`;
+    const s = p.size * (1 - kk * 0.35);
+    mainCtx.fillRect(p.x, p.y, s * 1.7, s * 1.25);
+  }
+}
+
+/* ---------- 环境浮尘 ---------- */
+function initMotes() {
+  motes.length = 0;
+  const rnd = mulberry32(4242);
+  const n = Math.round(clamp(W * H / 26000, 26, 54));
+  for (let k = 0; k < n; k++) {
+    motes.push({
+      x: rnd() * W, y: rnd() * H,
+      vx: -(6 + rnd() * 18), vy: 2 + rnd() * 9,
+      s: 0.8 + rnd() * 1.8, ph: rnd() * TAU, sp: 0.3 + rnd() * 0.6,
+      a: 0.05 + rnd() * 0.13
+    });
+  }
+}
+
+function drawMotes(dt) {
+  for (const m of motes) {
+    m.x += (m.vx + Math.sin(clock * m.sp + m.ph) * 7) * dt;
+    m.y += (m.vy + Math.cos(clock * m.sp * 0.8 + m.ph) * 5) * dt;
+    if (m.x < -8) { m.x = W + 8; m.y = Math.random() * H; }
+    if (m.y > H + 8) { m.y = -8; m.x = Math.random() * W; }
+    const tw = 0.6 + 0.4 * Math.sin(clock * 1.3 + m.ph);
+    mainCtx.fillStyle = `rgba(244,206,148,${(m.a * tw).toFixed(3)})`;
+    mainCtx.fillRect(m.x, m.y, m.s * 1.8, m.s);
+  }
+}
+
+/* ---------- 第 7 幕：沙幕 ---------- */
+function drawVeilTexture() {
+  veilCtx.save();
+  veilCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  veilCtx.clearRect(0, 0, W, H);
+  const g = veilCtx.createLinearGradient(0, H * 0.1, W * 0.4, H * 0.95);
+  g.addColorStop(0, '#2c1f14'); g.addColorStop(0.45, '#3d2a1a'); g.addColorStop(0.75, '#2a1c12'); g.addColorStop(1, '#1b110a');
+  veilCtx.fillStyle = g;
+  veilCtx.fillRect(0, 0, W, H);
+  const rnd = mulberry32(7001);
+  // 大块明暗起伏
+  for (let k = 0; k < 26; k++) {
+    const x = rnd() * W, y = rnd() * H;
+    const rx = W * (0.12 + rnd() * 0.3), ry = H * (0.03 + rnd() * 0.09);
+    const light = rnd() > 0.5;
+    veilCtx.save();
+    veilCtx.translate(x, y);
+    veilCtx.scale(rx, ry);
+    const rg = veilCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    rg.addColorStop(0, light ? 'rgba(122,86,52,.22)' : 'rgba(8,5,3,.3)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    veilCtx.fillStyle = rg;
+    veilCtx.beginPath(); veilCtx.arc(0, 0, 1, 0, TAU); veilCtx.fill();
+    veilCtx.restore();
+  }
+  // 被抹平的沙纹
+  veilCtx.lineCap = 'round';
+  for (let k = 0; k < 92; k++) {
+    const y0 = H * 0.26 + rnd() * H * 0.66;
+    const x0 = rnd() * W * 1.1 - W * 0.05;
+    const len = W * (0.06 + rnd() * 0.2);
+    veilCtx.beginPath();
+    veilCtx.moveTo(x0, y0);
+    veilCtx.quadraticCurveTo(x0 + len / 2, y0 + (rnd() - 0.5) * 26, x0 + len, y0 + (rnd() - 0.5) * 14);
+    veilCtx.strokeStyle = rnd() > 0.45
+      ? `rgba(236,190,128,${(0.05 + rnd() * 0.09).toFixed(3)})`
+      : `rgba(10,6,3,${(0.12 + rnd() * 0.14).toFixed(3)})`;
+    veilCtx.lineWidth = 1 + rnd() * 2.2;
+    veilCtx.stroke();
+  }
+  // 细沙颗粒
+  for (let k = 0; k < 5200; k++) {
+    const x = rnd() * W, y = rnd() * H, s = 0.8 + rnd() * 2.2, l = rnd();
+    veilCtx.fillStyle = l > 0.55
+      ? `rgba(244,206,148,${(0.05 + rnd() * 0.18).toFixed(3)})`
+      : `rgba(12,8,5,${(0.12 + rnd() * 0.22).toFixed(3)})`;
+    veilCtx.fillRect(x, y, s, s * 0.8);
+  }
+  // 中央暖光，暗示沙下藏着东西
+  const cg = veilCtx.createRadialGradient(W / 2, H * 0.46, 0, W / 2, H * 0.46, Math.min(W * 0.42, H * 0.4));
+  cg.addColorStop(0, 'rgba(255,178,104,.10)'); cg.addColorStop(1, 'rgba(255,178,104,0)');
+  veilCtx.fillStyle = cg;
+  veilCtx.fillRect(0, 0, W, H);
+  // 上下渐隐
+  const vg = veilCtx.createLinearGradient(0, 0, 0, H);
+  vg.addColorStop(0, 'rgba(12,8,5,.62)'); vg.addColorStop(0.16, 'rgba(12,8,5,0)');
+  vg.addColorStop(0.84, 'rgba(12,8,5,0)'); vg.addColorStop(1, 'rgba(12,8,5,.55)');
+  veilCtx.fillStyle = vg;
+  veilCtx.fillRect(0, 0, W, H);
+  veilCtx.restore();
+  resetScratchGrid();
+}
+
+function resetScratchGrid() {
+  scratchGrid = new Uint8Array(GRID_N * GRID_N);
+  scratchCells = 0;
+}
+
+function markScratch(x, y, r) {
+  const cx = x / W * GRID_N, cy = y / H * GRID_N, cr = r / W * GRID_N + 0.9;
+  for (let gy = Math.max(0, Math.floor(cy - cr)); gy <= Math.min(GRID_N - 1, Math.floor(cy + cr)); gy++) {
+    for (let gx = Math.max(0, Math.floor(cx - cr)); gx <= Math.min(GRID_N - 1, Math.floor(cx + cr)); gx++) {
+      if ((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy) > cr * cr) continue;
+      const idx = gy * GRID_N + gx;
+      if (!scratchGrid[idx]) { scratchGrid[idx] = 1; scratchCells++; }
+    }
+  }
+}
+
+function scratchRadius() {
+  return Math.max(22, Math.min(W, H) * 0.044);
+}
+
+function scratchAt(x, y) {
+  const rad = scratchRadius() * 1.12;
+  veilCtx.save();
+  veilCtx.globalCompositeOperation = 'destination-out';
+  veilCtx.lineCap = 'round';
+  veilCtx.lineJoin = 'round';
+  // 外圈软边
+  veilCtx.filter = 'blur(4px)';
+  veilCtx.strokeStyle = 'rgba(0,0,0,.6)';
+  veilCtx.lineWidth = rad * 2.4;
+  veilCtx.beginPath(); veilCtx.moveTo(scratchLast.x, scratchLast.y); veilCtx.lineTo(x, y); veilCtx.stroke();
+  // 内圈实心
+  veilCtx.filter = 'none';
+  veilCtx.strokeStyle = 'rgba(0,0,0,1)';
+  veilCtx.lineWidth = rad * 1.72;
+  veilCtx.beginPath(); veilCtx.moveTo(scratchLast.x, scratchLast.y); veilCtx.lineTo(x, y); veilCtx.stroke();
+  veilCtx.fillStyle = 'rgba(0,0,0,1)';
+  veilCtx.beginPath(); veilCtx.arc(x, y, rad * 0.78, 0, TAU); veilCtx.fill();
+  veilCtx.restore();
+  // 扬起的沙粒
+  const dx = x - scratchLast.x, dy = y - scratchLast.y;
+  const n = Math.min(14, Math.max(3, Math.round(Math.hypot(dx, dy) / 5)));
+  for (let k = 0; k < n; k++) {
+    if (dust.length > 560) break;
+    const px = x + (Math.random() - 0.5) * rad * 1.8;
+    const py = y + (Math.random() - 0.5) * rad * 1.8;
+    const tone = Math.random();
+    const col = tone < 0.45 ? [58, 40, 26] : tone < 0.8 ? [128, 90, 58] : [220, 172, 110];
+    dust.push({
+      x: px, y: py,
+      vx: dx * 0.9 + (Math.random() - 0.5) * 150,
+      vy: dy * 0.9 - 30 - Math.random() * 90,
+      life: 0, max: 0.55 + Math.random() * 0.7,
+      size: 1.2 + Math.random() * 2.4,
+      r: col[0], g: col[1], b: col[2],
+      a: 0.34 + Math.random() * 0.42,
+      drag: 1.6 + Math.random() * 1.2, grav: 70 + Math.random() * 60
+    });
+  }
+  markScratch(x, y, rad);
+  scratchLast.x = x; scratchLast.y = y;
+  if (scratchCells / (GRID_N * GRID_N) >= SCRATCH_NEED) revealKeyword();
+}
+
+function revealKeyword() {
+  if (current !== 7 || phase !== 'veil') return;
+  revealed = true;
+  phase = 'ready';
+  if (uiSections[7]) {
+    uiSections[7].classList.remove('is-ready');
+    uiSections[7].classList.add('is-revealed');
+  }
+  appEl.classList.remove('is-scratchable');
+  spawnDust(150, { cx: W / 2, cy: H * 0.46, spread: 1.05, speed: 0.9 });
+  syncNextLabel();
+  announce(`年度关键词：${DATA.persona.keyword}。${DATA.persona.meaning}。`);
+}
+
+function drawScratchRing() {
+  if (current !== 7 || phase !== 'veil' || !scratching) return;
+  mainCtx.save();
+  mainCtx.strokeStyle = 'rgba(255,232,196,.46)';
+  mainCtx.lineWidth = 1.6;
+  mainCtx.beginPath(); mainCtx.arc(pointer.x, pointer.y, 21, 0, TAU); mainCtx.stroke();
+  mainCtx.fillStyle = 'rgba(255,232,196,.72)';
+  mainCtx.beginPath(); mainCtx.arc(pointer.x, pointer.y, 2.6, 0, TAU); mainCtx.fill();
+  mainCtx.restore();
+}
+
+/* ---------- 场景切换 ---------- */
+function enterScene(i, opts = {}) {
+  i = clamp(i, 0, ART.length - 1);
+  if (i === current && !opts.force) return;
+  // 当前画面快照 → 转场时快速淡出
+  if (current >= 0 && !opts.noSnap) {
+    prevCtx.save();
+    prevCtx.setTransform(1, 0, 0, 1, 0, 0);
+    prevCtx.clearRect(0, 0, prevC.width, prevC.height);
+    if (W > 0) prevCtx.drawImage(stageC, 0, 0);
+    prevCtx.restore();
+    prevAlpha = 1;
+  } else {
+    prevAlpha = 0;
+  }
+  current = i;
+  sceneT = 0;
+  revealed = false;
+  veilOn = false;
+  veilAlpha = 0;
+  scratching = false;
+
+  // UI 状态
+  for (const s of uiSections) s.classList.remove('is-visible', 'is-ready', 'is-revealed');
+  const el = uiSections[i];
+  if (el) {
+    void el.offsetWidth; // 重启入场过渡
+    el.classList.add('is-visible');
+  }
+  syncChrome(i);
+
+  // 清空沙盘
+  pileCtx.save();
+  pileCtx.setTransform(1, 0, 0, 1, 0, 0);
+  pileCtx.clearRect(0, 0, pileC.width, pileC.height);
+  pileCtx.restore();
+  mainCtx.save();
+  mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+  mainCtx.clearRect(0, 0, stageC.width, stageC.height);
+  mainCtx.restore();
+
+  let sc = scenes[i];
+  if (!sc) sc = scenes[i] = buildSceneData(i);
+  for (const g of sc.landed) g.done = false;
+  sc.landed.length = 0;
+
+  if (i === 7) {
+    veilOn = true;
+    drawVeilTexture();
+  }
+
+  if (reduced || opts.instant) {
+    settleAll(sc);
+    sceneT = sc.endAt;
+    if (i === 7) veilAlpha = 1;
+    finishScene();
+    if (i === 7 && opts.reveal) revealKeyword();
+  } else {
+    phase = 'raining';
+    spawnDust(i === 0 ? 110 : 170, { cx: W / 2, cy: H * 0.42, spread: 0.85, speed: 1 });
+    appEl.classList.remove('is-scratchable');
+  }
+}
+
+function next() {
+  if (current === 7 && phase === 'veil') { revealKeyword(); return; }
+  if (current < ART.length - 1) enterScene(current + 1);
+}
+
+function prev() {
+  if (current > 0) enterScene(current - 1);
+}
+
+function replay() {
+  enterScene(0, { force: true });
+}
+
+/* ---------- 渲染循环 ---------- */
+function renderFrame(dt) {
+  clock += dt;
+  mainCtx.clearRect(0, 0, W, H);
+  // 上一幕残影
+  if (prevAlpha > 0) {
+    mainCtx.save();
+    mainCtx.globalAlpha = prevAlpha * prevAlpha;
+    mainCtx.drawImage(prevC, 0, 0, W, H);
+    mainCtx.restore();
+    prevAlpha = Math.max(0, prevAlpha - dt / 0.55);
+  }
+  // 飞行中的沙粒 + 落定盖印
+  stepRain(dt);
+  // 已落定的沙画
+  mainCtx.drawImage(pileC, 0, 0, W, H);
+  // 第七幕沙幕
+  if (current === 7 && veilOn) {
+    if (!revealed) veilAlpha = Math.min(1, veilAlpha + dt / 0.65);
+    else {
+      veilAlpha = Math.max(0, veilAlpha - dt / 0.95);
+      if (veilAlpha === 0) veilOn = false;
+    }
+    if (veilAlpha > 0) {
+      mainCtx.save();
+      mainCtx.globalAlpha = veilAlpha;
+      mainCtx.drawImage(veilC, 0, 0, W, H);
+      mainCtx.restore();
+    }
+  }
+  drawMotes(dt);
+  updateDust(dt);
+  drawScratchRing();
+}
+
+function frame(now) {
+  rafId = requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+  lastFrame = now;
+  renderFrame(dt);
+}
+
+function startLoop() {
+  if (rafId) return;
+  lastFrame = performance.now();
+  rafId = requestAnimationFrame(frame);
+}
+
+function stopLoop() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+}
+
+/* ---------- 输入：刮沙与键盘 ---------- */
+function canScratch() {
+  return current === 7 && phase === 'veil' && veilOn;
+}
+
+function updatePointer(e) {
+  const r = appEl.getBoundingClientRect();
+  pointer.x = e.clientX - r.left;
+  pointer.y = e.clientY - r.top;
+}
+
+function bindStageInput() {
+  appEl.style.touchAction = 'none';
+  appEl.addEventListener('pointerdown', (e) => {
+    pointer.on = true;
+    updatePointer(e);
+    if (!canScratch() || e.button > 0) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, input, .no-scratch')) return;
+    scratching = true;
+    scratchLast.x = pointer.x;
+    scratchLast.y = pointer.y;
+    try { appEl.setPointerCapture(e.pointerId); } catch (_) { /* 忽略 */ }
+    scratchAt(pointer.x, pointer.y);
+    e.preventDefault();
+  });
+  appEl.addEventListener('pointermove', (e) => {
+    pointer.on = true;
+    updatePointer(e);
+    if (scratching && canScratch()) scratchAt(pointer.x, pointer.y);
+  });
+  const end = (e) => {
+    scratching = false;
+    if (e && e.pointerId != null) {
+      try { appEl.releasePointerCapture(e.pointerId); } catch (_) { /* 忽略 */ }
+    }
+  };
+  appEl.addEventListener('pointerup', end);
+  appEl.addEventListener('pointercancel', end);
+  appEl.addEventListener('pointerleave', () => { pointer.on = false; });
+  // 鼠标离开窗口后清掉按下状态
+  window.addEventListener('blur', () => { scratching = false; pointer.on = false; });
+
+  // 滚轮翻页：带冷却，避免触控板一次轻扫连翻多幕
+  let wheelAcc = 0, wheelLock = 0;
+  appEl.addEventListener('wheel', (e) => {
+    if (scratching) return; // 第 7 幕按住刮沙期间不抢滚轮
+    e.preventDefault();
+    const now = performance.now();
+    if (now < wheelLock) return;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) >= 36) {
+      const dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      wheelLock = now + 750;
+      if (dir > 0) next(); else prev();
+    }
+  }, { passive: false });
+}
+
+function onKey(e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  else if (e.key === ' ' || e.key === 'Enter') {
+    if (tag === 'BUTTON' || tag === 'A') return;
+    e.preventDefault();
+    next();
+  } else if (e.key === 'Home') { e.preventDefault(); enterScene(0); }
+  else if (e.key === 'End') { e.preventDefault(); enterScene(ART.length - 1); }
+}
+
+/* ---------- 尺寸变化 ---------- */
+let resizeTimer = 0;
+function onResize() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    sizeCanvases();
+    for (let k = 0; k < scenes.length; k++) scenes[k] = null;
+    initMotes();
+    prevAlpha = 0;
+    if (current >= 0) enterScene(current, { force: true, noSnap: true });
+  }, 200);
+}
+
+/* ---------- 初始化 ---------- */
+function initEngine() {
+  sizeCanvases();
+  initMotes();
+  bindStageInput();
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('resize', onResize);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else if (current >= 0) startLoop();
+  });
+  startLoop();
+  const q = new URLSearchParams(location.search);
+  const startAt = clamp(parseInt(q.get('scene') || '0', 10) || 0, 0, ART.length - 1);
+  enterScene(startAt, { force: true, noSnap: true, instant: q.get('instant') === '1', reveal: q.get('reveal') === '1' });
+}
+
+/* ============================================================
+   06 · 界面层：每个场景的文案 DOM、进度条、按钮与提示
+   ============================================================ */
+const uiLayer = document.getElementById('uiLayer');
+const progressNav = document.getElementById('progress');
+const counterEl = document.getElementById('counter');
+const controlsEl = document.getElementById('controls');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const keyHint = document.getElementById('keyHint');
+const toastEl = document.getElementById('toast');
+const liveEl = document.getElementById('live');
+const brandYearEl = document.getElementById('brandYear');
+
+const uiSections = [];
+const segButtons = [];
+
+const ICON_RIGHT = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const ICON_DOWN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+const ICON_HAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V5.2a1.7 1.7 0 0 1 3.4 0v5.3M12.4 10.5V4.6a1.7 1.7 0 0 1 3.4 0v6.2M15.8 11.2V6.6a1.7 1.7 0 0 1 3.4 0v7.6c0 3.6-2.7 6.8-6.6 6.8h-1.2c-2.2 0-3.8-.9-5.1-2.6l-3.2-4.1a1.7 1.7 0 0 1 2.5-2.3l1.8 1.9"/></svg>';
+
+function sceneHTML() {
+  const peak = DATA.peakMonth;
+  const peakX = (12 + (peak + 0.5) / 12 * 76).toFixed(2);
+  const top = DATA.categories[0];
+  const busyMonths = DATA.monthly.filter((v) => v > 100).length;
+  const bestLogs = YEAR.days[YEAR.bestDayI].logs;
+  const longFrom = YEAR.range(YEAR.longestStart).label;
+  const longTo = YEAR.range(YEAR.longestEnd).label;
+  const delta = DATA.logs.deltaPct;
+
+  return `
+  <!-- 第 0 幕 · 封面 -->
+  <section class="scene-ui" data-scene="0" aria-label="封面">
+    <div class="ui-top cover">
+      <p class="kicker">JOTME · ${DATA.year} 年度总结</p>
+      <h1 class="cover-title">落沙成岁</h1>
+      <p class="lede">把这一年的点滴，轻轻落成一场沙画</p>
+    </div>
+    <div class="ui-bottom">
+      <button class="btn btn-primary btn-lg" type="button" data-action="start">开始落沙 ${ICON_RIGHT}</button>
+      <p class="hint">约 1 分钟 · 共 9 幕 · 可随时左右切换</p>
+    </div>
+  </section>
+
+  <!-- 第 1 幕 · 记录 -->
+  <section class="scene-ui" data-scene="1" aria-label="记录">
+    <div class="ui-top">
+      <p class="kicker">01 · 记录</p>
+      <h2 class="title">把日子，<span class="thin">一天天写下来</span></h2>
+    </div>
+    <div class="ui-bottom">
+      <p class="caption">这一年，你写下 <b>${fmt(DATA.logs.total)}</b> 条工作日志；平均每个活跃日 <b>${DATA.logs.avgPerActiveDay}</b> 条，比去年多 <span class="up">${delta}%</span></p>
+    </div>
+  </section>
+
+  <!-- 第 2 幕 · 节奏 -->
+  <section class="scene-ui" data-scene="2" aria-label="节奏">
+    <div class="ui-top">
+      <p class="kicker">02 · 节奏</p>
+      <h2 class="title">${peak + 1} 月的你，<span class="thin">写得最用力</span></h2>
+    </div>
+    <div class="months-row">${DATA.monthNamesShort.map((m, i) => `<span class="${i === peak ? 'is-peak' : ''}">${m}</span>`).join('')}</div>
+    <div class="peak-tag" style="left: ${peakX}%">${peak + 1} 月 · ${DATA.monthly[peak]} 条</div>
+    <div class="ui-bottom">
+      <p class="caption">全年有 <b>${busyMonths}</b> 个月写下超过 100 条；站上沙丘之巅的，是 <b>${peak + 1} 月</b>。</p>
+    </div>
+  </section>
+
+  <!-- 第 3 幕 · 专注 -->
+  <section class="scene-ui" data-scene="3" aria-label="专注">
+    <div class="ui-top">
+      <p class="kicker">03 · 专注</p>
+      <h2 class="title">时间花在哪儿，<span class="thin">沙堆成山</span></h2>
+    </div>
+    <div class="pile-tag">${top.name} · ${top.share}%</div>
+    <div class="piles-row">${DATA.categories.map((c, i) => `<div class="pile-label${i === 0 ? ' is-top' : ''}"><span class="name">${c.name}</span><span class="pct">${c.share}%</span></div>`).join('')}</div>
+    <div class="ui-bottom">
+      <p class="caption">接近四成的时间，都落在 <b>${top.name}</b> 这一件事上。把一件事做深，本身就是一种天赋。</p>
+    </div>
+  </section>
+
+  <!-- 第 4 幕 · 坚持 -->
+  <section class="scene-ui" data-scene="4" aria-label="坚持">
+    <div class="ui-top">
+      <p class="kicker">04 · 坚持</p>
+      <h2 class="title">把坚持，<span class="thin">铺成一整年的纹理</span></h2>
+    </div>
+    <div class="ui-bottom">
+      <div class="stat-row">
+        <div class="stat-inline"><strong>${YEAR.activeDays}</strong><span>活跃天数</span></div>
+        <div class="stat-inline"><strong>${YEAR.longest}</strong><span>最长连续（天）</span></div>
+        <div class="stat-inline"><strong>${bestLogs}</strong><span>单日最多（条）</span></div>
+      </div>
+      <p class="hint">最长的一段连续记录，从 ${longFrom} 一直写到 ${longTo}；单日最多的一天是 ${YEAR.bestDay.label}</p>
+    </div>
+  </section>
+
+  <!-- 第 5 幕 · 行动 -->
+  <section class="scene-ui" data-scene="5" aria-label="行动">
+    <div class="ui-top">
+      <p class="kicker">05 · 行动</p>
+      <h2 class="title">想做的事，<span class="thin">大多有了回音</span></h2>
+    </div>
+    <div class="ui-bottom">
+      <div class="stat-row">
+        <div class="stat-inline"><strong>${DATA.tasks.completed}</strong><span>已完成任务</span></div>
+        <div class="stat-inline"><strong>${DATA.tasks.created}</strong><span>创建任务</span></div>
+        <div class="stat-inline"><strong>${DATA.tasks.inProgress}</strong><span>仍在进行</span></div>
+      </div>
+      <p class="hint">完成率 ${DATA.tasks.rate}% · 每一次划掉待办，都算一次小小的胜利</p>
+    </div>
+  </section>
+
+  <!-- 第 6 幕 · 另一面 -->
+  <section class="scene-ui" data-scene="6" aria-label="另一面">
+    <div class="ui-top">
+      <p class="kicker">06 · 另一面</p>
+      <h2 class="title">工作之外，<span class="thin">还有另一面的你</span></h2>
+    </div>
+    <div class="medals-row">
+      <div class="medal-metric"><strong>${DATA.side.meetings}</strong><span>场 会议</span></div>
+      <div class="medal-metric"><strong>${DATA.side.readArticles}</strong><span>篇 阅读</span></div>
+      <div class="medal-metric"><strong>${DATA.side.aiChats}</strong><span>次 AI 对话</span></div>
+    </div>
+    <div class="ui-bottom">
+      <p class="caption">记录不只发生在日志里，也藏在每一次讨论、阅读和提问之中。</p>
+    </div>
+  </section>
+
+  <!-- 第 7 幕 · 关键词 -->
+  <section class="scene-ui" data-scene="7" aria-label="年度关键词">
+    <div class="ui-top">
+      <p class="kicker">07 · 关键词</p>
+      <h2 class="title">如果用一个词，<span class="thin">形容你的 ${DATA.year}</span></h2>
+    </div>
+    <div class="scratch-hint for-before">
+      <div class="scratch-pill">${ICON_HAND} 按住并拖动，抹开这层沙</div>
+      <button class="link-btn" type="button" data-action="reveal">不想刮？直接揭晓</button>
+    </div>
+    <div class="ui-bottom for-after post-reveal">
+      <div class="chips">${DATA.persona.chips.map((c) => `<span class="chip">${c}</span>`).join('')}</div>
+      <p class="keyword-meaning">${DATA.persona.meaning}</p>
+      <button class="btn btn-primary" type="button" data-action="next">翻开终章 ${ICON_RIGHT}</button>
+    </div>
+  </section>
+
+  <!-- 第 8 幕 · 终章 -->
+  <section class="scene-ui" data-scene="8" aria-label="终章">
+    <div class="ui-top">
+      <p class="kicker">终章 · ${DATA.year} 年度总结</p>
+    </div>
+    <div class="ui-bottom finale-bottom">
+      <div class="finale-panel">
+        <div class="finale-stats">
+          <div class="stat-inline"><strong>${fmt(DATA.logs.total)}</strong><span>条工作日志</span></div>
+          <div class="stat-inline"><strong>${DATA.logs.activeDays}</strong><span>个活跃天</span></div>
+          <div class="stat-inline"><strong>${DATA.tasks.completed}</strong><span>项任务完成</span></div>
+          <div class="stat-inline"><strong>${delta >= 0 ? '+' : ''}${delta}%</strong><span>日志较去年</span></div>
+        </div>
+        <div class="finale-actions">
+          <button class="btn btn-primary" type="button" data-action="poster">${ICON_DOWN} 保存海报</button>
+          <button class="btn btn-ghost" type="button" data-action="replay">再看一遍</button>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function buildUI() {
+  brandYearEl.textContent = String(DATA.year);
+  uiLayer.innerHTML = sceneHTML();
+  uiLayer.querySelectorAll('.scene-ui').forEach((s) => {
+    s.inert = true;
+    uiSections.push(s);
+  });
+  // 进度条
+  SCENE_NAMES.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seg';
+    b.dataset.scene = String(i);
+    b.title = name;
+    b.setAttribute('aria-label', i === 0 ? '封面：落沙成岁' : `第 ${i} 幕：${name}`);
+    b.addEventListener('click', () => enterScene(i));
+    progressNav.appendChild(b);
+    segButtons.push(b);
+  });
+  // 按钮事件
+  uiLayer.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const act = btn.dataset.action;
+    if (act === 'start' || act === 'next') next();
+    else if (act === 'reveal') revealKeyword();
+    else if (act === 'poster') savePoster();
+    else if (act === 'replay') replay();
+  });
+  prevBtn.addEventListener('click', () => prev());
+  nextBtn.addEventListener('click', () => next());
+}
+
+/* 切换场景时同步顶部进度、计数、箭头状态 */
+function syncChrome(i) {
+  uiSections.forEach((s, k) => {
+    const on = k === i;
+    s.classList.toggle('is-visible', on);
+    s.inert = !on;
+  });
+  segButtons.forEach((b, k) => {
+    b.classList.toggle('is-done', k < i);
+    b.classList.toggle('is-active', k === i);
+    if (k === i) b.setAttribute('aria-current', 'step');
+    else b.removeAttribute('aria-current');
+  });
+  counterEl.innerHTML = `${pad2(i + 1)} <span>/ ${pad2(ART.length)}</span>`;
+  prevBtn.disabled = i <= 0;
+  controlsEl.classList.toggle('is-hidden', i === 0);
+  controlsEl.classList.toggle('is-last', i === ART.length - 1);
+  keyHint.classList.toggle('is-hidden', i === 0);
+  syncNextLabel();
+}
+
+function syncNextLabel() {
+  if (current < 0) return;
+  nextBtn.disabled = current >= ART.length - 1;
+  if (current === 7 && phase === 'veil') nextBtn.setAttribute('aria-label', '揭晓年度关键词');
+  else nextBtn.setAttribute('aria-label', '下一幕');
+}
+
+/* 提示条与无障碍播报 */
+let toastTimer = 0;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2800);
+}
+
+function announce(msg) {
+  liveEl.textContent = '';
+  setTimeout(() => { liveEl.textContent = msg; }, 40);
+}
+
+/* ============================================================
+   07 · 终章海报（1080 × 1920）与启动
+   ============================================================ */
+
+/** 逐字绘制带字距的居中文本 */
+function drawSpaced(p, text, cx, y, spacing) {
+  const chars = Array.from(text);
+  let total = 0;
+  const widths = chars.map((ch) => { const w = p.measureText(ch).width; total += w; return w; });
+  total += spacing * (chars.length - 1);
+  let x = cx - total / 2;
+  const align = p.textAlign;
+  p.textAlign = 'left';
+  chars.forEach((ch, i) => {
+    p.fillText(ch, x, y);
+    x += widths[i] + spacing;
+  });
+  p.textAlign = align;
+}
+
+/** 把一段绘制函数的结果采样为静态沙画（用于海报） */
+function staticFromDraw(drawFn, w, h, grainSize, maxGrains, seed, fade) {
+  const tmp = document.createElement('canvas');
+  tmp.width = w; tmp.height = h;
+  const t = tmp.getContext('2d', { willReadFrequently: true });
+  drawFn(t, { w, h, cx: w / 2, cy: h / 2 });
+  const img = t.getImageData(0, 0, w, h);
+  const grains = sampleGrains(img, w, h, grainSize, maxGrains, seed);
+  if (fade) {
+    // 把矩形画布的边缘揉开，避免海报上出现硬边沙块
+    const smooth = (v) => { const u = clamp(v, 0, 1); return u * u * (3 - 2 * u); };
+    for (const g of grains) {
+      const fx = Math.min(1, Math.min(g.x, w - g.x) / (w * 0.17));
+      const fy = Math.min(1, Math.min(g.y, h - g.y) / (h * 0.24));
+      g.a *= fade * smooth(fx) * smooth(fy);
+      g.alpha = 1;
+    }
+  }
+  const rnd = mulberry32(seed * 31 + 7);
+  planRain(grains, rnd, { w, h, cx: w / 2, cy: h / 2 }, { funnel: 0.2, jitter: 40 });
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const p = c.getContext('2d');
+  for (const g of grains) stampGrain(p, g);
+  return c;
+}
+
+/** 海报上的关键词沙书（不含大光晕，光晕直接画在海报底色上） */
+function posterKeywordDraw(t, { w, h, cx }) {
+  const rnd = mulberry32(8801);
+  const size = 150, y = h * 0.46;
+  t.save();
+  t.lineCap = 'round';
+  t.strokeStyle = 'rgba(242,201,138,.42)';
+  t.lineWidth = 6;
+  t.beginPath();
+  t.ellipse(cx, y, size * 1.86, size * 0.96, 0, -Math.PI * 0.9, -Math.PI * 0.12);
+  t.stroke();
+  t.strokeStyle = 'rgba(226,170,99,.28)';
+  t.lineWidth = 4;
+  t.beginPath();
+  t.ellipse(cx, y, size * 1.86, size * 0.96, 0, Math.PI * 0.06, Math.PI * 0.34);
+  t.stroke();
+  t.restore();
+  sandText(t, DATA.persona.keyword, cx, y, `700 ${size}px ${PAL.kai}`, GRAD_BRIGHT, { size, glowBlur: 0.1, glowColor: 'rgba(255,170,92,.42)' });
+  const uy = y + size * 0.64;
+  t.save();
+  t.lineCap = 'round';
+  t.beginPath();
+  t.moveTo(cx - size * 1.3, uy);
+  t.bezierCurveTo(cx - size * 0.42, uy - 8, cx + size * 0.5, uy + 9, cx + size * 1.34, uy - 4);
+  t.strokeStyle = 'rgba(255,226,184,.84)';
+  t.lineWidth = 9;
+  t.stroke();
+  t.restore();
+  scatter(t, rnd, cx - size * 2, y - size * 0.86, cx + size * 2, y + size * 1.06, 130, ['#fff0d4', '#f2c98a', '#c99058'], 1.2, 2.8, 0.55);
+}
+
+function buildPosterCanvas() {
+  const PW = 1080, PH = 1920;
+  const c = document.createElement('canvas');
+  c.width = PW; c.height = PH;
+  const p = c.getContext('2d');
+  const rnd = mulberry32(9901);
+  const delta = DATA.logs.deltaPct;
+
+  /* 底色 */
+  const bg = p.createLinearGradient(0, 0, 0, PH);
+  bg.addColorStop(0, '#1c120b'); bg.addColorStop(0.42, '#2a1a10'); bg.addColorStop(1, '#100a07');
+  p.fillStyle = bg; p.fillRect(0, 0, PW, PH);
+  let rg = p.createRadialGradient(PW / 2, 540, 0, PW / 2, 540, 660);
+  rg.addColorStop(0, 'rgba(255,168,96,.22)'); rg.addColorStop(0.6, 'rgba(255,168,96,.06)'); rg.addColorStop(1, 'rgba(255,168,96,0)');
+  p.fillStyle = rg; p.fillRect(0, 0, PW, PH);
+  rg = p.createRadialGradient(PW / 2, 1360, 0, PW / 2, 1360, 540);
+  rg.addColorStop(0, 'rgba(242,201,138,.15)'); rg.addColorStop(1, 'rgba(242,201,138,0)');
+  p.fillStyle = rg; p.fillRect(0, 0, PW, PH);
+  // 底噪
+  for (let k = 0; k < 4200; k++) {
+    const x = rnd() * PW, y = rnd() * PH, s = 0.8 + rnd() * 2.2;
+    p.fillStyle = rnd() > 0.5 ? `rgba(246,214,165,${(0.02 + rnd() * 0.08).toFixed(3)})` : `rgba(0,0,0,${(0.06 + rnd() * 0.12).toFixed(3)})`;
+    p.fillRect(x, y, s, s * 0.8);
+  }
+  // 星尘
+  for (let k = 0; k < 170; k++) {
+    const x = rnd() * PW, y = rnd() * PH, s = 0.9 + rnd() * 2.6;
+    p.fillStyle = `rgba(246,208,150,${(0.12 + rnd() * 0.34).toFixed(3)})`;
+    p.beginPath(); p.arc(x, y, s * 0.6, 0, TAU); p.fill();
+  }
+  // 暗角
+  const vg = p.createRadialGradient(PW / 2, PH / 2, 430, PW / 2, PH / 2, 1120);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.42)');
+  p.fillStyle = vg; p.fillRect(0, 0, PW, PH);
+
+  /* 外框 */
+  p.save();
+  p.strokeStyle = 'rgba(255,226,184,.18)';
+  p.lineWidth = 2;
+  roundRectPath(p, 34, 34, PW - 68, PH - 68, 30);
+  p.stroke();
+  p.restore();
+
+  /* 页眉 */
+  p.textAlign = 'center'; p.textBaseline = 'alphabetic';
+  p.fillStyle = '#e8bd82';
+  p.font = `500 26px ${PAL.serif === '' ? 'serif' : '"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif'}`;
+  drawSpaced(p, `JOTME · ${DATA.year} 年度总结`, PW / 2, 108, 7);
+  // 标题
+  const tg = p.createLinearGradient(0, 130, 0, 236);
+  tg.addColorStop(0, '#fff4e0'); tg.addColorStop(0.5, '#f4d19c'); tg.addColorStop(1, '#dba468');
+  p.fillStyle = tg;
+  p.font = `700 106px ${PAL.kai}`;
+  drawSpaced(p, '落沙成岁', PW / 2, 224, 10);
+  p.fillStyle = '#e0c8a5';
+  p.font = `400 25px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif`;
+  drawSpaced(p, '把这一年的点滴，轻轻落成一场沙画', PW / 2, 282, 4);
+
+  /* 年份沙画 */
+  const yearC = staticFromDraw((t, env) => ART[0].draw(t, env), 920, 500, 2.5, 32000, 5101, 0.9);
+  p.drawImage(yearC, 80, 300);
+
+  /* 分隔线 */
+  const line = (y) => {
+    const lg = p.createLinearGradient(100, 0, PW - 100, 0);
+    lg.addColorStop(0, 'rgba(255,226,184,0)'); lg.addColorStop(0.2, 'rgba(255,226,184,.26)');
+    lg.addColorStop(0.8, 'rgba(255,226,184,.26)'); lg.addColorStop(1, 'rgba(255,226,184,0)');
+    p.fillStyle = lg; p.fillRect(100, y, PW - 200, 1.5);
+  };
+  line(838);
+
+  /* 数据格：2 行 × 3 列 */
+  const metrics = [
+    [fmt(DATA.logs.total), '条工作日志'],
+    [String(DATA.logs.activeDays), '个活跃天'],
+    [String(YEAR.longest), '天最长连续'],
+    [String(DATA.tasks.completed), '项任务完成'],
+    [`${DATA.tasks.rate}%`, '任务完成率'],
+    [`${DATA.categories[0].share}%`, `最专注 · ${DATA.categories[0].name}`]
+  ];
+  const colX = [220, 540, 860];
+  const rows = [{ num: 924, lab: 964 }, { num: 1038, lab: 1078 }];
+  metrics.forEach((m, i) => {
+    const x = colX[i % 3], r = rows[Math.floor(i / 3)];
+    p.fillStyle = '#f6d9a8';
+    p.font = `600 56px ${PAL.serif}`;
+    p.fillText(m[0], x, r.num);
+    p.fillStyle = '#c9ad86';
+    p.font = `400 22px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif`;
+    drawSpaced(p, m[1], x, r.lab, 2);
+  });
+  // 竖向细分隔
+  p.fillStyle = 'rgba(255,226,184,.12)';
+  for (const x of [380, 700]) p.fillRect(x, 884, 1.5, 226);
+  line(1142);
+
+  /* 年度关键词 */
+  p.fillStyle = '#e8bd82';
+  p.font = `500 23px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif`;
+  drawSpaced(p, '年 度 关 键 词', PW / 2, 1198, 8);
+  const kg = p.createRadialGradient(PW / 2, 1362, 0, PW / 2, 1362, 380);
+  kg.addColorStop(0, 'rgba(255,172,96,.24)'); kg.addColorStop(0.6, 'rgba(255,172,96,.07)'); kg.addColorStop(1, 'rgba(255,172,96,0)');
+  p.fillStyle = kg; p.fillRect(0, 1180, PW, 420);
+  const kwC = staticFromDraw(posterKeywordDraw, 920, 330, 2.5, 22000, 5202);
+  p.drawImage(kwC, 80, 1208);
+  p.fillStyle = '#fbeed9';
+  p.font = `600 34px ${PAL.serif}`;
+  drawSpaced(p, `——  ${DATA.persona.meaning}  ——`, PW / 2, 1602, 4);
+  p.fillStyle = '#c9ad86';
+  p.font = `400 22px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif`;
+  drawSpaced(p, DATA.persona.chips.join('  ·  '), PW / 2, 1652, 2);
+  line(1700);
+
+  /* 页脚 */
+  p.fillStyle = '#f6d9a8';
+  p.font = `700 54px ${PAL.kai}`;
+  drawSpaced(p, '每一步都算数', PW / 2, 1782, 8);
+  p.fillStyle = '#a9906f';
+  p.font = `400 20px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif`;
+  drawSpaced(p, `由这一年的 ${fmt(DATA.logs.total)} 条工作日志、${DATA.logs.activeDays} 个活跃天、${DATA.tasks.completed} 项已完成任务汇聚而成`, PW / 2, 1828, 1.5);
+  p.fillStyle = 'rgba(232,189,130,.75)';
+  p.font = `500 18px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif`;
+  drawSpaced(p, `JOTME · ${DATA.year}  ·  ${delta >= 0 ? '+' : ''}${delta}%`, PW / 2, 1866, 6);
+
+  return c;
+}
+
+function savePoster() {
+  try {
+    const c = buildPosterCanvas();
+    c.toBlob((blob) => {
+      if (!blob) { showToast('海报生成失败，请再试一次'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `JotMe-${DATA.year}-年度总结.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('海报已生成，请查看浏览器的下载');
+      announce('海报已生成并开始下载');
+    }, 'image/png');
+  } catch (err) {
+    console.error(err);
+    showToast('海报生成失败，请再试一次');
+  }
+}
+
+/* ---------- 启动 ---------- */
+buildUI();
+initEngine();
+
+/* 调试 / 自动化测试接口 */
+window.__Sand = {
+  goto: (i, opts) => enterScene(i, Object.assign({ force: true, noSnap: true, instant: true }, opts)),
+  next, prev, replay,
+  reveal: revealKeyword,
+  state: () => ({
+    current, phase, revealed,
+    grains: scenes[current] ? scenes[current].total : 0,
+    landed: scenes[current] ? scenes[current].landed.length : 0,
+    dust: dust.length
+  }),
+  poster: buildPosterCanvas,
+  savePoster
+};
+
+</script>
+</body>
+</html>

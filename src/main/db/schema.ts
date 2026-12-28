@@ -279,3 +279,14 @@ export const queryVectors = sqliteTable('query_vectors', {
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
 });
+
+// ==================== 年度总结缓存 ====================
+
+export const annualSummaries = sqliteTable('annual_summaries', {
+  year: int('year').primaryKey(),
+  payload: text('payload').notNull(),
+  fingerprint: text('fingerprint').notNull(),
+  generatedAt: text('generated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+});

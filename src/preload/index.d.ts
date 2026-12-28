@@ -1,4 +1,5 @@
 import { ElectronAPI } from '@electron-toolkit/preload';
+import type { AnnualGetSummaryInput, AnnualSummaryPayload } from '../shared/annual';
 
 interface WorkLog {
   id: number;
@@ -182,6 +183,9 @@ interface API {
       totalTasksActive: number;
       streak: number;
     }>;
+  };
+  annual: {
+    getSummary: (input?: AnnualGetSummaryInput) => Promise<AnnualSummaryPayload>;
   };
   event: {
     add: (input: {

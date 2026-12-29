@@ -296,7 +296,7 @@ function drawKeywordPills(
     return { label, w, tone: tones[i] ?? 'accent' };
   });
   // 分行
-  const rows: typeof items[] = [];
+  const rows: (typeof items)[] = [];
   let row: typeof items = [];
   let rowW = 0;
   for (const it of items) {

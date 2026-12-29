@@ -88,9 +88,7 @@ describe('无限画布几何计算', () => {
 
   it('空节点或零尺寸视口不会生成相机参数', () => {
     expect(fitCameraToNodes([], { width: 800, height: 600 })).toBeNull();
-    expect(
-      fitCameraToNodes([makeNode({ id: 'a' })], { width: 0, height: 600 }),
-    ).toBeNull();
+    expect(fitCameraToNodes([makeNode({ id: 'a' })], { width: 0, height: 600 })).toBeNull();
   });
 
   it('命中测试返回绘制顺序最上层的节点', () => {
@@ -104,11 +102,7 @@ describe('无限画布几何计算', () => {
   it('移动矩形接近其它节点边缘或中线时吸附并返回参考线', () => {
     const others = [{ x: 200, y: 100, width: 100, height: 60 }];
     // 左边缘距目标左侧 3px，顶边距目标顶边 2px
-    const snapped = snapNodePosition(
-      { x: 197, y: 102, width: 100, height: 60 },
-      others,
-      5,
-    );
+    const snapped = snapNodePosition({ x: 197, y: 102, width: 100, height: 60 }, others, 5);
     expect(snapped.x).toBe(200);
     expect(snapped.y).toBe(100);
     expect(snapped.guides).toEqual([
@@ -117,11 +111,7 @@ describe('无限画布几何计算', () => {
     ]);
 
     // 中心对齐：移动节点中心 x=250、y=130
-    const centered = snapNodePosition(
-      { x: 203, y: 98, width: 100, height: 60 },
-      others,
-      3,
-    );
+    const centered = snapNodePosition({ x: 203, y: 98, width: 100, height: 60 }, others, 3);
     expect(centered.x).toBe(200);
     expect(centered.y).toBe(100);
   });

@@ -5,7 +5,14 @@
  * 引擎再把目标像素采样成一粒粒沙，并由 plan 规划落沙轨迹。
  * 数据通过 `runWithArtContext` 注入（模块级同步上下文，避免每个函数层层传参）。
  */
-import type { ArtContext, ArtEntry, ArtEnv, ArtPalette, ColorStop as ColorStopType, Grain } from './types';
+import type {
+  ArtContext,
+  ArtEntry,
+  ArtEnv,
+  ArtPalette,
+  ColorStop as ColorStopType,
+  Grain,
+} from './types';
 import { TAU, clamp, lerp, mulberry32 } from './utils';
 
 /* ---------- 绘制上下文 ---------- */
@@ -444,8 +451,32 @@ const logsArt: ArtEntry = {
     }
     c.restore();
     // 数字两侧散沙
-    scatter(c, rnd, w * 0.12, h * 0.32, cx - size * 1.32, h * 0.7, 90, pal().scatter, 1.2, 2.8, 0.5);
-    scatter(c, rnd, cx + size * 1.32, h * 0.32, w * 0.88, h * 0.7, 90, pal().scatter, 1.2, 2.8, 0.5);
+    scatter(
+      c,
+      rnd,
+      w * 0.12,
+      h * 0.32,
+      cx - size * 1.32,
+      h * 0.7,
+      90,
+      pal().scatter,
+      1.2,
+      2.8,
+      0.5,
+    );
+    scatter(
+      c,
+      rnd,
+      cx + size * 1.32,
+      h * 0.32,
+      w * 0.88,
+      h * 0.7,
+      90,
+      pal().scatter,
+      1.2,
+      2.8,
+      0.5,
+    );
     sandText(c, fmt(data.logs.total), cx, y, `700 ${size}px ${PAL.serif}`, pal().accent, { size });
   },
   plan(grains, rnd, env) {
@@ -806,7 +837,19 @@ const sideArt: ArtEntry = {
     const centers = [w * 0.22, w * 0.5, w * 0.78];
     const cy = h * 0.47;
     const r = Math.min(w * 0.068, h * 0.1);
-    scatter(c, mulberry32(1701), w * 0.1, h * 0.28, w * 0.9, h * 0.62, 80, pal().scatter, 1, 2.3, 0.3);
+    scatter(
+      c,
+      mulberry32(1701),
+      w * 0.1,
+      h * 0.28,
+      w * 0.9,
+      h * 0.62,
+      80,
+      pal().scatter,
+      1,
+      2.3,
+      0.3,
+    );
     centers.forEach((x, i) => {
       const ringGrad = c.createLinearGradient(x - r, cy - r, x + r, cy + r);
       const ringStops = pal().accent;
@@ -908,7 +951,19 @@ const keywordArt: ArtEntry = {
     c.stroke();
     c.restore();
     const sx = Math.max(size * 1.25, textW * 0.62);
-    scatter(c, rnd, cx - sx, y - size * 0.82, cx + sx, y + size * 0.98, 150, pal().scatter, 1.1, 2.6, 0.5);
+    scatter(
+      c,
+      rnd,
+      cx - sx,
+      y - size * 0.82,
+      cx + sx,
+      y + size * 0.98,
+      150,
+      pal().scatter,
+      1.1,
+      2.6,
+      0.5,
+    );
   },
   plan(grains, rnd, env) {
     planRain(grains, rnd, env, { stagger: 1.35, funnel: 0.16, jitter: 44 });

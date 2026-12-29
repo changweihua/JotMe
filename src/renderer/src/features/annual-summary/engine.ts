@@ -776,7 +776,13 @@ export class SandEngine {
   }
 
   private drawScratchRing(): void {
-    if (this.current !== this.keywordIndex || this.phase !== 'ready' || this.revealed || !this.scratching) return;
+    if (
+      this.current !== this.keywordIndex ||
+      this.phase !== 'ready' ||
+      this.revealed ||
+      !this.scratching
+    )
+      return;
     const c = this.mainCtx;
     c.save();
     c.strokeStyle = this.pal.ring;
@@ -924,10 +930,7 @@ export class SandEngine {
 
   private canScratch(): boolean {
     return (
-      this.current === this.keywordIndex &&
-      this.phase === 'ready' &&
-      !this.revealed &&
-      this.veilOn
+      this.current === this.keywordIndex && this.phase === 'ready' && !this.revealed && this.veilOn
     );
   }
 

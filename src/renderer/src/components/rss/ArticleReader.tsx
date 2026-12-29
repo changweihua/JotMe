@@ -11,6 +11,7 @@ import 'highlight.js/styles/github.css';
 import { useI18n, translate, useLanguageStore } from '@/stores/languageStore';
 import { formatDateTime } from '@/lib/format';
 import { openExternalUrl } from '@/lib/openExternal';
+import { useRubberBandScroll } from '@/hooks/useRubberBandScroll';
 import type { ResolvedLanguage } from '@/lib/i18n';
 
 function formatDate(dateStr: string | null, lang?: ResolvedLanguage): string {
@@ -352,6 +353,7 @@ const components = {
 
 export default function ArticleReader() {
   const { t, resolvedLanguage } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   const { articles, selectedArticleId, toggleStar } = useRssStore(
     useShallow((s) => ({
       articles: s.articles,
@@ -502,7 +504,7 @@ export default function ArticleReader() {
       </div>
 
       {/* Article content */}
-      <div className="flex-1 overflow-y-auto px-6 py-4">
+      <div ref={setScrollNode} className="flex-1 overflow-y-auto px-6 py-4">
         {content ? (
           <div className="obsidian-markdown" ref={contentRef}>
             <ReactMarkdown
@@ -525,7 +527,7 @@ export default function ArticleReader() {
           style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)' }}
         >
           <div
-            className="rounded-[var(--radius-popover)] p-8 min-w-[320px] text-center"
+            className="app-squircle rounded-[var(--radius-popover)] p-8 min-w-[320px] text-center"
             style={{ background: 'var(--color-surface)', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}
           >
             {/* 进度圆环 */}

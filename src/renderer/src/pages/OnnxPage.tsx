@@ -4,6 +4,7 @@ import { useONNXModel, getModelsByGroup, MODEL_GROUPS, ModelGroupId } from '../h
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useI18n } from '../stores/languageStore';
 import { isAbortError } from '../lib/abortError';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import {
   Cpu,
   Download,
@@ -62,6 +63,7 @@ function ModelPanel({
   onRetry: () => void;
 }) {
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   const modelsInGroup = useMemo(() => getModelsByGroup(selectedGroup), [selectedGroup]);
   const displayModel = pendingModel || currentModel;
 
@@ -100,7 +102,7 @@ function ModelPanel({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+      <div ref={setScrollNode} className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
           <span className="text-caption text-text-tertiary flex items-center gap-1.5">
@@ -271,6 +273,7 @@ function OnnxPageContent() {
   } = useONNXModel();
 
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
 
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -434,7 +437,7 @@ function OnnxPageContent() {
         </div>
 
         {/* 消息列表 */}
-        <div className="flex-1 overflow-y-auto py-4 flex flex-col gap-4">
+        <div ref={setScrollNode} className="flex-1 overflow-y-auto py-4 flex flex-col gap-4">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center flex-1 text-center surface-card p-8">
               <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mb-4 shadow-lg shadow-violet-500/20">
@@ -465,7 +468,7 @@ function OnnxPageContent() {
                   </div>
                   <div className={`max-w-[78%] ${isUser ? '' : 'flex-1 min-w-0'}`}>
                     {isUser ? (
-                      <div className="rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-3.5 py-2 text-body leading-relaxed bg-violet-500 text-white inline-block">
+                      <div className="app-squircle rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-3.5 py-2 text-body leading-relaxed bg-violet-500 text-white inline-block">
                         {msg.content}
                       </div>
                     ) : msg.content ? (

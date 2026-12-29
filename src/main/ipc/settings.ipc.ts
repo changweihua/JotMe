@@ -46,11 +46,7 @@ import {
 } from '../ipc-schemas';
 import { saveLLMToken, getLLMToken, deleteLLMToken } from '../secureSettings';
 import { showNotification } from '../notification';
-import {
-  applyAccentColor,
-  applyAppTheme,
-  resolveAppTheme,
-} from '../window-material';
+import { applyAccentColor, applyAppTheme, resolveAppTheme } from '../window-material';
 import { tMain } from '../i18n';
 import {
   getGlobalConfig,

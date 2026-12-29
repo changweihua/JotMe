@@ -37,6 +37,7 @@ import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import { LiveRegion } from '../components/common/LiveRegion';
 import { useCommandPalette, MOD_KEY_HINT } from '../hooks/useCommandPalette';
 import { useAppNavigate } from '../hooks/useAppNavigate';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import { canUseViewTransition } from '../lib/viewTransition';
 // 入口按钮样式与面板样式同源（面板本体由 lazy chunk 按需加载）
 import '../components/CommandPalette.css';
@@ -107,6 +108,7 @@ export default function NavLayout() {
   const matches = useMatches();
   const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const setScrollNode = useRubberBandScroll(scrollRef);
 
   // 侧栏面板 DOM 引用：交给 SidebarSpotlight，由 useMouse 计算指针相对坐标
   const sidebarRef = useRef<HTMLElement>(null);
@@ -340,8 +342,11 @@ export default function NavLayout() {
         {/* ===== Main content area ===== */}
         <SidebarInset>
           {/* 主内容用普通滚动容器：glisse ScrollArea 在内容可滚动时会给顶部 24px 加软化遮罩，反而遮住页面工具栏 */}
-          <div ref={scrollRef} className="hide-scrollbar flex-1 min-w-0 min-h-0 overflow-y-auto">
-            <div className={fluid ? 'h-full' : 'max-w-5xl mx-auto px-4 py-6'}>
+          <div
+            ref={setScrollNode}
+            className="hide-scrollbar flex-1 min-w-0 min-h-0 overflow-y-auto"
+          >
+            <div className={fluid ? 'relative h-full' : 'relative max-w-5xl mx-auto px-4 py-6'}>
               <ErrorBoundary resetKey={location.pathname}>
                 <AnimatedOutlet />
               </ErrorBoundary>

@@ -84,6 +84,16 @@ export function GlisseModule({ c }: { c: SettingsController }): ReactNode {
               }
             />
           </SettingField>
+          <SettingField
+            label={t('settings.glisseContinuousCorners')}
+            help={t('settings.glisseContinuousCornersHelp')}
+          >
+            <Switch
+              checked={settings.continuousCorners}
+              onCheckedChange={(checked) => void update({ continuousCorners: checked })}
+              aria-label={t('settings.glisseContinuousCorners')}
+            />
+          </SettingField>
           <SettingField label={t('settings.glissePressStretch')}>
             <SegmentedControl
               aria-label={t('settings.glissePressStretch')}

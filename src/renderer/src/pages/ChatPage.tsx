@@ -11,6 +11,7 @@ import {
   deleteConversation as deleteConversationFromDB,
 } from '../lib/chat-storage';
 import { useStreamingReveal } from '../hooks/useStreamingReveal';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import { SkeletonLine, SkeletonRect } from '../components/Skeleton';
 import { ChatMessageActions } from '../components/ChatMessageActions';
 import {
@@ -202,6 +203,7 @@ function ConversationSidebar({
   onDelete: (id: string) => void;
 }) {
   const { t, resolvedLanguage } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   return (
     <div className="flex flex-col h-full">
       <div className="shrink-0 px-3 py-3 border-b border-[var(--color-border)]">
@@ -210,7 +212,10 @@ function ConversationSidebar({
         </Button>
       </div>
       {/* 普通滚动容器：避免 glisse ScrollArea 顶部 24px 软化遮罩把首项内容淡出 */}
-      <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto py-2 space-y-1.5">
+      <div
+        ref={setScrollNode}
+        className="hide-scrollbar min-h-0 flex-1 overflow-y-auto py-2 space-y-1.5"
+      >
         {conversations.length === 0 && (
           <div className="px-4 py-8 text-center text-text-tertiary text-body">
             <MessageSquare size={32} className="mx-auto mb-2 opacity-40" />
@@ -255,6 +260,7 @@ function ConversationSidebar({
 // ---------- 侧栏：Token 统计 ----------
 function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: ChatMessage[] }) {
   const { t, resolvedLanguage } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   const [copied, setCopied] = useState(false);
 
   const costEstimate = useMemo(() => {
@@ -298,7 +304,7 @@ function TokenStatsPanel({ stats, messages }: { stats: TokenStats; messages: Cha
           </Tooltip>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+      <div ref={setScrollNode} className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
         {/* 总览 */}
         <div className="space-y-2">
           <StatCard
@@ -611,6 +617,7 @@ export default function ChatPage() {
 
   // 自动滚动 — 仅在用户已接近底部时平滑滚动，避免流式输出时的抖动
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const setScrollContainerNode = useRubberBandScroll(scrollContainerRef);
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
@@ -849,7 +856,7 @@ export default function ChatPage() {
       <div className="h-full w-full flex gap-4">
         {/* 加载骨架屏 */}
         {!isHydrated ? (
-          <div className="flex-1 flex gap-4">
+          <div className="flex-1 min-w-0 min-h-0 flex gap-4">
             {/* 侧边栏骨架 */}
             <div className="shrink-0 w-[240px] h-full surface-card p-4 space-y-3">
               <SkeletonLine width="7rem" height="1.25rem" />
@@ -867,7 +874,7 @@ export default function ChatPage() {
               </div>
             </div>
             {/* 消息区骨架 —— 第二列整体一张卡 */}
-            <div className="flex-1 min-w-0 flex flex-col surface-card overflow-hidden">
+            <div className="flex-1 min-w-0 min-h-0 flex flex-col surface-card overflow-hidden">
               <div className="shrink-0 px-4 py-2.5 border-b border-[var(--color-border)]">
                 <SkeletonLine width="10rem" height="0.875rem" />
               </div>
@@ -880,7 +887,7 @@ export default function ChatPage() {
                     <SkeletonRect className="shrink-0 w-8 h-8 rounded-full" />
                     <div className={`max-w-[60%] space-y-1.5 ${i % 2 === 1 ? 'items-end' : ''}`}>
                       <SkeletonRect
-                        className={`rounded-[var(--radius-lg)] ${i % 2 === 1 ? 'rounded-br-[var(--radius-sm)]' : 'rounded-bl-[var(--radius-sm)]'}`}
+                        className={`app-squircle rounded-[var(--radius-lg)] ${i % 2 === 1 ? 'rounded-br-[var(--radius-sm)]' : 'rounded-bl-[var(--radius-sm)]'}`}
                         height={`${1.5 + (i % 3) * 0.5}rem`}
                         width={`${45 + (i % 4) * 10}%`}
                       />
@@ -892,6 +899,60 @@ export default function ChatPage() {
                 <SkeletonRect className="w-full h-10 rounded-md" />
               </div>
             </div>
+            {/* 右侧 Token 统计骨架 —— 第三列，与真实 TokenStatsPanel 同宽同卡 */}
+            {showStats && (
+              <div className="shrink-0 w-[260px] h-full surface-card overflow-hidden">
+                <div className="flex flex-col h-full">
+                  <div className="shrink-0 px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+                    <SkeletonLine width="5.5rem" height="0.875rem" />
+                    <SkeletonRect width="2rem" height="2rem" rounded="var(--radius-pill)" />
+                  </div>
+                  <div className="flex-1 overflow-hidden px-4 py-3 space-y-4">
+                    <div className="space-y-2">
+                      {Array.from({ length: 3 }, (_, i) => (
+                        <div
+                          key={i}
+                          className="surface-card rounded-[var(--radius-md)] px-3 py-2.5 h-[70px] space-y-2"
+                        >
+                          <SkeletonLine width="3.5rem" height="0.75rem" />
+                          <SkeletonLine width="4.5rem" height="1.125rem" rounded="0.375rem" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
+                      <SkeletonLine width="4.5rem" height="0.625rem" />
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between">
+                          <SkeletonLine width="3rem" height="0.625rem" />
+                          <SkeletonLine width="1.5rem" height="0.625rem" />
+                        </div>
+                        <div className="flex justify-between">
+                          <SkeletonLine width="4rem" height="0.625rem" />
+                          <SkeletonLine width="1.5rem" height="0.625rem" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
+                      <SkeletonLine width="4.5rem" height="0.625rem" />
+                      <div className="surface-card rounded-[var(--radius-md)] p-3 space-y-2">
+                        <div className="flex justify-between">
+                          <SkeletonLine width="3rem" height="0.625rem" />
+                          <SkeletonLine width="2.5rem" height="0.625rem" />
+                        </div>
+                        <div className="flex justify-between">
+                          <SkeletonLine width="3.5rem" height="0.625rem" />
+                          <SkeletonLine width="2.5rem" height="0.625rem" />
+                        </div>
+                        <div className="flex justify-between pt-1 border-t border-[var(--color-border)]">
+                          <SkeletonLine width="2.5rem" height="0.625rem" />
+                          <SkeletonLine width="2.5rem" height="0.625rem" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <>
@@ -946,7 +1007,10 @@ export default function ChatPage() {
               </div>
 
               {/* 消息列表 */}
-              <div ref={scrollContainerRef} className="hide-scrollbar flex-1 min-h-0 overflow-y-auto">
+              <div
+                ref={setScrollContainerNode}
+                className="hide-scrollbar flex-1 min-h-0 overflow-y-auto"
+              >
                 <div className="px-4 py-4 space-y-4">
                   {messages.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-full text-center">
@@ -987,7 +1051,7 @@ export default function ChatPage() {
                               <ThinkingPanel reasoning={msg.reasoning} />
                             )}
                             <div
-                              className={`rounded-[var(--radius-lg)] px-4 py-2.5 text-body leading-relaxed break-words [overflow-wrap:anywhere] ${
+                              className={`app-squircle rounded-[var(--radius-lg)] px-4 py-2.5 text-body leading-relaxed break-words [overflow-wrap:anywhere] ${
                                 isUser
                                   ? 'bg-[var(--color-blue-500)] text-white rounded-br-[var(--radius-sm)]'
                                   : msg.isError
@@ -1033,7 +1097,7 @@ export default function ChatPage() {
 
               {/* 输入区：与 AI 面板同一套输入卡（圆角、内边距、发送钮位置一致） */}
               <div className="shrink-0 px-4 py-3 border-t border-[var(--color-border)]">
-                <div className="max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
+                <div className="app-squircle max-w-4xl mx-auto flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
                   <AutoGrowTextarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}

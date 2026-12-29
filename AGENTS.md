@@ -197,6 +197,22 @@ npx tsx scripts/release.ts 1.0.0    # 指定精确版本号
 2. `grep "APP_VERSION" resources/splash.html` 显示正确版本
 3. `git tag -l "vX.Y.Z"` 能找到 tag（若无则手动创建）
 
+## 依赖升级流程
+
+升级 npm 依赖前，必须**同时**使用 `npm-check-updates` 与 `taze` 核对版本，综合两者结果取并集后再升级：
+
+```bash
+npx npm-check-updates
+npx taze --json
+```
+
+- `npm-check-updates` 能发现最新发布的版本，可能包含 `taze` 默认成熟期窗口过滤掉的包；`taze` 会补充发布时间与升级级别（patch/minor/major）信息，两者不可只跑其一
+- 逐项核对两个工具给出的版本，取并集；遇到 major 升级先查阅官方迁移说明，确认影响后再决定是否纳入
+- 确认后更新 `package.json` 并执行 `npm install`（禁止手改版本号绕过 lockfile）
+- 升级完成后执行 `npm run typecheck`、`npm test`、`npm run build`、`npm run lint`，按改动范围补充必要校验
+- 在 `CHANGELOG.md` 的 `[未发布]` 区块记录中文变更条目
+- 提交须等待用户明确指令，提交信息格式为 `📦 deps: 升级 npm 依赖到最新版`
+
 ## 截图规范
 
 - **悬浮窗背景必须透明**：overlay 窗口背景使用 `background: 'transparent'`，不允许有蒙版颜色

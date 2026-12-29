@@ -7,7 +7,7 @@
  * 参考 ChatGPT / Claude / Gemini 2025-2026 设计趋势。
  */
 import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useDragControls } from 'motion/react';
 import { SPRING_PANEL } from './Motion';
 import { useInfiniteScroll } from '@reactuses/core';
 import { Bot, User, X, Plus, Trash2, Send } from 'lucide-react';
@@ -26,6 +26,7 @@ import {
   deleteConversation as deleteConversationFromDB,
 } from '../lib/chat-storage';
 import { useStreamingReveal } from '../hooks/useStreamingReveal';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import { formatRelativeTime, groupConversationsByMonth } from '../lib/conversationTime';
 import { useI18n } from '../stores/languageStore';
 import { trapFocusKeyDown } from '../lib/focusTrap';
@@ -109,7 +110,7 @@ const PanelStreamingMessage = memo(function PanelStreamingMessage({
   return (
     <div className="group w-full" style={{ contain: 'layout style' } as React.CSSProperties}>
       {/* 全宽AI消息 — 左侧微灰背景条 */}
-      <div className="w-full px-4 py-3.5 bg-zinc-500/[0.03] dark:bg-zinc-100/[0.04] rounded-[var(--radius-lg)] border border-[var(--color-border)]">
+      <div className="app-squircle w-full px-4 py-3.5 bg-zinc-500/[0.03] dark:bg-zinc-100/[0.04] rounded-[var(--radius-lg)] border border-[var(--color-border)]">
         <div className="max-w-[768px] mx-auto">
           {/* AI 标签 — 多色渐变图标 */}
           <div className="flex items-center gap-2 mb-1.5">
@@ -189,7 +190,23 @@ export default function AIChatPanel() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const setScrollContainerNode = useRubberBandScroll(scrollContainerRef);
+  const setConversationScrollNode = useRubberBandScroll();
   const panelRef = useRef<HTMLDivElement>(null);
+  const dragControls = useDragControls();
+
+  // 仅从标题栏空白处起拖，避免抢占关闭/切换等按钮的点击
+  const handlePanelDragStart = useCallback(
+    (e: React.PointerEvent) => {
+      if (
+        (e.target as HTMLElement).closest('button, [role="button"], input, textarea, select, a')
+      ) {
+        return;
+      }
+      dragControls.start(e);
+    },
+    [dragControls],
+  );
 
   // ── 暗色模式检测 ──
   const [isDark, setIsDark] = useState(
@@ -671,30 +688,46 @@ export default function AIChatPanel() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={SPRING_PANEL}
+            drag="x"
+            dragListener={false}
+            dragControls={dragControls}
+            dragConstraints={{ left: 0, right: 720 }}
+            dragElastic={0.12}
+            dragMomentum={false}
+            dragSnapToOrigin
+            onDragEnd={(_, info) => {
+              // 跟手拖过阈值或快速甩动即关闭，否则弹回原位（过程中仍可从新位置反向拖回）
+              if (info.offset.x > 160 || info.velocity.x > 650) closePanel();
+            }}
             className="fixed top-[44px] right-0 bottom-0 z-40 w-[680px]
                                    flex flex-col overflow-hidden
                                    bg-[var(--lg-glass,var(--color-surface-card))] backdrop-blur-2xl
                                    border-l border-[var(--color-border)]
                                    shadow-[-8px_0_40px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_40px_rgba(0,0,0,0.5)]"
           >
-            {/* ── 顶部：统一标题栏 + SegmentedControl 视图切换 + 关闭 ── */}
-            <DialogTitleBar
-              title={t('chat.assistantTitle')}
-              onClose={closePanel}
-              closeLabel={t('chat.closePanel')}
-              className="border-b border-[var(--color-border)]"
-              extra={
-                <SegmentedControl
-                  aria-label={t('chat.viewSwitch')}
-                  value={panelTab}
-                  onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
-                  items={[
-                    { value: 'chat', label: t('chat.viewChat') },
-                    { value: 'conversations', label: t('chat.viewConversations') },
-                  ]}
-                />
-              }
-            />
+            {/* ── 顶部：统一标题栏 + SegmentedControl 视图切换 + 关闭（空白区可向右拖拽关闭） ── */}
+            <div
+              onPointerDown={handlePanelDragStart}
+              className="shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
+            >
+              <DialogTitleBar
+                title={t('chat.assistantTitle')}
+                onClose={closePanel}
+                closeLabel={t('chat.closePanel')}
+                className="border-b border-[var(--color-border)]"
+                extra={
+                  <SegmentedControl
+                    aria-label={t('chat.viewSwitch')}
+                    value={panelTab}
+                    onValueChange={(next) => setPanelTab(next as 'chat' | 'conversations')}
+                    items={[
+                      { value: 'chat', label: t('chat.viewChat') },
+                      { value: 'conversations', label: t('chat.viewConversations') },
+                    ]}
+                  />
+                }
+              />
+            </div>
 
             {/* ── 左侧栏：会话导航（会话视图全宽显示） ── */}
             <div
@@ -718,7 +751,10 @@ export default function AIChatPanel() {
               </div>
 
               {/* 会话列表 — 按月分组，占满剩余空间 */}
-              <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+              <div
+                ref={setConversationScrollNode}
+                className="hide-scrollbar min-h-0 flex-1 overflow-y-auto px-2 pb-2"
+              >
                 {conversations.length === 0 && (
                   <div className="text-center py-8 px-4">
                     <div className="w-10 h-10 rounded-md bg-[var(--color-surface-inset)] flex items-center justify-center mx-auto mb-3">
@@ -805,7 +841,7 @@ export default function AIChatPanel() {
 
               {/* 消息区域 */}
               <div
-                ref={scrollContainerRef}
+                ref={setScrollContainerNode}
                 className="hide-scrollbar flex-1 min-h-0 overflow-y-auto"
               >
                 <div className="px-5 py-4 space-y-4">
@@ -877,7 +913,7 @@ export default function AIChatPanel() {
                           {/* 用户消息 — 右对齐气泡 + 下方操作栏 */}
                           {isUser ? (
                             <div className="flex flex-col items-end w-full min-w-0">
-                              <div className="max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-text rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-body leading-relaxed border border-[var(--color-border)] shadow-sm">
+                              <div className="app-squircle max-w-[80%] min-w-0 break-words [overflow-wrap:anywhere] bg-[var(--color-surface-elevated)] backdrop-blur-sm text-text rounded-[var(--radius-lg)] rounded-br-[var(--radius-sm)] px-4 py-3 text-body leading-relaxed border border-[var(--color-border)] shadow-sm">
                                 <Message role={msg.role} content={msg.content} />
                               </div>
                               <div className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 mt-1 mr-1 flex justify-end">
@@ -887,7 +923,7 @@ export default function AIChatPanel() {
                           ) : (
                             /* AI消息 — 全宽，微渐变背景 */
                             <div
-                              className={`w-full px-4 py-3 rounded-[var(--radius-lg)] border ${
+                              className={`app-squircle w-full px-4 py-3 rounded-[var(--radius-lg)] border ${
                                 msg.isError
                                   ? 'bg-red-50/90 dark:bg-red-950/30 border-red-300/70 dark:border-red-500/40'
                                   : 'bg-zinc-500/[0.03] dark:bg-zinc-100/[0.04] border-[var(--color-border)]'
@@ -942,7 +978,7 @@ export default function AIChatPanel() {
 
               {/* 输入区 — 亮/暗自适应 */}
               <div className="shrink-0 p-3 border-t border-[var(--color-border)] bg-transparent">
-                <div className="flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
+                <div className="app-squircle flex items-end gap-2 bg-[var(--color-surface-input)] rounded-[var(--radius-lg)] border border-[var(--color-border)] px-3 py-2 focus-within:ring-2 focus-within:ring-[var(--color-blue-400)]/70 focus-within:border-[var(--color-blue-400)]/55 transition-all duration-300">
                   <AutoGrowTextarea
                     ref={textareaRef}
                     value={input}

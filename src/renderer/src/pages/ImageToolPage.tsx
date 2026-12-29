@@ -18,6 +18,7 @@ import { Tooltip } from '../components/common/Tooltip';
 import { BrandImage } from '../components/icons/BrandIcons';
 import { useToast } from '../components/Toast';
 import { useI18n } from '../stores/languageStore';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import type { TranslationKey } from '../lib/i18n';
 import { formatBytes, formatPercent } from '../lib/format';
 import {
@@ -103,6 +104,8 @@ function checkerboard(alpha: number): string {
 export default function ImageToolPage() {
   const { t } = useI18n();
   const { success: toastSuccess, error: toastError } = useToast();
+  const setAsideScrollNode = useRubberBandScroll();
+  const setMainScrollNode = useRubberBandScroll();
 
   const [options, setOptions] = useState<ImageProcessOptions>({ ...DEFAULT_IMAGE_OPTIONS });
   const [items, setItems] = useState<ImageItem[]>([]);
@@ -448,7 +451,7 @@ export default function ImageToolPage() {
       </GradientCard>
 
       <div className="flex flex-1 min-h-0 gap-4">
-        <aside className="w-[292px] shrink-0 min-h-0 overflow-y-auto pr-1">
+        <aside ref={setAsideScrollNode} className="w-[292px] shrink-0 min-h-0 overflow-y-auto pr-1">
           <GradientCard corner="top-left" tone="sky" className="p-4 flex flex-col gap-4">
             <div className="flex items-center gap-2 text-sm font-medium">
               <Settings2 className="w-4 h-4 text-text-secondary" />
@@ -509,7 +512,9 @@ export default function ImageToolPage() {
                     const parsed = Number(value);
                     updateOption(
                       'maxLongEdge',
-                      Number.isFinite(parsed) ? Math.max(0, Math.min(16384, Math.floor(parsed))) : 0,
+                      Number.isFinite(parsed)
+                        ? Math.max(0, Math.min(16384, Math.floor(parsed)))
+                        : 0,
                     );
                   }}
                   size="sm"
@@ -545,7 +550,9 @@ export default function ImageToolPage() {
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] leading-relaxed text-text-tertiary">{t('image.maxEdgeHint')}</p>
+              <p className="text-[11px] leading-relaxed text-text-tertiary">
+                {t('image.maxEdgeHint')}
+              </p>
             </div>
 
             {showTarget && (
@@ -569,7 +576,9 @@ export default function ImageToolPage() {
                     className="w-24"
                   />
                 </div>
-                <p className="text-[11px] leading-relaxed text-text-tertiary">{t('image.targetSizeHint')}</p>
+                <p className="text-[11px] leading-relaxed text-text-tertiary">
+                  {t('image.targetSizeHint')}
+                </p>
               </div>
             )}
 
@@ -577,7 +586,9 @@ export default function ImageToolPage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-caption text-text-secondary">{t('image.pngOptimize')}</div>
-                  <div className="text-[11px] text-text-tertiary mt-0.5">{t('image.pngOptimizeHint')}</div>
+                  <div className="text-[11px] text-text-tertiary mt-0.5">
+                    {t('image.pngOptimizeHint')}
+                  </div>
                 </div>
                 <Switch
                   checked={options.pngOptimize}
@@ -646,21 +657,25 @@ export default function ImageToolPage() {
             corner="bottom-right"
             tone="warm"
             className={`flex-1 min-h-0 flex flex-col transition-shadow ${
-              dragActive ? 'ring-2 ring-[var(--color-blue-500)] ring-offset-2 ring-offset-transparent' : ''
+              dragActive
+                ? 'ring-2 ring-[var(--color-blue-500)] ring-offset-2 ring-offset-transparent'
+                : ''
             }`}
           >
-            <div className="flex-1 min-h-0 overflow-y-auto p-4">
+            <div ref={setMainScrollNode} className="flex-1 min-h-0 overflow-y-auto p-4">
               {items.length === 0 ? (
                 <div
                   className="h-full min-h-[260px] flex flex-col items-center justify-center gap-3 text-center px-6 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)]"
                   style={styles.checker}
                 >
-                  <div className="w-14 h-14 rounded-2xl surface-inset flex items-center justify-center">
+                  <div className="app-squircle w-14 h-14 rounded-2xl surface-inset flex items-center justify-center">
                     <ImagePlus className="w-7 h-7 text-text-secondary" />
                   </div>
                   <div>
                     <div className="text-base font-medium">{t('image.dropTitle')}</div>
-                    <div className="text-caption text-text-secondary mt-1">{t('image.dropHint')}</div>
+                    <div className="text-caption text-text-secondary mt-1">
+                      {t('image.dropHint')}
+                    </div>
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <Button variant="filled" icon={<ImagePlus />} onClick={openPicker}>
@@ -713,10 +728,7 @@ export default function ImageToolPage() {
                               }}
                             />
                           </div>
-                          <Tooltip
-                            label={t('image.remove')}
-                            className="absolute top-1.5 right-1.5"
-                          >
+                          <Tooltip label={t('image.remove')} className="absolute top-1.5 right-1.5">
                             <button
                               type="button"
                               onClick={() => removeItem(item.id)}
@@ -731,7 +743,9 @@ export default function ImageToolPage() {
                             <div className="absolute inset-0 rounded-lg bg-black/35 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1.5 text-white">
                               <Loader2 className="w-5 h-5 animate-spin" />
                               <span className="text-[11px]">
-                                {t(item.progress ? STAGE_KEY[item.progress] : 'image.stageDecoding')}
+                                {t(
+                                  item.progress ? STAGE_KEY[item.progress] : 'image.stageDecoding',
+                                )}
                               </span>
                             </div>
                           )}

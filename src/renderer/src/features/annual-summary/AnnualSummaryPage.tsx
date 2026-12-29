@@ -148,7 +148,8 @@ function AnnualSummaryContent({ year }: { year: number }) {
     return (
       <div className="as-page">
         <div
-          className="annual-sand as-state" data-theme={theme.dark ? 'dark' : 'light'}
+          className="annual-sand as-state"
+          data-theme={theme.dark ? 'dark' : 'light'}
           lang={lang}
           data-state="loading"
           role="status"
@@ -167,7 +168,13 @@ function AnnualSummaryContent({ year }: { year: number }) {
   if (phase === 'error' || !payload) {
     return (
       <div className="as-page">
-        <div className="annual-sand as-state" data-theme={theme.dark ? 'dark' : 'light'} lang={lang} data-state="error" role="alert">
+        <div
+          className="annual-sand as-state"
+          data-theme={theme.dark ? 'dark' : 'light'}
+          lang={lang}
+          data-state="error"
+          role="alert"
+        >
           <div className="as-state-inner">
             <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
             <h1 className="as-state-title">{copy.state.errorTitle}</h1>
@@ -189,7 +196,12 @@ function AnnualSummaryContent({ year }: { year: number }) {
   if (isBlankAnnual(payload)) {
     return (
       <div className="as-page">
-        <div className="annual-sand as-state" data-theme={theme.dark ? 'dark' : 'light'} lang={lang} data-state="blank">
+        <div
+          className="annual-sand as-state"
+          data-theme={theme.dark ? 'dark' : 'light'}
+          lang={lang}
+          data-state="blank"
+        >
           <div className="as-state-inner">
             <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
             <h1 className="as-state-title">{copy.blank.title}</h1>

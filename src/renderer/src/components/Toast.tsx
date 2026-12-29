@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { Button } from 'glisse';
@@ -94,30 +102,30 @@ export function ToastProvider({ children }: { children: React.ReactNode }): Reac
           className="fixed bottom-4 right-4 z-[55] flex flex-col gap-2 pointer-events-none"
         >
           {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] shadow-lg text-body ${
-              toast.exiting ? 'animate-toast-out' : 'animate-toast'
-            } ${
-              toast.type === 'success'
-                ? 'bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
-                : 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
-            }`}
-          >
-            {toast.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-            )}
-            <span>{toast.message}</span>
-            <Button
-              variant="glass"
-              aria-label={t('common.dismiss')}
-              className="ml-2 shrink-0"
-              icon={<X />}
-              onClick={() => remove(toast.id)}
-            />
-          </div>
+            <div
+              key={toast.id}
+              className={`pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-[var(--radius-md)] shadow-lg text-body ${
+                toast.exiting ? 'animate-toast-out' : 'animate-toast'
+              } ${
+                toast.type === 'success'
+                  ? 'bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
+                  : 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
+              }`}
+            >
+              {toast.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+              )}
+              <span>{toast.message}</span>
+              <Button
+                variant="glass"
+                aria-label={t('common.dismiss')}
+                className="ml-2 shrink-0"
+                icon={<X />}
+                onClick={() => remove(toast.id)}
+              />
+            </div>
           ))}
         </div>,
         mountRoot ?? document.body,

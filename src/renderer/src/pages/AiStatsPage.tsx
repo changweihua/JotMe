@@ -6,10 +6,11 @@ import { Tooltip } from '../components/common/Tooltip';
 import { Button, Toolbar } from 'glisse';
 import { SegmentedControl } from '../components/SegmentedControl';
 import {
-  SkeletonLine,
   SkeletonRect,
   SkeletonStatCard,
+  SkeletonSurface,
   SkeletonTableRow,
+  SkeletonToolbar,
 } from '../components/Skeleton';
 import * as echarts from 'echarts/core';
 import { BarChart as EChartsBarChart, LineChart, PieChart } from 'echarts/charts';
@@ -23,6 +24,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import type { ECharts } from 'echarts/core';
 import { useI18n } from '../stores/languageStore';
 import { useIdleCallback } from '../hooks/useIdleCallback';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import { FONT_FAMILY, CHART_THEME } from '../lib/chartTheme';
 import { formatNumber, formatUsd } from '../lib/format';
 
@@ -158,6 +160,8 @@ const USAGE_TYPE_KEYS: Record<string, string> = {
 };
 
 export default function AiStatsPage() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const setScrollNode = useRubberBandScroll(scrollRef);
   const { t, resolvedLanguage } = useI18n();
   const [days, setDays] = useState(30);
   const [dailyStats, setDailyStats] = useState<DailyStats[]>([]);
@@ -540,39 +544,50 @@ export default function AiStatsPage() {
 
   if (loading) {
     return (
-      <div className="h-full overflow-y-auto px-6 py-4 space-y-6">
-        <div className="flex items-center justify-between">
-          <SkeletonLine width="8rem" height="1.5rem" />
-          <SkeletonLine width="10rem" height="2rem" />
-        </div>
+      <div ref={setScrollNode} className="h-full overflow-y-auto px-6 py-4 space-y-6">
+        <SkeletonToolbar titleWidth="8rem" controlWidths={['10rem', '5.5rem']} />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from({ length: 4 }, (_, i) => (
             <SkeletonStatCard key={i} />
           ))}
         </div>
-        <SkeletonRect className="surface-card" height="18rem" />
+        <FadeIn delay={0.1}>
+          <SkeletonSurface titleGap="mb-3">
+            <SkeletonRect height="280px" />
+          </SkeletonSurface>
+        </FadeIn>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <SkeletonRect className="surface-card" height="16rem" />
-          <SkeletonRect className="surface-card" height="16rem" />
+          <FadeIn delay={0.15}>
+            <SkeletonSurface titleGap="mb-3">
+              <SkeletonRect height="240px" />
+            </SkeletonSurface>
+          </FadeIn>
+          <FadeIn delay={0.2}>
+            <SkeletonSurface titleGap="mb-3">
+              <SkeletonRect height="240px" />
+            </SkeletonSurface>
+          </FadeIn>
         </div>
-        <div className="surface-card p-5 space-y-3">
-          <SkeletonLine width="6rem" height="0.875rem" />
+        {/* 费用表格（4 列） */}
+        <SkeletonSurface titleGap="mb-3">
+          <SkeletonTableRow header columns={4} />
+          {Array.from({ length: 5 }, (_, i) => (
+            <SkeletonTableRow key={i} columns={4} />
+          ))}
+        </SkeletonSurface>
+        {/* 最近调用（7 列） */}
+        <SkeletonSurface titleGap="mb-3">
+          <SkeletonTableRow header columns={7} />
           {Array.from({ length: 5 }, (_, i) => (
             <SkeletonTableRow key={i} columns={7} />
           ))}
-        </div>
-        <div className="surface-card p-5 space-y-3">
-          <SkeletonLine width="6rem" height="0.875rem" />
-          {Array.from({ length: 5 }, (_, i) => (
-            <SkeletonTableRow key={i} columns={7} />
-          ))}
-        </div>
+        </SkeletonSurface>
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto px-6 py-4 space-y-6">
+    <div ref={setScrollNode} className="h-full overflow-y-auto px-6 py-4 space-y-6">
       {/* 顶部栏 */}
       <FadeIn>
         <Toolbar

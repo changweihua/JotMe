@@ -160,11 +160,7 @@ html.dark .as-stage-bg::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
-    62% 56% at 50% 42%,
-    transparent 58%,
-    rgba(199, 210, 254, 0.28) 100%
-  );
+  background: radial-gradient(62% 56% at 50% 42%, transparent 58%, rgba(199, 210, 254, 0.28) 100%);
 }
 
 html.dark .as-stage-light {
@@ -1226,6 +1222,7 @@ html.dark .as-btn-ghost:hover {
   gap: 18px;
   padding: 20px 28px 22px;
   border-radius: 24px;
+  /* 连续曲率由 index.css 统一门控（设置中开启 data-continuous-corners 才生效），默认保持普通圆角 */
   background: var(--as-glass-strong);
   border: 1px solid var(--as-glass-border);
   backdrop-filter: blur(18px);

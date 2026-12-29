@@ -190,7 +190,12 @@ function drawNode(
   const height = node.height * zoom;
 
   // 视口外裁剪
-  if (sx + width < -40 || sy + height < -40 || sx > viewport.width + 40 || sy > viewport.height + 40) {
+  if (
+    sx + width < -40 ||
+    sy + height < -40 ||
+    sx > viewport.width + 40 ||
+    sy > viewport.height + 40
+  ) {
     return;
   }
 

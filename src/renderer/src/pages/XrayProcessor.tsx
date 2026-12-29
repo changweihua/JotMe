@@ -20,6 +20,7 @@ import {
 import { pressable } from '../lib/pressable';
 import { useI18n } from '../stores/languageStore';
 import init, { apply_light_advanced, apply_dark_advanced } from '../pkg/xray_processor.js';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 
 const wasmPromise = init();
 
@@ -391,6 +392,7 @@ const FullscreenEditor: React.FC<FullscreenEditorProps> = ({
 function ProcessorCore() {
   const wasmModule = use(wasmPromise);
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
 
   // ---------- DOM Refs（DOM 引用）----------
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -715,7 +717,10 @@ function ProcessorCore() {
 
       {/* 右侧：预览区 */}
       <div className="flex-1 flex flex-col surface-card p-4 min-w-0 min-h-0 overflow-hidden">
-        <div className="flex-1 flex flex-col items-center min-h-0 overflow-y-auto">
+        <div
+          ref={setScrollNode}
+          className="flex-1 flex flex-col items-center min-h-0 overflow-y-auto"
+        >
           <div className="flex flex-col items-center mb-4 w-full">
             <h4 className="flex items-center gap-1.5 text-lead font-semibold mb-1">
               <Sun className="w-4 h-4" />

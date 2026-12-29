@@ -1,4 +1,4 @@
-import { useEffect, useState, ReactNode } from 'react';
+import { useEffect, useRef, useState, ReactNode } from 'react';
 import {
   CalendarRange,
   BarChart3,
@@ -15,9 +15,16 @@ import { Button, Input, Toolbar, ToolbarTitle } from 'glisse';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { useI18n } from '../stores/languageStore';
 import { FadeIn } from '../components/Motion';
+import {
+  SkeletonReportDaily,
+  SkeletonReportHighlights,
+  SkeletonReportOverview,
+} from '../components/Skeleton';
 import TTSButtons from '../components/common/TTSButtons';
 import { EmptyState } from '../components/common/EmptyState';
 import { useTTS } from '../hooks/useTTS';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 
 interface WeeklyReport {
   period: { start: string; end: string };
@@ -49,6 +56,8 @@ function SummaryCard({
   value: number;
   iconBg: string;
 }): ReactNode {
+  // 数字滚动从 0 缓出到目标值；预览/新报告切换时由 hook 负责从当前值续播
+  const displayValue = useAnimatedNumber(value, 850);
   return (
     <div className="surface-card p-4 flex items-center gap-3">
       <div
@@ -60,7 +69,7 @@ function SummaryCard({
       <div className="min-w-0">
         <p className="text-caption font-medium text-text-tertiary">{label}</p>
         <p className="text-2xl font-extrabold tabular-nums text-text leading-none mt-0.5">
-          {value}
+          {displayValue}
         </p>
       </div>
     </div>
@@ -68,6 +77,8 @@ function SummaryCard({
 }
 
 function ReportsPage(): ReactNode {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const setScrollNode = useRubberBandScroll(scrollRef);
   const [preset, setPreset] = useState<DatePreset | 'custom'>('this_week');
   // 初始日期直接由默认预设派生，省去挂载 effect 里的同步 setState
   const [start, setStart] = useState(() => getDateRange('this_week').from);
@@ -152,7 +163,10 @@ function ReportsPage(): ReactNode {
 
   return (
     <div className="h-full overflow-hidden">
-      <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
+      <div
+        ref={setScrollNode}
+        className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5"
+      >
         <FadeIn>
           <div className="flex flex-col gap-2.5">
             <Toolbar
@@ -209,46 +223,18 @@ function ReportsPage(): ReactNode {
         </FadeIn>
 
         {loading && (
-          <FadeIn className="space-y-5" delay={0.1}>
-            {/* 概览卡片骨架 */}
-            <div className="surface-card p-5">
-              <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <div key={i} className="surface-card p-4 flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-md skeleton-shimmer shrink-0" />
-                    <div className="space-y-1.5 flex-1">
-                      <div className="h-2.5 w-12 skeleton-shimmer rounded" />
-                      <div className="h-6 w-16 skeleton-shimmer rounded" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* 高光骨架 */}
-            <div className="surface-card p-5 space-y-3">
-              <div className="h-4 w-24 skeleton-shimmer rounded" />
-              <div className="flex gap-2">
-                <div className="h-7 w-32 skeleton-shimmer rounded-lg" />
-                <div className="h-7 w-28 skeleton-shimmer rounded-lg" />
-                <div className="h-7 w-36 skeleton-shimmer rounded-lg" />
-              </div>
-            </div>
-            {/* 每日明细骨架 */}
-            <div className="surface-card p-5 space-y-2">
-              <div className="h-4 w-20 skeleton-shimmer rounded mb-4" />
-              {Array.from({ length: 4 }, (_, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-4 rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5"
-                >
-                  <div className="h-4 w-20 skeleton-shimmer rounded" />
-                  <div className="h-3 w-16 skeleton-shimmer rounded" />
-                  <div className="h-3 w-16 skeleton-shimmer rounded" />
-                  <div className="h-3 w-16 skeleton-shimmer rounded" />
-                </div>
-              ))}
-            </div>
-          </FadeIn>
+          <div className="space-y-5">
+            {/* 三张卡与真实报告（概览 / 高光 / 每日明细）一一对应，避免加载完成时跳动 */}
+            <FadeIn delay={0.1}>
+              <SkeletonReportOverview />
+            </FadeIn>
+            <FadeIn delay={0.14}>
+              <SkeletonReportHighlights />
+            </FadeIn>
+            <FadeIn delay={0.18}>
+              <SkeletonReportDaily />
+            </FadeIn>
+          </div>
         )}
 
         {!loading && report && (

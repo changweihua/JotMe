@@ -1,7 +1,13 @@
 import { useEffect, useState, useRef, useCallback, ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { FadeIn, MOTION_EASE } from '../components/Motion';
-import { SkeletonLine, SkeletonRect, SkeletonStatCard } from '../components/Skeleton';
+import {
+  SkeletonLine,
+  SkeletonRect,
+  SkeletonStatsCard,
+  SkeletonSurface,
+  SkeletonToolbar,
+} from '../components/Skeleton';
 import {
   Tag,
   TrendingUp,
@@ -24,6 +30,8 @@ import { CanvasRenderer } from 'echarts/renderers';
 import type { ECharts } from 'echarts/core';
 import { useI18n } from '../stores/languageStore';
 import { useIdleCallback } from '../hooks/useIdleCallback';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 
 // 仅注册实际用到的 echarts 模块（tree-shaking）
 echarts.use([
@@ -85,37 +93,6 @@ function formatLocalDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function useCountUp(target: number, duration = 1200): number {
-  const [value, setValue] = useState(0);
-  const startTime = useRef<number | null>(null);
-  const frameRef = useRef<number>(0);
-
-  useEffect(() => {
-    if (target === 0) {
-      return;
-    }
-    startTime.current = null;
-
-    const animate = (time: number): void => {
-      if (!startTime.current) startTime.current = time;
-      const progress = Math.min((time - startTime.current) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(eased * target));
-      if (progress < 1) {
-        frameRef.current = requestAnimationFrame(animate);
-      }
-    };
-    frameRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (frameRef.current) cancelAnimationFrame(frameRef.current);
-    };
-  }, [target, duration]);
-
-  // target 为 0 时在 render 中直接派生结果，避免 effect 内同步 setState
-  if (target === 0) return 0;
-  return value;
-}
-
 const STATS_GRID_VARIANTS = {
   hidden: {},
   show: { transition: { staggerChildren: 0.1 } },
@@ -147,7 +124,8 @@ function StatCard({
   iconBg: string;
   valueColor: string;
 }): ReactNode {
-  const displayValue = useCountUp(value);
+  // 统一走可中断数字过渡：值变化时从当前显示值续播，不再从 0 重播
+  const displayValue = useAnimatedNumber(value, 1200);
 
   return (
     <motion.div
@@ -757,6 +735,8 @@ function computeDeltas(daily: DailyStats[]): {
 }
 
 function StatsPage(): ReactNode {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const setScrollNode = useRubberBandScroll(scrollRef);
   const [stats, setStats] = useState<Stats | null>(null);
   const [range, setRange] = useState<number>(90);
   // 挂载时取“现在”：应用长驻跨天后，柱状图“今天”的圈选不会停在模块加载那天
@@ -797,27 +777,64 @@ function StatsPage(): ReactNode {
   if (!stats) {
     return (
       <div className="h-full overflow-hidden">
-        <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
-          <FadeIn>
-            <div>
-              <SkeletonLine width="8rem" height="1.5rem" />
-              <SkeletonLine width="12rem" height="0.875rem" className="mt-2" />
-            </div>
-          </FadeIn>
+        <div
+          ref={setScrollNode}
+          className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5"
+        >
+          <SkeletonToolbar subtitleWidth="12rem" controlWidths={['10.5rem']} />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {Array.from({ length: 4 }, (_, i) => (
-              <SkeletonStatCard key={i} />
+              <SkeletonStatsCard key={i} />
             ))}
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-            <SkeletonRect className="lg:col-span-3 surface-card" height="18rem" />
+            {/* 贡献图：标题 mb-3 + ContributionGrid3D h-[480px]（30rem） */}
+            <SkeletonSurface titleGap="mb-3" className="lg:col-span-3">
+              <SkeletonRect height="30rem" />
+            </SkeletonSurface>
             <div className="lg:col-span-2 space-y-5">
-              <SkeletonRect className="surface-card" height="12rem" />
-              <SkeletonRect className="surface-card" height="10rem" />
+              {/* 日志/任务环形图卡片：标题 mb-4 + 圆环 + 图例 */}
+              <SkeletonSurface titleGap="mb-4">
+                <div className="flex items-center justify-center">
+                  <SkeletonRect width="10rem" height="10rem" rounded="9999px" />
+                </div>
+                <div className="mt-4 flex items-center justify-center gap-5">
+                  <SkeletonLine width="3.5rem" height="0.75rem" />
+                  <SkeletonLine width="3.5rem" height="0.75rem" />
+                </div>
+              </SkeletonSurface>
+              {/* 本周概览：标题 mb-4 + 5 条明细行 */}
+              <SkeletonSurface titleGap="mb-4">
+                <div className="space-y-2">
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between min-h-[40px] rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5"
+                    >
+                      <SkeletonLine width="3.5rem" height="0.75rem" />
+                      <SkeletonLine width="5rem" height="0.75rem" />
+                    </div>
+                  ))}
+                </div>
+              </SkeletonSurface>
             </div>
           </div>
-          <SkeletonRect className="surface-card" height="16rem" />
-          <SkeletonRect className="surface-card" height="14rem" />
+          {/* 柱状图：标题 mb-4 + h-52 */}
+          <SkeletonSurface titleGap="mb-4">
+            <SkeletonRect height="13rem" />
+          </SkeletonSurface>
+          {/* 分类占比：标题 mb-4 + h-52 */}
+          <SkeletonSurface titleGap="mb-4">
+            <SkeletonRect height="13rem" />
+          </SkeletonSurface>
+          {/* AI 总结：标题 mb-4 + 3 行摘要 */}
+          <SkeletonSurface titleGap="mb-4">
+            <div className="space-y-2.5">
+              <SkeletonLine width="100%" height="0.875rem" />
+              <SkeletonLine width="92%" height="0.875rem" />
+              <SkeletonLine width="64%" height="0.875rem" />
+            </div>
+          </SkeletonSurface>
         </div>
       </div>
     );
@@ -842,7 +859,10 @@ function StatsPage(): ReactNode {
 
   return (
     <div className="h-full overflow-hidden">
-      <div className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5">
+      <div
+        ref={setScrollNode}
+        className="hide-scrollbar h-full overflow-y-auto px-6 py-4 space-y-5"
+      >
         {/* 标题 + 范围切换：与 RSS 页同款 Toolbar 头部 */}
         <FadeIn>
           <div>

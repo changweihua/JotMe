@@ -10,6 +10,7 @@ import { Button, Progress } from 'glisse';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { useI18n } from '../stores/languageStore';
 import { isAbortError } from '../lib/abortError';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 
 // WebGPU 属于实验性 API，DOM lib 未声明 Navigator.gpu，按可选属性收窄后再判断
 const IS_WEBGPU_AVAILABLE = !!(navigator as Navigator & { gpu?: unknown }).gpu;
@@ -28,6 +29,7 @@ function OcrPageContent() {
     backend,
   } = usePPOCR();
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -372,7 +374,10 @@ function OcrPageContent() {
                 {results.length > 0 ? t('ocrpp.blocks', { n: results.length }) : t('ocrpp.waiting')}
               </span>
             </div>
-            <div className="p-4 overflow-y-auto font-mono text-body space-y-2 flex-1">
+            <div
+              ref={setScrollNode}
+              className="p-4 overflow-y-auto font-mono text-body space-y-2 flex-1"
+            >
               {results.length === 0 ? (
                 <div className="text-text-tertiary text-body">
                   {status === 'idle' ? t('ocrpp.idleHint') : t('ocrpp.uploadHint')}

@@ -1387,19 +1387,19 @@ function WorkLogPage(): ReactNode {
             transition={{ duration: 0.25, ease: MOTION_EASE }}
             className="fixed bottom-4 left-1/2 z-40 flex items-center gap-3 px-4 py-2.5 bg-[var(--color-blue-600)] dark:bg-[var(--color-blue-500)] text-white rounded-lg shadow-lg text-body"
           >
-          <span>{t('worklog.deletedOne')}</span>
-          <Button variant="glass" onClick={handleUndo} icon={<Undo2 />}>
-            {t('worklog.undo')}
-          </Button>
-          <Tooltip label={t('common.cancel')}>
-            <Button
-              variant="glass"
-              aria-label={t('common.cancel')}
-              onClick={dismissUndo}
-              className="ml-1"
-              icon={<X />}
-            />
-          </Tooltip>
+            <span>{t('worklog.deletedOne')}</span>
+            <Button variant="glass" onClick={handleUndo} icon={<Undo2 />}>
+              {t('worklog.undo')}
+            </Button>
+            <Tooltip label={t('common.cancel')}>
+              <Button
+                variant="glass"
+                aria-label={t('common.cancel')}
+                onClick={dismissUndo}
+                className="ml-1"
+                icon={<X />}
+              />
+            </Tooltip>
           </motion.div>
         )}
       </AnimatePresence>

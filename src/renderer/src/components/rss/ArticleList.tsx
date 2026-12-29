@@ -5,6 +5,7 @@ import { Star, Clock } from 'lucide-react';
 import { Button, Spinner, Toolbar, ToolbarTitle } from 'glisse';
 import { useI18n } from '@/stores/languageStore';
 import { openExternalUrl } from '@/lib/openExternal';
+import { useRubberBandScroll } from '@/hooks/useRubberBandScroll';
 import { EmptyState } from '../common/EmptyState';
 
 function timeAgo(
@@ -24,6 +25,7 @@ function timeAgo(
 }
 
 export default function ArticleList() {
+  const setScrollNode = useRubberBandScroll();
   const {
     articles,
     selectedArticleId,
@@ -138,7 +140,7 @@ export default function ArticleList() {
       </div>
 
       {/* 文章列表 */}
-      <div className="hide-scrollbar flex-1 min-h-0 overflow-y-auto">
+      <div ref={setScrollNode} className="hide-scrollbar flex-1 min-h-0 overflow-y-auto">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Spinner className="text-[var(--color-text-tertiary)]" />

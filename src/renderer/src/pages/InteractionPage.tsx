@@ -19,6 +19,7 @@ import {
 import { Button, Slider } from 'glisse';
 import { Check, Eraser, Pipette, RotateCcw, X } from 'lucide-react';
 import { useI18n } from '../stores/languageStore';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 
 /** 调色板默认颜色（取色器取到的颜色会插到最前面并由画布共用） */
 const DEFAULT_PALETTE = ['#6366f1', '#8b5cf6', '#ec4899', '#f97316', '#22c55e', '#14b8a6'];
@@ -38,7 +39,7 @@ function DemoCard({
 }) {
   return (
     <section
-      className={`flex min-w-0 flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-card)] p-5 ${className}`}
+      className={`app-squircle flex min-w-0 flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-card)] p-5 ${className}`}
     >
       <header>
         <h2 className="text-lead font-semibold text-text">{title}</h2>
@@ -235,6 +236,7 @@ function PressDemo() {
 /** 3. useElementBounding：滚动/缩放时实时贴合目标的 Tooltip */
 function BoundingDemo() {
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   const targetRef = useRef<HTMLButtonElement>(null);
   const tooltipId = useId();
   const [visible, setVisible] = useState(false);
@@ -251,6 +253,7 @@ function BoundingDemo() {
     <DemoCard title={t('interaction.bounding.title')} desc={t('interaction.bounding.desc')}>
       {/* 内部滚动容器不会触发 window scroll，因此 onScroll 手动调用 update */}
       <div
+        ref={setScrollNode}
         onScroll={update}
         className="h-48 overflow-y-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-inset)]"
       >
@@ -796,6 +799,7 @@ function DrawingBoard({
 
 export default function InteractionPage() {
   const { t } = useI18n();
+  const setPageScrollNode = useRubberBandScroll();
   const [pickerSupported, openPicker] = useEyeDropper();
   const [palette, setPalette] = useState<string[]>(DEFAULT_PALETTE);
   const [activeColor, setActiveColor] = useState(DEFAULT_COLOR);
@@ -841,7 +845,7 @@ export default function InteractionPage() {
           <p className="mt-1 text-body text-text-tertiary">{t('interaction.subtitle')}</p>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-6">
+        <div ref={setPageScrollNode} className="min-h-0 flex-1 overflow-y-auto p-6">
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <SpotlightDemo />
             <PressDemo />

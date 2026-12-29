@@ -30,9 +30,11 @@ import {
 } from 'glisse';
 import { OverlayMenu } from '@/components/OverlayMenu';
 import { useI18n } from '@/stores/languageStore';
+import { useRubberBandScroll } from '@/hooks/useRubberBandScroll';
 
 export default function FeedSidebar() {
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   const {
     feeds,
     categories,
@@ -255,7 +257,7 @@ export default function FeedSidebar() {
         <div className="mx-2 border-t border-[var(--color-border-subtle)]" />
 
         {/* 订阅列表 */}
-        <div className="flex-1 overflow-y-auto px-2 py-2 space-y-1">
+        <div ref={setScrollNode} className="flex-1 overflow-y-auto px-2 py-2 space-y-1">
           {/* 未分类订阅 */}
           {filteredFeeds(feedsByCategory.get(null) ?? []).map((feed) => (
             <ContextMenu

@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from 'glisse';
 import { useToast } from '../components/Toast';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import {
   useThemeStore,
   type Accent,
@@ -72,6 +73,8 @@ function SettingsPage(): ReactNode {
 
   // 记住上次查看的模块，避免每次进入设置都回到第一项
   const contentScrollRef = useRef<HTMLDivElement>(null);
+  const setContentScrollNode = useRubberBandScroll(contentScrollRef);
+  const setNavScrollNode = useRubberBandScroll();
 
   const [activeModule, setActiveModule] = useState<SettingsModuleId>(() => {
     try {
@@ -851,6 +854,7 @@ function SettingsPage(): ReactNode {
                   {t('settings.title')}
                 </p>
                 <nav
+                  ref={setNavScrollNode}
                   aria-label={t('settings.settingsNavAria')}
                   className="flex gap-1 overflow-x-auto lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto"
                 >
@@ -889,7 +893,7 @@ function SettingsPage(): ReactNode {
             </aside>
 
             <div className="min-h-0 flex-1 overflow-hidden rounded-md">
-              <div ref={contentScrollRef} className="h-full overflow-y-auto pr-1">
+              <div ref={setContentScrollNode} className="h-full overflow-y-auto pr-1">
                 {renderModule()}
               </div>
             </div>

@@ -9,6 +9,7 @@ import {
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useI18n } from '../stores/languageStore';
 import { isAbortError } from '../lib/abortError';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import {
   ScanText,
   Download,
@@ -61,6 +62,7 @@ function ModelPanel({
   onRetry: () => void;
 }) {
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   const modelsInGroup = useMemo(() => getOCRModelsByGroup(selectedGroup), [selectedGroup]);
   const displayModel = pendingModel || currentModel;
 
@@ -99,7 +101,7 @@ function ModelPanel({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+      <div ref={setScrollNode} className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
         {/* 运行状态 */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-50/80 dark:bg-zinc-800/40 border border-[var(--color-border-subtle)]">
           <span className="text-caption text-text-tertiary flex items-center gap-1.5">
@@ -236,6 +238,7 @@ function OcrPageContent() {
   } = useOCRModel();
 
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
 
   const [selectedGroup, setSelectedGroup] = useState<OCRModelGroupId>(OCR_MODEL_GROUPS[0].id);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -421,7 +424,7 @@ function OcrPageContent() {
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-0 flex flex-col">
+        <div ref={setScrollNode} className="flex-1 overflow-y-auto p-0 flex flex-col">
           <div className="mx-auto w-full flex-1 flex flex-col gap-6 surface-card p-6">
             {/* 图片上传区 */}
             {!imageUrl ? (

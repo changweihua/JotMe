@@ -22,6 +22,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { Tooltip } from '../components/common/Tooltip';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import { useI18n } from '../stores/languageStore';
 import type { TranslationKey } from '../lib/i18n';
 import {
@@ -94,12 +95,60 @@ function makeNodeId(): string {
 
 function createSeedNodes(t: Translate): CanvasNode[] {
   return [
-    { id: 'seed-ideas', label: t('canvas.seedIdeas'), x: -380, y: -250, width: 230, height: 96, color: 0 },
-    { id: 'seed-scope', label: t('canvas.seedScope'), x: -90, y: -280, width: 250, height: 108, color: 1 },
-    { id: 'seed-sketch', label: t('canvas.seedSketch'), x: 220, y: -232, width: 220, height: 96, color: 5 },
-    { id: 'seed-visual', label: t('canvas.seedVisual'), x: -340, y: -82, width: 240, height: 100, color: 2 },
-    { id: 'seed-build', label: t('canvas.seedBuild'), x: -40, y: -96, width: 260, height: 112, color: 3 },
-    { id: 'seed-launch', label: t('canvas.seedLaunch'), x: 280, y: -36, width: 230, height: 96, color: 4 },
+    {
+      id: 'seed-ideas',
+      label: t('canvas.seedIdeas'),
+      x: -380,
+      y: -250,
+      width: 230,
+      height: 96,
+      color: 0,
+    },
+    {
+      id: 'seed-scope',
+      label: t('canvas.seedScope'),
+      x: -90,
+      y: -280,
+      width: 250,
+      height: 108,
+      color: 1,
+    },
+    {
+      id: 'seed-sketch',
+      label: t('canvas.seedSketch'),
+      x: 220,
+      y: -232,
+      width: 220,
+      height: 96,
+      color: 5,
+    },
+    {
+      id: 'seed-visual',
+      label: t('canvas.seedVisual'),
+      x: -340,
+      y: -82,
+      width: 240,
+      height: 100,
+      color: 2,
+    },
+    {
+      id: 'seed-build',
+      label: t('canvas.seedBuild'),
+      x: -40,
+      y: -96,
+      width: 260,
+      height: 112,
+      color: 3,
+    },
+    {
+      id: 'seed-launch',
+      label: t('canvas.seedLaunch'),
+      x: 280,
+      y: -36,
+      width: 230,
+      height: 96,
+      color: 4,
+    },
   ];
 }
 
@@ -126,8 +175,7 @@ function loadSavedCanvas(): LoadedCanvas {
       const width = isFiniteNumber(item.width) ? Math.max(92, item.width) : 220;
       const height = isFiniteNumber(item.height) ? Math.max(60, item.height) : 96;
       const rawColor = isFiniteNumber(item.color) ? Math.trunc(item.color) : 0;
-      const color =
-        ((rawColor % CANVAS_PALETTE_SIZE) + CANVAS_PALETTE_SIZE) % CANVAS_PALETTE_SIZE;
+      const color = ((rawColor % CANVAS_PALETTE_SIZE) + CANVAS_PALETTE_SIZE) % CANVAS_PALETTE_SIZE;
       nodes.push({
         id: item.id,
         label: item.label,
@@ -151,7 +199,11 @@ function loadSavedCanvas(): LoadedCanvas {
       isFiniteNumber(rawCamera.y) &&
       isFiniteNumber(rawCamera.zoom);
     const camera: CanvasCamera = hasValidCamera
-      ? { x: rawCamera.x as number, y: rawCamera.y as number, zoom: clampZoom(rawCamera.zoom as number) }
+      ? {
+          x: rawCamera.x as number,
+          y: rawCamera.y as number,
+          zoom: clampZoom(rawCamera.zoom as number),
+        }
       : { x: 0, y: 0, zoom: 1 };
 
     return {
@@ -223,6 +275,8 @@ function NodeLabelInput({
 
 export default function CanvasPage() {
   const { t } = useI18n();
+  const setInspectorScrollNode = useRubberBandScroll();
+  const setNodeListScrollNode = useRubberBandScroll();
   const [loaded] = useState<LoadedCanvas>(() => loadSavedCanvas());
   const initialData = loaded.snapshot;
 
@@ -275,8 +329,8 @@ export default function CanvasPage() {
   const editingId = editing?.id ?? null;
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const singleSelected =
-    selectedIds.length === 1 ? nodes.find((node) => node.id === selectedIds[0]) ?? null : null;
-  const editingNode = editing ? nodes.find((node) => node.id === editing.id) ?? null : null;
+    selectedIds.length === 1 ? (nodes.find((node) => node.id === selectedIds[0]) ?? null) : null;
+  const editingNode = editing ? (nodes.find((node) => node.id === editing.id) ?? null) : null;
 
   const { canUndo, canRedo } = historyAvailability;
 
@@ -331,9 +385,7 @@ export default function CanvasPage() {
   const resetZoom = useCallback(() => {
     const current = cameraRef.current;
     const viewport = sizeRef.current;
-    applyCamera(
-      zoomAtPoint(current, { x: viewport.width / 2, y: viewport.height / 2 }, 1),
-    );
+    applyCamera(zoomAtPoint(current, { x: viewport.width / 2, y: viewport.height / 2 }, 1));
   }, [applyCamera]);
 
   const undo = useCallback(() => {
@@ -828,9 +880,7 @@ export default function CanvasPage() {
 
         const wasSelected = selectedIdsRef.current.includes(hit.id);
         const ids =
-          wasSelected && selectedIdsRef.current.length > 1
-            ? selectedIdsRef.current
-            : [hit.id];
+          wasSelected && selectedIdsRef.current.length > 1 ? selectedIdsRef.current : [hit.id];
         if (!wasSelected || selectedIdsRef.current.length === 1) {
           selectedIdsRef.current = [hit.id];
           setSelectedIds([hit.id]);
@@ -976,11 +1026,7 @@ export default function CanvasPage() {
   }
 
   const cursor =
-    gestureType === 'pan' || gestureType === 'drag'
-      ? 'grabbing'
-      : hoverNodeId
-        ? 'pointer'
-        : 'grab';
+    gestureType === 'pan' || gestureType === 'drag' ? 'grabbing' : hoverNodeId ? 'pointer' : 'grab';
 
   return (
     <div className="flex flex-col h-full px-8 py-4">
@@ -997,12 +1043,7 @@ export default function CanvasPage() {
 
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-2.5">
           <div className="flex items-center gap-1">
-            <Button
-              variant="filled"
-              size="sm"
-              icon={<Plus />}
-              onClick={addNodeAtViewportCenter}
-            >
+            <Button variant="filled" size="sm" icon={<Plus />} onClick={addNodeAtViewportCenter}>
               {t('canvas.addNode')}
             </Button>
             <span className="mx-1 h-5 w-px bg-[var(--color-border)]" aria-hidden="true" />
@@ -1081,64 +1122,71 @@ export default function CanvasPage() {
 
         <div className="flex flex-1 min-h-0">
           <div className="relative flex-1 min-h-0 overflow-hidden">
-          <div
-            ref={surfaceRef}
-            className="absolute inset-0 select-none touch-none overflow-hidden"
-            style={{ cursor }}
-            role="application"
-            aria-label={t('canvas.boardAria')}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerLeave}
-            onDoubleClick={handleDoubleClick}
-          >
-            <canvas ref={canvasRef} className="block h-full w-full pointer-events-none" aria-hidden="true" />
-
-            {editing && editorStyle && (
-              <input
-                ref={inlineInputRef}
-                data-canvas-editor="true"
-                type="text"
-                value={editing.value}
-                maxLength={120}
-                spellCheck={false}
-                aria-label={t('canvas.nodeLabel')}
-                placeholder={t('canvas.nodeLabelPlaceholder')}
-                style={editorStyle}
-                className="absolute z-10 rounded-sm border border-[var(--color-blue-500)] bg-[var(--color-surface-input)] px-2 text-text outline-none shadow-md"
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setEditing((previous) => (previous ? { ...previous, value } : previous));
-                }}
-                onPointerDown={(event) => event.stopPropagation()}
-                onDoubleClick={(event) => event.stopPropagation()}
-                onBlur={commitEditing}
-                onKeyDown={(event) => {
-                  event.stopPropagation();
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    commitEditing();
-                  } else if (event.key === 'Escape') {
-                    event.preventDefault();
-                    cancelEditing();
-                  }
-                }}
+            <div
+              ref={surfaceRef}
+              className="absolute inset-0 select-none touch-none overflow-hidden"
+              style={{ cursor }}
+              role="application"
+              aria-label={t('canvas.boardAria')}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerLeave={handlePointerLeave}
+              onDoubleClick={handleDoubleClick}
+            >
+              <canvas
+                ref={canvasRef}
+                className="block h-full w-full pointer-events-none"
+                aria-hidden="true"
               />
-            )}
+
+              {editing && editorStyle && (
+                <input
+                  ref={inlineInputRef}
+                  data-canvas-editor="true"
+                  type="text"
+                  value={editing.value}
+                  maxLength={120}
+                  spellCheck={false}
+                  aria-label={t('canvas.nodeLabel')}
+                  placeholder={t('canvas.nodeLabelPlaceholder')}
+                  style={editorStyle}
+                  className="absolute z-10 rounded-sm border border-[var(--color-blue-500)] bg-[var(--color-surface-input)] px-2 text-text outline-none shadow-md"
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setEditing((previous) => (previous ? { ...previous, value } : previous));
+                  }}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onDoubleClick={(event) => event.stopPropagation()}
+                  onBlur={commitEditing}
+                  onKeyDown={(event) => {
+                    event.stopPropagation();
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      commitEditing();
+                    } else if (event.key === 'Escape') {
+                      event.preventDefault();
+                      cancelEditing();
+                    }
+                  }}
+                />
+              )}
+            </div>
+
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 hidden justify-center lg:flex">
+              <span className="surface-card rounded-[var(--radius-pill)] px-3.5 py-2 text-caption text-text-tertiary">
+                {t('canvas.hint')}
+              </span>
+            </div>
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 hidden justify-center lg:flex">
-            <span className="surface-card rounded-[var(--radius-pill)] px-3.5 py-2 text-caption text-text-tertiary">
-              {t('canvas.hint')}
-            </span>
-          </div>
-        </div>
-
-        <aside
-          aria-label={t('canvas.inspectorAria')}
-          className="hidden w-[272px] shrink-0 flex-col border-l border-[var(--color-border)] lg:flex"
-        >
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+          <aside
+            aria-label={t('canvas.inspectorAria')}
+            className="hidden w-[272px] shrink-0 flex-col border-l border-[var(--color-border)] lg:flex"
+          >
+            <div
+              ref={setInspectorScrollNode}
+              className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
+            >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-body font-semibold text-text">{t('canvas.inspector')}</span>
                 <span className="text-caption tabular-nums text-text-tertiary">
@@ -1186,9 +1234,7 @@ export default function CanvasPage() {
                               );
                             }}
                             className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-transform hover:scale-105 ${
-                              active
-                                ? 'border-[var(--color-text)] scale-105'
-                                : 'border-transparent'
+                              active ? 'border-[var(--color-text)] scale-105' : 'border-transparent'
                             }`}
                             style={{
                               backgroundColor: theme.palette[index] ?? theme.palette[0],
@@ -1276,7 +1322,10 @@ export default function CanvasPage() {
                 <span className="text-caption font-medium text-text-secondary">
                   {t('canvas.nodes')}
                 </span>
-                <div className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
+                <div
+                  ref={setNodeListScrollNode}
+                  className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto pr-1"
+                >
                   {nodes.length === 0 ? (
                     <p className="text-caption text-text-tertiary">{t('canvas.emptyList')}</p>
                   ) : (
@@ -1296,7 +1345,9 @@ export default function CanvasPage() {
                         >
                           <span
                             className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: theme.palette[node.color] ?? theme.palette[0] }}
+                            style={{
+                              backgroundColor: theme.palette[node.color] ?? theme.palette[0],
+                            }}
                             aria-hidden="true"
                           />
                           <span className="truncate">{node.label || t('canvas.unnamedNode')}</span>

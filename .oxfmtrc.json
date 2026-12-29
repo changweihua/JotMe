@@ -7,7 +7,12 @@
   "singleQuote": true,
   "trailingComma": "all",
   "insertFinalNewline": true,
-  "ignorePatterns": ["resources/models/**"],
+  "ignorePatterns": [
+    "resources/models/**",
+    "public/assets/**",
+    "docs/SPECS/**",
+    "docs/prototypes/**"
+  ],
   "sortImports": false,
   "sortPackageJson": false
 }

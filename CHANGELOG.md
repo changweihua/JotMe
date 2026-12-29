@@ -71,7 +71,20 @@
 
 ### 变更
 
+- 🌈 style: 新增连续曲率圆角备选方案（默认关闭，设置中可独立启用）— 在「设置 → Glisse 外观 → 形状与交互」新增独立开关 `continuousCorners`，开启后卡片、弹层、年度总结面板等应用自有圆角矩形表面使用 `corner-shape: superellipse(1.5)`（介于正圆 K=1 与 squircle K=2 之间），主元素与 `::before` / `::after` 同步应用；仅通过语义表面类与 `.app-squircle` 显式标记并排除 `lg-*` 节点，独立于 Glisse 圆角设置且不影响 Glisse 组件；圆形、胶囊保持原形，关闭或浏览器不支持时回退普通圆角
+- ✨ feat: 滚动容器新增橡皮筋与弹簧回弹 — 新增纯函数 `rubberBand` / `springStep` 与 `useRubberBandScroll`，导航、设置、对话、统计、AI 统计与报告页在顶部/底部继续滚动时按 Apple 阻尼曲线越界并在松手后弹性回位，支持减少动态偏好；补充物理单测 12 项
+- ✨ feat: 全站加载骨架屏与真实布局对齐 — 扩展 `Skeleton` 原语（统计卡、Surface、工具栏、报告概览/亮点/日报、表头与表格行），`SkeletonRect` 不再以内联尺寸覆盖圆角；统计、AI 统计、报告、周报、AI 对话三栏与每日总结弹窗的加载态逐区贴合真实尺寸，消除内容载入时的布局跳动
+- ✨ feat: 新增数字滚动 Hook 与全局按压反馈 — `useAnimatedNumber` 以 rAF 缓动并遵循减少动态偏好，接入统计、AI 统计、报告、周报与每日总结数字（含 `requestAnimationFrame` 清理单测）；`pressable` 与 Glisse 按钮补充按压缩放弹性
+- ✨ feat: 页面与面板过渡可被打断 — `AnimatedOutlet` 改用 `popLayout`，快速连续切页时新页立即入流、旧页绝对定位退场；AI 助手面板支持从标题栏横向拖拽并带手势阻尼，滑过阈值或快速甩动关闭
+- ✨ feat: 滚动橡皮筋扩展至主要页面与面板 — 周报、OCR/ONNX、X-Ray、报告、日历、图片工具、交互实验室、看板、画布、聊天会话/Token 统计、RSS 列表/正文与设置导航等滚动区接入 `useRubberBandScroll`；补充触摸/触控笔手势与多指避让、嵌套滚动让位、动态子节点重定位、键盘/滚动条打断，固定与绝对定位元素不随内容平移
+- 🐞 fix: 提高减少透明度与按压反馈的稳定性 — `prefers-reduced-transparency` 下卡片、统计卡、提升面板、日历与浮层统一降级为实色底并关闭模糊与高光；按压过渡改用 `transition-*` 长写属性，避免覆盖组件自身过渡，Glisse 按钮保留原有高亮节奏并叠加缩放
+- 🐞 fix: 统一路由过渡并修正骨架屏细节 — `AnimatedOutlet` 收口为单一 Motion `popLayout` 路径，不再与原生 View Transition 混用；`SkeletonRect` 内部占位圆角继承外框，避免非方形骨架溢出
+- 📃 docs: 新增 `docs/ELECTRON-VISUAL-CHECKLIST.md` Electron 视觉与交互回归清单 — 覆盖主题/中英文/缩放、圆角、按压反馈、橡皮筋滚动、路由过渡、骨架屏、数字图表、弹层、可访问性与性能等检查项及记录模板
+- 🌈 style: 材质层级与语义排版细化 — `.surface-elevated` 提升至 24px 模糊、`.surface-card` / `.stat-card` 收敛为 18px 模糊并保留 160% 饱和，`.surface-inset` 增加内凹阴影；标题/展示字号收紧字距、说明文字微增字距，统计数字统一等宽
 - 📦 deps: 升级 npm 依赖到最新版 — 更新 commitizen 6.1.0→6.1.1、javascript-obfuscator 5.12.2→5.12.3、lunar-typescript 1.8.8→1.9.0，同步 package.json 版本范围与 package-lock.json；rcedit latest 标签版本低于当前安装版（5.0.2），保持不变
+- 📦 deps: 升级 7 项依赖到最新版 — `@huggingface/transformers` 4.3.2→4.4.0、`@iconify-json/lucide` 1.2.169→1.2.170、`@iconify-json/thesvg-color` 1.2.41→1.2.42、`electron-log` 5.4.4→5.5.0、`koffi` 3.5.1→3.6.0、`oxfmt` 0.84.0→0.85.0、`oxlint` 1.99.0→1.100.0，同步 package.json 版本范围与 package-lock.json；升级前同时运行 `npm-check-updates` 与 `taze` 取并集核对
+- 🐳 chore: 格式化与 lint 忽略第三方资源与设计原型 — `.oxfmtrc.json` 新增忽略 `public/assets/**`、`docs/SPECS/**`、`docs/prototypes/**`，避免压缩版 draco 脚本与原型 HTML/Markdown 被重排；`.oxlintrc.json` 忽略 `public/assets/**` 消除第三方脚本告警；源文件按 oxfmt 0.85 格式化，`format:check` 通过
+- 📃 docs: `AGENTS.md` 新增依赖升级流程 — 要求升级前同时使用 `npm-check-updates` 与 `taze` 并取并集，升级后执行 typecheck / test / build / lint 并记录中文 CHANGELOG，提交需等待明确指令
 - 🌈 style: 看板任务卡片操作钮、截止胶囊与已完成列展开/收起钮统一改用 Glisse `sm`（28px）紧凑尺寸，卡片右上角按钮不再抢占标题视线
 - 🌈 style: 左侧导航栏间距与弹性动效优化 — 菜单行间距 2→5px、分组间距 18→22px、分组标题与行高加大，悬停位移与图标倾斜回弹，切页选中胶囊弹入 + 流光扫过 + 左侧发光指示条弹性拉长，收起态图标弹性放大，并适配减少动态偏好
 - 🌈 style: 侧栏升级液态玻璃质感 — 面板叠加强化顶/底折射内阴影，新增独立 `sidebar-liquid-glass` 饰面层：面板指针跟随镜面高光 + 青/粉错位焦散环（复用 `useLiquidGlass` 的 `--flg-*` 与 rAF 节流）、环境色散洗色、沿圆角一圈的 conic 色散彩边；菜单行加入指针径向高光、糖浆流光与加粗发光指示条，暗色与减少动态/透明度偏好同步适配

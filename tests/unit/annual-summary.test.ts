@@ -229,7 +229,11 @@ describe('年度关键词（数据驱动规则）', () => {
   it('首枚恒为人格主关键词；空数据只有这一枚', () => {
     const list = deriveAnnualKeywords(ctx({ persona: persona('doer'), totalLogs: 0 }));
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ id: 'doer', tone: 'accent', label: ANNUAL_PERSONA_KEYWORD.doer });
+    expect(list[0]).toMatchObject({
+      id: 'doer',
+      tone: 'accent',
+      label: ANNUAL_PERSONA_KEYWORD.doer,
+    });
   });
 
   it('节律：深夜 / 清晨只保留占比更高的一侧，阈值 25% 且总量 ≥15', () => {
@@ -271,9 +275,9 @@ describe('年度关键词（数据驱动规则）', () => {
     expect(ids(ctx({ persona: persona('breaker'), totalLogs: 40, deltaPct: 40 }))).not.toContain(
       'momentum_up',
     );
-    const steady = deriveAnnualKeywords(
-      ctx({ totalLogs: 40, deltaPct: -5, prevTotal: 20 }),
-    ).find((k) => k.id === 'steady_pace');
+    const steady = deriveAnnualKeywords(ctx({ totalLogs: 40, deltaPct: -5, prevTotal: 20 })).find(
+      (k) => k.id === 'steady_pace',
+    );
     expect(steady?.params).toEqual({ delta: '-5' });
     expect(ids(ctx({ totalLogs: 40, deltaPct: 5, prevTotal: 19 }))).not.toContain('steady_pace');
     expect(ids(ctx({ tasksCompleted: 30, tasksRate: 80 }))).toContain('task_master');
@@ -737,16 +741,20 @@ describe('getAnnualSummary（主进程服务）', () => {
     expect(afterRename.categories.find((c) => c.name === '开发')?.count).toBe(4);
 
     // 把 3 月的一条日志挪到 10 月：MAX(created_at) 仍是 12 月 31 日，不变
-    const maxBefore = (sqlite.prepare('SELECT MAX(created_at) AS m FROM work_logs').get() as {
-      m: string;
-    }).m;
+    const maxBefore = (
+      sqlite.prepare('SELECT MAX(created_at) AS m FROM work_logs').get() as {
+        m: string;
+      }
+    ).m;
     sqlite.prepare('UPDATE work_logs SET created_at = ? WHERE id = 2').run(isoLocal(2025, 10, 10));
     const afterMove = getAnnualSummary({ year: 2025 }, { db, now });
     expect(afterMove.monthly[2]).toBe(3);
     expect(afterMove.monthly[9]).toBe(1);
-    const maxAfter = (sqlite.prepare('SELECT MAX(created_at) AS m FROM work_logs').get() as {
-      m: string;
-    }).m;
+    const maxAfter = (
+      sqlite.prepare('SELECT MAX(created_at) AS m FROM work_logs').get() as {
+        m: string;
+      }
+    ).m;
     expect(maxAfter).toBe(maxBefore);
   });
 

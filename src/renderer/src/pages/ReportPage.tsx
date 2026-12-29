@@ -26,6 +26,7 @@ import TTSButtons from '../components/common/TTSButtons';
 import { OverlayMenu } from '../components/OverlayMenu';
 import { useTTS } from '../hooks/useTTS';
 import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 
 interface Report {
   id: number;
@@ -108,6 +109,7 @@ function ReportPage(): ReactNode {
   const [availability, setAvailability] = useState<Availability>('checking');
   const toast = useToast();
   const { t } = useI18n();
+  const setScrollNode = useRubberBandScroll();
   const {
     content: streamedContent,
     isStreaming,
@@ -761,7 +763,10 @@ function ReportPage(): ReactNode {
                 {t('report.noHistory')}
               </p>
             ) : historyOpen ? (
-              <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-zinc-200/60 dark:divide-zinc-700/60 pr-1 -mr-1">
+              <div
+                ref={setScrollNode}
+                className="flex-1 min-h-0 overflow-y-auto divide-y divide-zinc-200/60 dark:divide-zinc-700/60 pr-1 -mr-1"
+              >
                 {history.map((report) => {
                   const isActive = report.id === activeId;
                   return (

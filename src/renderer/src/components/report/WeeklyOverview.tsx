@@ -11,8 +11,11 @@ import {
 } from 'lucide-react';
 import { useI18n } from '../../stores/languageStore';
 import { FadeIn } from '../Motion';
+import { SkeletonReportDaily, SkeletonReportHighlights, SkeletonReportOverview } from '../Skeleton';
 import TTSButtons from '../common/TTSButtons';
 import { useTTS } from '../../hooks/useTTS';
+import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
+import { useRubberBandScroll } from '../../hooks/useRubberBandScroll';
 
 interface WeeklyReport {
   period: { start: string; end: string };
@@ -49,6 +52,7 @@ function SummaryCard({
   value: number;
   iconBg: string;
 }): ReactNode {
+  const displayValue = useAnimatedNumber(value, 850);
   return (
     <div className="surface-card p-4 flex items-center gap-3">
       <div
@@ -60,7 +64,7 @@ function SummaryCard({
       <div className="min-w-0">
         <p className="text-caption font-medium text-text-tertiary">{label}</p>
         <p className="text-2xl font-extrabold tabular-nums text-text leading-none mt-0.5">
-          {value}
+          {displayValue}
         </p>
       </div>
     </div>
@@ -78,6 +82,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
   const loading = report === null;
   const { t, resolvedLanguage } = useI18n();
   const tts = useTTS();
+  const setScrollNode = useRubberBandScroll();
 
   // 把结构化数据拼成适合朗读的纯文本（分隔符随界面语言切换）
   const buildNarration = (data: WeeklyReport): string => {
@@ -133,33 +138,16 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
 
   if (loading) {
     return (
-      <div className="hide-scrollbar flex-1 min-h-0 overflow-y-auto space-y-4">
-        <FadeIn className="surface-card p-4" delay={0.1}>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="surface-card p-4 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-md skeleton-shimmer shrink-0" />
-                <div className="space-y-1.5 flex-1">
-                  <div className="h-2.5 w-12 skeleton-shimmer rounded" />
-                  <div className="h-6 w-16 skeleton-shimmer rounded" />
-                </div>
-              </div>
-            ))}
-          </div>
+      <div ref={setScrollNode} className="hide-scrollbar flex-1 min-h-0 overflow-y-auto space-y-4">
+        {/* 与真实周报三张卡同构，避免加载完成时页面跳动 */}
+        <FadeIn delay={0.1}>
+          <SkeletonReportOverview />
         </FadeIn>
-        <FadeIn className="surface-card p-5 space-y-2" delay={0.14}>
-          <div className="h-4 w-20 skeleton-shimmer rounded mb-4" />
-          {Array.from({ length: 4 }, (_, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-4 rounded-lg bg-[var(--color-surface-inset)] px-3 py-2.5"
-            >
-              <div className="h-4 w-20 skeleton-shimmer rounded" />
-              <div className="h-3 w-16 skeleton-shimmer rounded" />
-              <div className="h-3 w-16 skeleton-shimmer rounded" />
-              <div className="h-3 w-16 skeleton-shimmer rounded" />
-            </div>
-          ))}
+        <FadeIn delay={0.14}>
+          <SkeletonReportHighlights />
+        </FadeIn>
+        <FadeIn delay={0.18}>
+          <SkeletonReportDaily />
         </FadeIn>
       </div>
     );
@@ -175,7 +163,7 @@ export default function WeeklyOverview({ start, end }: WeeklyOverviewProps): Rea
   }
 
   return (
-    <div className="hide-scrollbar flex-1 min-h-0 overflow-y-auto space-y-4">
+    <div ref={setScrollNode} className="hide-scrollbar flex-1 min-h-0 overflow-y-auto space-y-4">
       {/* 概览 */}
       <FadeIn className="surface-card p-5" delay={0.1}>
         <div className="flex items-center gap-2 mb-4">

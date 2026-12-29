@@ -16,6 +16,8 @@ export interface GlisseSettings {
   bend: number | null;
   /** 圆角形状 --lg-corner-shape */
   cornerShape: 'round' | 'squircle';
+  /** 应用自有表面的连续曲率圆角（备选方案，默认关闭）；开启时在 html 挂 data-continuous-corners */
+  continuousCorners: boolean;
   /** 按压拉伸 --lg-press-stretch */
   pressStretch: 'normal' | 'none';
   /** 玻璃折射开关：false 时在 html 挂 data-glisse-refraction="off"，默认开启 */
@@ -32,6 +34,7 @@ export const GLISSE_DEFAULTS: GlisseSettings = {
   dispersion: null,
   bend: null,
   cornerShape: 'round',
+  continuousCorners: false,
   pressStretch: 'normal',
   refraction: true,
   sidebarWidth: null,
@@ -52,6 +55,7 @@ function applyGlisse(s: GlisseSettings): void {
   setLen('--lg-sidebar-width', s.sidebarWidth, 'px');
   setLen('--lg-sidebar-width-icon', s.sidebarIconWidth, 'px');
   root.style.setProperty('--lg-corner-shape', s.cornerShape);
+  root.toggleAttribute('data-continuous-corners', s.continuousCorners);
   root.style.setProperty('--lg-press-stretch', s.pressStretch);
   if (s.refraction) root.removeAttribute('data-glisse-refraction');
   else root.setAttribute('data-glisse-refraction', 'off');

@@ -3,7 +3,7 @@
  * 使用 glisse Modal 承载（ESC / 点击遮罩关闭由 dismissible 处理），
  * 内容沿用 surface-card / 语义色，支持 light + dark
  */
-import { useEffect, useState, useRef, useCallback, type ReactNode } from 'react';
+import { useEffect, useState, useCallback, type ReactNode } from 'react';
 import { Modal } from 'glisse';
 import { motion } from 'motion/react';
 import { FadeIn, MOTION_EASE } from './Motion';
@@ -12,6 +12,7 @@ import { format, parseISO } from 'date-fns';
 import { enUS, zhCN } from 'date-fns/locale';
 import { formatDateShort } from '../lib/dateUtils';
 import { useI18n } from '../stores/languageStore';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 
 // ── 类型 ──
 
@@ -50,36 +51,6 @@ interface Props {
   onClose: () => void;
 }
 
-// ── 钩子 ──
-
-function useCountUp(target: number, duration = 1200): number {
-  const [value, setValue] = useState(0);
-  const startTimeRef = useRef<number | null>(null);
-  const frameRef = useRef<number>(0);
-
-  useEffect(() => {
-    // target 为 0 时不再于 effect 内同步 setState（避免级联渲染），
-    // 由下方 return 处直接派生为 0，展示结果一致
-    if (target === 0) {
-      return;
-    }
-    startTimeRef.current = null;
-    const animate = (time: number): void => {
-      if (!startTimeRef.current) startTimeRef.current = time;
-      const progress = Math.min((time - startTimeRef.current) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(eased * target));
-      if (progress < 1) frameRef.current = requestAnimationFrame(animate);
-    };
-    frameRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (frameRef.current) cancelAnimationFrame(frameRef.current);
-    };
-  }, [target, duration]);
-
-  return target === 0 ? 0 : value;
-}
-
 // ── 子组件 ──
 
 function StatBlock({
@@ -97,7 +68,7 @@ function StatBlock({
   iconColor: string;
   delay: number;
 }): ReactNode {
-  const display = useCountUp(value, 1400);
+  const display = useAnimatedNumber(value, 1400);
 
   return (
     <FadeIn delay={delay}>

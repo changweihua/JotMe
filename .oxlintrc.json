@@ -18,6 +18,7 @@
     "*.config.*",
     "scripts/**",
     "resources/**",
+    "public/assets/**",
     "build/**",
     "native/**",
     "*.d.ts"

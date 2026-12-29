@@ -79,7 +79,11 @@ export function worldToScreen(point: CanvasPoint, camera: CanvasCamera): CanvasP
 }
 
 /** 围绕某个屏幕锚点缩放，保持锚点下的世界坐标不变 */
-export function zoomAtPoint(camera: CanvasCamera, anchor: CanvasPoint, nextZoom: number): CanvasCamera {
+export function zoomAtPoint(
+  camera: CanvasCamera,
+  anchor: CanvasPoint,
+  nextZoom: number,
+): CanvasCamera {
   const zoom = clampZoom(nextZoom);
   const world = screenToWorld(anchor, camera);
   return {

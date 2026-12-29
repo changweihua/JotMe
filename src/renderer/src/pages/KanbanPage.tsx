@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { FadeIn, MOTION_EASE } from '../components/Motion';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import { Tooltip } from '../components/common/Tooltip';
 import {
   DndContext,
@@ -543,6 +544,7 @@ function KanbanPage(): ReactNode {
   );
   const toast = useToast();
   const { t } = useI18n();
+  const setDraftScrollNode = useRubberBandScroll();
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskDesc, setNewTaskDesc] = useState('');
   const [newTaskDate, setNewTaskDate] = useState('');
@@ -1065,7 +1067,10 @@ function KanbanPage(): ReactNode {
                   strategy={verticalListSortingStrategy}
                 >
                   <DroppableColumn id="draft">
-                    <div className="flex-1 overflow-y-auto px-3 space-y-1.5 pb-3">
+                    <div
+                      ref={setDraftScrollNode}
+                      className="flex-1 overflow-y-auto px-3 space-y-1.5 pb-3"
+                    >
                       {draftTasks.map((task) => (
                         <SortableTaskCard
                           key={task.id}

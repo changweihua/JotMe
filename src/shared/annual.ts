@@ -169,10 +169,7 @@ export const ANNUAL_RULE_KEYWORD_IDS = [
 export type AnnualRuleKeywordId = (typeof ANNUAL_RULE_KEYWORD_IDS)[number];
 
 /** 年度关键词全集：人格关键词 + 规则关键词 */
-export const ANNUAL_KEYWORD_IDS = [
-  ...ANNUAL_PERSONA_KEYS,
-  ...ANNUAL_RULE_KEYWORD_IDS,
-] as const;
+export const ANNUAL_KEYWORD_IDS = [...ANNUAL_PERSONA_KEYS, ...ANNUAL_RULE_KEYWORD_IDS] as const;
 export type AnnualKeywordId = (typeof ANNUAL_KEYWORD_IDS)[number];
 
 /** 关键词色板（对应 CSS data-tone；accent 跟随用户主题色） */
@@ -481,7 +478,7 @@ export function deriveAnnualKeywords(ctx: AnnualKeywordContext): AnnualKeyword[]
     label: string,
     meaning: string,
     tone: AnnualKeywordTone,
-    params: Record<string, string | number> = {}
+    params: Record<string, string | number> = {},
   ): void => {
     if (list.length >= 5) return;
     if (list.some((k) => k.id === id)) return;
@@ -499,7 +496,7 @@ export function deriveAnnualKeywords(ctx: AnnualKeywordContext): AnnualKeyword[]
         '夜猫子',
         `你有 ${nightPct}% 的日志写在深夜（${ctx.nightLogs} 条）`,
         'violet',
-        { pct: nightPct, count: ctx.nightLogs }
+        { pct: nightPct, count: ctx.nightLogs },
       );
     } else if (earlyPct >= 25) {
       add(
@@ -507,7 +504,7 @@ export function deriveAnnualKeywords(ctx: AnnualKeywordContext): AnnualKeyword[]
         '晨型人',
         `你有 ${earlyPct}% 的日志落在清晨（${ctx.earlyLogs} 条）`,
         'amber',
-        { pct: earlyPct, count: ctx.earlyLogs }
+        { pct: earlyPct, count: ctx.earlyLogs },
       );
     }
   }
@@ -519,7 +516,7 @@ export function deriveAnnualKeywords(ctx: AnnualKeywordContext): AnnualKeyword[]
         '周末战士',
         `周末贡献了 ${weekendPct}% 的日志（${ctx.weekendLogs} 条）`,
         'rose',
-        { pct: weekendPct, count: ctx.weekendLogs }
+        { pct: weekendPct, count: ctx.weekendLogs },
       );
     }
   }
@@ -546,13 +543,9 @@ export function deriveAnnualKeywords(ctx: AnnualKeywordContext): AnnualKeyword[]
       });
     } else if (Math.abs(ctx.deltaPct) <= 10 && ctx.prevTotal >= 20) {
       const sign = ctx.deltaPct > 0 ? '+' : '';
-      add(
-        'steady_pace',
-        '匀速前进',
-        `日志量与去年基本持平（${sign}${ctx.deltaPct}%）`,
-        'emerald',
-        { delta: `${sign}${ctx.deltaPct}` }
-      );
+      add('steady_pace', '匀速前进', `日志量与去年基本持平（${sign}${ctx.deltaPct}%）`, 'emerald', {
+        delta: `${sign}${ctx.deltaPct}`,
+      });
     }
   }
   // 任务
@@ -562,7 +555,7 @@ export function deriveAnnualKeywords(ctx: AnnualKeywordContext): AnnualKeyword[]
       '任务收割机',
       `完成 ${ctx.tasksCompleted} 项任务，完成率 ${ctx.tasksRate}%`,
       'rose',
-      { completed: ctx.tasksCompleted, rate: ctx.tasksRate }
+      { completed: ctx.tasksCompleted, rate: ctx.tasksRate },
     );
   }
   // 工作之外的另一面

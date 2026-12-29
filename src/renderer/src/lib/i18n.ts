@@ -934,6 +934,9 @@ export const translations = {
     'settings.glisseCornerShape': '圆角形状',
     'settings.glisseCornerRound': '圆形',
     'settings.glisseCornerSquircle': '超椭圆',
+    'settings.glisseContinuousCorners': '应用连续曲率圆角',
+    'settings.glisseContinuousCornersHelp':
+      '默认关闭。开启后应用自有卡片、弹层与年度总结面板使用温和的连续曲率（K=1.5）；独立于上方 Glisse 圆角形状，不影响 Glisse 组件，旧浏览器自动回退普通圆角。',
     'settings.glissePressStretch': '按压拉伸',
     'settings.glisseStretchFollow': '跟随按压',
     'settings.glisseStretchFixed': '保持形状',
@@ -1468,7 +1471,8 @@ export const translations = {
     'nav.ocr.unified': 'OCR',
 
     'image.title': 'Image Tool',
-    'image.subtitle': 'Convert, compress, resize and hit target sizes — entirely offline on your device',
+    'image.subtitle':
+      'Convert, compress, resize and hit target sizes — entirely offline on your device',
     'image.privacyBadge': 'Processed locally',
     'image.options': 'Output Settings',
     'image.format': 'Output Format',
@@ -1479,13 +1483,16 @@ export const translations = {
     'image.quality': 'Quality',
     'image.maxEdge': 'Max Long Edge',
     'image.originalSize': 'Original',
-    'image.maxEdgeHint': 'Use 0 or "Original" to skip resizing; leave empty to keep original dimensions.',
+    'image.maxEdgeHint':
+      'Use 0 or "Original" to skip resizing; leave empty to keep original dimensions.',
     'image.targetSize': 'Target Size (KB)',
     'image.unlimited': 'Unlimited',
     'image.targetSizeHint': 'JPEG / WebP only: finds the highest quality that fits the size limit.',
     'image.pngOptimize': 'OxiPNG Optimization',
-    'image.pngOptimizeHint': 'Lossless second-pass PNG compression — slightly slower, smaller files.',
-    'image.privacyNote': 'Images are processed only in a local Web Worker on this device and never uploaded.',
+    'image.pngOptimizeHint':
+      'Lossless second-pass PNG compression — slightly slower, smaller files.',
+    'image.privacyNote':
+      'Images are processed only in a local Web Worker on this device and never uploaded.',
     'image.filesTitle': 'Images',
     'image.count': '{{n}} files',
     'image.add': 'Add Images',
@@ -1518,7 +1525,8 @@ export const translations = {
     'image.error.unknown': 'Processing failed, please retry',
 
     'canvas.title': 'Canvas',
-    'canvas.subtitle': 'An infinite whiteboard — double-click empty space to add nodes and drag to organize ideas',
+    'canvas.subtitle':
+      'An infinite whiteboard — double-click empty space to add nodes and drag to organize ideas',
     'canvas.autosave': 'Saved locally',
     'canvas.boardAria': 'Infinite canvas whiteboard',
     'canvas.addNode': 'New node',
@@ -1529,7 +1537,8 @@ export const translations = {
     'canvas.zoomOut': 'Zoom out',
     'canvas.zoomIn': 'Zoom in',
     'canvas.resetZoom': 'Reset zoom to 100%',
-    'canvas.hint': 'Drag empty space to pan · Ctrl/⌘ + wheel to zoom · Double-click to add · Shift to multi-select',
+    'canvas.hint':
+      'Drag empty space to pan · Ctrl/⌘ + wheel to zoom · Double-click to add · Shift to multi-select',
     'canvas.inspector': 'Inspector',
     'canvas.inspectorAria': 'Node inspector',
     'canvas.nodeCount': '{{n}} nodes',
@@ -1540,14 +1549,17 @@ export const translations = {
     'canvas.colorN': 'Color {{n}}',
     'canvas.duplicate': 'Duplicate',
     'canvas.delete': 'Delete',
-    'canvas.multiSelected': '{{n}} nodes selected — drag together, nudge with arrow keys, or press Delete to remove.',
-    'canvas.selectHint': 'Select a node on the canvas to edit its label and color; double-click empty space to add a node.',
+    'canvas.multiSelected':
+      '{{n}} nodes selected — drag together, nudge with arrow keys, or press Delete to remove.',
+    'canvas.selectHint':
+      'Select a node on the canvas to edit its label and color; double-click empty space to add a node.',
     'canvas.snap': 'Snap to nodes',
     'canvas.tipTitle': 'Tips',
     'canvas.tipPan': 'Drag empty space to pan; middle mouse button also pans',
     'canvas.tipZoom': 'Scroll to pan; Ctrl/⌘ + wheel zooms around the pointer',
     'canvas.tipSelect': 'Click a node to select; Shift/Ctrl/⌘ click to multi-select',
-    'canvas.tipAdd': 'Double-click empty space to add a node; double-click a node or press Enter to edit',
+    'canvas.tipAdd':
+      'Double-click empty space to add a node; double-click a node or press Enter to edit',
     'canvas.tipEdit': 'Drag nodes to move them; snapping aligns edges and centers with other nodes',
     'canvas.tipDelete': 'Press Delete or Backspace to remove selected nodes',
     'canvas.tipUndo': 'Ctrl/⌘ + Z to undo, Ctrl/⌘ + Shift + Z to redo',
@@ -2290,6 +2302,9 @@ export const translations = {
     'settings.glisseCornerShape': 'Corner shape',
     'settings.glisseCornerRound': 'Round',
     'settings.glisseCornerSquircle': 'Squircle',
+    'settings.glisseContinuousCorners': 'Continuous-curvature corners',
+    'settings.glisseContinuousCornersHelp':
+      'Off by default. Applies gentle superellipse(1.5) corners to app-owned cards, popovers, and annual-summary panels; independent of the Glisse corner shape above and does not affect Glisse components. Older browsers fall back to standard rounded corners.',
     'settings.glissePressStretch': 'Press stretch',
     'settings.glisseStretchFollow': 'Follow press',
     'settings.glisseStretchFixed': 'Keep shape',

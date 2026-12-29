@@ -36,6 +36,7 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 import { Button, Checkbox, Dialog, Glass, Input, Modal, SearchField, Toolbar } from 'glisse';
+import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 
 interface CalEvent {
   id: number;
@@ -56,6 +57,8 @@ const CalendarPage: React.FC = () => {
   const { t, resolvedLanguage } = useI18n();
   const locale = resolvedLanguage === 'zh' ? zhCN : enUS;
   const localeCode = resolvedLanguage === 'zh' ? 'zh-CN' : 'en-US';
+  const setScrollNode = useRubberBandScroll();
+  const setEventsScrollNode = useRubberBandScroll();
 
   const [selectedDate, setSelectedDate] = useState<{
     date: Date;
@@ -436,7 +439,10 @@ const CalendarPage: React.FC = () => {
         </div>
 
         {/* 右侧面板：选中日期与待办/会议合并为一张卡片，去掉中间的页面底色 */}
-        <div className="lg:w-2/5 xl:w-[420px] flex flex-col min-h-0 overflow-y-auto">
+        <div
+          ref={setScrollNode}
+          className="lg:w-2/5 xl:w-[420px] flex flex-col min-h-0 overflow-y-auto"
+        >
           <div className="surface-card flex flex-col flex-1 min-h-[300px] overflow-hidden">
             {/* 选中日期区 */}
             <div className="shrink-0 p-4 border-b border-[var(--color-border)]">
@@ -569,7 +575,7 @@ const CalendarPage: React.FC = () => {
                 />
               </div>
               {/* 纯展示列表（工具与表单已移至左上 Toolbar 与 Modal） */}
-              <div className="flex-1 overflow-y-auto px-3 py-2">
+              <div ref={setEventsScrollNode} className="flex-1 overflow-y-auto px-3 py-2">
                 {eventsLoading ? (
                   <div className="space-y-2 pt-2">
                     {Array.from({ length: 4 }, (_, i) => (

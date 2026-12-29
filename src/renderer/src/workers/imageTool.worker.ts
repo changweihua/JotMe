@@ -199,8 +199,7 @@ async function processImage(
   const inputFormat = detectInputFormat(request.buffer);
   if (!inputFormat) throw new ImageToolError('unsupported');
 
-  const outputFormat: ImageFormat =
-    options.format === 'original' ? inputFormat : options.format;
+  const outputFormat: ImageFormat = options.format === 'original' ? inputFormat : options.format;
 
   report('decoding');
   let bitmap: ImageBitmap;

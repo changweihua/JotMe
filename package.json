@@ -328,6 +328,7 @@
     "vite-plugin-env-parse": "^1.0.15",
     "vite-plugin-javascript-obfuscator": "^3.1.0",
     "vitest": "^5.1.2",
+    "vkeyboardhand": "^1.0.5",
     "wasm-feature-detect": "^1.10.1",
     "zustand": "^5.1.1"
   },

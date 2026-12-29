@@ -27,6 +27,7 @@ const DotnetBridgePage = lazy(() => import('./pages/DotnetBridgePage'));
 const ModelConfigPage = lazy(() => import('./pages/ModelConfigPage'));
 const AiStatsPage = lazy(() => import('./pages/AiStatsPage'));
 const AnnualSummaryPage = lazy(() => import('./features/annual-summary/AnnualSummaryPage'));
+const TypingPage = lazy(() => import('./features/typing/TypingPage'));
 
 /**
  * 路由级占位骨架：结构稳定、不旋转不脉冲。
@@ -247,6 +248,15 @@ export const router = createHashRouter([
             element: (
               <Suspense fallback={<PageLoader />}>
                 <AiStatsPage />
+              </Suspense>
+            ),
+            handle: { fluid: true },
+          },
+          {
+            path: 'typing',
+            element: (
+              <Suspense fallback={<PageLoader />}>
+                <TypingPage />
               </Suspense>
             ),
             handle: { fluid: true },

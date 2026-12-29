@@ -1,5 +1,5 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
-import { MousePointer2, Sparkles } from 'lucide-react';
+import { Keyboard, MousePointer2, Sparkles } from 'lucide-react';
 import type { TranslationKey } from '../lib/i18n';
 import {
   BrandAiStats,
@@ -122,6 +122,7 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
         sectionId: 'tools',
       },
       { path: 'dotnet', labelKey: 'nav.dotnet', icon: BrandDotnet, sectionId: 'tools' },
+      { path: 'typing', labelKey: 'nav.typing', icon: Keyboard, sectionId: 'tools' },
     ],
   },
 ];

@@ -302,6 +302,15 @@ html.dark .typing-root {
   animation: typing-fade-in 0.2s ease;
 }
 
+/* 统计卡片：按自身宽度限制数值字号，窄卡片下数字也保持完整显示 */
+.typing-stat-tile {
+  container-type: inline-size;
+}
+
+.typing-stat-value {
+  font-size: clamp(1rem, 13cqw, 1.25rem);
+}
+
 .typing-game-input-hint {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   letter-spacing: 0.08em;

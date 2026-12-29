@@ -3,12 +3,12 @@ import { Clock, Flame, Heart, Play, RotateCcw, Trophy } from 'lucide-react';
 import { Button } from 'glisse';
 import confetti from 'canvas-confetti';
 import { useI18n } from '../../stores/languageStore';
+import { AnimatedNumber } from '../../components/AnimatedNumber';
 import { KeyboardCard } from './KeyboardCard';
 import { StatTile } from './StatTile';
 import { GAME_WORDS } from './content';
 import {
   computeTypingStats,
-  formatSeconds,
   getKeyHint,
   isEditableTarget,
   type KeyboardThemePreference,
@@ -471,12 +471,16 @@ export function TypingGame({
           <StatTile
             label={t('typing.stat.score')}
             value={snapshot.score}
+            duration={240}
             hint={`${t('typing.game.highScore')} ${best?.score ?? 0}`}
           />
           <StatTile
             label={t('typing.stat.timeLeft')}
-            value={formatSeconds(snapshot.timeLeftMs, 1)}
+            value={snapshot.timeLeftMs / 1000}
+            decimals={1}
             suffix="s"
+            duration={120}
+            animateOnMount={false}
             className={
               snapshot.status === 'playing' && snapshot.timeLeftMs <= 10_000
                 ? 'ring-1 ring-red-400/60'
@@ -486,7 +490,7 @@ export function TypingGame({
           <StatTile
             label={t('typing.stat.lives')}
             value={
-              <span className="inline-flex items-center gap-1 align-middle">
+              <span className="inline-flex items-center justify-center gap-1 align-middle">
                 {Array.from({ length: GAME_MAX_LIVES }, (_, index) => (
                   <Heart
                     key={index}
@@ -496,18 +500,20 @@ export function TypingGame({
                     fill={index < snapshot.lives ? 'currentColor' : 'none'}
                   />
                 ))}
-                <span className="ml-0.5">{snapshot.lives}</span>
+                <span className="ml-0.5">
+                  <AnimatedNumber value={snapshot.lives} duration={220} animateOnMount={false} />
+                </span>
               </span>
             }
           />
           <StatTile
             label={t('typing.stat.combo')}
             value={
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center justify-center gap-1">
                 <Flame
                   className={`w-4 h-4 ${snapshot.combo >= 3 ? 'text-orange-500' : 'text-text-tertiary'}`}
                 />
-                {snapshot.combo}
+                <AnimatedNumber value={snapshot.combo} duration={200} />
               </span>
             }
             hint={`${t('typing.game.maxCombo')} ${Math.max(snapshot.maxCombo, snapshot.combo)}`}
@@ -515,6 +521,7 @@ export function TypingGame({
           <StatTile
             label={t('typing.game.wordsCleared')}
             value={snapshot.cleared}
+            duration={240}
             hint={`${t('typing.stat.accuracy')} ${
               snapshot.status === 'ready'
                 ? '—'
@@ -614,13 +621,20 @@ export function TypingGame({
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <StatTile label={t('typing.stat.score')} value={result.score} />
-                  <StatTile label={t('typing.stat.wpm')} value={result.stats.wpm} />
+                  <StatTile label={t('typing.stat.score')} value={result.score} duration={700} />
+                  <StatTile label={t('typing.stat.wpm')} value={result.stats.wpm} duration={700} />
                   <StatTile
                     label={t('typing.stat.accuracy')}
-                    value={`${result.stats.accuracy.toFixed(1)}%`}
+                    value={result.stats.accuracy}
+                    decimals={1}
+                    suffix="%"
+                    duration={700}
                   />
-                  <StatTile label={t('typing.game.maxCombo')} value={result.maxCombo} />
+                  <StatTile
+                    label={t('typing.game.maxCombo')}
+                    value={result.maxCombo}
+                    duration={700}
+                  />
                 </div>
 
                 <Button

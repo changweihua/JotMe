@@ -21,16 +21,31 @@ export function easeOutCubic(progress: number): number {
  * @param target 目标数值
  * @param duration 动画时长（毫秒）
  * @param delay 启动前延迟（毫秒），用于错峰入场
+ * @param decimals 保留的小数位数（默认整数，范围 0~6）
+ * @param animateOnMount 是否在首次挂载时从 0 滚动到目标值（默认开启；仅初始挂载生效）
  */
-export function useAnimatedNumber(target: number, duration = 900, delay = 0): number {
-  const [value, setValue] = useState(0);
-  const valueRef = useRef(0);
+export function useAnimatedNumber(
+  target: number,
+  duration = 900,
+  delay = 0,
+  decimals = 0,
+  animateOnMount = true,
+): number {
+  const [value, setValue] = useState(() => (animateOnMount ? 0 : target));
+  const valueRef = useRef(animateOnMount ? 0 : target);
   const reduceMotion = useReducedMotion();
+  const precision = Math.min(Math.max(Math.trunc(decimals) || 0, 0), 6);
+  const factor = 10 ** precision;
 
   useEffect(() => {
     if (reduceMotion || target === 0 || duration <= 0) {
       // 状态与 ref 必须一起落位，避免路径切换后渲染仍停留在旧 value
       valueRef.current = target;
+      setValue(target);
+      return;
+    }
+
+    if (valueRef.current === target) {
       setValue(target);
       return;
     }
@@ -42,7 +57,8 @@ export function useAnimatedNumber(target: number, duration = 900, delay = 0): nu
     const tick = (now: number): void => {
       if (startTime === null) startTime = now;
       const progress = Math.min((now - startTime) / duration, 1);
-      const next = Math.round(from + (target - from) * easeOutCubic(progress));
+      const raw = from + (target - from) * easeOutCubic(progress);
+      const next = Math.round(raw * factor) / factor;
       valueRef.current = next;
       setValue(next);
       if (progress < 1) {
@@ -65,7 +81,7 @@ export function useAnimatedNumber(target: number, duration = 900, delay = 0): nu
       if (timer !== undefined) window.clearTimeout(timer);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [target, duration, delay, reduceMotion]);
+  }, [target, duration, delay, reduceMotion, decimals, factor]);
 
   // target 为 0 或减少动态时直接派生结果，避免首帧出现旧状态
   if (target === 0) return 0;

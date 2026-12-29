@@ -14,7 +14,6 @@ import {
   WORD_PRACTICE_COUNT,
 } from './content';
 import {
-  formatSeconds,
   generateDrillText,
   generateWordText,
   getKeyHint,
@@ -67,7 +66,10 @@ interface PracticeRunnerProps {
   nextLabel?: string;
 }
 
-/** 单次练习会话：文本流渲染、自动滚动、结算浮层与虚拟键盘 */
+/** 当前行在滚动容器中的固定视觉焦点位置（占容器高度比例） */
+const LINE_FOCUS_ANCHOR_RATIO = 0.38;
+
+/** 单次练习会话：文本流渲染、按行自动滚动、结算浮层与虚拟键盘 */
 function PracticeRunner({
   target,
   timedSeconds,
@@ -85,6 +87,7 @@ function PracticeRunner({
 }: PracticeRunnerProps) {
   const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastScrollLineRef = useRef<{ target: string; lineTop: number } | null>(null);
   const [result, setResult] = useState<{ isNew: boolean; stats: TypingStats } | null>(null);
 
   const { state, stats, remainingMs, progress } = useTypingSession({
@@ -100,15 +103,25 @@ function PracticeRunner({
 
   const chars = useMemo(() => target.split(''), [target]);
 
-  // 当前字符滚动到视口中间
+  // 仅在光标换行时滚动，并把当前行稳定在固定视觉焦点位置，避免逐字滚动造成视线漂移
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
     const el = container.querySelector<HTMLElement>('[data-typing-current="true"]');
     if (!el) return;
+    const lineTop = el.offsetTop;
+    const last = lastScrollLineRef.current;
+    if (last?.target === target && last.lineTop === lineTop) return;
+    lastScrollLineRef.current = { target, lineTop };
+
     if (container.scrollHeight <= container.clientHeight) return;
-    const targetTop = el.offsetTop - container.clientHeight / 2 + el.clientHeight / 2;
-    container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    const anchor = container.clientHeight * LINE_FOCUS_ANCHOR_RATIO;
+    const maxScroll = container.scrollHeight - container.clientHeight;
+    const nextTop = Math.min(maxScroll, Math.max(0, lineTop - anchor));
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    container.scrollTo({ top: nextTop, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [state.cursor, target]);
 
   const finished = state.status === 'finished';
@@ -117,7 +130,6 @@ function PracticeRunner({
 
   const timeDisplay = timedSeconds !== undefined ? (remainingMs ?? 0) : state.elapsedMs;
   const timeLabel = timedSeconds !== undefined ? t('typing.stat.timeLeft') : t('typing.stat.time');
-  const accuracyDisplay = stats.accuracy.toFixed(1);
 
   const layoutClass = showKeyboard
     ? 'grid flex-1 grid-cols-1 gap-4 min-[1500px]:grid-cols-[minmax(0,1fr)_725px]'
@@ -130,20 +142,30 @@ function PracticeRunner({
           <StatTile
             label={t('typing.stat.wpm')}
             value={stats.wpm}
+            duration={260}
             hint={best ? `${t('typing.best')} ${best.wpm}` : `${t('typing.best')} —`}
           />
-          <StatTile label={t('typing.stat.accuracy')} value={`${accuracyDisplay}%`} />
+          <StatTile
+            label={t('typing.stat.accuracy')}
+            value={stats.accuracy}
+            decimals={1}
+            suffix="%"
+            duration={260}
+          />
           <StatTile
             label={timeLabel}
-            value={formatSeconds(timeDisplay, 1)}
+            value={timeDisplay / 1000}
+            decimals={1}
             suffix="s"
+            duration={160}
+            animateOnMount={false}
             className={
               timedSeconds !== undefined && timeDisplay <= 5000 && !finished
                 ? 'ring-1 ring-red-400/60'
                 : undefined
             }
           />
-          <StatTile label={t('typing.stat.cpm')} value={stats.cpm} />
+          <StatTile label={t('typing.stat.cpm')} value={stats.cpm} duration={260} />
         </div>
 
         <div className="h-1.5 w-full shrink-0 overflow-hidden rounded-full bg-[var(--color-surface-inset)]">
@@ -202,15 +224,20 @@ function PracticeRunner({
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
-                  <StatTile label={t('typing.stat.wpm')} value={result.stats.wpm} />
+                  <StatTile label={t('typing.stat.wpm')} value={result.stats.wpm} duration={700} />
                   <StatTile
                     label={t('typing.stat.accuracy')}
-                    value={`${result.stats.accuracy.toFixed(1)}%`}
+                    value={result.stats.accuracy}
+                    decimals={1}
+                    suffix="%"
+                    duration={700}
                   />
                   <StatTile
                     label={t('typing.stat.time')}
-                    value={formatSeconds(state.elapsedMs, 1)}
+                    value={state.elapsedMs / 1000}
+                    decimals={1}
                     suffix="s"
+                    duration={700}
                   />
                 </div>
 

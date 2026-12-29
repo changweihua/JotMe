@@ -1744,6 +1744,12 @@ body,
   padding: 6px var(--worklog-reserve) 6px 14px;
 }
 
+/* 日志输入框弱化为 Glisse 玻璃字段同款发丝边：24% 控制边框在大面积输入框上显得生硬，
+   不改全局 --color-border-control，仅此处淡化；保留原 box-shadow、焦点蓝环与加载失败态 */
+.worklog-input-wrap .surface-input.worklog-input:not(:focus-visible) {
+  border-color: color-mix(in srgb, var(--color-border-control) 40%, transparent);
+}
+
 /* 加载失败态：用语义 token 替换页面里零散的 red-400/ring-red-200 */
 .worklog-input-wrap .surface-input.worklog-input[data-loading] {
   border-color: var(--color-error);

@@ -8,6 +8,7 @@
  * 分类五色与 JotMe 的蓝 / 紫 / 翠 / 琥珀 / 玫红一致。
  */
 import type { AnnualKeywordTone } from '../../../../shared/annual';
+import { DEFAULT_FONT_ID, resolveFontStack } from '../../../../shared/typography';
 import type { ArtPalette, ColorStop } from './types';
 
 export interface AnnualThemeTokens {
@@ -74,6 +75,21 @@ export function readAnnualThemeTokens(): AnnualThemeTokens {
 export function detectAnnualDarkMode(): boolean {
   if (typeof document === 'undefined') return false;
   return document.documentElement.classList.contains('dark');
+}
+
+/**
+ * 读取全局界面字体链（跟随设置页的字体偏好）。
+ * canvas 不能直接使用 CSS 变量，需要解析为具体的 font-family 字符串。
+ */
+export function readAnnualFontStack(): string {
+  const fallback = resolveFontStack(DEFAULT_FONT_ID);
+  if (typeof window === 'undefined' || typeof document === 'undefined') return fallback;
+  const style = getComputedStyle(document.documentElement);
+  return (
+    style.getPropertyValue('--app-font-family').trim() ||
+    style.getPropertyValue('--font-sans').trim() ||
+    fallback
+  );
 }
 
 function lightPalette(t: AnnualThemeTokens): ArtPalette {

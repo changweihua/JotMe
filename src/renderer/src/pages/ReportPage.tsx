@@ -594,15 +594,10 @@ function ReportPage(): ReactNode {
                     <FileText className="w-3.5 h-3.5" />
                     {`${dateFrom} ${t('common.to')} ${dateTo}`}
                   </span>,
-                  isStreaming ? (
-                    <span
-                      key="streaming"
-                      role="status"
-                      aria-live="polite"
-                      className="flex items-center gap-1.5 text-caption text-emerald-600 dark:text-emerald-400"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
-                      {t('report.streaming')}
+                  status === 'generating' || status === 'streaming' ? (
+                    // 生成态已由顶部主按钮呈现，这里仅保留读屏器播报，避免同屏重复提示
+                    <span key="streaming" role="status" aria-live="polite" className="sr-only">
+                      {status === 'streaming' ? t('report.streaming') : t('report.generating')}
                     </span>
                   ) : null,
                   'spacer',
@@ -664,9 +659,16 @@ function ReportPage(): ReactNode {
                     <Button
                       key="regen"
                       variant="glass"
-                      icon={<RefreshCw />}
+                      icon={
+                        <RefreshCw
+                          className={
+                            status === 'generating' || status === 'streaming'
+                              ? 'animate-spin motion-reduce:animate-none'
+                              : undefined
+                          }
+                        />
+                      }
                       disabled={!canGenerate || status === 'generating' || status === 'streaming'}
-                      loading={status === 'generating' || status === 'streaming'}
                       onClick={handleGenerate}
                     >
                       {t('report.regenerate')}

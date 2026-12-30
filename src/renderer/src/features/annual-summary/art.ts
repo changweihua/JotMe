@@ -13,6 +13,7 @@ import type {
   ColorStop as ColorStopType,
   Grain,
 } from './types';
+import { readAnnualFontStack } from './palette';
 import { TAU, clamp, lerp, mulberry32 } from './utils';
 
 /* ---------- 绘制上下文 ---------- */
@@ -38,8 +39,16 @@ function ctx(): ArtContext {
 /* ---------- 调色与基础画法 ---------- */
 
 const PAL = {
-  serif: '"Bodoni MT","Bodoni 72",Didot,"Playfair Display",Georgia,"Times New Roman",serif',
-  kai: '"STKaiti","KaiTi","Kaiti SC","Kaiti TC","Songti SC","Noto Serif SC",serif',
+  // 年度总结的沙书、标题与界面统一使用全局字体，不再区分衬线与楷体。
+  get serif(): string {
+    return readAnnualFontStack();
+  },
+  get kai(): string {
+    return readAnnualFontStack();
+  },
+  get ui(): string {
+    return readAnnualFontStack();
+  },
 };
 
 export type ColorStop = ColorStopType;

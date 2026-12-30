@@ -32,10 +32,14 @@
   --as-tone-emerald: 5, 150, 105;
   --as-tone-amber: 217, 119, 6;
   --as-tone-rose: 225, 29, 72;
-  --as-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
-  --as-kai: 'STKaiti', 'KaiTi', 'Kaiti SC', 'Kaiti TC', 'Songti SC', 'Noto Serif SC', serif;
-  --as-ui:
-    'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  /* 字体统一跟随全局界面字体偏好（主进程注入 --app-font-family，默认 MiSans） */
+  --as-font: var(
+    --app-font-family,
+    var(--font-sans, 'MiSans', 'Microsoft YaHei UI', 'Segoe UI', sans-serif)
+  );
+  --as-serif: var(--as-font);
+  --as-kai: var(--as-font);
+  --as-ui: var(--as-font);
   --as-ease: cubic-bezier(0.22, 0.8, 0.26, 1);
   --as-text-shadow: none;
 
@@ -1298,7 +1302,7 @@ html.dark .as-btn-ghost:hover {
     radial-gradient(46% 42% at 92% 18%, rgba(196, 181, 253, 0.42), transparent 70%),
     linear-gradient(180deg, #f8faff 0%, #edf3ff 52%, #f3efff 100%);
   color: var(--as-ink);
-  font-family: var(--as-ui, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif);
+  font-family: var(--as-ui);
   display: flex;
   align-items: center;
   justify-content: center;

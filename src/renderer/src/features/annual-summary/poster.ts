@@ -26,7 +26,6 @@ import { TAU, clamp, mulberry32 } from './utils';
 
 const PW = 1080;
 const PH = 1920;
-const UI_FONT = '"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
 const INK = '#1e293b';
 const SUB = '#64748b';
 const MUTED = '#94a3b8';
@@ -282,7 +281,7 @@ function drawKeywordPills(
   tokens: AnnualThemeTokens,
 ): void {
   if (labels.length === 0) return;
-  const font = `600 24px ${UI_FONT}`;
+  const font = `600 24px ${PAL.ui}`;
   p.save();
   p.font = font;
   p.textBaseline = 'middle';
@@ -421,7 +420,7 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
     p.fillStyle = accent;
     p.textAlign = 'center';
     p.textBaseline = 'alphabetic';
-    drawFitted(p, pst.kicker(data.year), PW / 2, 106, `600 26px ${UI_FONT}`, 7, 900);
+    drawFitted(p, pst.kicker(data.year), PW / 2, 106, `600 26px ${PAL.ui}`, 7, 900);
     // 标题：深墨 → 晴空蓝 → 紫
     const tg = p.createLinearGradient(0, 130, 0, 232);
     tg.addColorStop(0, '#1e293b');
@@ -436,7 +435,7 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
       pst.subtitle,
       PW / 2,
       276,
-      `400 ${model.lang === 'en' ? 22 : 25}px ${UI_FONT}`,
+      `400 ${model.lang === 'en' ? 22 : 25}px ${PAL.ui}`,
       model.lang === 'en' ? 1.5 : 4,
       920,
     );
@@ -493,7 +492,7 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
       p.font = `700 58px ${PAL.serif}`;
       p.fillText(values[i], x, r.num);
       p.fillStyle = SUB;
-      drawFitted(p, labels[i] ?? '', x, r.lab, `400 22px ${UI_FONT}`, 2, 300);
+      drawFitted(p, labels[i] ?? '', x, r.lab, `400 22px ${PAL.ui}`, 2, 300);
     }
     p.fillStyle = pal.lineSoft;
     for (const x of [380, 700]) p.fillRect(x, 842, 1.5, 216);
@@ -505,7 +504,7 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
     const primaryMeaning = primary?.meaning ?? data.persona.meaning;
     const secondary = data.keywords.slice(1);
     p.fillStyle = accent;
-    drawFitted(p, pst.keywordLabel, PW / 2, 1132, `600 23px ${UI_FONT}`, 8, 900);
+    drawFitted(p, pst.keywordLabel, PW / 2, 1132, `600 23px ${PAL.ui}`, 8, 900);
     const kg = p.createRadialGradient(PW / 2, 1240, 0, PW / 2, 1240, 360);
     kg.addColorStop(0, pal.heroGlow);
     kg.addColorStop(0.6, 'rgba(129,140,248,.08)');
@@ -544,7 +543,7 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
       data.persona.chips.join(pst.chipSeparator),
       PW / 2,
       secondary.length > 0 ? 1612 : 1500,
-      `500 22px ${UI_FONT}`,
+      `500 22px ${PAL.ui}`,
       2,
       900,
     );
@@ -574,13 +573,13 @@ export function buildPosterCanvas(input: PosterInput): HTMLCanvasElement {
       }),
       PW / 2,
       1794,
-      `400 ${model.lang === 'en' ? 19 : 20}px ${UI_FONT}`,
+      `400 ${model.lang === 'en' ? 19 : 20}px ${PAL.ui}`,
       1.5,
       920,
     );
     p.fillStyle = accent;
     p.globalAlpha = 0.75;
-    drawFitted(p, pst.footerBrand(data.year, delta), PW / 2, 1840, `600 18px ${UI_FONT}`, 6, 920);
+    drawFitted(p, pst.footerBrand(data.year, delta), PW / 2, 1840, `600 18px ${PAL.ui}`, 6, 920);
     p.globalAlpha = 1;
 
     return c;

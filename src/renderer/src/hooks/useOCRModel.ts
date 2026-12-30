@@ -5,7 +5,6 @@ import { useHuggingFaceModel, ModelOption } from './useHuggingFaceModel';
 // ---------- OCR 模型分组 ----------
 export const OCR_MODEL_GROUPS = [
   { id: 'document', label: '文档级 OCR (SOTA)', labelKey: 'ocr.group.document' },
-  { id: 'line', label: '单行/场景文字', labelKey: 'ocr.group.line' },
 ] as const satisfies readonly {
   id: string;
   label: string;
@@ -18,7 +17,7 @@ export const AVAILABLE_OCR_MODELS: (ModelOption & {
   groupId: OCRModelGroupId;
   labelKey: TranslationKey;
 })[] = [
-  // 文档级 OCR
+  // 文档级 OCR（拆分 VLM，由 worker 通过 AutoProcessor + AutoModelForImageTextToText 加载）
   {
     id: 'onnx-community/GLM-OCR-ONNX',
     label: 'GLM-OCR (文档/表格/公式)',
@@ -26,41 +25,10 @@ export const AVAILABLE_OCR_MODELS: (ModelOption & {
     groupId: 'document',
   },
   {
-    id: 'onnx-community/LightOnOCR-2-1B-ONNX',
-    label: 'LightOnOCR-2 (11语言)',
+    id: 'tpendragon/LightOnOCR-3-1B-ONNX',
+    label: 'LightOnOCR-3 (11 languages)',
     labelKey: 'ocr.model.lighton',
     groupId: 'document',
-  },
-  // 单行/场景文字
-  {
-    id: 'Xenova/trocr-small-printed',
-    label: 'TrOCR 印刷体 (Small)',
-    labelKey: 'ocr.model.trocrSmallPrinted',
-    groupId: 'line',
-  },
-  {
-    id: 'Xenova/trocr-base-printed',
-    label: 'TrOCR 印刷体 (Base)',
-    labelKey: 'ocr.model.trocrBasePrinted',
-    groupId: 'line',
-  },
-  {
-    id: 'Xenova/trocr-small-handwritten',
-    label: 'TrOCR 手写体 (Small)',
-    labelKey: 'ocr.model.trocrSmallHandwritten',
-    groupId: 'line',
-  },
-  {
-    id: 'Xenova/trocr-base-handwritten',
-    label: 'TrOCR 手写体 (Base)',
-    labelKey: 'ocr.model.trocrBaseHandwritten',
-    groupId: 'line',
-  },
-  {
-    id: 'onnx-community/mgp-str-base',
-    label: 'MGP-STR 场景文本',
-    labelKey: 'ocr.model.mgpStr',
-    groupId: 'line',
   },
 ];
 
@@ -76,7 +44,7 @@ export function useOCRModel(initialModelId?: string) {
     pipelineOptions: {
       dtype: 'q4f16',
       device: 'webgpu',
-      max_new_tokens: 128,
+      max_new_tokens: 1024,
     },
   });
 }

@@ -451,10 +451,18 @@ export const RadialLaunchProgramSchema = z.object({
 
 // ─── Model Files ─────────────────────────────────────────────────────────────
 
+const ModelFileSpecSchema = z.union([
+  z.string(),
+  z.object({
+    path: z.string().min(1),
+    size: z.number().int().nonnegative().optional(),
+  }),
+]);
+
 export const ModelEnsureSchema = z.object({
   modelId: z.string().min(1),
-  required: z.array(z.string()),
-  optional: z.array(z.string()),
+  required: z.array(ModelFileSpecSchema),
+  optional: z.array(ModelFileSpecSchema),
 });
 
 // ─── Shortcut ────────────────────────────────────────────────────────────────

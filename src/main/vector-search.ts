@@ -3,7 +3,7 @@
  *
  * - Embedding 来源分两条路径：
  *   - dev 模式（!app.isPackaged）：本地 transformers.js 模型生成（local-embed.ts，
- *     Xenova/bge-small-zh-v1.5，512 维），不调远程 API、不需要 Key、不计额度
+ *     onnx-community/embeddinggemma-2-ONNX，768 维），不调远程 API、不需要 Key、不计额度
  *   - 打包版：调用全局 AI 配置的 Embedding API（OpenAI 兼容），行为不变
  * - 向量持久化到 SQLite worklog_vectors 表
  * - 内存余弦相似度搜索
@@ -22,7 +22,12 @@ import {
   setSetting,
   // oxlint-disable-next-line import/no-cycle -- 同上（多行 import 的环警告落在 from 行，注释须紧贴其上）
 } from './db';
-import { isLocalEmbeddingEnabled, LOCAL_EMBED_MODEL_ID, localEmbed } from './local-embed';
+import {
+  isLocalEmbeddingEnabled,
+  LOCAL_EMBED_MODEL_ID,
+  localEmbed,
+  type LocalEmbedKind,
+} from './local-embed';
 // oxlint-disable-next-line import/no-cycle -- 同上（db → vector-search 环在函数体内访问）
 import { logAiUsage } from './aiUsage';
 import {
@@ -127,7 +132,7 @@ const VECTOR_EMBED_KEY_SETTING = 'vector_embed_key';
 
 /**
  * 计算当前向量来源 key：
- * - dev 本地模式：`local:<模型ID>`（维度固定 512）
+ * - dev 本地模式：`local:<模型ID>`（维度固定 768）
  * - 远程模式：`api:<激活配置ID>:<模型名>`
  *
  * key 变化（切换模式或模型）意味着向量维度/语义空间变化，必须清空重建，
@@ -190,10 +195,14 @@ function isOverDailyLimit(): boolean {
 
 // ==================== Embedding API 调用 ====================
 
-async function callEmbeddingAPI(texts: string[]): Promise<number[][]> {
+async function callEmbeddingAPI(
+  texts: string[],
+  kind: LocalEmbedKind = 'document',
+): Promise<number[][]> {
   // dev 模式：走本地 transformers.js 模型，不发远程请求、不记 logAiUsage、不消耗额度
+  // kind 仅影响本地模型的 query/document 任务前缀，远程 API 行为保持不变
   if (isLocalEmbeddingEnabled()) {
-    return localEmbed(texts);
+    return localEmbed(texts, kind);
   }
 
   const config = getActiveEmbeddingConfig();
@@ -274,8 +283,8 @@ async function callEmbeddingAPI(texts: string[]): Promise<number[][]> {
   return sorted.map((d) => d.embedding);
 }
 
-async function getEmbedding(text: string): Promise<number[]> {
-  const results = await callEmbeddingAPI([text]);
+async function getEmbedding(text: string, kind: LocalEmbedKind = 'document'): Promise<number[]> {
+  const results = await callEmbeddingAPI([text], kind);
   return results[0];
 }
 
@@ -611,7 +620,7 @@ class VectorSearchService {
         return [];
       }
       try {
-        queryEmbedding = await getEmbedding(query);
+        queryEmbedding = await getEmbedding(query, 'query');
         incrementDailyCallCount();
         // 存入缓存
         db.prepare('INSERT OR IGNORE INTO query_vectors (query_text, embedding) VALUES (?, ?)').run(

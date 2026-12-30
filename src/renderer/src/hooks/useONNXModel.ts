@@ -19,27 +19,30 @@ export const AVAILABLE_MODELS: (ModelOption & {
   labelKey?: TranslationKey;
 })[] = [
   // 超轻量级
-  { id: 'onnx-community/Qwen3-0.6B-ONNX', label: 'Qwen3 0.6B (Thinking)', groupId: 'ultra-light' },
+  {
+    id: 'onnx-community/Qwen3.5-0.8B-Text-ONNX',
+    label: 'Qwen3.5 0.8B (Default)',
+    labelKey: 'onnx.model.qwen3_5_0_8b',
+    groupId: 'ultra-light',
+  },
   {
     id: 'onnx-community/SmolLM2-135M-Instruct-ONNX-GQA',
     label: 'SmolLM2 135M GQA',
     groupId: 'ultra-light',
   },
   { id: 'onnx-community/LFM2.5-350M-ONNX', label: 'LFM2.5 350M', groupId: 'ultra-light' },
-  { id: 'onnx-community/gemma-3-270m-it-ONNX', label: 'Gemma 3 270M', groupId: 'ultra-light' },
   // 轻量级
   {
-    id: 'onnx-community/Qwen3-4B-ONNX',
-    label: 'Qwen3 4B (旗舰)',
-    labelKey: 'onnx.model.qwen3_4b',
+    id: 'onnx-community/Qwen3.5-2B-ONNX-OPT',
+    label: 'Qwen3.5 2B (Balanced)',
+    labelKey: 'onnx.model.qwen3_5_2b',
     groupId: 'light',
   },
-  { id: 'onnx-community/Qwen3-1.7B-ONNX', label: 'Qwen3 1.7B (Thinking)', groupId: 'light' },
-  { id: 'onnx-community/Phi-4-mini-instruct-ONNX-GQA', label: 'Phi-4 Mini 3.8B', groupId: 'light' },
-  { id: 'onnx-community/gemma-3-1b-it-ONNX-GQA', label: 'Gemma 3 1B GQA', groupId: 'light' },
-  { id: 'LiquidAI/LFM2.5-1.2B-Base-ONNX', label: 'LFM2.5 1.2B', groupId: 'light' },
-  { id: 'onnx-community/Qwen2.5-1.5B-Instruct', label: 'Qwen2.5 1.5B', groupId: 'light' },
-  { id: 'onnx-community/Llama-3.2-1B-Instruct-ONNX', label: 'Llama 3.2 1B', groupId: 'light' },
+  {
+    id: 'LiquidAI/LFM2.5-1.2B-Instruct-ONNX',
+    label: 'LFM2.5 1.2B Instruct',
+    groupId: 'light',
+  },
 ];
 
 export const getModelsByGroup = (groupId: ModelGroupId) =>

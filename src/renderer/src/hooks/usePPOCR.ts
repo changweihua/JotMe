@@ -136,7 +136,7 @@ async function fetchModelFile(
 }
 
 // ---------- Hook ----------
-export function usePPOCR(initialVariant: ModelVariant = 'tiny') {
+export function usePPOCR(initialVariant: ModelVariant = 'small') {
   const { t } = useI18n();
   // Worker 只上报键名（ocrpp.*），由这里按当前语言翻译；非键名文本原样透传
   const localize = useCallback(

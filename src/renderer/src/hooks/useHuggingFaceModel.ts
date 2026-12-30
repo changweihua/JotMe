@@ -4,6 +4,7 @@ import { PipelineType } from '@huggingface/transformers';
 import { useI18n } from '../stores/languageStore';
 import type { TranslationKey } from '../lib/i18n';
 import { createAbortError } from '../lib/abortError';
+import { getModelManifest } from '../lib/model-manifests';
 
 // ---------- 类型定义 ----------
 export type ModelStatus = 'idle' | 'loading' | 'ready' | 'generating' | 'error';
@@ -238,20 +239,32 @@ export function useHuggingFaceModel<T extends PipelineType>({
 
       const requestedDtype = pipelineOptions.dtype || 'q4f16';
       const requestedDevice = pipelineOptions.device || 'webgpu';
+      const manifest = getModelManifest(modelId);
 
-      // 回退链：请求的组合 → webgpu+q8 → wasm+q8
-      const combos: { device: DeviceType; dtype: DType }[] = [
-        { device: requestedDevice, dtype: requestedDtype },
-        { device: 'webgpu', dtype: 'q8' },
-        { device: 'wasm', dtype: 'q8' },
-      ];
+      // 回退链：优先使用模型清单声明的回退组合；旧模型沿用 webgpu+q8 → wasm+q8
       const seen = new Set<string>();
-      const attempts = combos.filter((c) => {
-        const key = `${c.device}/${c.dtype}`;
-        if (seen.has(key)) return false;
+      const attempts: { device: DeviceType; dtype: DType }[] = [];
+      const addAttempt = (device: DeviceType, dtype: DType) => {
+        // 清单里没有该 dtype 的权重文件时跳过，避免请求必 404 的组合
+        if (manifest && !manifest.dtypes[dtype]) return;
+        const key = `${device}/${dtype}`;
+        if (seen.has(key)) return;
         seen.add(key);
-        return true;
-      });
+        attempts.push({ device, dtype });
+      };
+      let firstDtype: DType = requestedDtype;
+      if (manifest) {
+        // 模型只提供固定精度（如 LightOnOCR-3 只有 q4）时使用其第一种可用精度
+        if (!manifest.dtypes[requestedDtype]) {
+          firstDtype = (Object.keys(manifest.dtypes)[0] as DType) || requestedDtype;
+        }
+        addAttempt(requestedDevice, firstDtype);
+        for (const fb of manifest.fallbacks || []) addAttempt(fb.device, fb.dtype);
+      } else {
+        addAttempt(requestedDevice, requestedDtype);
+        addAttempt('webgpu', 'q8');
+        addAttempt('wasm', 'q8');
+      }
 
       let lastError: Error | null = null;
 
@@ -263,10 +276,13 @@ export function useHuggingFaceModel<T extends PipelineType>({
         // 成功则走 appmodel:// 协议本地回放；失败则回退直连镜像
         let host = REMOTE_HOST;
         try {
+          const required = manifest
+            ? manifest.dtypes[dtype] || []
+            : [...BASE_FILES, weightFileFor(dtype)];
           const res = await window.api.models.ensure(
             modelId,
-            [...BASE_FILES, weightFileFor(dtype)],
-            OPTIONAL_FILES,
+            required,
+            manifest ? [] : OPTIONAL_FILES,
           );
           if (res?.ok) host = LOCAL_HOST;
         } catch {
@@ -321,6 +337,7 @@ export function useHuggingFaceModel<T extends PipelineType>({
             dtype,
             device,
             host,
+            vlmFamily: manifest?.vlmFamily,
           });
         });
 

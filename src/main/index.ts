@@ -142,9 +142,11 @@ log.info('[Main] 🟢 主进程已启动！');
 
 let isQuitting = false;
 
+// Windows 窗口/任务栏使用多档 ICO，Linux 使用 1024 PNG（Electron Linux setIcon 不识别 ICO）
+const APP_ICON_FILE = process.platform === 'win32' ? 'icon.ico' : 'icon.png';
 const APP_ICON_PATH = is.dev
-  ? join(__dirname, '../../resources/icon.ico')
-  : join(process.resourcesPath, 'icon.ico');
+  ? join(__dirname, '../../resources', APP_ICON_FILE)
+  : join(process.resourcesPath, APP_ICON_FILE);
 
 // ── 核心 Helper ──
 

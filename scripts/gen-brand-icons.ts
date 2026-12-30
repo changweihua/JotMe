@@ -1,52 +1,76 @@
 /**
- * 品牌图标统一生成与校验脚本（唯一入口）
+ * 品牌图标唯一生成与校验入口（sharp/libvips 矢量渲染，透明底，禁止 ImageMagick 渲染 SVG）
  *
- * 背景：ImageMagick 在 Windows 上渲染 SVG 会给画布空白处填白底，导致主图标与 Logo
- * 圆角外出现不透明白色（2026-12 事故）。本项目图标二进制一律由本脚本用 sharp（libvips，
- * 渲染 SVG 默认透明）生成，禁止再用 ImageMagick 渲染 SVG。
+ * 唯一视觉规格源：src/shared/brand.ts
  *
  * 生成模式（默认）：npm run icons:gen
- *   - resources/icon.svg      → icon.png(1024) / icon.ico(10 档) / icon.icns(7 块)
- *   - resources/logo/*.svg    → logo-square.png(800) / logo-horizontal.png(1600×559)
- *   - resources/tray-icon.svg → tray-icon.png + 8 档 @Nx（Electron HiDPI）
- *   菜单图标（menu-*.png）仍由 build/gen-menu-icons.js（sharp）生成，本脚本只校验。
+ *   1. 矢量源：icon.svg / tray-icon.svg / tray-icon-template.svg / logo/*.svg / public/favicon.svg
+ *   2. 应用图标：icon.png(1024) + icon.ico(10 档直渲) + icon.icns(10 块含 Retina，macOS 安全边距)
+ *   3. Logo：logo-square.png(800) / logo-horizontal.png(1600×600) / logo-wordmark.png(1600×470) / wordmark.png
+ *   4. 托盘：彩色 tray-icon(.png + 8 档 @Nx) 与 macOS 模板 tray-iconTemplate(.png + 8 档 @Nx)
+ *   5. 右键菜单：menu-{new-log,new-task,show,quit}.png + @2x（同时并入本脚本，杜绝旧脚本覆盖）
+ *   6. NSIS 安装器：installerHeader / installerSidebar / uninstallerSidebar 的 PNG 与 24 位 BMP
+ *   7. 内嵌同步：resources/splash.html 三字锁定 SVG、RadialMenu.tsx 的 ICON_SVG base64
+ *   8. 总览验收图：docs/brand-icon-sheet.png
  *
- * 校验模式：npm run icons:check（只校验不生成，CI 用）
- *   - 全部 PNG：四角 alpha 必须为 0；托盘/菜单图标边缘一圈不允许 alpha=255（防白底回潮）
- *   - ICO：type=1、10 档尺寸对表、每档条目 PNG 四角透明
- *   - ICNS：magic/长度自洽、7 块类型齐全、每块 PNG 四角透明
- *   任何一项失败即非零退出。
+ * 校验模式：npm run icons:check（只校验不写入，CI 使用）
+ *   - PNG 圆角透明、内容非空；菜单与模板图标边缘一圈无 alpha=255 实底
+ *   - ICO 10 档结构与实际像素尺寸对表；ICNS 10 块类型、长度与像素尺寸对表
+ *   - BMP 文件头尺寸/24 位深/底栏品牌蓝紫校验；SVG 关键品牌色校验；内嵌同步哈希校验
  */
 
-import sharp from 'sharp';
-import { readFileSync, writeFileSync } from 'node:fs';
+import sharp, { type OverlayOptions } from 'sharp';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
+import {
+  BRAND_COLORS,
+  buildAppIconSvg,
+  buildInstallerHeaderSvg,
+  buildInstallerSidebarSvg,
+  buildLogoHorizontalSvg,
+  buildLogoSquareSvg,
+  buildLogoWordmarkSvg,
+  buildMenuIconSvg,
+  buildSplashLockupSvg,
+  buildTrayColorSvg,
+  buildTrayTemplateSvg,
+  buildWordmarkCanvasSvg,
+  type MenuIconKind,
+} from '../src/shared/brand';
 
 const ROOT = process.cwd();
 const RES = path.join(ROOT, 'resources');
+const BUILD = path.join(ROOT, 'build');
+const LOGO_DIR = path.join(RES, 'logo');
 
-/**
- * 角像素 alpha 容忍阈值：Lanczos 降采样到 16/32px 时，圆角边缘的抗锯齿振铃会让
- * 角像素带少量半透明（实测 alpha 2~19，肉眼不可见）。真白底是 alpha=255，
- * 阈值 64（25% 不透明度）既能容忍振铃又能拦住白底回潮。
- */
 const CORNER_ALPHA_TOLERANCE = 64;
 
-/** ICO 档位表：Windows 安装器/资源管理器所需全部尺寸，单张 1024 母版派生 */
+/** ICO 10 档（Windows 资源管理器/任务栏/安装器全覆盖） */
 const ICO_SIZES = [256, 192, 128, 96, 64, 48, 40, 32, 24, 16];
 
-/** ICNS 分块表：类型 → 像素，macOS 图标标准 7 块结构 */
+/**
+ * ICNS 10 块（含 Retina @2x 块）：
+ * icp4=16、icp5=32、ic11=16@2x(32px)、ic12=32@2x(64px)、ic07=128、ic13=128@2x(256px)、
+ * ic08=256、ic14=256@2x(512px)、ic09=512、ic10=512@2x(1024px)
+ */
 const ICNS_CHUNKS: ReadonlyArray<readonly [string, number]> = [
   ['icp4', 16],
   ['icp5', 32],
-  ['icp6', 64],
+  ['ic11', 32],
+  ['ic12', 64],
   ['ic07', 128],
+  ['ic13', 256],
   ['ic08', 256],
+  ['ic14', 512],
   ['ic09', 512],
   ['ic10', 1024],
 ];
 
-/** 托盘变体表：文件名 → 像素，对应 Electron 官方 HiDPI 解析表（1x~3x） */
+/** macOS 图标在 1024 画布内缩进 96px（内部 832×832 圆角块，贴近 Apple HIG 824 网格） */
+const MAC_ICON_INSET = 96;
+
+/** Electron 托盘 HiDPI 变体表 */
 const TRAY_VARIANTS: ReadonlyArray<readonly [string, number]> = [
   ['tray-icon.png', 16],
   ['tray-icon@1.25x.png', 20],
@@ -59,77 +83,98 @@ const TRAY_VARIANTS: ReadonlyArray<readonly [string, number]> = [
   ['tray-icon@3x.png', 48],
 ];
 
-/** 菜单图标：由 build/gen-menu-icons.js 生成，此处只做透明底校验 */
-const MENU_PNGS = [
-  'menu-new-log.png',
-  'menu-new-log@2x.png',
-  'menu-new-task.png',
-  'menu-new-task@2x.png',
-  'menu-show.png',
-  'menu-show@2x.png',
-  'menu-quit.png',
-  'menu-quit@2x.png',
+const TRAY_TEMPLATE_VARIANTS: ReadonlyArray<readonly [string, number]> = TRAY_VARIANTS.map(
+  ([file, px]) => [file.replace('tray-icon', 'tray-iconTemplate'), px] as const,
+);
+
+const MENU_KINDS: ReadonlyArray<{ kind: MenuIconKind; base: string }> = [
+  { kind: 'new-log', base: 'menu-new-log' },
+  { kind: 'new-task', base: 'menu-new-task' },
+  { kind: 'show', base: 'menu-show' },
+  { kind: 'quit', base: 'menu-quit' },
 ];
 
-/** 全画布圆角底图标：只要求四角透明（图形本体按设计贴边） */
-const CORNER_ONLY_PNGS = ['icon.png', 'logo/logo-square.png', 'logo/logo-horizontal.png'];
+const CORNER_ONLY_PNGS = [
+  'icon.png',
+  'tray-icon.png',
+  ...TRAY_VARIANTS.slice(1).map(([f]) => f),
+  'logo/logo-square.png',
+  'logo/logo-horizontal.png',
+  'logo/logo-wordmark.png',
+  'wordmark.png',
+];
+
+const BMP_SPECS: ReadonlyArray<{ name: string; width: number; height: number }> = [
+  { name: 'installerSidebar', width: 164, height: 314 },
+  { name: 'uninstallerSidebar', width: 164, height: 314 },
+  { name: 'installerHeader', width: 150, height: 57 },
+];
 
 // ============================================================
-// 渲染
+// 基础工具
 // ============================================================
 
-/**
- * 按目标尺寸渲染 SVG。
- * 关键：libvips 默认 72 DPI，density 必须按「72 × 目标尺寸 / SVG 声明宽度」换算——
- * 直接写 96 会把 1024 viewBox 放大成 1365px（已踩坑）。
- */
-async function renderSvg(svgPath: string, outSize: number): Promise<Buffer> {
-  const meta = await sharp(svgPath).metadata();
-  const natural = meta.width ?? outSize;
-  const density = Math.max(1, Math.round((72 * outSize) / natural));
-  return sharp(svgPath, { density })
-    .resize(outSize, outSize, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png()
-    .toBuffer();
+/** 将 SVG 根节点 width/height 改为精确目标像素，保持 viewBox 不变，librsvg 内部直接矢量光栅化 */
+function svgWithPixelSize(svg: string, width: number, height: number): string {
+  return svg.replace(
+    /<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/,
+    `<svg$1 width="${width}" height="${height}"`,
+  );
 }
 
-/** 托盘母版：渲染 → 裁掉透明边 → 补正方形 → 加 10% 透明边距 → 1024 等比 */
-async function renderTrayMaster(svgPath: string): Promise<Buffer> {
-  const meta = await sharp(svgPath).metadata();
-  const density = Math.max(1, Math.round((72 * 1024) / (meta.width ?? 1024)));
-  const trimmed = await sharp(svgPath, { density }).trim().png().toBuffer();
-  const t = await sharp(trimmed).metadata();
-  const w = t.width ?? 1024;
-  const h = t.height ?? 1024;
-  const side = Math.max(w, h);
-  const pad = Math.round(side * 0.1);
-  return sharp(trimmed)
-    .extend({
-      top: Math.round((side - h) / 2) + pad,
-      bottom: side - h - Math.round((side - h) / 2) + pad,
-      left: Math.round((side - w) / 2) + pad,
-      right: side - w - Math.round((side - w) / 2) + pad,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    })
-    .resize(1024, 1024, { kernel: 'lanczos3' })
-    .png()
-    .toBuffer();
+async function renderAtPixelSize(svg: string, width: number, height: number): Promise<Buffer> {
+  const sized = svgWithPixelSize(svg, width, height);
+  return sharp(Buffer.from(sized), { density: 72 }).ensureAlpha().png().toBuffer();
 }
 
-/** ICO 打包：PNG 压缩条目（Windows Vista+ / Electron 均支持） */
+function sha256Short(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16);
+}
+
+/** 24 位无压缩 BMP（BITMAPINFOHEADER 54 字节头 + BGR 自下而上像素行，NSIS 直接可用） */
+function encodeBmp24(rgba: Buffer, width: number, height: number): Buffer {
+  const rowSize = Math.ceil((width * 3) / 4) * 4;
+  const pixelBytes = rowSize * height;
+  const out = Buffer.alloc(54 + pixelBytes, 0);
+  out.write('BM', 0, 'ascii');
+  out.writeUInt32LE(out.length, 2);
+  out.writeUInt32LE(54, 10);
+  out.writeUInt32LE(40, 14);
+  out.writeInt32LE(width, 18);
+  out.writeInt32LE(height, 22);
+  out.writeUInt16LE(1, 26);
+  out.writeUInt16LE(24, 28);
+  out.writeUInt32LE(0, 30);
+  out.writeUInt32LE(pixelBytes, 34);
+  out.writeInt32LE(2835, 38);
+  out.writeInt32LE(2835, 42);
+  for (let y = 0; y < height; y++) {
+    const src = (height - 1 - y) * width * 4;
+    const dst = 54 + y * rowSize;
+    for (let x = 0; x < width; x++) {
+      const s = src + x * 4;
+      const d = dst + x * 3;
+      out[d] = rgba[s + 2];
+      out[d + 1] = rgba[s + 1];
+      out[d + 2] = rgba[s];
+    }
+  }
+  return out;
+}
+
 function buildIco(pngs: ReadonlyArray<{ size: number; buf: Buffer }>): Buffer {
   const dir = Buffer.alloc(6);
-  dir.writeUInt16LE(0, 0); // 保留位
-  dir.writeUInt16LE(1, 2); // type=1 图标
+  dir.writeUInt16LE(0, 0);
+  dir.writeUInt16LE(1, 2);
   dir.writeUInt16LE(pngs.length, 4);
   const entries: Buffer[] = [];
   let offset = 6 + 16 * pngs.length;
   for (const { size, buf } of pngs) {
     const e = Buffer.alloc(16);
-    e.writeUInt8(size >= 256 ? 0 : size, 0); // 宽（256 写 0）
+    e.writeUInt8(size >= 256 ? 0 : size, 0);
     e.writeUInt8(size >= 256 ? 0 : size, 1);
-    e.writeUInt16LE(1, 4); // planes
-    e.writeUInt16LE(32, 6); // 位深
+    e.writeUInt16LE(1, 4);
+    e.writeUInt16LE(32, 6);
     e.writeUInt32LE(buf.length, 8);
     e.writeUInt32LE(offset, 12);
     entries.push(e);
@@ -138,7 +183,6 @@ function buildIco(pngs: ReadonlyArray<{ size: number; buf: Buffer }>): Buffer {
   return Buffer.concat([dir, ...entries, ...pngs.map((p) => p.buf)]);
 }
 
-/** ICNS 打包：7 块 PNG，头部长度自洽 */
 function buildIcns(chunks: ReadonlyArray<readonly [string, Buffer]>): Buffer {
   const parts = chunks.map(([type, buf]) => {
     const h = Buffer.alloc(8);
@@ -153,37 +197,378 @@ function buildIcns(chunks: ReadonlyArray<readonly [string, Buffer]>): Buffer {
   return Buffer.concat([h, body]);
 }
 
+// ============================================================
+// 内嵌消费者同步
+// ============================================================
+
+const SPLASH_START = '<!-- brand-lockup:start -->';
+const SPLASH_END = '<!-- brand-lockup:end -->';
+
+function splashLockupWithHash(): string {
+  const svg = buildSplashLockupSvg();
+  const hash = sha256Short(svg);
+  return svg.replace('<svg ', `<svg data-brand-hash="${hash}" `);
+}
+
+function syncSplashHtml(write: boolean): boolean {
+  const file = path.join(RES, 'splash.html');
+  const html = readFileSync(file, 'utf8');
+  const expectedHash = sha256Short(buildSplashLockupSvg());
+  if (write) {
+    const block = `${SPLASH_START}\n${splashLockupWithHash()}\n${SPLASH_END}`;
+    if (!html.includes(SPLASH_START) || !html.includes(SPLASH_END)) {
+      throw new Error('splash.html 缺少 brand-lockup:start/end 标记，无法同步内嵌品牌锁定');
+    }
+    const next = html.replace(
+      new RegExp(
+        `${SPLASH_START.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${SPLASH_END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+      ),
+      block,
+    );
+    writeFileSync(file, next, 'utf8');
+    return true;
+  }
+  return html.includes(`data-brand-hash="${expectedHash}"`) && html.includes(SPLASH_START);
+}
+
+function radialIconDataUrl(): string {
+  const svg = buildAppIconSvg({ size: 1024, variant: 'full' });
+  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+}
+
+function syncRadialMenu(write: boolean): boolean {
+  const file = path.join(ROOT, 'src/renderer/src/components/RadialMenu.tsx');
+  const source = readFileSync(file, 'utf8');
+  const expectedLine = `const ICON_SVG = \`${radialIconDataUrl()}\`;`;
+  const pattern = /const ICON_SVG = `[^`]*`;/;
+  if (!pattern.test(source)) {
+    throw new Error('RadialMenu.tsx 未找到 const ICON_SVG 模板字符串');
+  }
+  if (write) {
+    writeFileSync(file, source.replace(pattern, expectedLine), 'utf8');
+    return true;
+  }
+  return source.includes(expectedLine);
+}
+
+// ============================================================
+// 生成
+// ============================================================
+
+async function renderPngToFile(svg: string, w: number, h: number, outPath: string): Promise<void> {
+  await renderAtPixelSize(svg, w, h).then((buf) => sharp(buf).png().toFile(outPath));
+}
+
 async function generateAll(): Promise<void> {
-  // —— 主图标：单张 1024 母版派生 PNG/ICO/ICNS，避免二次插值 ——
-  const master = await renderSvg(path.join(RES, 'icon.svg'), 1024);
-  writeFileSync(path.join(RES, 'icon.png'), master);
+  // 1. 矢量源文件（全部由共享规格导出）
+  writeFileSync(path.join(RES, 'icon.svg'), buildAppIconSvg({ size: 1024 }) + '\n', 'utf8');
+  writeFileSync(path.join(RES, 'tray-icon.svg'), buildTrayColorSvg(32) + '\n', 'utf8');
+  writeFileSync(path.join(RES, 'tray-icon-template.svg'), buildTrayTemplateSvg(32) + '\n', 'utf8');
+  writeFileSync(path.join(LOGO_DIR, 'logo-square.svg'), buildLogoSquareSvg() + '\n', 'utf8');
+  writeFileSync(
+    path.join(LOGO_DIR, 'logo-horizontal.svg'),
+    buildLogoHorizontalSvg() + '\n',
+    'utf8',
+  );
+  writeFileSync(path.join(LOGO_DIR, 'logo-wordmark.svg'), buildLogoWordmarkSvg() + '\n', 'utf8');
+  writeFileSync(
+    path.join(ROOT, 'public/favicon.svg'),
+    buildAppIconSvg({ size: 64, variant: 'glyph' }) + '\n',
+    'utf8',
+  );
+
+  // 2. 主图标：PNG + 10 档 ICO + 10 块 ICNS（每档直接矢量光栅化，不从 1024 位图硬缩）
+  await renderPngToFile(buildAppIconSvg({ size: 1024 }), 1024, 1024, path.join(RES, 'icon.png'));
+
   const icoPngs: { size: number; buf: Buffer }[] = [];
   for (const size of ICO_SIZES) {
-    icoPngs.push({ size, buf: await sharp(master).resize(size, size).png().toBuffer() });
+    icoPngs.push({ size, buf: await renderAtPixelSize(buildAppIconSvg({ size }), size, size) });
   }
   writeFileSync(path.join(RES, 'icon.ico'), buildIco(icoPngs));
+
   const icnsChunks: [string, Buffer][] = [];
   for (const [type, size] of ICNS_CHUNKS) {
-    icnsChunks.push([type, await sharp(master).resize(size, size).png().toBuffer()]);
+    icnsChunks.push([
+      type,
+      await renderAtPixelSize(buildAppIconSvg({ size, inset: MAC_ICON_INSET }), size, size),
+    ]);
   }
   writeFileSync(path.join(RES, 'icon.icns'), buildIcns(icnsChunks));
 
-  // —— Logo：横版目标比例与 SVG 不同，用 fill 非等比铺到 1600×559 ——
-  await sharp(await renderSvg(path.join(RES, 'logo', 'logo-square.svg'), 800))
-    .png()
-    .toFile(path.join(RES, 'logo', 'logo-square.png'));
-  const hMeta = await sharp(path.join(RES, 'logo', 'logo-horizontal.svg')).metadata();
-  const hDensity = Math.max(1, Math.round((72 * 1600) / (hMeta.width ?? 3260)));
-  await sharp(path.join(RES, 'logo', 'logo-horizontal.svg'), { density: hDensity })
-    .resize(1600, 559, { fit: 'fill' })
-    .png()
-    .toFile(path.join(RES, 'logo', 'logo-horizontal.png'));
+  // 3. Logo 位图（保持原生比例，不拉伸）
+  await renderPngToFile(buildLogoSquareSvg(), 800, 800, path.join(LOGO_DIR, 'logo-square.png'));
+  await renderPngToFile(
+    buildLogoHorizontalSvg(),
+    1600,
+    600,
+    path.join(LOGO_DIR, 'logo-horizontal.png'),
+  );
+  await renderPngToFile(
+    buildLogoWordmarkSvg(),
+    1600,
+    470,
+    path.join(LOGO_DIR, 'logo-wordmark.png'),
+  );
+  await renderPngToFile(buildWordmarkCanvasSvg(), 1408, 768, path.join(RES, 'wordmark.png'));
 
-  // —— 托盘：正方形母版 + 9 档 HiDPI 变体 ——
-  const trayMaster = await renderTrayMaster(path.join(RES, 'tray-icon.svg'));
+  // 4. 托盘：彩色（Win/Linux）+ 纯 alpha 模板（macOS）
   for (const [file, px] of TRAY_VARIANTS) {
-    writeFileSync(path.join(RES, file), await sharp(trayMaster).resize(px, px).png().toBuffer());
+    await renderPngToFile(buildTrayColorSvg(px), px, px, path.join(RES, file));
   }
+  for (const [file, px] of TRAY_TEMPLATE_VARIANTS) {
+    await renderPngToFile(buildTrayTemplateSvg(px), px, px, path.join(RES, file));
+  }
+
+  // 5. 右键菜单图标（16 + 32）
+  for (const { kind, base } of MENU_KINDS) {
+    const svg = buildMenuIconSvg(kind);
+    await renderPngToFile(svg, 16, 16, path.join(RES, `${base}.png`));
+    await renderPngToFile(svg, 32, 32, path.join(RES, `${base}@2x.png`));
+  }
+
+  // 6. NSIS 安装/卸载素材（PNG + 24 位 BMP，无需 Python Pillow）
+  const installerSources: ReadonlyArray<{ name: string; svg: string; w: number; h: number }> = [
+    {
+      name: 'installerSidebar',
+      svg: buildInstallerSidebarSvg('install'),
+      w: 164,
+      h: 314,
+    },
+    {
+      name: 'uninstallerSidebar',
+      svg: buildInstallerSidebarSvg('uninstall'),
+      w: 164,
+      h: 314,
+    },
+    { name: 'installerHeader', svg: buildInstallerHeaderSvg(), w: 150, h: 57 },
+  ];
+  for (const item of installerSources) {
+    // 安装器文字尺寸较小，4 倍超采样后 Lanczos3 缩小，边缘更平滑
+    const superRes = await renderAtPixelSize(item.svg, item.w * 4, item.h * 4);
+    const png = await sharp(superRes)
+      .resize(item.w, item.h, { kernel: 'lanczos3' })
+      .png()
+      .toBuffer();
+    writeFileSync(path.join(BUILD, `${item.name}.png`), png);
+    const { data } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    writeFileSync(path.join(BUILD, `${item.name}.bmp`), encodeBmp24(data, item.w, item.h));
+  }
+
+  // 7. 内嵌同步
+  syncSplashHtml(true);
+  syncRadialMenu(true);
+
+  // 8. 总览预览图
+  await generatePreviewSheet();
+}
+
+async function generatePreviewSheet(): Promise<void> {
+  const W = 1600;
+  const H = 1240;
+  const composites: OverlayOptions[] = [];
+  const addPng = (buf: Buffer, left: number, top: number): void => {
+    composites.push({ input: buf, left, top });
+  };
+  const label = (
+    text: string,
+    left: number,
+    baselineY: number,
+    size = 14,
+    color = '#4B536E',
+    weight = 500,
+  ): void => {
+    const width = Math.max(80, W - left - 8);
+    const height = Math.ceil(size * 1.5);
+    const safeText = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    composites.push({
+      input: Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="0" y="${Math.round(size * 1.15)}" font-family="Microsoft YaHei UI, Segoe UI, sans-serif" font-size="${size}" font-weight="${weight}" fill="${color}">${safeText}</text></svg>`,
+      ),
+      left,
+      top: baselineY - Math.round(size * 1.15),
+    });
+  };
+  const card = (x: number, y: number, w: number, h: number): void => {
+    composites.push({
+      input: Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="14" fill="#FFFFFF" stroke="#E3E7F2"/></svg>`,
+      ),
+      left: x,
+      top: y,
+    });
+  };
+
+  // 顶部标题 + 色板
+  label('记了么 / JotMe · 统一品牌图标体系', 24, 40, 26, '#23294A', 700);
+  label(
+    '双尺寸策略：三字隶书用于大字标位；单字「记」用于图标位（≥64px 带青红脉搏，<64px 加粗放大）',
+    24,
+    70,
+    14,
+    '#68708F',
+  );
+  const swatches = [
+    [BRAND_COLORS.gradientStart, '起 #4A8BFF'],
+    [BRAND_COLORS.gradientEnd, '止 #6D3CF2'],
+    [BRAND_COLORS.cyan, '青 #22D3EE'],
+    [BRAND_COLORS.rose, '红 #FF4D6D'],
+    [BRAND_COLORS.ink, '墨 #2E3357'],
+  ] as const;
+  swatches.forEach(([color, text], i) => {
+    const x = 1056 + i * 106;
+    composites.push({
+      input: Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="46"><rect width="24" height="24" rx="6" fill="${color}"/><text x="0" y="40" font-family="Segoe UI, sans-serif" font-size="11" fill="#3B4266">${text}</text></svg>`,
+      ),
+      left: x,
+      top: 18,
+    });
+  });
+
+  // Row 1：标准尺寸 / macOS 安全区 / 小尺寸档位
+  card(16, 96, 520, 360);
+  label('应用图标标准档（ICO / Linux PNG）', 32, 126, 15, '#2E3357', 700);
+  addPng(await renderAtPixelSize(buildAppIconSvg({ size: 256 }), 256, 256), 36, 142);
+  addPng(await renderAtPixelSize(buildAppIconSvg({ size: 128 }), 128, 128), 320, 142);
+  addPng(await renderAtPixelSize(buildAppIconSvg({ size: 64 }), 64, 64), 320, 294);
+
+  card(552, 96, 380, 360);
+  label('macOS ICNS 专用安全边距', 568, 126, 15, '#2E3357', 700);
+  addPng(
+    await renderAtPixelSize(buildAppIconSvg({ size: 256, inset: MAC_ICON_INSET }), 256, 256),
+    614,
+    142,
+  );
+  label('内部圆角块 832×832，留出透明呼吸边', 592, 432, 12, '#68708F');
+
+  card(948, 96, 636, 360);
+  label('小尺寸档位（左 1:1 原尺寸 / 下整数倍像素放大）', 964, 126, 15, '#2E3357', 700);
+  const smallSpecs = [
+    [48, 2],
+    [32, 3],
+    [24, 4],
+    [16, 6],
+  ] as const;
+  await Promise.all(
+    smallSpecs.map(async ([sz, mult], i) => {
+      const x = 980 + i * 150;
+      const small = await renderAtPixelSize(buildAppIconSvg({ size: sz }), sz, sz);
+      addPng(small, x + 12, 156);
+      addPng(
+        await sharp(small)
+          .resize(sz * mult, sz * mult, { kernel: 'nearest' })
+          .png()
+          .toBuffer(),
+        x,
+        204,
+      );
+      label(`${sz}px（${mult}x 放大）`, x, 336, 12, '#68708F');
+    }),
+  );
+
+  // Row 2：托盘与菜单
+  card(16, 472, 1568, 300);
+  label('Windows / Linux 彩色托盘', 36, 506, 15, '#2E3357', 700);
+  composites.push({
+    input: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="76"><rect width="240" height="32" rx="8" fill="#202634"/><rect y="44" width="240" height="32" rx="8" fill="#F4F6FB" stroke="#DDE2F0"/></svg>',
+    ),
+    left: 40,
+    top: 524,
+  });
+  const tray16 = await renderAtPixelSize(buildTrayColorSvg(16), 16, 16);
+  addPng(tray16, 56, 532);
+  addPng(tray16, 56, 576);
+  addPng(await renderAtPixelSize(buildTrayColorSvg(48), 48, 48), 308, 538);
+  label('彩色满画布（1:1 与 48px 展示）', 36, 744, 12, '#68708F');
+
+  label('macOS 纯 alpha 模板托盘（模拟菜单栏自动反色）', 380, 506, 15, '#2E3357', 700);
+  composites.push({
+    input: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="76"><rect width="240" height="32" rx="8" fill="#1E2433"/><rect y="44" width="240" height="32" rx="8" fill="#FFFFFF" stroke="#DDE2F0"/></svg>',
+    ),
+    left: 384,
+    top: 524,
+  });
+  const t32 = await renderAtPixelSize(buildTrayTemplateSvg(32), 32, 32);
+  for (const [dy, fill] of [
+    [0, '#FFFFFF'],
+    [44, '#111827'],
+  ] as const) {
+    const tinted = await sharp(t32)
+      .ensureAlpha()
+      .composite([
+        {
+          input: Buffer.from(
+            `<svg width="32" height="32"><rect width="32" height="32" fill="${fill}"/></svg>`,
+          ),
+          blend: 'in',
+        },
+      ])
+      .png()
+      .toBuffer();
+    addPng(await sharp(tinted).resize(18, 18).png().toBuffer(), 400, 531 + dy);
+    addPng(tinted, 436, 524 + dy);
+  }
+  label('修复前模板会把蓝底+白字整块涂成实心方块', 380, 744, 12, '#68708F');
+
+  label('托盘右键菜单图标（16px / 32px / 4x 像素放大）', 760, 506, 15, '#2E3357', 700);
+  const menuLabels = ['新建日志', '新建任务', '显示应用', '退出'];
+  for (const [i, { kind }] of MENU_KINDS.entries()) {
+    const svg = buildMenuIconSvg(kind);
+    const m16 = await renderAtPixelSize(svg, 16, 16);
+    const m32 = await renderAtPixelSize(svg, 32, 32);
+    const x = 780 + i * 195;
+    addPng(m16, x, 548);
+    addPng(m32, x + 28, 540);
+    addPng(await sharp(m16).resize(64, 64, { kernel: 'nearest' }).png().toBuffer(), x + 82, 524);
+    label(menuLabels[i] ?? '', x, 646, 13, '#4E5580', 600);
+  }
+
+  // Row 3：Logo 与安装器素材
+  card(16, 788, 860, 436);
+  label(
+    '大尺寸品牌位：三字隶书「记了么」+ 双拍青红脉搏（纯矢量轮廓，零字体依赖）',
+    32,
+    822,
+    15,
+    '#2E3357',
+    700,
+  );
+  addPng(await renderAtPixelSize(buildLogoHorizontalSvg(), 560, 210), 40, 842);
+  addPng(await renderAtPixelSize(buildLogoWordmarkSvg(), 520, 152), 40, 1062);
+  addPng(await renderAtPixelSize(buildLogoSquareSvg(), 166, 166), 668, 842);
+  composites.push({
+    input: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="184" height="64"><rect width="184" height="64" rx="10" fill="#2E3357"/></svg>',
+    ),
+    left: 659,
+    top: 1030,
+  });
+  addPng(await renderAtPixelSize(buildLogoWordmarkSvg('#FFFFFF'), 168, 49), 667, 1038);
+  label('方形三字 Logo（头像/社交）', 650, 1132, 12, '#68708F');
+  label('白字反白版用于深色背景', 650, 1156, 12, '#68708F');
+
+  card(892, 788, 692, 436);
+  label('NSIS 安装 / 卸载素材（24 位 BMP 与 PNG 同源生成）', 908, 822, 15, '#2E3357', 700);
+  addPng(readFileSync(path.join(BUILD, 'installerSidebar.png')), 920, 848);
+  addPng(readFileSync(path.join(BUILD, 'uninstallerSidebar.png')), 1112, 848);
+  const headerPng = readFileSync(path.join(BUILD, 'installerHeader.png'));
+  addPng(
+    await sharp(headerPng).resize(300, 114, { kernel: 'lanczos3' }).png().toBuffer(),
+    1312,
+    848,
+  );
+  addPng(headerPng, 1312, 986);
+  label('安装侧栏', 920, 1186, 12, '#68708F');
+  label('卸载侧栏', 1112, 1186, 12, '#68708F');
+  label('头图 2x 预览', 1312, 978, 11, '#68708F');
+  label('头图 1:1', 1312, 1064, 11, '#68708F');
+
+  await sharp({ create: { width: W, height: H, channels: 4, background: '#F2F4FA' } })
+    .composite(composites)
+    .png()
+    .toFile(path.join(ROOT, 'docs/brand-icon-sheet.png'));
 }
 
 // ============================================================
@@ -195,194 +580,262 @@ interface CheckError {
   detail: string;
 }
 
-/** 检查四角 alpha 必须为 0；strict 时边缘一圈不允许出现 alpha=255 实底像素 */
-async function checkPngTransparency(
+function cornerAlphas(data: Buffer, w: number, h: number, channels: number): number[] {
+  return [
+    data[3],
+    data[(w - 1) * channels + 3],
+    data[(h - 1) * w * channels + 3],
+    data[((h - 1) * w + (w - 1)) * channels + 3],
+  ];
+}
+
+async function checkPngBuffer(
   file: string,
+  buf: Buffer,
+  expectedW: number,
+  expectedH: number,
   strictEdge: boolean,
   errors: CheckError[],
 ): Promise<void> {
-  const { data, info } = await sharp(file)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width: w, height: h, channels } = info;
-  const alphaAt = (x: number, y: number): number => data[(y * w + x) * channels + 3];
-  const corners: [number, number][] = [
-    [0, 0],
-    [w - 1, 0],
-    [0, h - 1],
-    [w - 1, h - 1],
-  ];
-  for (const [x, y] of corners) {
-    if (alphaAt(x, y) > CORNER_ALPHA_TOLERANCE)
+  try {
+    const { data, info } = await sharp(buf)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const { width: w, height: h, channels } = info;
+    if (w !== expectedW || h !== expectedH) {
+      errors.push({ file, detail: `尺寸 ${w}x${h}，应为 ${expectedW}x${expectedH}` });
+      return;
+    }
+    const corners = cornerAlphas(data, w, h, channels);
+    corners.forEach((a, idx) => {
+      if (a > CORNER_ALPHA_TOLERANCE)
+        errors.push({
+          file,
+          detail: `第 ${idx + 1} 角 alpha=${a}，超过阈值 ${CORNER_ALPHA_TOLERANCE}（疑似白底）`,
+        });
+    });
+    if (strictEdge) {
+      let opaque = 0;
+      for (let x = 0; x < w; x++) {
+        if (data[x * channels + 3] === 255) opaque++;
+        if (data[((h - 1) * w + x) * channels + 3] === 255) opaque++;
+      }
+      for (let y = 0; y < h; y++) {
+        if (data[y * w * channels + 3] === 255) opaque++;
+        if (data[(y * w + (w - 1)) * channels + 3] === 255) opaque++;
+      }
+      if (opaque > 0)
+        errors.push({ file, detail: `边缘一圈有 ${opaque} 个 alpha=255 像素，应全透明` });
+    }
+    let nonZero = 0;
+    for (let i = 3; i < data.length; i += channels) {
+      if (data[i] > 0) nonZero++;
+    }
+    if (nonZero < w * h * 0.02)
       errors.push({
         file,
-        detail: `角像素 (${x},${y}) alpha=${alphaAt(x, y)}，超过容忍阈值 ${CORNER_ALPHA_TOLERANCE}（白底回潮）`,
+        detail: `非透明像素占比 ${((nonZero / (w * h)) * 100).toFixed(1)}% 过低，疑似空图`,
       });
+  } catch (e) {
+    errors.push({ file, detail: `PNG 解码失败：${(e as Error).message}` });
   }
-  if (strictEdge) {
-    let opaque = 0;
-    for (let x = 0; x < w; x++) {
-      if (alphaAt(x, 0) === 255) opaque++;
-      if (alphaAt(x, h - 1) === 255) opaque++;
-    }
-    for (let y = 0; y < h; y++) {
-      if (alphaAt(0, y) === 255) opaque++;
-      if (alphaAt(w - 1, y) === 255) opaque++;
-    }
-    if (opaque > 0)
-      errors.push({ file, detail: `边缘一圈有 ${opaque} 个 alpha=255 实底像素，应为全透明` });
-  }
-  // 内容非空兜底：防止生成出全透明空图
-  let opaqueTotal = 0;
-  for (let i = 3; i < data.length; i += channels) {
-    if (data[i] > 0) opaqueTotal++;
-  }
-  if (opaqueTotal === 0) errors.push({ file, detail: '整图无任何不透明像素，疑似空图' });
-  if (opaqueTotal < w * h * 0.02)
-    errors.push({
-      file,
-      detail: `不透明像素占比 ${((opaqueTotal / (w * h)) * 100).toFixed(1)}% 过低，疑似空图`,
-    });
 }
 
-/** 校验 ICO 结构：type=1、档位表一致、每档条目 PNG 四角透明 */
+async function checkPngFile(
+  relPath: string,
+  expectedW: number,
+  expectedH: number,
+  strictEdge: boolean,
+  errors: CheckError[],
+): Promise<void> {
+  const file = path.join(RES, relPath);
+  if (!existsSync(file)) {
+    errors.push({ file, detail: '文件不存在' });
+    return;
+  }
+  await checkPngBuffer(relPath, readFileSync(file), expectedW, expectedH, strictEdge, errors);
+}
+
 async function checkIco(file: string, errors: CheckError[]): Promise<void> {
+  if (!existsSync(file)) {
+    errors.push({ file, detail: '文件不存在' });
+    return;
+  }
   const b = readFileSync(file);
-  const fail = (detail: string): void => {
-    errors.push({ file, detail });
-  };
-  if (b.readUInt16LE(2) !== 1) fail(`ICO type=${b.readUInt16LE(2)}，应为 1`);
+  if (b.length < 6 || b.readUInt16LE(0) !== 0 || b.readUInt16LE(2) !== 1)
+    errors.push({ file, detail: 'ICO 文件头非法（保留位/type 异常）' });
   const count = b.readUInt16LE(4);
-  if (count !== ICO_SIZES.length) fail(`ICO 条目数 ${count}，应为 ${ICO_SIZES.length}`);
+  if (count !== ICO_SIZES.length)
+    errors.push({ file, detail: `ICO 条目数 ${count}，应为 ${ICO_SIZES.length}` });
   let offset = 6 + 16 * count;
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < count && i < ICO_SIZES.length; i++) {
     const o = 6 + 16 * i;
     const entrySize = b[o] === 0 ? 256 : b[o];
     const expected = ICO_SIZES[i];
-    if (entrySize !== expected) fail(`第 ${i + 1} 档尺寸 ${entrySize}px，应为 ${expected}px`);
+    if (entrySize !== expected)
+      errors.push({ file, detail: `第 ${i + 1} 档尺寸 ${entrySize}，应为 ${expected}` });
     const len = b.readUInt32LE(o + 8);
-    const png = b.subarray(offset, offset + len);
-    try {
-      const { data, info } = await sharp(png)
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      const { width: w, height: h, channels } = info;
-      if (w !== expected || h !== expected)
-        fail(`第 ${i + 1} 档实际渲染 ${w}x${h}，应为 ${expected}x${expected}`);
-      const cornerIdx = [
-        0,
-        (w - 1) * channels,
-        (h - 1) * w * channels,
-        ((h - 1) * w + w - 1) * channels,
-      ];
-      for (const idx of cornerIdx) {
-        if (data[idx + 3] > CORNER_ALPHA_TOLERANCE)
-          fail(
-            `第 ${expected}px 档角像素 alpha=${data[idx + 3]}，超过容忍阈值 ${CORNER_ALPHA_TOLERANCE}（白底回潮）`,
-          );
-      }
-    } catch {
-      fail(`第 ${expected}px 档条目不是有效 PNG`);
+    if (offset + len > b.length) {
+      errors.push({ file, detail: `第 ${expected}px 条目越界` });
+      break;
     }
+    await checkPngBuffer(
+      `${path.basename(file)}#${expected}px`,
+      b.subarray(offset, offset + len),
+      expected,
+      expected,
+      false,
+      errors,
+    );
     offset += len;
   }
 }
 
-/** 校验 ICNS 结构：magic、长度自洽、分块类型对表、每块 PNG 四角透明 */
 async function checkIcns(file: string, errors: CheckError[]): Promise<void> {
+  if (!existsSync(file)) {
+    errors.push({ file, detail: '文件不存在' });
+    return;
+  }
   const b = readFileSync(file);
-  const fail = (detail: string): void => {
-    errors.push({ file, detail });
-  };
-  if (b.toString('ascii', 0, 4) !== 'icns')
-    fail(`ICNS magic=${b.toString('ascii', 0, 4)}，应为 icns`);
+  if (b.toString('ascii', 0, 4) !== 'icns') errors.push({ file, detail: 'ICNS magic 错误' });
   if (b.readUInt32BE(4) !== b.length)
-    fail(`ICNS 头长度 ${b.readUInt32BE(4)} 与实际 ${b.length} 不符`);
-  const types: string[] = [];
+    errors.push({ file, detail: `ICNS 头长度 ${b.readUInt32BE(4)} 与实际 ${b.length} 不符` });
+  const found: { type: string; size: number; png: Buffer }[] = [];
   let o = 8;
   while (o + 8 <= b.length) {
     const type = b.toString('ascii', o, o + 4);
     const len = b.readUInt32BE(o + 4);
     if (len < 8 || o + len > b.length) {
-      fail(`分块 ${type} 长度异常`);
+      errors.push({ file, detail: `ICNS 分块 ${type} 长度异常` });
       break;
     }
-    types.push(type);
     const png = b.subarray(o + 8, o + len);
-    try {
-      const { data, info } = await sharp(png)
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      const { width: w, height: h, channels } = info;
-      const cornerIdx = [
-        0,
-        (w - 1) * channels,
-        (h - 1) * w * channels,
-        ((h - 1) * w + w - 1) * channels,
-      ];
-      for (const idx of cornerIdx) {
-        if (data[idx + 3] > CORNER_ALPHA_TOLERANCE)
-          fail(
-            `${type}（${w}px）角像素 alpha=${data[idx + 3]}，超过容忍阈值 ${CORNER_ALPHA_TOLERANCE}（白底回潮）`,
-          );
-      }
-    } catch {
-      fail(`分块 ${type} 不是有效 PNG`);
-    }
+    const meta = await sharp(png)
+      .metadata()
+      .catch(() => null);
+    found.push({ type, size: meta?.width ?? 0, png });
     o += len;
   }
-  const expectedTypes = ICNS_CHUNKS.map(([t]) => t);
-  if (types.join(',') !== expectedTypes.join(','))
-    fail(`分块类型 [${types}] 与预期 [${expectedTypes}] 不符`);
+  if (found.map((f) => f.type).join(',') !== ICNS_CHUNKS.map(([t]) => t).join(','))
+    errors.push({ file, detail: `ICNS 分块类型 [${found.map((f) => f.type)}] 与预期不符` });
+  for (let i = 0; i < Math.min(found.length, ICNS_CHUNKS.length); i++) {
+    const expectedSize = ICNS_CHUNKS[i][1];
+    await checkPngBuffer(
+      `${path.basename(file)}#${found[i].type}`,
+      found[i].png,
+      expectedSize,
+      expectedSize,
+      false,
+      errors,
+    );
+  }
+}
+
+function checkBmp(
+  spec: { name: string; width: number; height: number },
+  errors: CheckError[],
+): void {
+  const file = path.join(BUILD, `${spec.name}.bmp`);
+  if (!existsSync(file)) {
+    errors.push({ file, detail: 'BMP 文件不存在' });
+    return;
+  }
+  const b = readFileSync(file);
+  const w = b.readInt32LE(18);
+  const h = b.readInt32LE(22);
+  const bpp = b.readUInt16LE(28);
+  const compression = b.readUInt32LE(30);
+  if (
+    b.toString('ascii', 0, 2) !== 'BM' ||
+    w !== spec.width ||
+    h !== spec.height ||
+    bpp !== 24 ||
+    compression !== 0
+  ) {
+    errors.push({
+      file,
+      detail: `BMP 参数异常：${w}x${h}, bpp=${bpp}, compression=${compression}`,
+    });
+    return;
+  }
+  // 校验侧栏底部品牌蓝紫渐变条（蓝通道 B 必须显著大于红通道 R），同时验证 BGR 通道顺序
+  if (spec.name !== 'installerHeader') {
+    const rowSize = Math.ceil((spec.width * 3) / 4) * 4;
+    const bottomRowStart = 54 + rowSize * (spec.height - 1 - 310);
+    const px = bottomRowStart + 80 * 3;
+    const blue = b[px];
+    const red = b[px + 2];
+    if (blue < 180 || blue - red < 40)
+      errors.push({ file, detail: `底部品牌渐变条颜色异常（B=${blue}, R=${red}）` });
+  }
 }
 
 async function validateAll(): Promise<CheckError[]> {
   const errors: CheckError[] = [];
   for (const rel of CORNER_ONLY_PNGS) {
-    await checkPngTransparency(path.join(RES, rel), false, errors);
+    // wordmark 是透明底字标，只要求角透明与内容非空
+    const expected: Record<string, [number, number]> = {
+      'icon.png': [1024, 1024],
+      'logo/logo-square.png': [800, 800],
+      'logo/logo-horizontal.png': [1600, 600],
+      'logo/logo-wordmark.png': [1600, 470],
+      'wordmark.png': [1408, 768],
+    };
+    const sizeMap: Record<string, number> = Object.fromEntries(
+      TRAY_VARIANTS.map(([f, px]) => [f, px]),
+    );
+    const dims = expected[rel] ?? [sizeMap[rel], sizeMap[rel]];
+    await checkPngFile(rel, dims[0], dims[1], false, errors);
   }
-  await validateTray(TRAY_VARIANTS, errors);
-  for (const file of MENU_PNGS) {
-    await checkPngTransparency(path.join(RES, file), true, errors);
+  for (const [file, px] of TRAY_TEMPLATE_VARIANTS) {
+    await checkPngFile(file, px, px, true, errors);
+  }
+  for (const { base } of MENU_KINDS) {
+    await checkPngFile(`${base}.png`, 16, 16, true, errors);
+    await checkPngFile(`${base}@2x.png`, 32, 32, true, errors);
   }
   await checkIco(path.join(RES, 'icon.ico'), errors);
   await checkIcns(path.join(RES, 'icon.icns'), errors);
+  for (const spec of BMP_SPECS) checkBmp(spec, errors);
+
+  // 内嵌同步与源文件品牌色检查
+  if (!syncSplashHtml(false))
+    errors.push({
+      file: path.join(RES, 'splash.html'),
+      detail: '内嵌品牌锁定 SVG 与规格源不同步，请运行 npm run icons:gen',
+    });
+  if (!syncRadialMenu(false))
+    errors.push({
+      file: path.join(ROOT, 'src/renderer/src/components/RadialMenu.tsx'),
+      detail: 'ICON_SVG 与主图标规格源不同步，请运行 npm run icons:gen',
+    });
+  const iconSvg = readFileSync(path.join(RES, 'icon.svg'), 'utf8');
+  if (!iconSvg.includes(BRAND_COLORS.gradientStart) || !iconSvg.includes(BRAND_COLORS.gradientEnd))
+    errors.push({
+      file: path.join(RES, 'icon.svg'),
+      detail: '主图标 SVG 未使用当前品牌渐变，需重新生成',
+    });
+
   return errors;
 }
-
-/** 托盘 9 档：按文件名校验，边缘一圈全透明 */
-async function validateTray(
-  files: ReadonlyArray<readonly [string, number]>,
-  errors: CheckError[],
-): Promise<void> {
-  for (const [file] of files) {
-    await checkPngTransparency(path.join(RES, file), true, errors);
-  }
-}
-
-// ============================================================
-// 入口
-// ============================================================
 
 async function main(): Promise<void> {
   const checkOnly = process.argv.includes('--check-only');
   if (!checkOnly) {
-    console.log('📌 生成品牌图标（sharp 渲染，透明底）...');
+    console.log('📌 生成全套品牌图标与安装器素材（唯一规格源 src/shared/brand.ts）...');
     await generateAll();
-    console.log('✅ 生成完毕');
+    console.log('✅ 生成与内嵌同步完毕');
   }
   console.log('🔍 校验图标资产...');
-  const errors: CheckError[] = await validateAll();
+  const errors = await validateAll();
   if (errors.length > 0) {
     console.error(`❌ 校验失败，共 ${errors.length} 处：`);
     for (const e of errors) console.error(`  - ${path.relative(ROOT, e.file)}：${e.detail}`);
     process.exit(1);
   }
   console.log(
-    `✅ 全部通过（${CORNER_ONLY_PNGS.length} 张圆角底 + ${TRAY_VARIANTS.length} 档托盘 + ${MENU_PNGS.length} 张菜单 + ICO 10 档 + ICNS 7 块）`,
+    `✅ 全部通过（主图标 PNG/ICO 10 档/ICNS 10 块、Logo 4 张、托盘彩色+模板各 ${TRAY_VARIANTS.length} 档、菜单 8 张、BMP ${BMP_SPECS.length} 张、内嵌同步 2 处）`,
   );
 }
 

@@ -1,4 +1,12 @@
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
+import {
+  APP_PULSE_CYAN_D,
+  APP_PULSE_ROSE_D,
+  BRAND_COLORS,
+  ICON_CORNER_RATIO,
+  JI_PATH,
+  jiGlyphTransform,
+} from '../../../../shared/brand';
 
 /**
  * JotMe 品牌多色图标集（单一数据源）
@@ -34,39 +42,51 @@ function BrandSvg({ children, className, ...props }: BrandIconProps) {
   );
 }
 
-/** 应用 Logo：与主程序图标同源的亮蓝紫圆角底 + 白色隶书「记」单字 + 青红短脉搏下划线 */
+/** 应用 Logo：与 resources/icon.svg 同源（1024 母版等比映射到 24 视口，渐变 ID 防冲突） */
 export function BrandLogo(props: BrandIconProps) {
+  const gradientId = `brand-logo-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <BrandSvg {...props}>
       <defs>
-        <linearGradient id="wp-logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#59A2FF" />
-          <stop offset="1" stopColor="#7D53F5" />
+        <linearGradient
+          id={gradientId}
+          x1="0"
+          y1="0"
+          x2="1024"
+          y2="1024"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor={BRAND_COLORS.gradientStart} />
+          <stop offset="1" stopColor={BRAND_COLORS.gradientEnd} />
         </linearGradient>
       </defs>
-      <rect x="1.5" y="1.5" width="21" height="21" rx="4.4" fill="url(#wp-logo-bg)" />
-      <g transform="translate(2.73,17.55) scale(0.0175)">
+      <g transform="translate(1.5,1.5) scale(0.0205078125)">
+        <rect
+          width="1024"
+          height="1024"
+          rx={(1024 * ICON_CORNER_RATIO).toFixed(2)}
+          fill={`url(#${gradientId})`}
+        />
+        <g transform={jiGlyphTransform(0.84, 512, 398)}>
+          <path d={JI_PATH} fill="#FFFFFF" />
+        </g>
         <path
-          d="M756-633Q770-638 780-642Q790-646 794-647Q795-647 786-546Q784-512 782-495Q775-423 770.50-382Q766-341 764-340Q762-337 732-336Q702-335 640-335L520-335L519-317Q519-274 524-234Q525-215 527.50-203Q530-191 533.50-186Q537-181 549-171Q568-155 581-148Q602-138 651.50-130Q701-122 762-120L814-119L833-126Q853-133 863-140Q879-150 902-166Q925-182 942-195L954-204L954-195Q957-168 933-109.50Q909-51 884-23Q874-13 863-8Q852-3 836-3Q818-3 792-8.50Q766-14 718-26L615-53Q554-69 526.50-80Q499-91 483-107Q465-125 458-150.50Q451-176 447-232Q445-276 436-346Q429-417 430-417Q442-416 455-413Q469-410 481.50-409Q494-408 517-408L580-408L634-410Q685-412 686-412Q688-413 690-415Q692-417 693-420Q695-431 698.50-453.50Q702-476 704-501L705-519L662-518Q634-515 573-515Q566-514 552-514L508-513Q493-513 488.50-514Q484-515 483-518Q481-523 474.50-558Q468-593 466-606L477-604Q488-600 510.50-597.50Q533-595 558-595Q617-595 659.50-603.50Q702-612 756-633M322-640Q344-646 344-642Q344-638 320-578Q296-518 291-510Q284-500 280-500Q276-500 261-512Q256-515 215-548Q204-559 192-568Q185-573 176-582Q155-598 166-598Q168-598 200-606Q234-616 279-628Q294-633 322-640M273-455Q336-465 336-461L333-449Q328-430 312.50-341Q297-252 292-207Q291-195 291-189Q291-183 293-182Q296-178 307-181Q318-184 362-202L404-218Q405-215 378-177Q361-151 352.50-140.50Q344-130 329-118Q293-86 262-63Q231-40 226-40Q219-40 200-68Q181-96 168-126Q166-130 162.50-140Q159-150 158.50-153.50Q158-157 159-158Q160-160 185-162Q204-164 209-165.50Q214-167 215-173Q215-181 237-329Q244-371 244-382Q244-386 239-386.50Q234-387 222-386Q158-381 144-375Q137-370 134-370L128-387Q118-414 113-423Q105-442 105-446Q105-447 168-449Q228-450 273-455"
-          fill="#FFFFFF"
+          d={APP_PULSE_CYAN_D}
+          fill="none"
+          stroke={BRAND_COLORS.cyan}
+          strokeWidth="30"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d={APP_PULSE_ROSE_D}
+          fill="none"
+          stroke={BRAND_COLORS.rose}
+          strokeWidth="30"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </g>
-      <path
-        d="M6.8 20.2 H9.3 L10.3 19.2 L11.3 21.2 L12.3 19.2"
-        fill="none"
-        stroke="#22D3EE"
-        strokeWidth="1.15"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12.3 19.2 L13.3 20.2 H17.2"
-        fill="none"
-        stroke="#FF4D6D"
-        strokeWidth="1.15"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </BrandSvg>
   );
 }
@@ -189,7 +209,12 @@ export function BrandReport(props: BrandIconProps) {
         strokeLinejoin="round"
       />
       <circle cx="15" cy="11.4" r="1.15" fill="#FF4D6D" />
-      <path d="M7.2 7.4h6.4M7.2 9.8h4.2" stroke="#A8B1CD" strokeWidth="1.1" strokeLinecap="round" />
+      <path
+        d="M7.2 7.4h6.4M7.2 9.8h4.2"
+        stroke="#EEF2FF"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
     </BrandSvg>
   );
 }
@@ -272,7 +297,13 @@ export function BrandPp(props: BrandIconProps) {
         fill="#4F6BF0"
       />
       <path d="M13.6 2.8V7H17.8" fill="#8C96B8" />
-      <path d="M4.6 10.2h12.8" stroke="#FF4D6D" strokeWidth="1.2" opacity="0.9" />
+      <path
+        d="M4.6 10.2h12.8"
+        stroke="#FF4D6D"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.9"
+      />
       <rect x="7" y="12" width="8" height="1.4" rx="0.7" fill="#22D3EE" />
       <rect x="7" y="15" width="5.4" height="1.4" rx="0.7" fill="#D5DBEE" />
     </BrandSvg>
@@ -322,7 +353,7 @@ export function BrandRobot(props: BrandIconProps) {
       <circle cx="12" cy="2.8" r="1.5" fill="#FF4D6D" />
       <rect x="7.4" y="11" width="3" height="3" rx="1.2" fill="#22D3EE" />
       <rect x="13.6" y="11" width="3" height="3" rx="1.2" fill="#22D3EE" />
-      <path d="M9 16.4h6" stroke="#A8B1CD" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M9 16.4h6" stroke="#EEF2FF" strokeWidth="1.4" strokeLinecap="round" />
       <rect x="2.8" y="11" width="1.8" height="3.2" rx="0.9" fill="#8C96B8" />
       <rect x="19.4" y="11" width="1.8" height="3.2" rx="0.9" fill="#8C96B8" />
     </BrandSvg>
@@ -339,7 +370,7 @@ export function BrandChat(props: BrandIconProps) {
       />
       <circle cx="7.6" cy="9.6" r="1.1" fill="#22D3EE" />
       <circle cx="11" cy="9.6" r="1.1" fill="#D5DBEE" />
-      <circle cx="14.4" cy="9.6" r="1.1" fill="#A8B1CD" />
+      <circle cx="14.4" cy="9.6" r="1.1" fill="#EEF2FF" />
       <path d="M17.6 13l0.7 1.7 1.7 0.7-1.7 0.7-0.7 1.7-0.7-1.7-1.7-0.7 1.7-0.7z" fill="#FF4D6D" />
     </BrandSvg>
   );
@@ -441,6 +472,54 @@ export function BrandScreenshot(props: BrandIconProps) {
       <circle cx="12" cy="11.6" r="1.75" fill="#22D3EE" />
       <path d="M16.4 16.2l3.3-3.3 1.5 1.5-3.3 3.3-2.2.7z" fill="#FF4D6D" />
       <path d="M16.4 16.2l1.3 1.3" stroke="#FFB3C7" strokeWidth="0.9" strokeLinecap="round" />
+    </BrandSvg>
+  );
+}
+
+/** 年度总结 / 灵感：四芒主星 + 青色副星 + 玫红节点（替代原线性 Sparkles） */
+export function BrandSparkles(props: BrandIconProps) {
+  return (
+    <BrandSvg {...props}>
+      <path
+        d="M10.4 2.4c.6 3.8 2.8 6 6.6 6.6-3.8.6-6 2.8-6.6 6.6-.6-3.8-2.8-6-6.6-6.6 3.8-.6 6-2.8 6.6-6.6z"
+        fill="#4F6BF0"
+        transform="translate(0,1.2)"
+      />
+      <path d="M18.4 2.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#22D3EE" />
+      <circle cx="17.8" cy="18.2" r="2.2" fill="#FF4D6D" />
+    </BrandSvg>
+  );
+}
+
+/** 交互实验室：光标箭头 + 青色点击轨迹 + 玫红触点（替代原线性 MousePointer2） */
+export function BrandPointer(props: BrandIconProps) {
+  return (
+    <BrandSvg {...props}>
+      <path
+        d="M4.2 9.2A6.2 6.2 0 0 1 10.4 3"
+        fill="none"
+        stroke="#22D3EE"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path d="M6.6 5.2L19.2 13.2l-5.5 1.4-2.8 5.4z" fill="#4F6BF0" />
+      <circle cx="18.6" cy="5.6" r="1.9" fill="#FF4D6D" />
+    </BrandSvg>
+  );
+}
+
+/** 打字练习：圆角键盘 + 青红功能键（替代原线性 Keyboard） */
+export function BrandKeyboard(props: BrandIconProps) {
+  return (
+    <BrandSvg {...props}>
+      <rect x="2.4" y="5.2" width="19.2" height="13.6" rx="3" fill="#4F6BF0" />
+      <rect x="5" y="8" width="2.5" height="2" rx="0.7" fill="#D5DBEE" />
+      <rect x="8.8" y="8" width="2.5" height="2" rx="0.7" fill="#D5DBEE" />
+      <rect x="12.6" y="8" width="2.5" height="2" rx="0.7" fill="#D5DBEE" />
+      <rect x="16.4" y="8" width="2.6" height="2" rx="0.7" fill="#EEF2FF" />
+      <rect x="5" y="12" width="3" height="3" rx="0.9" fill="#FF4D6D" />
+      <rect x="9.6" y="12.3" width="5.2" height="2.4" rx="0.8" fill="#EEF2FF" />
+      <rect x="16.4" y="12" width="2.6" height="3" rx="0.9" fill="#22D3EE" />
     </BrandSvg>
   );
 }

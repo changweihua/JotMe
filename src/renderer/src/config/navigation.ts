@@ -1,5 +1,4 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
-import { Keyboard, MousePointer2, Sparkles } from 'lucide-react';
 import type { TranslationKey } from '../lib/i18n';
 import {
   BrandAiStats,
@@ -10,15 +9,17 @@ import {
   BrandGlass,
   BrandImage,
   BrandKanban,
+  BrandKeyboard,
   BrandOnnx,
-  BrandOcr,
   BrandPaddle,
+  BrandPointer,
   BrandPp,
   BrandReport,
   BrandReports,
   BrandRobot,
   BrandRss,
   BrandSettings,
+  BrandSparkles,
   BrandStats,
   BrandWorklog,
   BrandXray,
@@ -82,7 +83,12 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
     items: [
       { path: 'report', labelKey: 'nav.report', icon: BrandReport, sectionId: 'insights' },
       { path: 'reports', labelKey: 'nav.weekly', icon: BrandReports, sectionId: 'insights' },
-      { path: 'annual-summary', labelKey: 'nav.annual', icon: Sparkles, sectionId: 'insights' },
+      {
+        path: 'annual-summary',
+        labelKey: 'nav.annual',
+        icon: BrandSparkles,
+        sectionId: 'insights',
+      },
     ],
   },
   {
@@ -118,11 +124,11 @@ export const NAV_SECTIONS: NavSectionConfig[] = [
       {
         path: 'interaction',
         labelKey: 'nav.interaction',
-        icon: MousePointer2,
+        icon: BrandPointer,
         sectionId: 'tools',
       },
       { path: 'dotnet', labelKey: 'nav.dotnet', icon: BrandDotnet, sectionId: 'tools' },
-      { path: 'typing', labelKey: 'nav.typing', icon: Keyboard, sectionId: 'tools' },
+      { path: 'typing', labelKey: 'nav.typing', icon: BrandKeyboard, sectionId: 'tools' },
     ],
   },
 ];

@@ -248,7 +248,11 @@ const api = {
     },
   },
   models: {
-    ensure: (modelId: string, required: string[], optional: string[]) =>
+    ensure: (
+      modelId: string,
+      required: Array<string | { path: string; size?: number }>,
+      optional: Array<string | { path: string; size?: number }>,
+    ) =>
       invoke(ipcRenderer.invoke('model:ensure', modelId, required, optional)) as Promise<{
         ok: boolean;
         missing: string[];

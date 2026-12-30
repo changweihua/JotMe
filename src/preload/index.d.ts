@@ -256,8 +256,8 @@ interface API {
   models: {
     ensure: (
       modelId: string,
-      required: string[],
-      optional: string[],
+      required: Array<string | { path: string; size?: number }>,
+      optional: Array<string | { path: string; size?: number }>,
     ) => Promise<{ ok: boolean; missing: string[] }>;
     onProgress: (
       cb: (p: {

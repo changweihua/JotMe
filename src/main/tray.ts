@@ -61,9 +61,12 @@ function buildTrayMenu(sendToRenderer: SendFn, onQuit: () => void): Electron.Men
 }
 
 export function createTray(sendToRenderer: SendFn, onQuit: () => void): void {
+  // macOS 模板模式只读 alpha：彩色圆角底图（底色 alpha=255）会被涂成实心方块，
+  // 必须加载纯 alpha 的 tray-iconTemplate.png（黑色「记」字形 + 透明背景）。
+  const iconFile = process.platform === 'darwin' ? 'tray-iconTemplate.png' : 'tray-icon.png';
   const iconPath = is.dev
-    ? join(__dirname, '../../resources/tray-icon.png')
-    : join(process.resourcesPath, 'tray-icon.png');
+    ? join(__dirname, '../../resources', iconFile)
+    : join(process.resourcesPath, iconFile);
 
   // 关键：不要用 resize() 强行指定托盘尺寸。
   // 旧代码 resize 到 18x18：既把非正方形源图压扁变形，又生成固定小位图，

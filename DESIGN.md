@@ -177,22 +177,24 @@ Tailwind 等价写法：主文字 `text-zinc-800 dark:text-zinc-100`，次级 `t
 
 图标分两套，风格统一于主程序图标，分工明确：
 
-- **品牌图标**（多色填充）：`src/renderer/src/components/icons/BrandIcons.tsx` 为唯一数据源，含应用 Logo + 全部导航功能图标 + 悬浮窗应用快捷入口图标。`BrandLogo` 与主程序图标 `resources/icon.svg` 完全同源——亮蓝紫圆角底 `#59A2FF → #7D53F5` + 白色隶书「记」+ 青红短脉搏下划线；其余导航图标同色系——亮蓝紫主体 `#4F6BF0 / #7D53F5`（主图标底色加深一档，保证浅底可读）、冷蓝灰结构 `#8C96B8 / #D5DBEE`、青色点缀 `#22D3EE / #A5F3FC`、玫红点缀 `#FF4D6D / #FFB3C7`；圆角、扁平、实心。用于侧栏导航、顶部导航、命令面板、启动屏、路由加载态、设置，以及悬浮窗 / Touch Bar / 径向菜单的**应用快捷入口**（日志/任务/会议/AI/截图/设置，与侧栏同源）等「关键位置」。尺寸由外部 className（导航 18px / 命令面板 16px）或 `width`/`height`（悬浮窗 17px / 径向 24px）控制；深色主题下由 `.dark .brand-icon`（主窗口）或 `.hw-dark .brand-icon`（Touch Bar / 径向独立窗口）滤镜轻微提亮。
-- **操作图标**（品牌色线性）：lucide-react，统一 `strokeWidth=1.9` 圆润线性，默认 14–16px（行内）/ 24px（空状态）。用于按钮、状态，以及悬浮窗 / Touch Bar 的**系统状态项**（时钟/Wi-Fi/蓝牙/电池/CPU/内存/音量/亮度）等「操作位」——这些位置依赖 `currentColor` 表达动态状态（WifiOff / 充电 / 静音 / 加载中），故不用多色图标；其 tint 收敛到品牌色系（深蓝紫/青/灰紫，电池/亮度保留绿/琥珀语义色）。
+- **品牌图标**（多色填充）：`src/renderer/src/components/icons/BrandIcons.tsx` 为唯一数据源，含应用 Logo（`BrandLogo`）+ 全部导航功能图标（含年度总结 `BrandSparkles`、交互 `BrandPointer`、打字 `BrandKeyboard`）+ 悬浮窗应用快捷入口图标。`BrandLogo` 直接引用 `src/shared/brand.ts` 的几何与色板常量，与 `resources/icon.svg` 完全同源——蓝紫圆角底 `#4A8BFF → #6D3CF2`（圆角统一为边长 21%）+ 白色隶书「记」+ 青红短脉搏下划线；其余导航图标同色系——靛蓝/紫主体 `#4F6BF0 / #7D53F5`、冷蓝灰结构 `#8C96B8 / #D5DBEE`、青色点缀 `#22D3EE / #A5F3FC`、玫红点缀 `#FF4D6D / #FFB3C7`，蓝底上的内部文字线统一用高对比 `#EEF2FF`；圆角、扁平、实心。用于侧栏导航、顶部导航、命令面板、设置，以及悬浮窗 / Touch Bar / 径向菜单的**应用快捷入口**。尺寸由外部 className（导航 18px / 命令面板 16px）或 `width`/`height`（悬浮窗 17px / 径向 24px）控制；深色主题下由 `.dark .brand-icon` 或 `.hw-dark .brand-icon` 滤镜轻微提亮。
+- **操作图标**（品牌色线性）：lucide-react，统一 `strokeWidth=1.9` 圆润线性，默认 14–16px（行内）/ 24px（空状态）。仅用于按钮、操作行，以及悬浮窗 / Touch Bar 的**系统状态项**（时钟/Wi-Fi/蓝牙/电池/CPU/内存/音量/亮度）——这些位置依赖 `currentColor` 表达动态状态，不用多色图标；其 tint 收敛到品牌色系（电池/亮度保留绿/琥珀语义色）。
 
-悬浮窗 / Touch Bar / 径向菜单图标统一走 `components/WidgetIcon.tsx` 单一数据源（`WIDGET_ICON_META`）：同一 key 在 Touch Bar 展开面板、设置页两列、径向扇区显示同一图标。应用快捷入口用 `brandIcon` 多色品牌图标 + 统一灰紫底座；系统状态项用 `icon` 单色 lucide，Touch Bar 底栏 `sysIcon` 直接取用。
+悬浮窗 / Touch Bar / 径向菜单图标统一走 `components/WidgetIcon.tsx` 单一数据源（`WIDGET_ICON_META`）：同一 key 在 Touch Bar 展开面板、设置页两列、径向扇区显示同一图标。应用快捷入口用 `brandIcon` 多色品牌图标 + 统一灰紫底座；系统状态项用 `icon` 单色 lucide。
 
-导航项图标统一走 `config/navigation.ts` 单一数据源（`renderNavIcon` 渲染）：侧栏 `NavLayout`、顶部 `Layout`、命令面板 `CommandPalette` 三处共用，禁止在组件内另行硬编码图标。
+导航项图标统一走 `config/navigation.ts` 单一数据源（`renderNavIcon` 渲染）：侧栏 `NavLayout`、顶部 `Layout`、命令面板 `CommandPalette` 三处共用，全部为 `BrandIcons` 多色图标，禁止在组件内硬编码混用线性图标。
 
-### 5.2 应用级图标
+### 5.2 应用级图标（统一规格源 `src/shared/brand.ts`，完整规范见 `docs/icon-replacement-guide.md`）
 
-- **主程序图标**：`resources/icon.svg` 为矢量源（亮蓝紫圆角底 `#59A2FF → #7D53F5` + 白色隶书「记」单字放大居中 + 青 `#22D3EE` / 玫红 `#FF4D6D` 双色短脉搏下划线；四色任务点已移除——曾与脉搏线重叠成小尺寸噪点），派生 `icon.png`（1024×1024）、`icon.ico`（16~256 共 10 档 PNG 条目）、`icon.icns`（7 块 PNG）。
-- **启动屏**：`resources/splash.html` 内嵌单字图标（与主图标同源），亮蓝紫圆角底 + 呼吸动画；背景两团模糊光晕为青（`#91EDF8 → #11CBE5`）/ 玫红（`#FDB8BF → #FA4659`）。
-- **窗口控制按钮**（TitleBar）：macOS 式红绿灯，降饱和配色 `#f87171 / #fbbf24 / #4ade80`，hover 提亮一档
-- **托盘图标**：亮蓝紫圆角底 `#59A2FF → #7D53F5` + 放大白色隶书「记」单字（与主图标同源，去掉脉搏以适配 16px 物理尺寸），`resources/tray-icon.svg` 为源图，正方形 base 16×16 + 8 档 @Nx 变体（20/21/22/24/29/32/40/48px），Electron 按屏幕 DPI 自动选原生像素，全程不重采样
-- **系统托盘菜单图标**：`build/gen-menu-icons.js` 为唯一生成源（`sharp`），产出 `menu-{new-log,new-task,show,quit}.png` + @2x 供主进程 `tray.ts` 加载。配色与主图标同源——线条主色亮蓝紫 `#5B63D8`，新建日志用青色加号、新建任务用深青勾 + 玫红加号、显示应用为亮蓝紫圆角底 + 白色「记」单字（与托盘图标完全同源）、退出为品牌玫红电源。改动后需运行 `node build/gen-menu-icons.js` 重生成（脚本会顺带重写 `wordmark.png`，若未改字标需还原）。
-- **品牌 wordmark**：`resources/wordmark.png`（1408×768），同样由 `build/gen-menu-icons.js` 生成——深蓝紫圆角底座 + 灰紫显示器 + 青红脉搏 + JotMe 字标，替代旧版「记事本 + 黄点」Logo。
-- **图标生成铁律**：主图标 / Logo / 托盘二进制一律由 `scripts/gen-brand-icons.ts`（`npm run icons:gen`，sharp 渲染 SVG 默认透明底）生成，生成后自动校验圆角透明底与 ICO/ICNS 结构；CI 跑 `npm run icons:check` 防白底回潮。**禁止用 ImageMagick 渲染 SVG**——Windows 下会给画布空白处填不透明白底（2026-12 已出过事故），`generate-icons.ps1` 已废弃。libvips 默认 72 DPI，自定义 density 按「72 × 目标尺寸 / SVG 声明宽度」换算，直写 96 会放大画布。
+- **双尺寸策略与尺寸分档**：大字标位（README、横版 Logo、启动屏、安装/卸载侧栏、wordmark）用三字隶书「记了么」+ 青红双拍脉搏；小图标位用单字隶书「记」。单字应用图标在 **≥64px** 显示「白「记」+ 青红硬切脉搏」（青红切点位于水平中线段，避免尖角圆帽打结），在 **<64px（16~48px）** 去掉亚像素脉搏线，改为加粗光学放大的纯「记」，每个尺寸直接由对应档位 SVG 矢量光栅化。
+- **主程序图标**：`resources/icon.svg` 为母版（蓝紫渐变 `#4A8BFF → #6D3CF2`，圆角为边长 21%），派生 `icon.png`（1024×1024，Linux 与窗口图标）、`icon.ico`（16~256 共 10 档直渲 PNG 条目）、`icon.icns`（10 块含 ic11~ic14 Retina 块，内缩 96px 采用 832×832 安全区圆角块）。非 Windows 平台的窗口 `icon` 传 `icon.png` 而非 `.ico`。
+- **启动屏**：`resources/splash.html` 内嵌三字隶书字标 + 青红脉搏（`brand-lockup:start/end` 标记块由脚本自动同步），下方依次显示版本号与 `JotMe · 让每一份努力被看见`，不再用无衬线大字重复品牌名；背景两团模糊光晕为青（`#a5f3fc → #22d3ee`）/ 玫红（`#ffb3c7 → #ff4d6d`）。
+- **窗口控制按钮**（TitleBar）：macOS 式红绿灯，降饱和配色 `#f87171 / #fbbf24 / #4ade80`，hover 提亮一档。
+- **托盘图标**：Windows / Linux 用彩色满画布蓝紫圆角块 + 纯「记」（`tray-icon.png` 16px 基准 + 8 档 `@Nx`）；macOS 菜单栏单独加载纯 alpha 模板 `tray-iconTemplate.png`（黑色「记」+ 透明底 + `setTemplateImage(true)`，避免彩色底 alpha=255 被模板模式涂成实心方块）。代码中一律不调用 `resize()`，保留 Electron 按 DPI 选择原生像素的链路。
+- **系统托盘菜单图标**：`menu-{new-log,new-task,show,quit}.png`（16px）+ `@2x`（32px）由统一脚本生成，靛蓝线条 `#4F6BF0`、深青徽标 `#0891B2`（白加号高对比）、玫红 `#FF4D6D`，「显示应用」为蓝紫底白「记」。`extraResources` 用 `menu-*.png` 将 `@2x` 一并打包。
+- **NSIS 安装/卸载素材**：安装/卸载侧栏（164×314）为三字隶书字标 + 小振幅青红脉搏 + 矢量 JOTME + 中文标语与底部渐变条；安装头图（150×57）为 33px「记+脉搏」小图标 + `JotMe / 记了么 · 效率伙伴`。PNG 与 24 位无压缩 BMP 同源输出（脚本直接编码 BGR 像素，无需 Python Pillow），旧版灰紫显示器与四色点已彻底移除。
+- **品牌 Logo 与 wordmark**：`resources/logo/` 下 `logo-horizontal`（三字 + 脉搏 + 纯矢量路径 JOTME，零字体依赖）、`logo-square`（三字方形头像标）、`logo-wordmark`（纯三字，墨 `#2E3357` 或自定义色）及 `resources/wordmark.png`（1408×768 透明底锁定图）全部由共享规格生成。
+- **图标生成铁律**：所有矢量源、位图、ICO/ICNS/BMP、启动屏与径向内嵌 SVG 一律由 `src/shared/brand.ts` + `scripts/gen-brand-icons.ts`（`npm run icons:gen`）统一产出，生成后自动校验；CI 跑 `npm run icons:check` 防白底与内嵌漂移。**禁止用 ImageMagick 渲染 SVG**，`generate-icons.ps1` 与 `build/gen-installer-assets.ps1` 已废弃报错；`build/gen-menu-icons.js`、`build/gen-installer-assets.js` 仅作兼容转发到 `npm run icons:gen`。渲染器页面 favicon 为 `public/favicon.svg`。
 
 ---
 

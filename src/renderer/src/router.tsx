@@ -5,52 +5,56 @@ import TitleBarLayout from './layout/TitleBarLayout';
 import NavLayout from './layout/NavLayout';
 import { SkeletonLine, SkeletonStatCard } from './components/Skeleton';
 import { useI18n } from './stores/languageStore';
+import { ROUTE_CHUNKS } from './lib/routeChunks';
 
-const WorkLogPage = lazy(() => import('./pages/WorkLogPage'));
-const ReportPage = lazy(() => import('./pages/ReportPage'));
-const ReportsPage = lazy(() => import('./pages/ReportsPage'));
-const KanbanPage = lazy(() => import('./pages/KanbanPage'));
-const StatsPage = lazy(() => import('./pages/StatsPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const CalendarPage = lazy(() => import('./pages/CalendarPage'));
-const ChatPage = lazy(() => import('./pages/ChatPage'));
-const XrayProcessor = lazy(() => import('./pages/XrayProcessor'));
-const OnnxPage = lazy(() => import('./pages/OnnxPage'));
-const OcrPage = lazy(() => import('./pages/OcrPage'));
-const OcrPagePP = lazy(() => import('./pages/OcrPagePP'));
-const RssPage = lazy(() => import('./pages/RssPage'));
-const FluidGlassPage = lazy(() => import('./pages/FluidGlassPage'));
-const InteractionPage = lazy(() => import('./pages/InteractionPage'));
-const ImageToolPage = lazy(() => import('./pages/ImageToolPage'));
-const CanvasPage = lazy(() => import('./pages/CanvasPage'));
-const DotnetBridgePage = lazy(() => import('./pages/DotnetBridgePage'));
-const ModelConfigPage = lazy(() => import('./pages/ModelConfigPage'));
-const AiStatsPage = lazy(() => import('./pages/AiStatsPage'));
-const AnnualSummaryPage = lazy(() => import('./features/annual-summary/AnnualSummaryPage'));
-const TypingPage = lazy(() => import('./features/typing/TypingPage'));
+// 路由 chunk 统一在 lib/routeChunks 注册，供侧栏悬停 / 聚焦预取复用同一份加载函数
+const WorkLogPage = lazy(ROUTE_CHUNKS.worklog);
+const ReportPage = lazy(ROUTE_CHUNKS.report);
+const ReportsPage = lazy(ROUTE_CHUNKS.reports);
+const KanbanPage = lazy(ROUTE_CHUNKS.kanban);
+const StatsPage = lazy(ROUTE_CHUNKS.stats);
+const SettingsPage = lazy(ROUTE_CHUNKS.settings);
+const CalendarPage = lazy(ROUTE_CHUNKS.calendar);
+const ChatPage = lazy(ROUTE_CHUNKS.chat);
+const XrayProcessor = lazy(ROUTE_CHUNKS.xray);
+const OnnxPage = lazy(ROUTE_CHUNKS.onnx);
+const OcrPage = lazy(ROUTE_CHUNKS.ocr);
+const OcrPagePP = lazy(ROUTE_CHUNKS.pp);
+const RssPage = lazy(ROUTE_CHUNKS.rss);
+const FluidGlassPage = lazy(ROUTE_CHUNKS['fluid-glass']);
+const InteractionPage = lazy(ROUTE_CHUNKS.interaction);
+const ImageToolPage = lazy(ROUTE_CHUNKS['image-tool']);
+const CanvasPage = lazy(ROUTE_CHUNKS.canvas);
+const DotnetBridgePage = lazy(ROUTE_CHUNKS.dotnet);
+const ModelConfigPage = lazy(ROUTE_CHUNKS['model-config']);
+const AiStatsPage = lazy(ROUTE_CHUNKS['ai-stats']);
+const AnnualSummaryPage = lazy(ROUTE_CHUNKS['annual-summary']);
+const TypingPage = lazy(ROUTE_CHUNKS.typing);
 
 /**
- * 路由级占位骨架：结构稳定、不旋转不脉冲。
- * 切换页面时只替换骨架内容，避免懒加载首帧闪出全屏 spinner。
+ * 路由级占位骨架：结构稳定、不旋转。
+ * 借鉴 3D 隧道加载的景深思路：骨架块带透视错峰上浮，背景铺一层主题感知柔光；
+ * 本地 chunk 加载极快时不会闪出全屏 spinner 或打断式 Loading 动画。
  */
 function PageLoader() {
   const { t } = useI18n();
   return (
     <div
-      className="h-full w-full p-6 flex flex-col gap-5"
+      className="page-loader h-full w-full p-6 flex flex-col gap-5"
       aria-busy="true"
       aria-label={t('router.loading')}
     >
-      <div className="flex flex-col gap-2.5">
+      <div className="page-loader-glow" aria-hidden="true" />
+      <div className="page-loader-row page-loader-row-1 flex flex-col gap-2.5">
         <SkeletonLine width="220px" height="1.5rem" rounded="0.5rem" />
         <SkeletonLine width="360px" height="0.75rem" />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="page-loader-row page-loader-row-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <SkeletonStatCard />
         <SkeletonStatCard />
         <SkeletonStatCard />
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="page-loader-row page-loader-row-3 flex flex-col gap-3">
         <SkeletonLine width="100%" height="3.5rem" rounded="1rem" />
         <SkeletonLine width="100%" height="3.5rem" rounded="1rem" />
         <SkeletonLine width="72%" height="3.5rem" rounded="1rem" />

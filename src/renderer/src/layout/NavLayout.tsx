@@ -39,6 +39,7 @@ import { useCommandPalette, MOD_KEY_HINT } from '../hooks/useCommandPalette';
 import { useAppNavigate } from '../hooks/useAppNavigate';
 import { useRubberBandScroll } from '../hooks/useRubberBandScroll';
 import { canUseViewTransition } from '../lib/viewTransition';
+import { prefetchRouteChunk } from '../lib/routeChunks';
 // 入口按钮样式与面板样式同源（面板本体由 lazy chunk 按需加载）
 import '../components/CommandPalette.css';
 
@@ -307,7 +308,12 @@ export default function NavLayout() {
                             isActive={isActive(item.path)}
                             tooltip={resolveNavLabel(item, t)}
                             render={
-                              <Link to={`/${item.path}`} viewTransition={canUseViewTransition()} />
+                              <Link
+                                to={`/${item.path}`}
+                                viewTransition={canUseViewTransition()}
+                                onPointerEnter={() => prefetchRouteChunk(item.path)}
+                                onFocus={() => prefetchRouteChunk(item.path)}
+                              />
                             }
                           >
                             {renderNavIcon(item.icon)}
@@ -329,7 +335,14 @@ export default function NavLayout() {
                 <SidebarMenuButton
                   isActive={isActive('settings')}
                   tooltip={resolveNavLabel(NAV_SETTINGS, t)}
-                  render={<Link to="/settings" viewTransition={canUseViewTransition()} />}
+                  render={
+                    <Link
+                      to="/settings"
+                      viewTransition={canUseViewTransition()}
+                      onPointerEnter={() => prefetchRouteChunk('settings')}
+                      onFocus={() => prefetchRouteChunk('settings')}
+                    />
+                  }
                 >
                   {renderNavIcon(NAV_SETTINGS.icon)}
                   <span>{resolveNavLabel(NAV_SETTINGS, t)}</span>

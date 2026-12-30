@@ -1364,27 +1364,6 @@ html.dark .as-state {
   margin-top: 26px;
 }
 
-.as-loader {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 3px solid rgba(99, 102, 241, 0.18);
-  border-top-color: var(--as-accent);
-  margin-bottom: 22px;
-  animation: as-spin 1s linear infinite;
-}
-
-html.dark .as-loader {
-  border-color: rgba(148, 163, 184, 0.24);
-  border-top-color: var(--as-accent);
-}
-
-@keyframes as-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes as-breathe {
   0%,
   100% {

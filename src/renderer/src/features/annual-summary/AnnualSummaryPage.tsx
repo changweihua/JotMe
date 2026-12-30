@@ -12,6 +12,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { AnnualSummaryPayload } from '../../../../shared/annual';
 import { isBlankAnnual, resolveAnnualYear } from '../../../../shared/annual';
 import { useI18n } from '../../stores/languageStore';
+import StarTunnelLoading from '../../components/StarTunnelLoading';
 import { AnnualScenes } from './AnnualScenes';
 import { getAnnualCopy, type AnnualCopy } from './copy';
 import { SandEngine, selectAnnualArts } from './engine';
@@ -30,6 +31,9 @@ import './annual-summary.css';
 type LoadPhase = 'loading' | 'error' | 'ready';
 
 const INITIAL_VIEW: EngineViewState = { current: 0, phase: 'raining', revealed: false };
+
+// 缓存命中时读取几乎瞬时完成，至少展示一小段隧道加载，避免动画只闪一帧
+const MIN_LOADING_MS = 420;
 
 interface AnnualTheme {
   dark: boolean;
@@ -112,9 +116,21 @@ function AnnualSummaryContent({ year }: { year: number }) {
   useEffect(() => {
     const seq = ++requestSeq.current;
     let alive = true;
+    let timer: number | undefined;
+    let finishWait: (() => void) | undefined;
+    const startedAt = Date.now();
+
     (async () => {
       try {
         const data = await window.api.annual.getSummary({ year, refresh: reloadToken > 0 });
+        if (!alive || seq !== requestSeq.current) return;
+        const remaining = MIN_LOADING_MS - (Date.now() - startedAt);
+        if (remaining > 0) {
+          await new Promise<void>((resolve) => {
+            finishWait = resolve;
+            timer = window.setTimeout(resolve, remaining);
+          });
+        }
         if (!alive || seq !== requestSeq.current) return;
         setPayload(data);
         setPhase('ready');
@@ -124,8 +140,11 @@ function AnnualSummaryContent({ year }: { year: number }) {
         setPhase('error');
       }
     })();
+
     return () => {
       alive = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+      finishWait?.();
     };
   }, [year, reloadToken]);
 
@@ -147,20 +166,12 @@ function AnnualSummaryContent({ year }: { year: number }) {
   if (phase === 'loading') {
     return (
       <div className="as-page">
-        <div
-          className="annual-sand as-state"
-          data-theme={theme.dark ? 'dark' : 'light'}
+        <StarTunnelLoading
+          theme={theme.dark ? 'dark' : 'light'}
           lang={lang}
-          data-state="loading"
-          role="status"
-          aria-live="polite"
-        >
-          <div className="as-state-inner">
-            <div className="as-loader" aria-hidden="true" />
-            <p className="as-state-kicker">{copy.blank.kicker(year)}</p>
-            <p className="as-state-body">{copy.state.loading}</p>
-          </div>
-        </div>
+          kicker={copy.blank.kicker(year)}
+          message={copy.state.loading}
+        />
       </div>
     );
   }

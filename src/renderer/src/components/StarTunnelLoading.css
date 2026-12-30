@@ -1,0 +1,271 @@
+/* 独立全屏「星际隧道」加载组件：仅用 CSS 3D 与合成层动画，不依赖动画库 */
+
+.star-tunnel {
+  --st-bg-top: #0c081e;
+  --st-bg-mid: #16103a;
+  --st-bg-bottom: #090615;
+  --st-center-core: rgb(76 59 170 / 0.42);
+  --st-glow-violet: rgb(124 58 237 / 0.34);
+  --st-glow-cyan: rgb(56 189 248 / 0.24);
+  --st-word: rgb(230 238 255 / 0.95);
+  --st-word-shadow: 0 0 14px rgb(129 140 248 / 0.45);
+  --st-ring: rgb(148 163 255 / 0.26);
+  --st-ring-accent: #a5b4fc;
+  --st-kicker: #a5b4fc;
+  --st-message: #eef2ff;
+  --st-content-shadow: 0 0 22px rgb(129 140 248 / 0.35);
+  --st-vignette: rgb(5 3 15 / 0.72);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  font-family: 'MiSans', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(64% 52% at 50% 46%, var(--st-center-core) 0%, transparent 68%),
+    linear-gradient(180deg, var(--st-bg-top) 0%, var(--st-bg-mid) 52%, var(--st-bg-bottom) 100%);
+  color: var(--st-word);
+  user-select: none;
+}
+
+.star-tunnel[data-theme='light'] {
+  --st-bg-top: #f8faff;
+  --st-bg-mid: #eef3ff;
+  --st-bg-bottom: #f5f1ff;
+  --st-center-core: rgb(255 255 255 / 0.9);
+  --st-glow-violet: rgb(167 139 250 / 0.2);
+  --st-glow-cyan: rgb(125 211 252 / 0.22);
+  --st-word: rgb(55 65 115 / 0.88);
+  --st-word-shadow: 0 0 10px rgb(255 255 255 / 0.85);
+  --st-ring: rgb(99 102 241 / 0.24);
+  --st-ring-accent: #6366f1;
+  --st-kicker: #4f46e5;
+  --st-message: #1e1b4b;
+  --st-content-shadow: 0 0 18px rgb(255 255 255 / 0.9);
+  --st-vignette: rgb(226 232 240 / 0.36);
+}
+
+.st-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 词云层：透视容器，关键词在 Z 轴穿梭 */
+.st-wordfield {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+
+.st-kw {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--kw-size, 14px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--st-word);
+  text-shadow: var(--st-word-shadow);
+  opacity: var(--kw-op, 0.6);
+  transform: translate3d(
+    calc(-50% + var(--kw-x, 0vw)),
+    calc(-50% + var(--kw-y, 0vh)),
+    var(--kw-z0, 0px)
+  );
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* 中心光晕：位于词云之上，词飞近中心时自然被柔光洗淡 */
+.st-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: min(76vmin, 720px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 42% 42%, var(--st-glow-violet) 0%, transparent 44%),
+    radial-gradient(circle at 62% 58%, var(--st-glow-cyan) 0%, transparent 48%),
+    radial-gradient(circle at 50% 50%, var(--st-center-core) 0%, transparent 52%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* 环形轨道：加载指示，不使用虚假百分比 */
+.st-rings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: min(44vmin, 380px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.st-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--st-ring);
+}
+
+.st-ring-outer {
+  inset: 0;
+}
+
+.st-ring-outer::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--st-ring-accent);
+  box-shadow:
+    0 0 12px var(--st-ring-accent),
+    0 0 26px var(--st-ring-accent);
+}
+
+.st-ring-inner {
+  inset: 15%;
+  border-color: transparent;
+  border-top-color: var(--st-ring-accent);
+  border-left-color: var(--st-ring);
+  opacity: 0.75;
+}
+
+.st-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(ellipse at center, transparent 42%, var(--st-vignette) 100%);
+  pointer-events: none;
+}
+
+.st-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(78vw, 560px);
+  padding: 24px;
+  text-align: center;
+}
+
+.st-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  line-height: 1.6;
+  color: var(--st-kicker);
+  text-shadow: var(--st-content-shadow);
+}
+
+.st-message {
+  margin: 0;
+  font-size: clamp(16px, 1.9vw, 24px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.65;
+  color: var(--st-message);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: var(--st-content-shadow);
+}
+
+@keyframes st-kw-converge {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--kw-x)), calc(-50% + var(--kw-y)), var(--kw-z0));
+  }
+  12% {
+    opacity: var(--kw-op);
+  }
+  78% {
+    opacity: calc(var(--kw-op) * 0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--kw-x)), calc(-50% + var(--kw-y)), var(--kw-z1));
+  }
+}
+
+@keyframes st-halo-breathe {
+  from {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes st-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes st-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .st-kw {
+    animation: st-kw-converge var(--kw-duration, 10s) linear var(--kw-delay, 0s) infinite;
+  }
+
+  .st-halo {
+    animation: st-halo-breathe 6.5s ease-in-out infinite alternate;
+  }
+
+  .st-ring-outer {
+    animation: st-ring-spin 9s linear infinite;
+  }
+
+  .st-ring-inner {
+    animation: st-ring-spin 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse;
+  }
+
+  .st-kicker {
+    animation: st-content-in 480ms cubic-bezier(0.22, 0.8, 0.26, 1) 80ms both;
+  }
+
+  .st-message {
+    animation: st-content-in 520ms cubic-bezier(0.22, 0.8, 0.26, 1) 160ms both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-kw {
+    opacity: calc(var(--kw-op) * 0.72);
+  }
+}

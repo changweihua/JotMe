@@ -93,24 +93,11 @@
         "to": ".",
         "filter": [
           "tray-icon.png",
-          "tray-icon@*.png"
+          "tray-icon@*.png",
+          "tray-iconTemplate.png",
+          "tray-iconTemplate@*.png",
+          "menu-*.png"
         ]
-      },
-      {
-        "from": "resources/menu-new-log.png",
-        "to": "menu-new-log.png"
-      },
-      {
-        "from": "resources/menu-new-task.png",
-        "to": "menu-new-task.png"
-      },
-      {
-        "from": "resources/menu-show.png",
-        "to": "menu-show.png"
-      },
-      {
-        "from": "resources/menu-quit.png",
-        "to": "menu-quit.png"
       },
       {
         "from": "resources/models",
@@ -293,15 +280,15 @@
     "date-fns": "^4.4.0",
     "drizzle-kit": "^0.31.11",
     "echarts": "^6.1.0",
-    "electron": "^45.8.2",
+    "electron": "^45.8.3",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "husky": "^9.1.7",
     "javascript-obfuscator": "^5.12.3",
     "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
-    "lucide-react": "^1.96.0",
-    "lunar-typescript": "^1.9.0",
+    "lucide-react": "^1.97.0",
+    "lunar-typescript": "^1.9.1",
     "maath": "^0.10.8",
     "mermaid": "^13.0.0",
     "motion": "^15.0.3",
@@ -320,9 +307,9 @@
     "streamdown": "^2.8.4",
     "tailwindcss": "^4.3.5",
     "three": "^0.188.0",
-    "ts-morph": "^29.1.0",
-    "tsx": "^4.23.16",
-    "tw-prose": "^0.0.10",
+    "ts-morph": "^29.1.1",
+    "tsx": "^4.23.18",
+    "tw-prose": "^0.0.11",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-env-parse": "^1.0.15",

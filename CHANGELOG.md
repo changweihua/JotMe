@@ -6,6 +6,32 @@
 
 ### 新增
 
+- 统一品牌图标规格源 `src/shared/brand.ts` 与三字隶书横版 Logo、纯字标 PNG、`public/favicon.svg`、macOS 纯 alpha 模板托盘 `tray-iconTemplate*.png`，并新增自动生成的品牌图标总览验收图 `docs/brand-icon-sheet.png`
+- 品牌导航补齐 `BrandSparkles`（年度总结）、`BrandPointer`（交互实验室）、`BrandKeyboard`（打字练习）三枚多色图标，侧栏/顶部/命令面板导航不再混用线性 lucide
+
+### 变更
+
+- 📦 deps: 升级 npm 依赖到最新版 — electron 45.8.2→45.8.3、lucide-react 1.96.0→1.97.0、lunar-typescript 1.9.0→1.9.1、ts-morph 29.1.0→29.1.1、tsx 4.23.16→4.23.18、tw-prose 0.0.10→0.0.11，同步 package.json 与 package-lock.json
+- 年度总结（沙画）标题、沙书、导出海报与界面字体统一跟随全局字体偏好（默认 MiSans），不再使用独立的衬线、楷体与 UI 字体栈
+- 品牌图标体系统一收口 `npm run icons:gen`：主色渐变更新为 `#4A8BFF → #6D3CF2`、方形圆角统一为边长 21%、青红脉搏切点固定在水平线段消除十字结；应用图标按尺寸分档（≥64px「记 + 脉搏」、<64px 加粗放大纯「记」）逐档矢量直渲；ICNS 扩充为 10 块（含 Retina 块并预留 macOS 安全边距）；启动屏改为三字隶书字标 + 青红脉搏；NSIS 安装/卸载侧栏改用三字字标、安装头图改用单字图标，24 位 BMP 由脚本直接编码（移除旧显示器/四色点与 Python Pillow 依赖）；`BrandLogo` 与主图标同源
+
+### 修复
+
+- 报告页生成态同屏重复提示：顶部生成按钮已显示「AI 正在生成报告…」，移除下方工具栏的绿色状态文案与「重新生成」按钮的加载态切换，仅保留图标轻量旋转与读屏器播报
+- GLM-OCR 等拆分式 VLM 因上游 `config.json` 缺少 q4f16/quantized 的 external data 声明，浏览器端加载时找不到 `.onnx_data` 权重而失败并触发整份 q8 权重重新下载的问题：Worker 按本地文件清单显式传入 external data 分片映射；同时将下载流空闲超时由 30s 放宽到 90s、每源重试次数增至 3 次
+- macOS 菜单栏托盘开启 `setTemplateImage(true)` 却加载不透明蓝底白字图导致显示为实心方块的问题，改为加载纯 alpha 模板 `tray-iconTemplate.png`
+- 安装器图标与字标生成脚本各自为政导致旧显示器/四色点、旧版无脉搏白底 `wordmark.png` 回流的问题：`menu-*`、`wordmark.png`、安装器素材全部并入 `npm run icons:gen`，旧 `build/gen-menu-icons.js`、`build/gen-installer-assets.js` 改为兼容转发入口，`gen-installer-assets.ps1` 废弃报错
+- 打包配置遗漏菜单图标 `@2x` 文件、非 Windows 平台窗口图标误用 `.ico` 的问题（`extraResources` 改用 `menu-*.png` 通配并纳入模板托盘变体，`APP_ICON_PATH` 按平台选择 `.ico`/`.png`）
+
+### 变更
+
+- 优化本地 AI 模型下载 —— 按 hf-mirror（支持 `HF_ENDPOINT` 自定义）→ ModelScope → HuggingFace 自动回退；基于 HTTP Range 的断点续传与指数退避重试；校验 Content-Range / Content-Length 文件大小；元数据小文件并行、权重文件单连接顺序下载；支持通过 `JOTME_MODELS_DIR` 将模型缓存目录迁移到非系统盘
+- 本地 AI 模型升级与清单驱动加载 —— 文本模型精简为 Qwen3.5 0.8B（默认）/ 2B / SmolLM2 135M / LFM2.5 350M，OCR 精简为 GLM-OCR（默认）与 LightOnOCR-3 1B，PP-OCRv6 默认使用 small 模型；每个模型按 dtype 精确声明必需与可选文件（含外部权重 `.onnx_data`）及大小，下载前校验并重下大小不符的缓存，同模型下载串行加锁
+- 修复 OCR 视觉语言模型推理 —— 拆分式 VLM 改由 Worker 使用 AutoProcessor + AutoModelForImageTextToText 加载，构建带图像占位符的对话模板并关闭思考模式；文本生成同样按对话模板注入并关闭思考模式，提升本地识别与回答可用性
+- 本地向量嵌入升级为 EmbeddingGemma 2 —— 768 维 q4 模型，查询与文档分别使用任务前缀，旧本地索引在新模型下自动重建
+
+### 新增
+
 - ✨ feat: 优化路由切换加载体验 — 路由骨架屏加入主题感知柔光与分排景深上浮；侧栏导航在指针悬停 / 键盘聚焦时预取对应页面懒加载 chunk，路由与预取共用统一的 chunk 注册表
 - ✨ feat: 新增独立全屏「星际隧道」加载组件 `StarTunnelLoading` — 42 个 JotMe 领域关键词按确定性布局做 CSS 3D 穿梭，支持深浅主题与减少动态效果降级，接入年度总结加载态并保证最短展示时长，避免缓存命中时动画闪一帧
 - ✨ feat: 新增打字游戏页 — 参考金山打字通提供指法练习（8 课键位渐进）、单词练习、文章练习与 15/30/60 秒速度测试；实时 WPM / 字符每分 / 准确率 / 用时统计与本地最佳成绩纪录，内置虚拟键盘与指法、Shift 键位提示，支持按键音效、主题跟随/彩色/深色切换，以及「单词陨落」小游戏（限时 60 秒、3 条生命、连击计分与最高分）
